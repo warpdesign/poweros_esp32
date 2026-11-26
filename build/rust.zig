@@ -37,6 +37,7 @@ pub const programs = [_]Program{
     .{ .bin = "hello", .disk = "c/test/RustHello" },
     .{ .bin = "panic", .disk = "c/test/RustPanic" },
     .{ .bin = "heap", .disk = "c/test/RustHeap" },
+    .{ .bin = "window", .disk = "c/test/RustWindow" },
 };
 
 /// The chips whose disks take them.
