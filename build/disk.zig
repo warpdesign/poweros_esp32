@@ -873,7 +873,7 @@ pub const DiskImagesWith = struct {
     disk_size: u32,
     disk_tree_option: ?bool,
     /// The Rust programs' load files, for the AArch64 disks; null leaves
-    /// them off (-Drust).
+    /// them off (-Drust, -Drust-std).
     rust: ?build_rust.Built,
     mkfs: *std.Build.Step.Compile,
     mkicon: *std.Build.Step.Compile,
@@ -1069,10 +1069,10 @@ pub fn addDiskImages(b: *std.Build, with: DiskImagesWith) MadeDiskImages {
     }
     // The Rust programs, one load file for both AArch64 disks.
     if (rust) |built| {
-        for (build_rust.programs, built.segs) |program, seg| {
+        for (built.entries) |entry| {
             for (disks.runs, DiskImages.chips, disks.sets) |run, chip, sets| {
-                if (!build_rust.builtFor(chip) or !poweros_userland.onDisk(sets, program.disk)) continue;
-                run.addPrefixedFileArg(b.fmt("{s}=", .{program.disk}), seg);
+                if (!build_rust.builtFor(chip) or !poweros_userland.onDisk(sets, entry.disk)) continue;
+                run.addPrefixedFileArg(b.fmt("{s}=", .{entry.disk}), entry.seg);
             }
         }
     }
