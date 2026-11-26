@@ -28,6 +28,12 @@ use crate::exec::{AN_PROGRAM_PANIC, AT_DEAD_END, Exec, ExecBase};
 /// exec's base, kept by the entry for the panic handler.
 static SYS: AtomicPtr<ExecBase> = AtomicPtr::new(core::ptr::null_mut());
 
+/// exec's base as the entry kept it, null before the entry ran: for what
+/// is handed no `Exec`, the allocator and the panic handler.
+pub fn sys() -> *mut ExecBase {
+    SYS.load(Ordering::Acquire)
+}
+
 /// Makes `_program_entry`, which dos starts the program at, calling
 /// `$main` with exec and the arguments - the rest of the command line, as
 /// the shell gave it - and returning what it does as the return code.
@@ -158,7 +164,7 @@ fn panic(info: &PanicInfo) -> ! {
     let _ = write!(text, "{}", info.message());
     text.bytes[text.len] = 0;
 
-    if let Some(base) = NonNull::new(SYS.load(Ordering::Acquire)) {
+    if let Some(base) = NonNull::new(sys()) {
         // SAFETY: what the entry kept, exec's base.
         let exec = unsafe { Exec::from_raw(base) };
         let message = CStr::from_bytes_until_nul(&text.bytes).ok();
