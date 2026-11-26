@@ -19,6 +19,7 @@ const build_fetched = @import("build/fetched.zig");
 const build_kernel = @import("build/kernel.zig");
 const build_qemu = @import("build/qemu.zig");
 const build_release = @import("build/release.zig");
+const build_rust = @import("build/rust.zig");
 const build_tools = @import("build/tools.zig");
 const build_tests = @import("build/tests.zig");
 const build_help = @import("build/help.zig");
@@ -34,6 +35,7 @@ const disk_sector = build_boards.disk_sector;
 const flash_size = build_boards.flash_size;
 const mmu_page = build_boards.mmu_page;
 const addDiskImages = build_disk.addDiskImages;
+const addRustPrograms = build_rust.addRustPrograms;
 const flashDisk = build_disk.flashDisk;
 const wifiDir = build_fetched.wifiDir;
 const addA64Image = build_kernel.addA64Image;
@@ -197,6 +199,11 @@ pub fn build(b: *std.Build) void {
     const acpicheck = host_tools.acpicheck;
     const svgcompare = host_tools.svgcompare;
 
+    // The programs written in Rust (sdk/rust): built by cargo with the
+    // `rust` step, and on the AArch64 disks with -Drust.
+    const rust_programs = addRustPrograms(b, sdk_dep);
+    const rust_on_disk = b.option(bool, "rust", "Put the Rust programs (sdk/rust, built by cargo for aarch64-unknown-none) on the AArch64 disk images: C:test/RustHello, C:test/RustPanic") orelse false;
+
     const disk_images = addDiskImages(b, .{
         .board = board,
         .board_sets = board_sets,
@@ -205,6 +212,7 @@ pub fn build(b: *std.Build) void {
         .disk_rdb_blocks = disk_rdb_blocks,
         .disk_size = disk_size,
         .disk_tree_option = disk_tree_option,
+        .rust = if (rust_on_disk) rust_programs else null,
         .mkfs = mkfs,
         .mkicon = mkicon,
         .optimize = optimize,

@@ -10,6 +10,7 @@ const poweros_userland = @import("poweros_userland");
 const build_boards = @import("boards.zig");
 const build_fetched = @import("fetched.zig");
 const build_release = @import("release.zig");
+const build_rust = @import("rust.zig");
 
 const Board = build_boards.Board;
 const Chip = build_boards.Chip;
@@ -877,6 +878,9 @@ pub const DiskImagesWith = struct {
     disk_rdb_blocks: u32,
     disk_size: u32,
     disk_tree_option: ?bool,
+    /// The Rust programs' load files, for the AArch64 disks; null leaves
+    /// them off (-Drust).
+    rust: ?build_rust.Built,
     mkfs: *std.Build.Step.Compile,
     mkicon: *std.Build.Step.Compile,
     optimize: std.builtin.OptimizeMode,
@@ -920,6 +924,7 @@ pub fn addDiskImages(b: *std.Build, with: DiskImagesWith) MadeDiskImages {
     const disk_rdb_blocks = with.disk_rdb_blocks;
     const disk_size = with.disk_size;
     const disk_tree_option = with.disk_tree_option;
+    const rust = with.rust;
     const mkfs = with.mkfs;
     const mkicon = with.mkicon;
     const optimize = with.optimize;
@@ -1066,6 +1071,15 @@ pub fn addDiskImages(b: *std.Build, with: DiskImagesWith) MadeDiskImages {
         for (disks.runs, DiskImages.chips, disks.sets) |run, chip, sets| {
             if (!poweros_userland.builtFor(program, chip) or !poweros_userland.onDisk(sets, program.disk)) continue;
             run.addPrefixedFileArg(b.fmt("{s}=", .{program.disk}), chip_deps[@intFromEnum(chip)].namedLazyPath(program.disk));
+        }
+    }
+    // The Rust programs, one load file for both AArch64 disks.
+    if (rust) |built| {
+        for (build_rust.programs, built.segs) |program, seg| {
+            for (disks.runs, DiskImages.chips, disks.sets) |run, chip, sets| {
+                if (!build_rust.builtFor(chip) or !poweros_userland.onDisk(sets, program.disk)) continue;
+                run.addPrefixedFileArg(b.fmt("{s}=", .{program.disk}), seg);
+            }
         }
     }
     // The ROM modules the flash boards load from their disk, built for
