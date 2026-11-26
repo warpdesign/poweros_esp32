@@ -40,6 +40,7 @@ pub const programs = [_]Program{
     .{ .bin = "window", .disk = "c/test/RustWindow" },
     .{ .bin = "files", .disk = "c/test/RustFiles" },
     .{ .bin = "tasks", .disk = "c/test/RustTasks" },
+    .{ .bin = "draw", .disk = "c/test/RustDraw" },
 };
 
 /// The chips whose disks take them.
