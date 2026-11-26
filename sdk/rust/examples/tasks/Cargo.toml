@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "tasks"
+description = "Tasks on every core, and a Mutex between them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tasks"
+test = false
+bench = false
+
+[dependencies]
+poweros = { path = "../../poweros" }

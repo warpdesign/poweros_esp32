@@ -8,7 +8,7 @@
 
 [workspace]
 resolver = "3"
-members = ["poweros", "examples/hello", "examples/panic", "examples/heap", "examples/window", "examples/files"]
+members = ["poweros", "examples/hello", "examples/panic", "examples/heap", "examples/window", "examples/files", "examples/tasks"]
 
 [workspace.package]
 version = "0.1.0"

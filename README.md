@@ -421,7 +421,7 @@ The [install guide](sdk/docs/guides/install.md) has the details, and the
 | `-Dserve-port=8080` | the port `./zig build serve` hands a package out on |
 | `-Dextra=c/hello=path/to/hello.seg` | put a file built elsewhere on the disk images; with a chip before the path (`rv64sbi:c/hello=...`) on that chip's only, with `system:` in the 64-bit machines' release packages and on their system disks, not in the disk image in RAM - room for files that image and the flash disks cannot hold |
 | `./zig build rust` | the Rust programs (`sdk/rust`) built by cargo and made into load files, into `zig-out/bin/rust/`; needs cargo and `rustup target add aarch64-unknown-none` ([Programs in Rust](sdk/rust/README.md)) |
-| `-Drust` | the Rust programs on the AArch64 disk images, `C:test/RustHello`, `C:test/RustPanic`, `C:test/RustHeap`, `C:test/RustWindow` and `C:test/RustFiles`: one load file for the A76 machines and the Raspberry Pi 4B alike |
+| `-Drust` | the Rust programs on the AArch64 disk images, `C:test/RustHello`, `C:test/RustPanic`, `C:test/RustHeap`, `C:test/RustWindow`, `C:test/RustFiles` and `C:test/RustTasks`: one load file for the A76 machines and the Raspberry Pi 4B alike |
 | `-Dgames` | put what `games/` in the tree's root holds in the `Games` drawer of the 64-bit machines' release packages and system disks: `games/x/x.a64psci.seg` is `SYS:Games/x/x` on the AArch64 one's, any other file on all of them |
 | `-Dsets=base,gui,net` | the sets of programs and files on the board's disk for this build, in place of the ones the board names ([what a disk holds](#what-a-disk-holds)); `all` for every one |
 | `-Ddh0-size=8192` | `DH0:` that many KiB, the rest of the flash disk left for partitions made later (HDToolBox, `C:RDB ADD`) |
