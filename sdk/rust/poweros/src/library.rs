@@ -37,3 +37,22 @@ pub unsafe fn vector<F: Copy>(base: *const c_void, index: usize) -> F {
         transmute_copy::<*const c_void, F>(&*slot)
     }
 }
+
+/// The function in `base`'s jump table at `offset`, a library vector
+/// offset (LVO, negative: `-(n + 1) * SLOT_SIZE` for vector `n`), as the
+/// SDK's interfaces give them - what the generated bindings call
+/// through (`sys`).
+///
+/// # Safety
+///
+/// As [`vector`]'s: `base` an open library's, `offset` one of its LVOs and
+/// `F` the function's type there.
+#[inline(always)]
+pub unsafe fn vector_at<F: Copy>(base: *const c_void, offset: isize) -> F {
+    const { assert!(size_of::<F>() == SLOT_SIZE, "a vector is one function pointer") };
+    // SAFETY: the caller's - the slot is in the table in front of `base`.
+    unsafe {
+        let slot = (base as *const u8).offset(offset) as *const *const c_void;
+        transmute_copy::<*const c_void, F>(&*slot)
+    }
+}

@@ -38,3 +38,18 @@ pub mod exec;
 pub mod heap;
 pub mod library;
 pub mod rt;
+
+/// The whole of the system's API as the SDK has it, generated from the
+/// SDK's own types and interfaces (sdk/tools/rustgen): every structure,
+/// constant and library call, by the Zig SDK's names and paths -
+/// `sys::dos::FileHandle`, `sys::interface::dos::DosBase::Open`. Raw:
+/// pointers, and `unsafe` calls.
+#[allow(
+    non_camel_case_types,
+    non_snake_case,
+    non_upper_case_globals,
+    dead_code,
+    unused_imports,
+    clippy::all
+)]
+pub mod sys;
