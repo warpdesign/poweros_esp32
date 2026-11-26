@@ -23,7 +23,11 @@ pub const Chip = enum { esp32s3, esp32p4, rv64sbi, a64psci, x64uefi, a64v80 };
 /// built for an ARM or an x86-64 host is a host build like any other -
 /// which matters most for x86-64, since that is what this system is built
 /// on.
-pub const chip: Chip = switch (builtin.cpu.arch) {
+///
+/// A host tool that describes a chip's types rather than running on it -
+/// the Rust bindings' generator (tools/rustgen) - names the chip in its
+/// root as `poweros_chip`, and sees that chip's types where it runs.
+pub const chip: Chip = if (@hasDecl(@import("root"), "poweros_chip")) @import("root").poweros_chip else switch (builtin.cpu.arch) {
     .riscv32 => .esp32p4,
     .riscv64 => .rv64sbi,
     .aarch64 => if (builtin.os.tag != .freestanding)
