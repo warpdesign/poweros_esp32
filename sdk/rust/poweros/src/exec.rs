@@ -29,12 +29,23 @@ pub struct Library {
 mod lvo {
     pub const OPEN_LIBRARY: usize = 7;
     pub const CLOSE_LIBRARY: usize = 8;
+    pub const AVAIL_MEM: usize = 28;
+    pub const ALLOC_VEC: usize = 72;
+    pub const FREE_VEC: usize = 73;
     pub const ALERT_AT: usize = 115;
 }
 
 type OpenLibraryFn = unsafe extern "C" fn(*mut ExecBase, *const c_char, u32) -> *mut Library;
 type CloseLibraryFn = unsafe extern "C" fn(*mut ExecBase, *mut Library);
 type AlertAtFn = unsafe extern "C" fn(*mut ExecBase, u32, usize, *const c_char);
+type AllocVecFn = unsafe extern "C" fn(*mut ExecBase, usize, u32) -> *mut c_void;
+type FreeVecFn = unsafe extern "C" fn(*mut ExecBase, *mut c_void);
+type AvailMemFn = unsafe extern "C" fn(*mut ExecBase, u32) -> usize;
+
+/// Memory of any kind (exec/memory.h's MEMF_ANY).
+pub const MEMF_ANY: u32 = 0;
+/// Memory cleared to zeros.
+pub const MEMF_CLEAR: u32 = 1 << 16;
 
 /// An alert that does not come back: the Guru, and the task held
 /// (sdk/libs/exec/alerts.zig).
@@ -79,6 +90,42 @@ impl Exec {
             f(self.base.as_ptr(), name.as_ptr(), version)
         };
         NonNull::new(base).map(|base| OpenLibrary { exec: *self, base, _not_send: PhantomData })
+    }
+
+    /// A block of `size` bytes with `requirements` (`MEMF_*`), which
+    /// remembers its size: aligned to `MEM_BLOCKSIZE`, 16 bytes. Null for
+    /// 0 bytes, or when there is no memory.
+    pub fn alloc_vec(&self, size: usize, requirements: u32) -> *mut c_void {
+        // SAFETY: exec's vector, of AllocVec's type (exec_lib.fd).
+        unsafe {
+            let f: AllocVecFn = vector(self.base.as_ptr().cast(), lvo::ALLOC_VEC);
+            f(self.base.as_ptr(), size, requirements)
+        }
+    }
+
+    /// A block from [`alloc_vec`](Exec::alloc_vec) given back; null does
+    /// nothing.
+    ///
+    /// # Safety
+    ///
+    /// `block` is null or a block `alloc_vec` gave and not yet given back.
+    pub unsafe fn free_vec(&self, block: *mut c_void) {
+        // SAFETY: exec's vector, of FreeVec's type (exec_lib.fd); the block
+        // is the caller's.
+        unsafe {
+            let f: FreeVecFn = vector(self.base.as_ptr().cast(), lvo::FREE_VEC);
+            f(self.base.as_ptr(), block);
+        }
+    }
+
+    /// The bytes free in memory of `requirements` (`MEMF_*`): all of it
+    /// with `MEMF_ANY`.
+    pub fn avail_mem(&self, requirements: u32) -> usize {
+        // SAFETY: exec's vector, of AvailMem's type (exec_lib.fd).
+        unsafe {
+            let f: AvailMemFn = vector(self.base.as_ptr().cast(), lvo::AVAIL_MEM);
+            f(self.base.as_ptr(), requirements)
+        }
     }
 
     /// A Guru: `alert` (an `AN_*`, with [`AT_DEAD_END`] for one that does

@@ -8,6 +8,11 @@ license.workspace = true
 publish.workspace = true
 build = "build.rs"
 
+[features]
+default = ["heap"]
+# Rust's global allocator over exec's AllocVec and FreeVec (heap.rs).
+heap = []
+
 [lib]
 # The panic handler is here, so the crate is no test harness's.
 test = false

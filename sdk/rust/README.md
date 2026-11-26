@@ -6,9 +6,10 @@ builds against the `poweros` crate here, is linked as a Zig program is
 through the same `elf2seg`. The shell, `Version` and the Guru treat it
 like any other program.
 
-This is the start of the port. A program has exec's libraries and
-alerts, dos's output, its entry, its `$VER:` string and a panic handler.
-It has no heap yet and no `std`. Everything else in the API is to come,
+This is the start of the port. A program has exec's libraries, memory
+and alerts, dos's output, its entry, its `$VER:` string, a panic
+handler, and a heap: `alloc`'s `Box`, `Vec`, `String`, `BTreeMap` and
+`format!` over exec's `AllocVec` (`poweros::heap`). It has no `std`. Everything else in the API is to come,
 made from the same `.fd` files the Zig SDK's interfaces are
 (`sdk/fd/`).
 
@@ -113,6 +114,17 @@ The panic handler finds exec through what the entry kept, never through
 boards, 0x001F_F000 on the Raspberry Pi 4), while the program is the
 same on every one.
 
+## The heap
+
+`poweros::heap` is the global allocator (the crate's default `heap`
+feature): a program says `extern crate alloc;` and has `Box`, `Vec`,
+`String` and the rest. Every allocation is an `AllocVec` block,
+16-byte aligned. A type aligned to more than that is placed in a block
+that much larger, at the aligned address in it. A block is given back
+when what holds it is dropped. Nothing gives it back when the program
+ends, so a leaked block stays gone until the machine restarts. Running
+out of memory is a panic, and so a Guru.
+
 ## What to keep in mind
 
 - **The stack.** A command runs on `CLI_DEFAULT_STACK`, 32 KiB on the
@@ -133,6 +145,6 @@ same on every one.
 |---|---|
 | `Cargo.toml` | the workspace: its members and the release profile |
 | `.cargo/config.toml` | the target, the CPU and the link |
-| `poweros/` | the crate: `library` (jump tables), `exec`, `dos`, `rt` (entry, `$VER:`, panic) |
+| `poweros/` | the crate: `library` (jump tables), `exec`, `dos`, `rt` (entry, `$VER:`, panic), `heap` (the allocator) |
 | `examples/hello/` | `C:test/RustHello`: the guide's first program |
 | `examples/panic/` | `C:test/RustPanic`: a failed check and its Guru |
