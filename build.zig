@@ -36,6 +36,7 @@ const flash_size = build_boards.flash_size;
 const mmu_page = build_boards.mmu_page;
 const addDiskImages = build_disk.addDiskImages;
 const addRustPrograms = build_rust.addRustPrograms;
+const addRustStdPrograms = build_rust.addRustStdPrograms;
 const flashDisk = build_disk.flashDisk;
 const wifiDir = build_fetched.wifiDir;
 const addA64Image = build_kernel.addA64Image;
@@ -203,6 +204,10 @@ pub fn build(b: *std.Build) void {
     // `rust` step, and on the AArch64 disks with -Drust.
     const rust_programs = addRustPrograms(b, sdk_dep);
     const rust_on_disk = b.option(bool, "rust", "Put the Rust programs (sdk/rust, built by cargo for aarch64-unknown-none) on the AArch64 disk images: C:test/RustHello, C:test/RustPanic, C:test/RustHeap, C:test/RustWindow, C:test/RustFiles, C:test/RustTasks, C:test/RustDraw") orelse false;
+    // And those written with Rust's std (sdk/rust/std), built with the
+    // poweros toolchain: the `rust-std` step, and -Drust-std.
+    const rust_std_programs = addRustStdPrograms(b, sdk_dep);
+    const rust_std_on_disk = b.option(bool, "rust-std", "Put the Rust programs written with std (sdk/rust/std, built with the poweros toolchain of scripts/fetch-rust-std.sh) on the AArch64 disk images: C:test/RustStd") orelse false;
 
     const disk_images = addDiskImages(b, .{
         .board = board,
@@ -212,7 +217,7 @@ pub fn build(b: *std.Build) void {
         .disk_rdb_blocks = disk_rdb_blocks,
         .disk_size = disk_size,
         .disk_tree_option = disk_tree_option,
-        .rust = if (rust_on_disk) rust_programs else null,
+        .rust = build_rust.Built.join(b, if (rust_on_disk) rust_programs else null, if (rust_std_on_disk) rust_std_programs else null),
         .mkfs = mkfs,
         .mkicon = mkicon,
         .optimize = optimize,
