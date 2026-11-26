@@ -194,11 +194,35 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(catcomp);
     const catcomp_tests = b.addTest(.{ .root_module = catcomp.root_module });
 
+    // The Rust crate's bindings (rust/poweros/src/sys/) from the SDK's
+    // own types and interfaces.
+    const rustgen = b.addExecutable(.{
+        .name = "rustgen",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/rustgen/rustgen.zig"),
+            .target = b.graph.host,
+            .optimize = .Debug,
+        }),
+    });
+    rustgen.root_module.addImport("sdk", sdk);
+    const rustgen_run = b.addRunArtifact(rustgen);
+    rustgen_run.addArg(b.pathFromRoot("."));
+    rustgen_run.addArg(b.pathFromRoot("rust/poweros/src"));
+    rustgen_run.has_side_effects = true;
+    b.step("rust-sys", "Generate the Rust bindings (rust/poweros/src/sys/) from the SDK's types and interfaces").dependOn(&rustgen_run.step);
+    const rustgen_check = b.addRunArtifact(rustgen);
+    rustgen_check.addArg("--check");
+    rustgen_check.addArg(b.pathFromRoot("."));
+    rustgen_check.addArg(b.pathFromRoot("rust/poweros/src"));
+    rustgen_check.has_side_effects = true;
+
     const fd_step = b.step("fd", "Generate the interfaces (interface/) from fd/");
-    const test_step = b.step("test", "Check that every interface is up to date with its .fd file, and test the tools");
+    const test_step = b.step("test", "Check that every interface is up to date with its .fd file and the Rust bindings with the SDK, and test the tools");
     test_step.dependOn(&b.addRunArtifact(addends_tests).step);
     test_step.dependOn(&b.addRunArtifact(romld_tests).step);
     test_step.dependOn(&b.addRunArtifact(catcomp_tests).step);
+    // The Rust bindings are what the SDK's types and interfaces say.
+    test_step.dependOn(&rustgen_check.step);
 
     // elf2seg refuses what a loaded RISC-V, AArch64 or x86-64 program
     // could not survive: absolute addresses in its code, and a direct call
