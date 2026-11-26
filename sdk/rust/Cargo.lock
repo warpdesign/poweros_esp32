@@ -35,6 +35,13 @@ name = "poweros"
 version = "0.1.0"
 
 [[package]]
+name = "tasks"
+version = "0.1.0"
+dependencies = [
+ "poweros",
+]
+
+[[package]]
 name = "window"
 version = "0.1.0"
 dependencies = [

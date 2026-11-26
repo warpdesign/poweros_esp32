@@ -22,7 +22,7 @@ over exec's `AllocVec` (`poweros::heap`). It has no `std`.
 ## Building
 
 ```sh
-./zig build rust                   # zig-out/bin/rust/: RustHello, RustPanic, RustHeap, RustWindow, RustFiles (.seg)
+./zig build rust                   # zig-out/bin/rust/: RustHello, RustPanic, RustHeap, RustWindow, RustFiles, RustTasks (.seg)
 ./zig build virt64 -Drust          # QEMU's AArch64 virt, with them in C:test/
 ./zig build card -Dboard=rpi4b -Drust -Dboot=...   # the Raspberry Pi 4B's card, with them
 ```
@@ -279,3 +279,4 @@ out of memory is a panic, and so a Guru.
 | `examples/heap/` | `C:test/RustHeap`: `Vec`, `String`, `BTreeMap`, an over-aligned `Box`, and the memory all given back |
 | `examples/window/` | `C:test/RustWindow`: Hello in a window, through `sys` |
 | `examples/files/` | `C:test/RustFiles`: a self-test of `fs` in `RAM:`, or `RustFiles <dir>` to list one |
+| `examples/tasks/` | `C:test/RustTasks`: a sum across every core, a counter under a `Mutex`, a task kept to each core |
