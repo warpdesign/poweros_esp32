@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "hello-std"
+description = "Hello, world - with Rust's std"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "hello-std"
+test = false
+bench = false
