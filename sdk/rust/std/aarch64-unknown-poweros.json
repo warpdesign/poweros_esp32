@@ -1,0 +1,31 @@
+{
+  "arch": "aarch64",
+  "cpu": "cortex-a72",
+  "crt-objects-fallback": "false",
+  "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128-Fn32",
+  "disable-redzone": true,
+  "dynamic-linking": false,
+  "emit-debug-gdb-scripts": false,
+  "executables": true,
+  "features": "+v8a,+strict-align,+neon,+crc,-aes,-sha2",
+  "has-thread-local": false,
+  "linker": "rust-lld",
+  "linker-flavor": "gnu-lld",
+  "llvm-target": "aarch64-unknown-none",
+  "max-atomic-width": 128,
+  "metadata": {
+    "description": "PowerOS on AArch64: the Raspberry Pi 4's Cortex-A72, run by the A76 boards as well",
+    "host_tools": false,
+    "std": true,
+    "tier": 3
+  },
+  "os": "poweros",
+  "panic-strategy": "abort",
+  "position-independent-executables": false,
+  "relocation-model": "static",
+  "code-model": "small",
+  "stack-probes": {
+    "kind": "inline"
+  },
+  "target-pointer-width": 64
+}
