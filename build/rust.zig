@@ -48,33 +48,88 @@ pub fn builtFor(chip: Chip) bool {
     return chip == .a64psci or chip == .a64v80;
 }
 
-/// The load files, in `programs`' order.
-pub const Built = struct {
-    segs: [programs.len]std.Build.LazyPath,
+/// The std programs (sdk/rust/std/Cargo.toml's members), built with the
+/// `poweros` toolchain.
+pub const std_programs = [_]Program{
+    .{ .bin = "hello-std", .disk = "c/test/RustStd" },
 };
 
-/// cargo's build of the workspace and elf2seg's load file of each
+/// A program's load file, and its place on the disk.
+pub const Entry = struct {
+    disk: []const u8,
+    seg: std.Build.LazyPath,
+};
+
+/// The load files of one workspace, or of both.
+pub const Built = struct {
+    entries: []const Entry,
+
+    /// Both lists in one; either may be none.
+    pub fn join(b: *std.Build, one: ?Built, other: ?Built) ?Built {
+        const first = one orelse return other;
+        const second = other orelse return first;
+        return .{ .entries = std.mem.concat(b.allocator, Entry, &.{ first.entries, second.entries }) catch @panic("OOM") };
+    }
+};
+
+/// A cargo workspace of programs: where it is, the folder under its
+/// target/ its ELF files land in, and the step that installs them.
+const Workspace = struct {
+    dir: []const u8,
+    target: []const u8,
+    programs: []const Program,
+    step: []const u8,
+    description: []const u8,
+};
+
+/// cargo's build of the no_std workspace and elf2seg's load file of each
 /// program, with the `rust` step that installs them.
 pub fn addRustPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency) Built {
+    return addWorkspace(b, sdk_dep, .{
+        .dir = "sdk/rust",
+        .target = "aarch64-unknown-none",
+        .programs = &programs,
+        .step = "rust",
+        .description = "Build the Rust programs (sdk/rust) and install their load files in zig-out/bin/rust/ (needs cargo and rustup's aarch64-unknown-none)",
+    });
+}
+
+/// The same for the std workspace, with the `rust-std` step. It needs the
+/// `poweros` toolchain, which scripts/fetch-rust-std.sh makes; the
+/// workspace's rust-toolchain.toml names it.
+pub fn addRustStdPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency) Built {
+    return addWorkspace(b, sdk_dep, .{
+        .dir = "sdk/rust/std",
+        .target = "aarch64-unknown-poweros",
+        .programs = &std_programs,
+        .step = "rust-std",
+        .description = "Build the Rust programs written with std (sdk/rust/std) and install their load files in zig-out/bin/rust/ (needs the poweros toolchain: scripts/fetch-rust-std.sh)",
+    });
+}
+
+fn addWorkspace(b: *std.Build, sdk_dep: *std.Build.Dependency, ws: Workspace) Built {
     const cargo = b.addSystemCommand(&.{ "cargo", "build", "--release", "--locked" });
     // cargo takes .cargo/config.toml - the target, the CPU and the
-    // linker's script - from the directory it runs in.
-    cargo.setCwd(b.path("sdk/rust"));
+    // linker's script - and rust-toolchain.toml from the directory it
+    // runs in.
+    cargo.setCwd(b.path(ws.dir));
     // A RUSTFLAGS from the shell would stand in for the config's flags,
-    // and the program would be built for the host's idea of a target.
+    // and the program would be built for the host's idea of a target; a
+    // RUSTUP_TOOLCHAIN for the workspace's toolchain.
     cargo.removeEnvironmentVariable("RUSTFLAGS");
     cargo.removeEnvironmentVariable("CARGO_BUILD_RUSTFLAGS");
+    cargo.removeEnvironmentVariable("RUSTUP_TOOLCHAIN");
     cargo.has_side_effects = true;
 
-    const step = b.step("rust", "Build the Rust programs (sdk/rust) and install their load files in zig-out/bin/rust/ (needs cargo and rustup's aarch64-unknown-none)");
-    var built: Built = undefined;
-    for (programs, 0..) |program, i| {
+    const step = b.step(ws.step, ws.description);
+    const entries = b.allocator.alloc(Entry, ws.programs.len) catch @panic("OOM");
+    for (ws.programs, entries) |program, *entry| {
         const convert = b.addRunArtifact(sdk_dep.artifact("elf2seg"));
         convert.step.dependOn(&cargo.step);
-        convert.addFileArg(b.path(b.fmt("sdk/rust/target/aarch64-unknown-none/release/{s}", .{program.bin})));
-        built.segs[i] = convert.addOutputFileArg(b.fmt("{s}.seg", .{program.bin}));
+        convert.addFileArg(b.path(b.fmt("{s}/target/{s}/release/{s}", .{ ws.dir, ws.target, program.bin })));
+        entry.* = .{ .disk = program.disk, .seg = convert.addOutputFileArg(b.fmt("{s}.seg", .{program.bin})) };
         const name = std.fs.path.basename(program.disk);
-        step.dependOn(&b.addInstallBinFile(built.segs[i], b.fmt("rust/{s}.seg", .{name})).step);
+        step.dependOn(&b.addInstallBinFile(entry.seg, b.fmt("rust/{s}.seg", .{name})).step);
     }
-    return built;
+    return .{ .entries = entries };
 }
