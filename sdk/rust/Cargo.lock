@@ -10,5 +10,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "panic"
+version = "0.1.0"
+dependencies = [
+ "poweros",
+]
+
+[[package]]
 name = "poweros"
 version = "0.1.0"
