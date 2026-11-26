@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+#
+# PowerOS programs in Rust, for the AArch64 boards: the `poweros` crate
+# every program builds against, and the examples. `cargo build --release`
+# here makes ELF files under target/aarch64-unknown-none/release/, which
+# sdk/tools/elf2seg turns into load files for dos's LoadSeg, as it does a
+# Zig program (README.md).
+
+[workspace]
+resolver = "3"
+members = ["poweros"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# A panic is a Guru (poweros::rt), never an unwinding: the linker script
+# throws .eh_frame away, and there is nothing to unwind with.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+# Lines kept in the ELF file, for addr2line on a Guru's offset; elf2seg
+# leaves them out of the load file.
+debug = "line-tables-only"
