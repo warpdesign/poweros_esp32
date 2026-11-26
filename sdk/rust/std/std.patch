@@ -1,0 +1,231 @@
+--- a/std/build.rs
++++ b/std/build.rs
+@@ -58,6 +58,7 @@
+         || target_os == "nuttx"
+         || target_os == "cygwin"
+         || target_os == "vexos"
++        || target_os == "poweros"
+ 
+         // See src/bootstrap/src/core/build_steps/synthetic_targets.rs
+         || env::var("RUSTC_BOOTSTRAP_SYNTHETIC_TARGET").is_ok()
+--- a/std/src/sys/alloc/mod.rs
++++ b/std/src/sys/alloc/mod.rs
+@@ -92,6 +92,10 @@
+         mod uefi;
+         use uefi as imp;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        use poweros as imp;
++    }
+     target_os = "vexos" => {
+         mod vexos;
+         use vexos as imp;
+--- a/std/src/sys/args/mod.rs
++++ b/std/src/sys/args/mod.rs
+@@ -10,6 +10,7 @@
+     target_os = "uefi",
+     target_os = "wasi",
+     target_os = "xous",
++    target_os = "poweros",
+ ))]
+ mod common;
+ 
+@@ -55,6 +56,10 @@
+     all(target_family = "wasm", target_os = "linux") => {
+         mod wali;
+         pub use wali::*;
++    }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
+     }
+     target_os = "xous" => {
+         mod xous;
+--- a/std/src/sys/env_consts.rs
++++ b/std/src/sys/env_consts.rs
+@@ -334,6 +334,17 @@
+     pub const EXE_EXTENSION: &str = "efi";
+ }
+ 
++#[cfg(target_os = "poweros")]
++pub mod os {
++    pub const FAMILY: &str = "";
++    pub const OS: &str = "poweros";
++    pub const DLL_PREFIX: &str = "";
++    pub const DLL_SUFFIX: &str = ".library";
++    pub const DLL_EXTENSION: &str = "library";
++    pub const EXE_SUFFIX: &str = "";
++    pub const EXE_EXTENSION: &str = "";
++}
++
+ #[cfg(target_os = "vexos")]
+ pub mod os {
+     pub const FAMILY: &str = "";
+--- a/std/src/sys/exit.rs
++++ b/std/src/sys/exit.rs
+@@ -132,6 +132,7 @@
+         any(target_family = "unix", target_os = "wasi") => unsafe {
+             libc::exit(code as crate::ffi::c_int)
+         },
++        target_os = "poweros" => crate::sys::pal::exit(code),
+         target_os = "vexos" => {
+             let _ = code;
+ 
+--- a/std/src/sys/io/error/mod.rs
++++ b/std/src/sys/io/error/mod.rs
+@@ -31,7 +31,7 @@
+         mod xous;
+         pub use xous::*;
+     }
+-    any(target_os = "vexos", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
++    any(target_os = "vexos", target_os = "poweros", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
+         mod generic;
+         pub use generic::*;
+     }
+--- a/std/src/sys/pal/mod.rs
++++ b/std/src/sys/pal/mod.rs
+@@ -24,6 +24,10 @@
+         mod motor;
+         pub use self::motor::*;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use self::poweros::*;
++    }
+     target_os = "trusty" => {
+         mod trusty;
+         pub use self::trusty::*;
+--- a/std/src/sys/random/mod.rs
++++ b/std/src/sys/random/mod.rs
+@@ -65,6 +65,10 @@
+         mod solid;
+         pub use solid::fill_bytes;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::fill_bytes;
++    }
+     target_os = "teeos" => {
+         mod teeos;
+         pub use teeos::fill_bytes;
+--- a/std/src/sys/stdio/mod.rs
++++ b/std/src/sys/stdio/mod.rs
+@@ -33,6 +33,10 @@
+         mod uefi;
+         pub use uefi::*;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
++    }
+     target_os = "vexos" => {
+         mod vexos;
+         pub use vexos::*;
+--- a/std/src/sys/sync/condvar/no_threads.rs
++++ b/std/src/sys/sync/condvar/no_threads.rs
+@@ -8,6 +8,9 @@
+     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
+     // signal handlers).
+     not(target_os = "vexos"),
++    // PowerOS: std has no threads of its own yet; its locks are no one
++    // else's (sdk/rust/std/README.md).
++    not(target_os = "poweros"),
+     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
+     // can't spawn threads.
+     not(target_os = "trusty"),
+--- a/std/src/sys/sync/mutex/no_threads.rs
++++ b/std/src/sys/sync/mutex/no_threads.rs
+@@ -6,6 +6,9 @@
+     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
+     // signal handlers).
+     not(target_os = "vexos"),
++    // PowerOS: std has no threads of its own yet; its locks are no one
++    // else's (sdk/rust/std/README.md).
++    not(target_os = "poweros"),
+     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
+     // can't spawn threads.
+     not(target_os = "trusty"),
+--- a/std/src/sys/sync/once/no_threads.rs
++++ b/std/src/sys/sync/once/no_threads.rs
+@@ -8,6 +8,9 @@
+     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
+     // signal handlers).
+     not(target_os = "vexos"),
++    // PowerOS: std has no threads of its own yet; its locks are no one
++    // else's (sdk/rust/std/README.md).
++    not(target_os = "poweros"),
+     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
+     // can't spawn threads.
+     not(target_os = "trusty"),
+--- a/std/src/sys/sync/rwlock/no_threads.rs
++++ b/std/src/sys/sync/rwlock/no_threads.rs
+@@ -6,6 +6,9 @@
+     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
+     // signal handlers).
+     not(target_os = "vexos"),
++    // PowerOS: std has no threads of its own yet; its locks are no one
++    // else's (sdk/rust/std/README.md).
++    not(target_os = "poweros"),
+     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
+     // can't spawn threads.
+     not(target_os = "trusty"),
+--- a/std/src/sys/thread/mod.rs
++++ b/std/src/sys/thread/mod.rs
+@@ -91,6 +91,13 @@
+         ))]
+         pub use unsupported::set_name;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::{available_parallelism, sleep, yield_now};
++        #[expect(dead_code)]
++        mod unsupported;
++        pub use unsupported::{DEFAULT_MIN_STACK_SIZE, Thread, current_os_id, set_name};
++    }
+     target_os = "vexos" => {
+         mod vexos;
+         pub use vexos::{sleep, sleep_until, yield_now};
+--- a/std/src/sys/thread_local/mod.rs
++++ b/std/src/sys/thread_local/mod.rs
+@@ -40,6 +40,7 @@
+         target_os = "zkvm",
+         target_os = "trusty",
+         target_os = "vexos",
++        target_os = "poweros",
+     ) => {
+         mod no_threads;
+         pub use no_threads::{EagerStorage, LazyStorage, thread_local_inner};
+@@ -119,6 +120,7 @@
+             target_os = "zkvm",
+             target_os = "trusty",
+             target_os = "vexos",
++            target_os = "poweros",
+         ) => {
+             pub(crate) fn enable() {
+                 // FIXME: Right now there is no concept of "thread exit" on
+--- a/std/src/sys/thread_local/no_threads.rs
++++ b/std/src/sys/thread_local/no_threads.rs
+@@ -12,6 +12,9 @@
+     // Since there is only one context that's allowed to access thread locals, it's sound to use the
+     // no_threads implementation.
+     not(target_os = "vexos"),
++    // PowerOS: std has no threads of its own yet; its locks are no one
++    // else's (sdk/rust/std/README.md).
++    not(target_os = "poweros"),
+     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
+     // can't spawn threads.
+     not(target_os = "trusty"),
+--- a/std/src/sys/time/mod.rs
++++ b/std/src/sys/time/mod.rs
+@@ -18,6 +18,10 @@
+         mod unix;
+         use unix as imp;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        use poweros as imp;
++    }
+     target_os = "vexos" => {
+         mod vexos;
+         #[expect(unused)]
