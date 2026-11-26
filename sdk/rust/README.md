@@ -6,12 +6,12 @@ builds against the `poweros` crate here, is linked as a Zig program is
 through the same `elf2seg`. The shell, `Version` and the Guru treat it
 like any other program.
 
-This is the start of the port. A program has exec's libraries, memory
-and alerts, dos's output, its entry, its `$VER:` string, a panic
-handler, and a heap: `alloc`'s `Box`, `Vec`, `String`, `BTreeMap` and
-`format!` over exec's `AllocVec` (`poweros::heap`). It has no `std`. Everything else in the API is to come,
-made from the same `.fd` files the Zig SDK's interfaces are
-(`sdk/fd/`).
+A program has the whole of the system's API in `poweros::sys`, generated
+from the SDK itself: every structure, constant and library call, under
+the Zig SDK's names. Over that sit safe wrappers for what a program uses
+most (`exec`, `dos`), its entry, its `$VER:` string, a panic handler,
+and a heap: `alloc`'s `Box`, `Vec`, `String`, `BTreeMap` and `format!`
+over exec's `AllocVec` (`poweros::heap`). It has no `std`.
 
 ## What it needs
 
@@ -22,7 +22,7 @@ made from the same `.fd` files the Zig SDK's interfaces are
 ## Building
 
 ```sh
-./zig build rust                   # zig-out/bin/rust/RustHello.seg, RustPanic.seg, RustHeap.seg
+./zig build rust                   # zig-out/bin/rust/: RustHello, RustPanic, RustHeap, RustWindow (.seg)
 ./zig build virt64 -Drust          # QEMU's AArch64 virt, with them in C:test/
 ./zig build card -Dboard=rpi4b -Drust -Dboot=...   # the Raspberry Pi 4B's card, with them
 ```
@@ -67,6 +67,69 @@ when it is dropped. `version!` is the string `Version <file>` finds.
 A new program is a crate in `examples/` (or anywhere in the workspace),
 named in `Cargo.toml`'s `members`. For `-Drust` to put it on the disks,
 `build/rust.zig`'s `programs` also needs its place on the disk.
+
+## The whole API: `poweros::sys`
+
+`sys` is the system as the Zig SDK has it, by the same names and paths:
+`sys::dos::FileHandle` is `sdk.dos.FileHandle`, and
+`sys::intuition::windows::WA_Title` is `sdk.intuition.windows.WA_Title`.
+A library's calls are methods of its base type, by their names in the
+autodocs: `sys::interface::intuition::IntuitionBase::OpenWindowTagList`.
+Each carries the documentation and argument names from the library's
+`.fd` file, and calls through the jump table. The layer is raw: the
+calls are `unsafe`, and they take and return pointers as the system
+does.
+
+```rust
+use poweros::sys;
+use poweros::sys::interface::intuition::IntuitionBase;
+use poweros::sys::intuition::windows as wn;
+use poweros::sys::utility::TagItem;
+
+let lib = sys.open_library(sys::intuition::INTUITIONNAME, 0)?;
+let ib = unsafe { lib.sys::<IntuitionBase>() };   // open by its NAME, so this is its base
+let tags = [
+    TagItem { tag: wn::WA_Title, data: c"Hello".as_ptr() as usize },
+    TagItem { tag: wn::WA_CloseGadget, data: 1 },
+    TagItem::default(),                            // TAG_DONE
+];
+let w = unsafe { ib.OpenWindowTagList(tags.as_ptr()) };
+```
+
+`examples/window` is the whole program: a window, text drawn into it
+with its layer held, and its messages until the close gadget or Ctrl-C.
+
+How the SDK's types come out in Rust:
+
+| Zig | Rust |
+|---|---|
+| `extern struct` | `#[repr(C)]` struct, `Clone + Copy`, `Default` with Zig's defaults where every field has one |
+| a field `u64 align(4)` (the ESP32 layouts') | `Align4<u64>`, a packed wrapper: `.0` or `.get()` |
+| `extern union` | `#[repr(C)]` union |
+| `packed struct(u32)` | `#[repr(transparent)]` newtype of the `u32`, a constant per field: its mask, or for a wider field `<name>_shift` and `<name>_mask` |
+| `enum(u8)` | `#[repr(transparent)]` newtype of the `u8`, its values as constants (`NodeType::task`). Not a Rust enum: a value the program does not know would be undefined behaviour in one |
+| `opaque`, a library's base | an opaque struct, only behind a pointer or a reference |
+| `*T`, `?*T`, `[*]T` | `*mut T` / `*const T`: null where Zig's is optional |
+| `?*const fn (...) callconv(.c)` | `Option<unsafe extern "C" fn(...)>` |
+| a constant | `pub const`: an integer, a `bool`, a float, a string (`&CStr`, `&str`), an enum's value, a struct's value |
+
+The size, alignment and offset of every field the bindings define are
+written beside them as assertions (8445 of them), which rustc checks
+as it builds the crate for the board. A layout Rust saw differently
+would not build.
+
+**Regenerating.** The bindings are made by `sdk/tools/rustgen` and kept
+in the tree, as the Zig interfaces are. A type or an interface changed
+in the SDK is a `../zig build rust-sys` in `sdk/`. The SDK's
+`../zig build test` fails while they are out of date, naming the file.
+The generator compiles a walk of the whole SDK, so it takes about a
+minute. It sees the types as the `a64v80` chip does
+(`poweros_chip` in its root, `sdk/hardware/hardware.zig`); the A76
+chip's are the same.
+
+Zig's own functions in the SDK (`dos.stdio.Printf`, the tag-list
+builders, the list helpers) are Zig code, not system calls, and are not
+in `sys`: Rust has its own for them (`core::fmt`, arrays of `TagItem`).
 
 ## How it is built
 
@@ -145,7 +208,9 @@ out of memory is a panic, and so a Guru.
 |---|---|
 | `Cargo.toml` | the workspace: its members and the release profile |
 | `.cargo/config.toml` | the target, the CPU and the link |
-| `poweros/` | the crate: `library` (jump tables), `exec`, `dos`, `rt` (entry, `$VER:`, panic), `heap` (the allocator) |
+| `poweros/` | the crate: `exec`, `dos` (safe wrappers), `rt` (entry, `$VER:`, panic), `heap` (the allocator), `library` (jump tables) |
+| `poweros/src/sys.rs`, `sys/` | the whole API, generated by `sdk/tools/rustgen`: do not edit |
 | `examples/hello/` | `C:test/RustHello`: the guide's first program |
 | `examples/panic/` | `C:test/RustPanic`: a failed check and its Guru |
 | `examples/heap/` | `C:test/RustHeap`: `Vec`, `String`, `BTreeMap`, an over-aligned `Box`, and the memory all given back |
+| `examples/window/` | `C:test/RustWindow`: Hello in a window, through `sys` |

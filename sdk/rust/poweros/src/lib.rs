@@ -1,3 +1,10 @@
+//! [`sys`] is the whole of the system's API, generated from the SDK's
+//! own types and interfaces: every structure, constant and library call,
+//! raw. Over it sit safe wrappers for what a program uses most ([`exec`],
+//! [`dos`]), the entry and the panic handler ([`rt`]), and the heap
+//! ([`heap`]), which gives a program `alloc`'s `Box`, `Vec`, `String` and
+//! `format!`.
+
 // SPDX-License-Identifier: MIT
 //! PowerOS's API for programs written in Rust.
 //!
