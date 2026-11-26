@@ -39,6 +39,7 @@ pub const programs = [_]Program{
     .{ .bin = "heap", .disk = "c/test/RustHeap" },
     .{ .bin = "window", .disk = "c/test/RustWindow" },
     .{ .bin = "files", .disk = "c/test/RustFiles" },
+    .{ .bin = "tasks", .disk = "c/test/RustTasks" },
 };
 
 /// The chips whose disks take them.
