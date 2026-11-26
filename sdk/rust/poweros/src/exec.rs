@@ -1,57 +1,26 @@
 // SPDX-License-Identifier: MIT
-//! exec.library: opening and closing libraries, and alerts
-//! (sdk/fd/exec_lib.fd, sdk/libs/exec/).
+//! exec.library, safely: opening and closing libraries, memory and
+//! alerts. The whole library is [`ExecBase`]'s methods
+//! (`sys::interface::exec`); this is the part a program uses most,
+//! without `unsafe`.
 
-use core::ffi::{CStr, c_char, c_void};
-use core::marker::{PhantomData, PhantomPinned};
+use core::ffi::{CStr, c_void};
+use core::marker::PhantomData;
 use core::ptr::NonNull;
 
-use crate::library::vector;
+use crate::sys;
 
-/// exec's base, which a program is handed at its entry. Only ever behind a
-/// pointer: what is in it is exec's own.
-#[repr(C)]
-pub struct ExecBase {
-    _opaque: [u8; 0],
-    _pinned: PhantomData<(*mut u8, PhantomPinned)>,
-}
+pub use crate::sys::interface::exec::ExecBase;
+pub use crate::sys::libs::exec::libraries::Library;
 
-/// A library's base (exec/libraries.h's `Library`), only ever behind a
-/// pointer.
-#[repr(C)]
-pub struct Library {
-    _opaque: [u8; 0],
-    _pinned: PhantomData<(*mut u8, PhantomPinned)>,
-}
-
-/// Each function's vector in exec's jump table (its LVO's index), as
-/// sdk/interface/exec.zig numbers them.
-mod lvo {
-    pub const OPEN_LIBRARY: usize = 7;
-    pub const CLOSE_LIBRARY: usize = 8;
-    pub const AVAIL_MEM: usize = 28;
-    pub const ALLOC_VEC: usize = 72;
-    pub const FREE_VEC: usize = 73;
-    pub const ALERT_AT: usize = 115;
-}
-
-type OpenLibraryFn = unsafe extern "C" fn(*mut ExecBase, *const c_char, u32) -> *mut Library;
-type CloseLibraryFn = unsafe extern "C" fn(*mut ExecBase, *mut Library);
-type AlertAtFn = unsafe extern "C" fn(*mut ExecBase, u32, usize, *const c_char);
-type AllocVecFn = unsafe extern "C" fn(*mut ExecBase, usize, u32) -> *mut c_void;
-type FreeVecFn = unsafe extern "C" fn(*mut ExecBase, *mut c_void);
-type AvailMemFn = unsafe extern "C" fn(*mut ExecBase, u32) -> usize;
-
-/// Memory of any kind (exec/memory.h's MEMF_ANY).
-pub const MEMF_ANY: u32 = 0;
+/// Memory of any kind.
+pub const MEMF_ANY: u32 = sys::exec::MEMF_ANY;
 /// Memory cleared to zeros.
-pub const MEMF_CLEAR: u32 = 1 << 16;
-
-/// An alert that does not come back: the Guru, and the task held
-/// (sdk/libs/exec/alerts.zig).
-pub const AT_DEAD_END: u32 = 0x8000_0000;
+pub const MEMF_CLEAR: u32 = sys::exec::MEMF_CLEAR;
+/// An alert that does not come back: the Guru, and the task held.
+pub const AT_DEAD_END: u32 = sys::exec::AT_DeadEnd;
 /// A program's failed check - a panic.
-pub const AN_PROGRAM_PANIC: u32 = 0x0100_0101;
+pub const AN_PROGRAM_PANIC: u32 = sys::exec::AN_ProgramPanic;
 
 /// exec, as the program was handed it. Every task shares the one exec, on
 /// every core, and its calls may be made from any of them.
@@ -75,7 +44,14 @@ impl Exec {
         Exec { base }
     }
 
-    /// exec's base, for a call this crate has no function for yet.
+    /// exec's base, for a call this crate has no safe function for:
+    /// every one of exec's calls is a method of it.
+    pub fn sys(&self) -> &ExecBase {
+        // SAFETY: exec's base lives as long as the machine runs.
+        unsafe { self.base.as_ref() }
+    }
+
+    /// exec's base as a pointer.
     pub fn as_ptr(&self) -> *mut ExecBase {
         self.base.as_ptr()
     }
@@ -84,11 +60,8 @@ impl Exec {
     /// when what is answered is dropped. None if there is no such library,
     /// or it is older.
     pub fn open_library(&self, name: &CStr, version: u32) -> Option<OpenLibrary> {
-        // SAFETY: exec's vector, of OpenLibrary's type (exec_lib.fd).
-        let base = unsafe {
-            let f: OpenLibraryFn = vector(self.base.as_ptr().cast(), lvo::OPEN_LIBRARY);
-            f(self.base.as_ptr(), name.as_ptr(), version)
-        };
+        // SAFETY: a name, a version: what OpenLibrary takes.
+        let base = unsafe { self.sys().OpenLibrary(name.as_ptr().cast(), version) };
         NonNull::new(base).map(|base| OpenLibrary { exec: *self, base, _not_send: PhantomData })
     }
 
@@ -96,11 +69,8 @@ impl Exec {
     /// remembers its size: aligned to `MEM_BLOCKSIZE`, 16 bytes. Null for
     /// 0 bytes, or when there is no memory.
     pub fn alloc_vec(&self, size: usize, requirements: u32) -> *mut c_void {
-        // SAFETY: exec's vector, of AllocVec's type (exec_lib.fd).
-        unsafe {
-            let f: AllocVecFn = vector(self.base.as_ptr().cast(), lvo::ALLOC_VEC);
-            f(self.base.as_ptr(), size, requirements)
-        }
+        // SAFETY: a size and requirements: what AllocVec takes.
+        unsafe { self.sys().AllocVec(size, requirements) }
     }
 
     /// A block from [`alloc_vec`](Exec::alloc_vec) given back; null does
@@ -110,22 +80,15 @@ impl Exec {
     ///
     /// `block` is null or a block `alloc_vec` gave and not yet given back.
     pub unsafe fn free_vec(&self, block: *mut c_void) {
-        // SAFETY: exec's vector, of FreeVec's type (exec_lib.fd); the block
-        // is the caller's.
-        unsafe {
-            let f: FreeVecFn = vector(self.base.as_ptr().cast(), lvo::FREE_VEC);
-            f(self.base.as_ptr(), block);
-        }
+        // SAFETY: the caller's.
+        unsafe { self.sys().FreeVec(block) }
     }
 
     /// The bytes free in memory of `requirements` (`MEMF_*`): all of it
     /// with `MEMF_ANY`.
     pub fn avail_mem(&self, requirements: u32) -> usize {
-        // SAFETY: exec's vector, of AvailMem's type (exec_lib.fd).
-        unsafe {
-            let f: AvailMemFn = vector(self.base.as_ptr().cast(), lvo::AVAIL_MEM);
-            f(self.base.as_ptr(), requirements)
-        }
+        // SAFETY: requirements: what AvailMem takes.
+        unsafe { self.sys().AvailMem(requirements) }
     }
 
     /// A Guru: `alert` (an `AN_*`, with [`AT_DEAD_END`] for one that does
@@ -133,11 +96,10 @@ impl Exec {
     /// about, which exec names as a file and an offset - and `text` printed
     /// with it.
     pub fn alert_at(&self, alert: u32, r#where: usize, text: Option<&CStr>) {
-        // SAFETY: exec's vector, of AlertAt's type (exec_lib.fd).
-        unsafe {
-            let f: AlertAtFn = vector(self.base.as_ptr().cast(), lvo::ALERT_AT);
-            f(self.base.as_ptr(), alert, r#where, text.map_or(core::ptr::null(), CStr::as_ptr));
-        }
+        let text = text.map_or(core::ptr::null(), |text| text.as_ptr().cast());
+        // SAFETY: a number, an address, a string or null: what AlertAt
+        // takes.
+        unsafe { self.sys().AlertAt(alert, r#where, text) }
     }
 }
 
@@ -155,6 +117,25 @@ impl OpenLibrary {
         self.base.as_ptr().cast()
     }
 
+    /// The library's base as its interface's type - `DosBase`,
+    /// `IntuitionBase` - whose methods are its calls, for as long as it is
+    /// open.
+    ///
+    /// # Safety
+    ///
+    /// `T` is the base type of this library: the interface whose `NAME`
+    /// it was opened by (`sys::interface::<lib>`).
+    pub unsafe fn sys<T>(&self) -> &T {
+        // SAFETY: the caller's; the base lives as long as it is open.
+        unsafe { &*self.base.as_ptr().cast::<T>() }
+    }
+
+    /// The library's `Library` header: its name, version and revision.
+    pub fn library(&self) -> &Library {
+        // SAFETY: an open library's header.
+        unsafe { self.base.as_ref() }
+    }
+
     /// The exec it was opened with.
     pub fn exec(&self) -> Exec {
         self.exec
@@ -163,11 +144,7 @@ impl OpenLibrary {
 
 impl Drop for OpenLibrary {
     fn drop(&mut self) {
-        // SAFETY: exec's vector, of CloseLibrary's type (exec_lib.fd), and
-        // the library this opened.
-        unsafe {
-            let f: CloseLibraryFn = vector(self.exec.as_ptr().cast(), lvo::CLOSE_LIBRARY);
-            f(self.exec.as_ptr(), self.base.as_ptr());
-        }
+        // SAFETY: the library this opened, closed once.
+        unsafe { self.exec.sys().CloseLibrary(self.base.as_ptr()) }
     }
 }
