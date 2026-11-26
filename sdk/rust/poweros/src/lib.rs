@@ -24,8 +24,10 @@
 //! }
 //! ```
 //!
-//! What is here so far is the start: exec's libraries and alerts, dos's
-//! output, the entry and the panic handler. The rest of the API is to be
+//! What is here so far is the start: exec's libraries, memory and
+//! alerts, dos's output, the entry, the panic handler and the heap
+//! ([`heap`]), which gives a program `alloc`'s `Box`, `Vec`, `String` and
+//! `format!`. The rest of the API is to be
 //! made from the same .fd files the Zig SDK's interfaces are
 //! (sdk/fd/*.fd).
 
@@ -33,5 +35,6 @@
 
 pub mod dos;
 pub mod exec;
+pub mod heap;
 pub mod library;
 pub mod rt;
