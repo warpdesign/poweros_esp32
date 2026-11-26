@@ -27,7 +27,7 @@
 //! [`sys`] is the whole of the system's API, generated from the SDK's
 //! own types and interfaces: every structure, constant and library call,
 //! raw. Over it sit safe wrappers for what a program uses most: [`exec`],
-//! [`dos`], files and directories ([`fs`]), tasks on every core
+//! [`dos`], files and directories ([`fs`]), windows ([`gui`]), tasks on every core
 //! ([`task`]) and the lock between them ([`sync`]), tag lists
 //! ([`tags!`]). There are also the entry and
 //! the panic handler ([`rt`]), and the heap ([`heap`]), which gives a
@@ -41,6 +41,7 @@ extern crate alloc;
 pub mod dos;
 pub mod exec;
 pub mod fs;
+pub mod gui;
 pub mod heap;
 pub mod library;
 pub mod rt;
