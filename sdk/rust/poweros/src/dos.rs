@@ -1,40 +1,24 @@
 // SPDX-License-Identifier: MIT
-//! dos.library: the program's output and the return codes
-//! (sdk/fd/dos_lib.fd, sdk/libs/dos/).
+//! dos.library, safely: the program's output, and the return codes. The
+//! whole library is [`sys::interface::dos::DosBase`]'s methods.
 
-use core::ffi::c_void;
 use core::fmt;
-use core::marker::{PhantomData, PhantomPinned};
 
 use crate::exec::{Exec, OpenLibrary};
-use crate::library::vector;
+use crate::sys;
+
+pub use crate::sys::dos::FileHandle;
+pub use crate::sys::interface::dos::DosBase;
 
 /// What a command answers (dos.h): it went well, a warning, an error, a
 /// failure. The shell's `IF WARN` and `FAILAT` go by them.
-pub const RETURN_OK: i32 = 0;
-pub const RETURN_WARN: i32 = 5;
-pub const RETURN_ERROR: i32 = 10;
-pub const RETURN_FAIL: i32 = 20;
+pub const RETURN_OK: i32 = sys::dos::RETURN_OK;
+pub const RETURN_WARN: i32 = sys::dos::RETURN_WARN;
+pub const RETURN_ERROR: i32 = sys::dos::RETURN_ERROR;
+pub const RETURN_FAIL: i32 = sys::dos::RETURN_FAIL;
 
 /// The name dos.library is opened by.
-pub const DOSNAME: &core::ffi::CStr = c"dos.library";
-
-/// An open file, a console's or one on a disk; only ever behind a pointer.
-#[repr(C)]
-pub struct FileHandle {
-    _opaque: [u8; 0],
-    _pinned: PhantomData<(*mut u8, PhantomPinned)>,
-}
-
-/// Each function's vector in dos's jump table, as sdk/interface/dos.zig
-/// numbers them.
-mod lvo {
-    pub const WRITE: usize = 50;
-    pub const OUTPUT: usize = 53;
-}
-
-type WriteFn = unsafe extern "C" fn(*mut c_void, *mut FileHandle, *const u8, isize) -> isize;
-type OutputFn = unsafe extern "C" fn(*mut c_void) -> *mut FileHandle;
+pub const DOSNAME: &core::ffi::CStr = sys::dos::DOSNAME;
 
 /// dos.library, opened.
 pub struct Dos {
@@ -47,14 +31,17 @@ impl Dos {
         exec.open_library(DOSNAME, 0).map(|lib| Dos { lib })
     }
 
+    /// dos's base, every one of whose calls is a method of it.
+    pub fn sys(&self) -> &DosBase {
+        // SAFETY: this is dos.library, opened.
+        unsafe { self.lib.sys::<DosBase>() }
+    }
+
     /// The program's output - the shell's console, or where the shell
     /// sent it - to write to, with `write!` and `writeln!`.
     pub fn output(&self) -> Output<'_> {
-        // SAFETY: dos's vector, of Output's type (dos_lib.fd).
-        let file = unsafe {
-            let f: OutputFn = vector(self.lib.base(), lvo::OUTPUT);
-            f(self.lib.base())
-        };
+        // SAFETY: no arguments; it answers the process's output or null.
+        let file = unsafe { self.sys().Output() };
         Output { dos: self, file }
     }
 
@@ -65,12 +52,8 @@ impl Dos {
     ///
     /// `file` is an open file, or null - which writes nothing.
     pub unsafe fn write(&self, file: *mut FileHandle, bytes: &[u8]) -> Option<usize> {
-        // SAFETY: dos's vector, of Write's type (dos_lib.fd); the file is
-        // the caller's.
-        let wrote = unsafe {
-            let f: WriteFn = vector(self.lib.base(), lvo::WRITE);
-            f(self.lib.base(), file, bytes.as_ptr(), bytes.len() as isize)
-        };
+        // SAFETY: the file is the caller's; the bytes are there.
+        let wrote = unsafe { self.sys().Write(file, bytes.as_ptr(), bytes.len() as isize) };
         usize::try_from(wrote).ok()
     }
 }
