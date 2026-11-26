@@ -1,0 +1,4 @@
+# The nightly with std patched for PowerOS, as scripts/fetch-rust-std.sh
+# links it.
+[toolchain]
+channel = "poweros"

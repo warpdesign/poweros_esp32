@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+#
+# PowerOS programs written against Rust's standard library: built with
+# the `poweros` toolchain (scripts/fetch-rust-std.sh, rust-toolchain.toml)
+# for aarch64-unknown-poweros, std itself built from its patched sources
+# along with them (.cargo/config.toml). The load files are made by
+# elf2seg, as for the no_std programs (../README.md, this folder's
+# README.md).
+
+[workspace]
+resolver = "3"
+members = ["examples/hello"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = "line-tables-only"
