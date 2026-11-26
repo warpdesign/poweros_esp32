@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+#
+# A program for an AArch64 board: built freestanding, linked as
+# sdk/program_a64psci.ld lays a program out, with its relocations kept for
+# elf2seg.
+#
+# The cores are the Raspberry Pi 4's Cortex-A72s (the `a64v80` chip):
+# ARMv8.0, without the LSE atomics or the crypto extension, which the
+# BCM2711's cores were made without. The A76s of QEMU's virt machine and
+# the CM5 (`a64psci`) run that code as it is, so one load file serves
+# every AArch64 board.
+#
+# The static relocation model and the small code model are what Zig's
+# programs are built with (sdk/build.zig, addProgram): an ADRP pair
+# reaches the data relative to its own page, which holds wherever the
+# loader puts the segment, and the words that hold an address are
+# R_AARCH64_ABS64, which elf2seg records and the loader adds the base to.
+# The linker finds the script on the search path the poweros crate's
+# build script gives it.
+
+[build]
+target = "aarch64-unknown-none"
+
+[target.aarch64-unknown-none]
+rustflags = [
+    "-C", "target-cpu=cortex-a72",
+    "-C", "target-feature=-aes,-sha2",
+    "-C", "relocation-model=static",
+    "-C", "code-model=small",
+    "-C", "link-arg=-Tprogram_a64psci.ld",
+    "-C", "link-arg=--emit-relocs",
+]
