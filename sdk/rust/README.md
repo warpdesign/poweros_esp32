@@ -96,6 +96,12 @@ let tags = [
 let w = unsafe { ib.OpenWindowTagList(tags.as_ptr()) };
 ```
 
+`poweros::tags!` writes the same list without the `TagItem`s and the
+`TAG_DONE`: `tags![wn::WA_Title => c"Hello", wn::WA_CloseGadget => true]`.
+A tag's data may be a number, a `bool`, a `&CStr`, a reference or a raw
+pointer (`tags::TagData`). What a pointer points at has to live as long
+as whoever keeps the list does: a title as long as its window.
+
 `examples/window` is the whole program: a window, text drawn into it
 with its layer held, and its messages until the close gadget or Ctrl-C.
 
