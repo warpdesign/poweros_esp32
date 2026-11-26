@@ -1,5 +1,9 @@
 # Writing programs
 
+A program for the AArch64 boards can be written in Rust too, with the
+`poweros` crate: [Programs in Rust](../../rust/README.md). What follows
+is Zig.
+
 The SDK (`sdk/`) is a Zig package of its own. A program depends on it and
 builds with `addProgram`, which knows the chip, the linker script and how
 to make the load file. Every library, device and resource call is
