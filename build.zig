@@ -202,7 +202,7 @@ pub fn build(b: *std.Build) void {
     // The programs written in Rust (sdk/rust): built by cargo with the
     // `rust` step, and on the AArch64 disks with -Drust.
     const rust_programs = addRustPrograms(b, sdk_dep);
-    const rust_on_disk = b.option(bool, "rust", "Put the Rust programs (sdk/rust, built by cargo for aarch64-unknown-none) on the AArch64 disk images: C:test/RustHello, C:test/RustPanic") orelse false;
+    const rust_on_disk = b.option(bool, "rust", "Put the Rust programs (sdk/rust, built by cargo for aarch64-unknown-none) on the AArch64 disk images: C:test/RustHello, C:test/RustPanic, C:test/RustHeap") orelse false;
 
     const disk_images = addDiskImages(b, .{
         .board = board,
