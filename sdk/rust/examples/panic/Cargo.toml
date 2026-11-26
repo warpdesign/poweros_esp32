@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "panic"
+description = "A failed check in Rust: the Guru it becomes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "panic"
+test = false
+bench = false
+
+[dependencies]
+poweros = { path = "../../poweros" }
