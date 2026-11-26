@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "hello"
+description = "Hello, world - in the shell, in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "hello"
+test = false
+bench = false
+
+[dependencies]
+poweros = { path = "../../poweros" }
