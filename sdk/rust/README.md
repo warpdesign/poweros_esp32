@@ -6,6 +6,11 @@ builds against the `poweros` crate here, is linked as a Zig program is
 through the same `elf2seg`. The shell, `Version` and the Guru treat it
 like any other program.
 
+This is for programs without Rust's std (`#![no_std]`), on stable Rust.
+Ordinary programs with std - `fn main`, `println!` - are built in
+`std/`, on a nightly toolchain with std patched for PowerOS:
+[Rust's std on PowerOS](std/README.md).
+
 A program has the whole of the system's API in `poweros::sys`, generated
 from the SDK itself: every structure, constant and library call, under
 the Zig SDK's names. Over that sit safe wrappers for what a program uses
@@ -326,4 +331,5 @@ out of memory is a panic, and so a Guru.
 | `examples/window/` | `C:test/RustWindow`: Hello in a window, through `sys` |
 | `examples/files/` | `C:test/RustFiles`: a self-test of `fs` in `RAM:`, or `RustFiles <dir>` to list one |
 | `examples/tasks/` | `C:test/RustTasks`: a sum across every core, a counter under a `Mutex`, a task kept to each core |
+| `std/` | programs written with Rust's std, and std's PowerOS platform ([its guide](std/README.md)) |
 | `examples/draw/` | `C:test/RustDraw`: a window drawn into, clicked on and resized, through `gui` with no `unsafe` |
