@@ -28,7 +28,8 @@
 //! own types and interfaces: every structure, constant and library call,
 //! raw. Over it sit safe wrappers for what a program uses most: [`exec`],
 //! [`dos`], files and directories ([`fs`]), tasks on every core
-//! ([`task`]) and the lock between them ([`sync`]). There are also the entry and
+//! ([`task`]) and the lock between them ([`sync`]), tag lists
+//! ([`tags!`]). There are also the entry and
 //! the panic handler ([`rt`]), and the heap ([`heap`]), which gives a
 //! program `alloc`'s `Box`, `Vec`, `String` and `format!`.
 
@@ -44,6 +45,7 @@ pub mod heap;
 pub mod library;
 pub mod rt;
 pub mod sync;
+pub mod tags;
 #[cfg(feature = "heap")]
 pub mod task;
 
