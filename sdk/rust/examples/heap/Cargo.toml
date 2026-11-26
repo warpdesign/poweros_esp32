@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "heap"
+description = "alloc on exec's memory: Box, Vec, String, BTreeMap and format!"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "heap"
+test = false
+bench = false
+
+[dependencies]
+poweros = { path = "../../poweros" }

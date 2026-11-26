@@ -22,7 +22,7 @@ made from the same `.fd` files the Zig SDK's interfaces are
 ## Building
 
 ```sh
-./zig build rust                   # zig-out/bin/rust/RustHello.seg, RustPanic.seg
+./zig build rust                   # zig-out/bin/rust/RustHello.seg, RustPanic.seg, RustHeap.seg
 ./zig build virt64 -Drust          # QEMU's AArch64 virt, with them in C:test/
 ./zig build card -Dboard=rpi4b -Drust -Dboot=...   # the Raspberry Pi 4B's card, with them
 ```
@@ -148,3 +148,4 @@ out of memory is a panic, and so a Guru.
 | `poweros/` | the crate: `library` (jump tables), `exec`, `dos`, `rt` (entry, `$VER:`, panic), `heap` (the allocator) |
 | `examples/hello/` | `C:test/RustHello`: the guide's first program |
 | `examples/panic/` | `C:test/RustPanic`: a failed check and its Guru |
+| `examples/heap/` | `C:test/RustHeap`: `Vec`, `String`, `BTreeMap`, an over-aligned `Box`, and the memory all given back |

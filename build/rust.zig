@@ -36,6 +36,7 @@ pub const Program = struct {
 pub const programs = [_]Program{
     .{ .bin = "hello", .disk = "c/test/RustHello" },
     .{ .bin = "panic", .disk = "c/test/RustPanic" },
+    .{ .bin = "heap", .disk = "c/test/RustHeap" },
 };
 
 /// The chips whose disks take them.
