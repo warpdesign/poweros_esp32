@@ -8,7 +8,8 @@
 //! `OnceLock` and `LazyLock`, parks and unparks, borrows from the stack
 //! with `thread::scope`, keeps `thread_local!`s whose destructors run as
 //! a thread ends, names its threads, panics in one and gets the panic back
-//! from its join, and times work spread over every core against the same
+//! from its join, starts tasks with the `poweros` crate that use std as
+//! threads do, and times work spread over every core against the same
 //! work on one.
 //!
 //! With an argument it ends in other ways:
@@ -19,6 +20,8 @@
 //! - `RustThreads exit-busy`, `exit-join`, `exit-sleep`, `exit-read`: a
 //!   thread's `exit` (4 to 7), with the main task computing, waiting in a
 //!   join, asleep, or reading a line - the program ends once it has one;
+//! - `RustThreads exit-task`: a `poweros` crate task's `exit` (8), the
+//!   main task waiting for the task to end;
 //! - `RustThreads panic`: a panic on main, which ends the program with
 //!   101, as on other systems.
 
@@ -62,6 +65,16 @@ thread_local! {
 
 static CONFIG: OnceLock<String> = OnceLock::new();
 static TABLE: LazyLock<Vec<u64>> = LazyLock::new(|| (0..64u64).map(|n| n * n).collect());
+
+/// exec, as std has it, and dos.library opened, for the poweros crate.
+fn poweros_libraries() -> (poweros::exec::Exec, poweros::dos::Dos) {
+    let base = std::ptr::NonNull::new(std::os::poweros::exec_base().cast()).expect("exec's base");
+    // SAFETY: exec's base, which std was handed.
+    let exec = unsafe { poweros::exec::Exec::from_raw(base) };
+    poweros::rt::set_exec(&exec);
+    let dos = poweros::dos::Dos::open(&exec).expect("dos.library");
+    (exec, dos)
+}
 
 /// Work for one core: a sum that takes a while.
 #[inline(never)]
@@ -280,6 +293,38 @@ fn main() {
     check("catch_unwind on main", caught.is_err(), "caught");
     std::panic::set_hook(default_hook);
 
+    // Tasks std did not start - the poweros crate's - using std as a
+    // thread does: println!, thread::current, a thread-local of their own,
+    // a Mutex. Twice, so that the first ones' blocks are freed once they
+    // have gone.
+    let (_exec, dos) = poweros_libraries();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    for round in 0..2u32 {
+        let tasks: Vec<_> = (1..=3u32)
+            .map(|n| {
+                let seen = Arc::clone(&seen);
+                poweros::task::spawn(&dos, move || {
+                    COUNT.with(|c| c.set(c.get() + n));
+                    if n == 1 && round == 0 {
+                        println!("     (a poweros task, {:?})", thread::current().id());
+                    }
+                    seen.lock().unwrap().push((COUNT.with(|c| c.get()), thread::current().id()));
+                    n
+                })
+                .unwrap()
+            })
+            .collect();
+        let _ = tasks.into_iter().map(|task| task.join()).sum::<u32>();
+    }
+    let seen = seen.lock().unwrap();
+    let ids: HashSet<_> = seen.iter().map(|&(_, id)| id).collect();
+    let counts: Vec<u32> = seen.iter().map(|&(count, _)| count).collect();
+    check(
+        "poweros tasks with std",
+        ids.len() == 6 && !ids.contains(&thread::current().id()) && counts.iter().all(|&c| (1..=3).contains(&c)),
+        format!("{} ids, {counts:?}", ids.len()),
+    );
+
     // The same work on one core, then over every core.
     // black_box keeps the compiler from moving the sums past the clock.
     let n = std::hint::black_box(8_000_000u64);
@@ -352,6 +397,17 @@ fn main() {
                     }
                 }
             }
+            println!("FAIL the main task went on");
+        }
+        // A poweros task's exit, the main task waiting for it to end.
+        "exit-task" => {
+            let (_exec, dos) = poweros_libraries();
+            let task = poweros::task::spawn(&dos, || {
+                thread::sleep(Duration::from_millis(50));
+                std::process::exit(8);
+            })
+            .unwrap();
+            task.join();
             println!("FAIL the main task went on");
         }
         "panic" => {
