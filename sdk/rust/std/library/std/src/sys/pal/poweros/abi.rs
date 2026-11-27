@@ -110,6 +110,136 @@ pub unsafe fn alert_at(alert: u32, at: usize, text: *const u8) {
 pub const AT_DEAD_END: u32 = 0x8000_0000;
 pub const AN_PROGRAM_PANIC: u32 = 0x0100_0101;
 
+/// Where a Task keeps `tc_UserData` and its number (sdk/libs/exec/tasks.zig;
+/// the generated bindings assert the same offsets).
+const TASK_USER_DATA: usize = 136;
+const TASK_ID: usize = 224;
+
+/// `task`'s tc_UserData.
+pub unsafe fn task_user_data(task: *mut c_void) -> *mut c_void {
+    // SAFETY: the caller's - a Task that exists.
+    unsafe { task.byte_add(TASK_USER_DATA).cast::<*mut c_void>().read() }
+}
+
+/// `task`'s number, unique since the system started.
+pub unsafe fn task_id(task: *mut c_void) -> u32 {
+    // SAFETY: the caller's - a Task that exists.
+    unsafe { task.byte_add(TASK_ID).cast::<u32>().read() }
+}
+
+/// An exec spinlock (sdk/libs/exec/locks.zig: 56 bytes, word-aligned),
+/// made ready by `init_lock`. Task switching on the core stops while it is
+/// held, and nothing that waits is called meanwhile.
+#[repr(C, align(8))]
+pub struct Lock(pub [u8; 56]);
+
+/// A program's lock's place in exec's lock order: the first a program has.
+pub const LOCKORDER_DRIVER: u32 = 1000;
+
+pub unsafe fn init_lock(lock: *mut Lock, name: &'static crate::ffi::CStr, order: u32) {
+    let sys = sys();
+    // SAFETY: InitLock, vector 122.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut Lock, *const u8, u32, u32)>(sys, -984)(sys, lock, name.as_ptr().cast(), order, 0) }
+}
+
+pub unsafe fn acquire_lock(lock: *mut Lock) {
+    let sys = sys();
+    // SAFETY: AcquireLock, vector 123.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut Lock)>(sys, -992)(sys, lock) }
+}
+
+pub unsafe fn release_lock(lock: *mut Lock) {
+    let sys = sys();
+    // SAFETY: ReleaseLock, vector 125.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut Lock)>(sys, -1008)(sys, lock) }
+}
+
+/// Something a task waits for with a time limit (sdk/libs/exec/waitables.zig):
+/// signalled - and every task waiting on it woken - by `signal_waitable`.
+#[repr(C)]
+pub struct Waitable {
+    pub signalled: u32,
+    pub pad: u32,
+}
+
+impl Waitable {
+    pub const fn new() -> Waitable {
+        Waitable { signalled: 0, pad: 0 }
+    }
+}
+
+/// `wait_for_any`'s time limit for none, and its answer when the time ran
+/// out.
+pub const WAIT_FOREVER: u64 = u64::MAX;
+pub const WAIT_TIMEOUT: i32 = -1;
+
+pub unsafe fn signal_waitable(waitable: *mut Waitable) {
+    let sys = sys();
+    // SAFETY: SignalWaitable, vector 140.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut Waitable)>(sys, -1128)(sys, waitable) }
+}
+
+/// Waits until `waitable` is signalled or `timeout_us` has gone by (to the
+/// system tick); WAIT_TIMEOUT for the time.
+pub unsafe fn wait_for(waitable: *mut Waitable, timeout_us: u64) -> i32 {
+    let sys = sys();
+    let list = [waitable];
+    // SAFETY: WaitForAny, vector 142.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const *mut Waitable, u32, u64) -> i32>(sys, -1144)(sys, list.as_ptr(), 1, timeout_us) }
+}
+
+/// Microseconds since the machine came up.
+pub fn uptime_us() -> u64 {
+    let sys = sys();
+    // SAFETY: UptimeUs, vector 149.
+    unsafe { vector::<unsafe extern "C" fn(Base) -> u64>(sys, -1200)(sys) }
+}
+
+/// Ends `task` from outside it, whatever it is doing; false for one that
+/// has ended.
+pub unsafe fn kill_task(task: *mut c_void) -> bool {
+    let sys = sys();
+    // SAFETY: KillTask, vector 153.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut c_void) -> bool>(sys, -1232)(sys, task) }
+}
+
+/// An exec message (sdk/libs/exec/ports.zig: its Node, the reply port, the
+/// length; 48 bytes).
+#[repr(C)]
+pub struct Message {
+    pub node: [usize; 4],
+    pub reply_port: *mut c_void,
+    pub length: u16,
+    pub pad: [u8; 6],
+}
+
+/// A port of the caller's, signalling it.
+pub fn create_msg_port() -> *mut c_void {
+    let sys = sys();
+    // SAFETY: CreateMsgPort, vector 57.
+    unsafe { vector::<unsafe extern "C" fn(Base) -> *mut c_void>(sys, -464)(sys) }
+}
+
+pub unsafe fn delete_msg_port(port: *mut c_void) {
+    let sys = sys();
+    // SAFETY: DeleteMsgPort, vector 58.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut c_void)>(sys, -472)(sys, port) }
+}
+
+/// The next message on `port`, or null.
+pub unsafe fn get_msg(port: *mut c_void) -> *mut Message {
+    let sys = sys();
+    // SAFETY: GetMsg, vector 51.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut c_void) -> *mut Message>(sys, -416)(sys, port) }
+}
+
+/// Waits for a message on `port`, a port of the caller's.
+pub unsafe fn wait_port(port: *mut c_void) {
+    let sys = sys();
+    // SAFETY: WaitPort, vector 53.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut c_void) -> *mut Message>(sys, -432)(sys, port) };
+}
+
 // dos.library.
 
 pub type FileHandle = *mut c_void;
@@ -200,6 +330,39 @@ pub fn delay(ticks: u32) {
     let dos = dos();
     // SAFETY: Delay, vector 127.
     unsafe { vector::<unsafe extern "C" fn(Base, u32)>(dos, -1024)(dos, ticks) }
+}
+
+/// A tag and its data (sdk/libs/utility/tagitem.zig).
+#[repr(C)]
+pub struct TagItem {
+    pub tag: u32,
+    pub data: usize,
+}
+
+pub const TAG_DONE: u32 = 0;
+pub const TAG_IGNORE: u32 = 1;
+const NP_DUMMY: u32 = 0x8000_0000 + 1000;
+pub const NP_ENTRY: u32 = NP_DUMMY + 3;
+pub const NP_INPUT: u32 = NP_DUMMY + 4;
+pub const NP_OUTPUT: u32 = NP_DUMMY + 5;
+pub const NP_CLOSE_INPUT: u32 = NP_DUMMY + 6;
+pub const NP_CLOSE_OUTPUT: u32 = NP_DUMMY + 7;
+pub const NP_ERROR: u32 = NP_DUMMY + 8;
+pub const NP_CLOSE_ERROR: u32 = NP_DUMMY + 9;
+pub const NP_STACK_SIZE: u32 = NP_DUMMY + 11;
+pub const NP_NAME: u32 = NP_DUMMY + 12;
+pub const NP_USER_DATA: u32 = NP_DUMMY + 26;
+pub const NP_END_MSG: u32 = NP_DUMMY + 28;
+
+/// A process's code: it gets exec's base.
+pub type TaskFn = unsafe extern "C" fn(Base);
+
+/// A new process, as `tags` describe it; its Task (a Process's first
+/// field), or null.
+pub unsafe fn create_new_proc(tags: *const TagItem) -> *mut c_void {
+    let dos = dos();
+    // SAFETY: CreateNewProc, vector 13.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const TagItem) -> *mut c_void>(dos, -112)(dos, tags) }
 }
 
 // crypto.library.
