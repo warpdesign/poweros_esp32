@@ -18,6 +18,17 @@
  
          // See src/bootstrap/src/core/build_steps/synthetic_targets.rs
          || env::var("RUSTC_BOOTSTRAP_SYNTHETIC_TARGET").is_ok()
+--- a/std/src/os/mod.rs
++++ b/std/src/os/mod.rs
+@@ -127,6 +127,8 @@
+ pub mod nuttx;
+ #[cfg(target_os = "openbsd")]
+ pub mod openbsd;
++#[cfg(target_os = "poweros")]
++pub mod poweros;
+ #[cfg(target_os = "redox")]
+ pub mod redox;
+ #[cfg(target_os = "rtems")]
 --- a/std/src/sys/alloc/mod.rs
 +++ b/std/src/sys/alloc/mod.rs
 @@ -92,6 +92,10 @@

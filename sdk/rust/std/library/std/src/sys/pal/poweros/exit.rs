@@ -6,7 +6,11 @@
 //! task's exception, again and again until the main task has gone - each
 //! is a chance for the main task to leave from where it is. The thread
 //! itself goes no further: the program's end ends it, as every thread
-//! still running.
+//! still running. A task std did not start that exits is ended at once,
+//! by a thread of std's that asks in its place ([`end_asker`]): the main
+//! task may be waiting for it in a library - its end message, at a
+//! `poweros` crate join, which answers then. One that calls `exit` while
+//! another task is ending the program waits forever.
 //!
 //! **Where the main task may leave.** Leaving is putting the stack back
 //! where the main frame left it, so whatever the main task was doing is
@@ -39,10 +43,11 @@
 //! the address just past it, and the state is EL1's. In `Wait` the chain
 //! goes on up to the main frame, without a zero, and nothing is found.
 
+use crate::boxed::Box;
 use crate::cell::UnsafeCell;
 use crate::ffi::c_void;
 use crate::ptr;
-use crate::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use crate::sync::atomic::{AtomicI32, AtomicPtr, AtomicU32, Ordering};
 use crate::sys::pal::{abi, eh, threads};
 
 /// Where the program is: running; asked to end by a thread, with
@@ -53,6 +58,10 @@ const ENDING: u32 = 2;
 
 static STATE: AtomicU32 = AtomicU32::new(RUNNING);
 static CODE: AtomicI32 = AtomicI32::new(0);
+/// The task that asked, when it is not a thread std started: the
+/// program's end ends it ([`end_asker`]), as `threads::end_all` ends
+/// those.
+static ASKER: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 
 /// The waitable std's waits on the main task include: signalled once,
 /// when a thread asks the program to end, and never reset.
@@ -117,6 +126,18 @@ pub fn ending(code: i32) -> i32 {
     }
 }
 
+/// The task that asked the program to end ended, if it is one std did not
+/// start and it has not been: by the thread asking in its place, or in
+/// the main frame, at the program's end, after the threads.
+pub fn end_asker() {
+    let asker = ASKER.swap(ptr::null_mut(), Ordering::AcqRel);
+    if !asker.is_null() {
+        // SAFETY: a task that asked, which goes no further than waiting
+        // for this: its Task is there.
+        unsafe { abi::kill_task(asker) };
+    }
+}
+
 /// The exit waitable, for a wait on the main task to include.
 pub fn waitable() -> *mut abi::Waitable {
     EXIT.0.get()
@@ -137,26 +158,46 @@ pub fn exit_elsewhere(code: i32) -> ! {
         CODE.store(code, Ordering::Release);
         // SAFETY: exec's waitable, there as long as the program.
         unsafe { abi::signal_waitable(waitable()) };
-        // The main task's exception, until the program is ending: each one
-        // finds it somewhere, and the first that finds it in its own code
-        // ends the program.
-        let main = threads::main_task();
-        let mut pause_us = 1_000;
-        while STATE.load(Ordering::Acquire) == ASKED {
-            let mask = MASK.load(Ordering::Acquire);
-            if mask != 0 {
-                // SAFETY: the main task, which is there until the program
-                // has ended.
-                unsafe { abi::signal(main, mask) };
+        let me = abi::find_self();
+        if threads::is_thread(me) {
+            ask_main();
+        } else {
+            // A task std did not start may be what the main task waits for
+            // in a library - its end message, at a `poweros` crate join -
+            // where it cannot leave: a thread of std's asks in its place,
+            // and ends this task first.
+            ASKER.store(me, Ordering::Release);
+            let stand_in = Box::new(|| {
+                end_asker();
+                ask_main();
+            });
+            if threads::spawn(16 * 1024, c"std exit", stand_in).is_err() {
+                ask_main();
             }
-            pause(pause_us);
-            pause_us = (pause_us * 2).min(16_000);
         }
     }
     // Another task is ending the program, or the program is ending: this
     // one waits to be ended with it.
     loop {
         pause(abi::WAIT_FOREVER);
+    }
+}
+
+/// The main task's exception raised, until the program is ending: each one
+/// finds it somewhere, and the first that finds it in its own code ends
+/// the program.
+fn ask_main() {
+    let main = threads::main_task();
+    let mut pause_us = 1_000;
+    while STATE.load(Ordering::Acquire) == ASKED {
+        let mask = MASK.load(Ordering::Acquire);
+        if mask != 0 {
+            // SAFETY: the main task, which is there until the program has
+            // ended.
+            unsafe { abi::signal(main, mask) };
+        }
+        pause(pause_us);
+        pause_us = (pause_us * 2).min(16_000);
     }
 }
 

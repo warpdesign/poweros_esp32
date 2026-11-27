@@ -1,21 +1,19 @@
 //! Thread-local keys on PowerOS, kept by std itself.
 //!
 //! The exception vectors use `TPIDR_EL0`, so there is no thread pointer
-//! for native TLS. Instead each thread std knows has a table - a value
-//! for each key - in its block (`sys::pal::threads`): the main task's
-//! block is a static, a started thread's is what its process's
-//! `tc_UserData` points at. A key is an index, the same in every thread;
-//! a thread's table grows to the keys it sets.
+//! for native TLS. Instead each task has a table - a value for each key -
+//! in its block (`sys::pal::threads`): the main task's block is a static,
+//! a started thread's is what its process's `tc_UserData` points at, and
+//! another task's is made for it the first time it takes a thread-local.
+//! A key is an index, the same in every thread; a thread's table grows to
+//! the keys it sets.
 //!
 //! **Destructors** are std's own to run: a key's is on a list (never
 //! taken off, as keys are never freed), and a thread std started runs
 //! them at its end ([`destroy_tls`]), five rounds at most, as Windows and
-//! Xous do, for destructors that set others. The main task's are not run:
-//! the program's memory goes with it.
-//!
-//! A task std did not start (one the `poweros` crate started, say) has no
-//! table, and std's thread-locals - `thread::current`, the lock behind
-//! `stdout` - are not for it: it aborts with a message.
+//! Xous do, for destructors that set others. The main task's are not run,
+//! nor those of a task std did not start, whose end std does not see: the
+//! program's memory goes with the program.
 
 use crate::alloc::{GlobalAlloc, Layout, System};
 use crate::mem::ManuallyDrop;
@@ -35,7 +33,7 @@ static DTORS: Atomic<*mut Node> = AtomicPtr::new(ptr::null_mut());
 fn table() -> *mut Tls {
     match threads::current() {
         Some(block) => block.tls.get(),
-        None => rtabort!("std's thread-locals, on a task std did not start"),
+        None => rtabort!("no memory for a task's thread-locals"),
     }
 }
 
