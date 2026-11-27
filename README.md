@@ -39,7 +39,7 @@ AArch64 `virt` machines and in its x86-64 q35 machine.
 | [Quick start](#quick-start) | boards, building, [QEMU the first time](#first-time-in-qemu), flashing, [onto a card or an SSD](#onto-a-card-or-an-ssd) |
 | [Writing programs](sdk/docs/guides/programs.md) | examples: hello in the shell, a window, buttons |
 | [Programs in Rust](sdk/rust/README.md) | the `poweros` crate for the AArch64 boards: building, a program, what a panic prints |
-| [Rust's std on PowerOS](sdk/rust/std/README.md) | ordinary Rust programs (`fn main`, `println!`, `HashMap`) on the `poweros` toolchain: what works so far, how it is built |
+| [Rust's std on PowerOS](sdk/rust/std/README.md) | ordinary Rust programs (`fn main`, `println!`, `HashMap`, `thread::spawn`, `Mutex`) on the `poweros` toolchain: what works so far, how it is built |
 | [Debugging](sdk/docs/guides/debugging.md) | what a failure prints, from an address to a line, the ROM debugger, `s3>`, memory debugging, JTAG |
 | [The SDK](sdk/) | the package a program builds against |
 | [Autodocs](sdk/docs/README.md) | every call, and every module by kind |
@@ -427,7 +427,7 @@ The [install guide](sdk/docs/guides/install.md) has the details, and the
 | `./zig build rust` | the Rust programs (`sdk/rust`) built by cargo and made into load files, into `zig-out/bin/rust/`; needs cargo and `rustup target add aarch64-unknown-none` ([Programs in Rust](sdk/rust/README.md)) |
 | `-Drust` | the Rust programs on the AArch64 disk images, `C:test/RustHello`, `C:test/RustPanic`, `C:test/RustHeap`, `C:test/RustWindow`, `C:test/RustFiles`, `C:test/RustTasks` and `C:test/RustDraw`: one load file for the A76 machines and the Raspberry Pi 4B alike |
 | `./zig build rust-std` | the Rust programs written with std (`sdk/rust/std`) into `zig-out/bin/rust/`; needs the `poweros` toolchain, `scripts/fetch-rust-std.sh` ([Rust's std on PowerOS](sdk/rust/std/README.md)) |
-| `-Drust-std` | those on the AArch64 disk images: `C:test/RustStd` |
+| `-Drust-std` | those on the AArch64 disk images: `C:test/RustStd`, `C:test/RustThreads` |
 | `-Dgames` | put what `games/` in the tree's root holds in the `Games` drawer of the 64-bit machines' release packages and system disks: `games/x/x.a64psci.seg` is `SYS:Games/x/x` on the AArch64 one's, any other file on all of them |
 | `-Dsets=base,gui,net` | the sets of programs and files on the board's disk for this build, in place of the ones the board names ([what a disk holds](#what-a-disk-holds)); `all` for every one |
 | `-Ddh0-size=8192` | `DH0:` that many KiB, the rest of the flash disk left for partitions made later (HDToolBox, `C:RDB ADD`) |
