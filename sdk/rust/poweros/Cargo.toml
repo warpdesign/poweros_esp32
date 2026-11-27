@@ -9,9 +9,15 @@ publish.workspace = true
 build = "build.rs"
 
 [features]
-default = ["heap"]
+default = ["rt", "heap"]
+# The panic handler (rt.rs): a program of its own, not a std one, whose
+# std has its own.
+rt = []
+# What needs `alloc` - tasks (task.rs), whole files read (fs.rs) - with
+# whatever global allocator the program has: std's, or this crate's.
+alloc = []
 # Rust's global allocator over exec's AllocVec and FreeVec (heap.rs).
-heap = []
+heap = ["alloc"]
 
 [lib]
 # The panic handler is here, so the crate is no test harness's.
