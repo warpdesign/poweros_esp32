@@ -11,3 +11,8 @@ publish.workspace = true
 name = "threads-std"
 test = false
 bench = false
+
+[dependencies]
+# Tasks started without std::thread, which use std all the same: the
+# crate without its entry, panic handler and allocator, which std has.
+poweros = { path = "../../../poweros", default-features = false, features = ["alloc"] }
