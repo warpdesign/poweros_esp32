@@ -157,7 +157,7 @@ impl<'a> File<'a> {
     }
 
     /// The rest of the file, added to `out`: how many bytes that was.
-    #[cfg(feature = "heap")]
+    #[cfg(feature = "alloc")]
     pub fn read_to_end(&mut self, out: &mut alloc::vec::Vec<u8>) -> Result<usize> {
         let start = out.len();
         let mut chunk = [0u8; 4096];
@@ -475,7 +475,7 @@ pub fn metadata(dos: &Dos, path: &str) -> Result<Metadata> {
 }
 
 /// The whole of `path`'s file.
-#[cfg(feature = "heap")]
+#[cfg(feature = "alloc")]
 pub fn read(dos: &Dos, path: &str) -> Result<alloc::vec::Vec<u8>> {
     let mut out = alloc::vec::Vec::new();
     File::open(dos, path)?.read_to_end(&mut out)?;

@@ -32,10 +32,16 @@
 //! ([`tags!`]). There are also the entry and
 //! the panic handler ([`rt`]), and the heap ([`heap`]), which gives a
 //! program `alloc`'s `Box`, `Vec`, `String` and `format!`.
+//!
+//! **In a std program** (sdk/rust/std) std has the entry, the panic
+//! handler and the allocator, so the crate goes without its own -
+//! `default-features = false, features = ["alloc"]` - and is handed exec's
+//! base by std (`std::os::poweros::exec_base`, [`rt::set_exec`]). Its
+//! tasks may use std there as std's threads do.
 
 #![no_std]
 
-#[cfg(feature = "heap")]
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
 pub mod dos;
@@ -47,7 +53,7 @@ pub mod library;
 pub mod rt;
 pub mod sync;
 pub mod tags;
-#[cfg(feature = "heap")]
+#[cfg(feature = "alloc")]
 pub mod task;
 
 /// The whole of the system's API as the SDK has it, generated from the

@@ -23,7 +23,9 @@
 //! closed by the task that uses it, so a task opens its own (`Dos::open`
 //! in the closure); `Exec` may be taken along.
 //!
-//! A panic in a task is a Guru, as anywhere else.
+//! A panic in a task is a Guru, as anywhere else - in a program of this
+//! crate's; in a std program it is std's, which unwinds as far as the
+//! task's own frames go and aborts there.
 
 use alloc::boxed::Box;
 use core::ffi::CStr;
@@ -197,9 +199,10 @@ impl<T> JoinHandle<T> {
         self.process.as_ptr()
     }
 
-    /// Waits for the task to end; what its closure answered.
+    /// Waits for the task to end; what its closure answered. A task that
+    /// was ended before it answered - killed - is a panic.
     pub fn join(mut self) -> T {
-        self.wait().expect("a task's result")
+        self.wait().expect("a task's result: it was ended before it answered")
     }
 
     /// Waits for the end message, then takes the result and gives back
@@ -259,7 +262,7 @@ pub fn delay(dos: &Dos, ticks: u32) {
 }
 
 fn exec() -> Exec {
-    let base = NonNull::new(crate::rt::sys()).expect("exec, kept by the program's entry");
+    let base = NonNull::new(crate::rt::sys()).expect("exec, kept by the program's entry (or rt::set_exec)");
     // SAFETY: what the entry kept, exec's base.
     unsafe { Exec::from_raw(base) }
 }

@@ -17,13 +17,10 @@
 //! is the board's (0x401F_F000 on the A76 boards, 0x001F_F000 on the
 //! Raspberry Pi 4), while the program is the same on every one.
 
-use core::ffi::CStr;
-use core::fmt::{self, Write};
-use core::panic::PanicInfo;
 use core::ptr::NonNull;
 use core::sync::atomic::{AtomicPtr, Ordering};
 
-use crate::exec::{AN_PROGRAM_PANIC, AT_DEAD_END, Exec, ExecBase};
+use crate::exec::{Exec, ExecBase};
 
 /// exec's base, kept by the entry for the panic handler.
 static SYS: AtomicPtr<ExecBase> = AtomicPtr::new(core::ptr::null_mut());
@@ -32,6 +29,14 @@ static SYS: AtomicPtr<ExecBase> = AtomicPtr::new(core::ptr::null_mut());
 /// is handed no `Exec`, the allocator and the panic handler.
 pub fn sys() -> *mut ExecBase {
     SYS.load(Ordering::Acquire)
+}
+
+/// exec kept as the entry keeps it, by a program whose entry is not
+/// [`entry!`](crate::entry)'s - a std program, whose std has exec's base
+/// (`std::os::poweros::exec_base`): for what is handed no `Exec`, the
+/// error texts (`fs::Error`).
+pub fn set_exec(exec: &Exec) {
+    SYS.store(exec.as_ptr(), Ordering::Release);
 }
 
 /// Makes `_program_entry`, which dos starts the program at, calling
@@ -120,58 +125,71 @@ pub unsafe fn start(sys: *mut ExecBase, args: *const u8, len: usize, main: fn(&E
     main(&exec, args)
 }
 
-/// The Guru's text: as many bytes as a Zig program's (panic.zig's
-/// `text_size`), the last a 0.
-const TEXT_SIZE: usize = 112;
+/// The panic handler, a program's own: not a std program's, whose std has
+/// one.
+#[cfg(feature = "rt")]
+mod handler {
+    use core::ffi::CStr;
+    use core::fmt::{self, Write};
+    use core::panic::PanicInfo;
+    use core::ptr::NonNull;
 
-/// A line of text cut at the Guru's width, always ending in a 0.
-struct Text {
-    bytes: [u8; TEXT_SIZE],
-    len: usize,
-}
+    use super::sys;
+    use crate::exec::{AN_PROGRAM_PANIC, AT_DEAD_END, Exec};
 
-impl Write for Text {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        let room = TEXT_SIZE - 1 - self.len;
-        let take = s.len().min(room);
-        self.bytes[self.len..self.len + take].copy_from_slice(&s.as_bytes()[..take]);
-        self.len += take;
-        Ok(())
+    /// The Guru's text: as many bytes as a Zig program's (panic.zig's
+    /// `text_size`), the last a 0.
+    const TEXT_SIZE: usize = 112;
+
+    /// A line of text cut at the Guru's width, always ending in a 0.
+    struct Text {
+        bytes: [u8; TEXT_SIZE],
+        len: usize,
     }
-}
 
-#[panic_handler]
-#[inline(never)]
-fn panic(info: &PanicInfo) -> ! {
-    // The address the panic came from, for the Guru's second number:
-    // exec names the load file it is in and the offset, which addr2line
-    // takes on the ELF file. It is in core's panic machinery (panic_fmt),
-    // linked into the program, so the file is the program's; the text
-    // has the check's own file and line. It is where the handler returns
-    // to, past the call: the call itself is 4 bytes before it, which is
-    // the address to give addr2line. Read first, before any call
-    // changes the link register: without `nomem` the read is not moved
-    // past the calls that format the text.
-    let from: usize;
-    // SAFETY: reads the link register, nothing more.
-    unsafe { core::arch::asm!("mov {}, x30", out(reg) from, options(nostack, preserves_flags)) };
-
-    let mut text = Text { bytes: [0; TEXT_SIZE], len: 0 };
-    if let Some(at) = info.location() {
-        let file = at.file().rsplit('/').next().unwrap_or(at.file());
-        let _ = write!(text, "{}:{}: ", file, at.line());
+    impl Write for Text {
+        fn write_str(&mut self, s: &str) -> fmt::Result {
+            let room = TEXT_SIZE - 1 - self.len;
+            let take = s.len().min(room);
+            self.bytes[self.len..self.len + take].copy_from_slice(&s.as_bytes()[..take]);
+            self.len += take;
+            Ok(())
+        }
     }
-    let _ = write!(text, "{}", info.message());
-    text.bytes[text.len] = 0;
 
-    if let Some(base) = NonNull::new(sys()) {
-        // SAFETY: what the entry kept, exec's base.
-        let exec = unsafe { Exec::from_raw(base) };
-        let message = CStr::from_bytes_until_nul(&text.bytes).ok();
-        exec.alert_at(AT_DEAD_END | AN_PROGRAM_PANIC, from, message);
-    }
-    // A dead-end alert does not come back.
-    loop {
-        core::hint::spin_loop();
+    #[panic_handler]
+    #[inline(never)]
+    fn panic(info: &PanicInfo) -> ! {
+        // The address the panic came from, for the Guru's second number:
+        // exec names the load file it is in and the offset, which addr2line
+        // takes on the ELF file. It is in core's panic machinery (panic_fmt),
+        // linked into the program, so the file is the program's; the text
+        // has the check's own file and line. It is where the handler returns
+        // to, past the call: the call itself is 4 bytes before it, which is
+        // the address to give addr2line. Read first, before any call
+        // changes the link register: without `nomem` the read is not moved
+        // past the calls that format the text.
+        let from: usize;
+        // SAFETY: reads the link register, nothing more.
+        unsafe { core::arch::asm!("mov {}, x30", out(reg) from, options(nostack, preserves_flags)) };
+
+        let mut text = Text { bytes: [0; TEXT_SIZE], len: 0 };
+        if let Some(at) = info.location() {
+            let file = at.file().rsplit('/').next().unwrap_or(at.file());
+            let _ = write!(text, "{}:{}: ", file, at.line());
+        }
+        let _ = write!(text, "{}", info.message());
+        text.bytes[text.len] = 0;
+
+        if let Some(base) = NonNull::new(sys()) {
+            // SAFETY: what the entry kept, exec's base.
+            let exec = unsafe { Exec::from_raw(base) };
+            let message = CStr::from_bytes_until_nul(&text.bytes).ok();
+            exec.alert_at(AT_DEAD_END | AN_PROGRAM_PANIC, from, message);
+        }
+        // A dead-end alert does not come back.
+        loop {
+            core::hint::spin_loop();
+        }
     }
 }
