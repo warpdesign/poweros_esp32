@@ -132,6 +132,21 @@ pub fn init(main_task: *mut c_void) -> bool {
     !port.is_null()
 }
 
+/// Whether the caller is the main task.
+pub fn on_main() -> bool {
+    MAIN.owner.load(Ordering::Relaxed) == abi::find_self()
+}
+
+/// The main task.
+pub fn main_task() -> *mut c_void {
+    MAIN.owner.load(Ordering::Relaxed)
+}
+
+/// Whether a thread is being started now, by any task.
+pub fn spawning() -> bool {
+    SPAWNING.load(Ordering::SeqCst) != 0
+}
+
 /// The calling task's block: the main task's, a thread's std started, or
 /// none for a task std does not know (one the `poweros` crate started,
 /// say).
