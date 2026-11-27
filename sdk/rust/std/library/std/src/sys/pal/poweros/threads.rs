@@ -213,26 +213,41 @@ pub fn current() -> Option<&'static Block> {
 }
 
 /// The block of `me`, a task std did not start: found, or made.
+///
+/// The pool is not used under the list's spinlock - `AllocPooled` and
+/// `FreePooled` take the pool's semaphore, which may wait - so a block is
+/// made with the lock let go, and the blocks of tasks that have gone are
+/// freed after it. Only `me` makes a block for `me`, so none is made for
+/// it in between.
 #[cold]
 fn stranger(me: *mut c_void) -> Option<&'static Block> {
     // SAFETY: the caller's own Task.
     let id = unsafe { abi::task_id(me) };
-    let _held = Held::take(&FOREIGN.lock);
-    // SAFETY: the lock is held; the list's nodes are there until they are
-    // taken off it, under it.
-    unsafe {
-        let mut at = *FOREIGN.head.get();
-        while !at.is_null() {
-            if (*at).task == me && (*at).id == id {
-                return Some(&(*at).block);
+    let gone = {
+        let _held = Held::take(&FOREIGN.lock);
+        // SAFETY: the lock is held; the list's nodes are there until they
+        // are taken off it, under it.
+        unsafe {
+            let mut at = *FOREIGN.head.get();
+            while !at.is_null() {
+                if (*at).task == me && (*at).id == id {
+                    return Some(&(*at).block);
+                }
+                at = (*at).next;
             }
-            at = (*at).next;
+            unlink_gone()
         }
-        sweep();
-        let node = System.alloc(Layout::new::<Stranger>()).cast::<Stranger>();
-        if node.is_null() {
-            return None;
-        }
+    };
+    // SAFETY: nodes taken off the list, no one else's any more.
+    unsafe { free_gone(gone) };
+    // SAFETY: a node's layout; it is written before anything reads it.
+    let node = unsafe { System.alloc(Layout::new::<Stranger>()) }.cast::<Stranger>();
+    if node.is_null() {
+        return None;
+    }
+    let _held = Held::take(&FOREIGN.lock);
+    // SAFETY: the node just allocated; the lock is held.
+    unsafe {
         node.write(Stranger { block: Block::new(), task: me, id, next: *FOREIGN.head.get() });
         (*node).block.owner.store(me, Ordering::Relaxed);
         *FOREIGN.head.get() = node;
@@ -240,9 +255,8 @@ fn stranger(me: *mut c_void) -> Option<&'static Block> {
     }
 }
 
-/// The blocks of tasks that have gone taken off the list and freed, with
-/// their thread-locals' tables: what the values in them hold stays in the
-/// program's memory. Under the lock.
+/// The nodes of tasks that have gone taken off the list, and handed back
+/// as a list of their own, for [`free_gone`]. Under the lock.
 ///
 /// A task has gone when its Task no longer holds its number, or says it
 /// was taken away: the memory stays readable, freed or not, and a number
@@ -250,7 +264,8 @@ fn stranger(me: *mut c_void) -> Option<&'static Block> {
 /// gone. (Asking exec for the number would miss one moving from one
 /// core's lists to another's.) One that has gone and left its Task as it
 /// was - killed - keeps its block.
-unsafe fn sweep() {
+unsafe fn unlink_gone() -> *mut Stranger {
+    let mut gone: *mut Stranger = ptr::null_mut();
     // SAFETY: the caller's - the lock held.
     unsafe {
         let mut link: *mut *mut Stranger = FOREIGN.head.get();
@@ -263,6 +278,22 @@ unsafe fn sweep() {
                 continue;
             }
             *link = (*node).next;
+            (*node).next = gone;
+            gone = node;
+        }
+    }
+    gone
+}
+
+/// The nodes [`unlink_gone`] took off freed, with their thread-locals'
+/// tables: what the values in them hold stays in the program's memory.
+/// With the lock let go.
+unsafe fn free_gone(mut gone: *mut Stranger) {
+    // SAFETY: the caller's - nodes on no list, which nobody else reads.
+    unsafe {
+        while !gone.is_null() {
+            let node = gone;
+            gone = (*node).next;
             let Tls { slots, len } = *(*node).block.tls.get();
             if len > 0 {
                 System.dealloc(slots.cast(), Layout::array::<*mut u8>(len).unwrap_unchecked());
