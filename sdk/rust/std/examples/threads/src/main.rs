@@ -7,15 +7,17 @@
 //! meets at a `Barrier`, reads behind an `RwLock`, starts once with
 //! `OnceLock` and `LazyLock`, parks and unparks, borrows from the stack
 //! with `thread::scope`, keeps `thread_local!`s whose destructors run as
-//! a thread ends, names its threads, and times work spread over every
-//! core against the same work on one.
+//! a thread ends, names its threads, panics in one and gets the panic back
+//! from its join, and times work spread over every core against the same
+//! work on one.
 //!
 //! With an argument it ends in other ways:
 //!
 //! - `RustThreads detach`: leaves a thread running when `main` returns,
 //!   which the program's end stops;
 //! - `RustThreads exit`: `std::process::exit(3)` with threads running;
-//! - `RustThreads panic`: a panic in a thread - the Guru, as anywhere.
+//! - `RustThreads panic`: a panic on main, which ends the program with
+//!   101, as on other systems.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -250,6 +252,31 @@ fn main() {
     let (name, id) = named.join().unwrap();
     check("Builder name and stack", name.as_deref() == Some("Rust worker") && id != thread::current().id(), format!("{name:?}"));
 
+    // A panic in a thread: its stack unwound - its locals dropped, the
+    // Mutex it held poisoned - and its join an Err with the message. The
+    // panic's own lines are kept quiet here.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let shared = Arc::new(Mutex::new(0u32));
+    let held = Arc::clone(&shared);
+    let before = DROPPED.load(Ordering::SeqCst);
+    let joined = thread::Builder::new()
+        .name("Rust panics".into())
+        .spawn(move || {
+            let _guard = held.lock().unwrap();
+            let _noisy = Noisy(100);
+            panic!("a panic in a thread, on purpose");
+        })
+        .unwrap()
+        .join();
+    let message = joined.as_ref().err().and_then(|payload| payload.downcast_ref::<&str>()).copied();
+    check("a panic in a thread: its join an Err", message == Some("a panic in a thread, on purpose"), format!("{message:?}"));
+    let unwound = DROPPED.load(Ordering::SeqCst) - before;
+    check("... its locals dropped, its Mutex poisoned", unwound == 100 && shared.lock().is_err(), unwound);
+    let caught = std::panic::catch_unwind(|| -> u32 { panic!("caught on main") });
+    check("catch_unwind on main", caught.is_err(), "caught");
+    std::panic::set_hook(default_hook);
+
     // The same work on one core, then over every core.
     // black_box keeps the compiler from moving the sums past the clock.
     let n = std::hint::black_box(8_000_000u64);
@@ -289,7 +316,8 @@ fn main() {
             std::process::exit(3);
         }
         "panic" => {
-            let _ = thread::spawn(|| panic!("asked to panic, in a thread")).join();
+            println!("a panic on main: the program's return code is 101");
+            panic!("asked to panic, on main");
         }
         _ => {}
     }
