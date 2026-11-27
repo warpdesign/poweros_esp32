@@ -2,22 +2,25 @@
 #
 # A std program for PowerOS: aarch64-unknown-poweros (the target spec
 # beside this folder - the Raspberry Pi 4's Cortex-A72, as the no_std
-# programs are built for), std and panic_abort built from the poweros
-# toolchain's patched sources, memcpy and its kin from compiler-builtins
-# (there is no libc), and the link the no_std programs have: the SDK's
-# program_a64psci.ld, its relocations kept for elf2seg. The script's path
-# is the workspace root's, where cargo runs rustc and the linker.
+# programs are built for), std, panic_unwind and panic_abort built from
+# the poweros toolchain's patched sources, memcpy and its kin from
+# compiler-builtins (there is no libc), and the link the no_std programs
+# have with the unwind tables kept: program_std.ld, the index of the
+# tables made (--eh-frame-hdr), the relocations kept for elf2seg. The
+# script's path is the workspace root's, where cargo runs rustc and the
+# linker.
 
 [build]
 target = "aarch64-unknown-poweros.json"
 
 [unstable]
 json-target-spec = true
-build-std = ["std", "panic_abort"]
-build-std-features = ["compiler-builtins-mem"]
+build-std = ["std", "panic_unwind", "panic_abort"]
+build-std-features = ["compiler-builtins-mem", "panic-unwind"]
 
 [target.aarch64-unknown-poweros]
 rustflags = [
-    "-C", "link-arg=-T../../program_a64psci.ld",
+    "-C", "link-arg=-Tprogram_std.ld",
+    "-C", "link-arg=--eh-frame-hdr",
     "-C", "link-arg=--emit-relocs",
 ]

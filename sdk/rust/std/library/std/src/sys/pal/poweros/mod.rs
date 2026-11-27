@@ -1,22 +1,28 @@
 //! std on PowerOS: the program's entry and its end.
 //!
 //! **The entry.** dos starts a program at `_program_entry(SysBase,
-//! args, len)` (sdk/docs/guides/programs.md). Here that is a few lines of
-//! assembly that save the caller's registers and its stack pointer, and
-//! call [`start`]: it keeps exec's base, opens dos.library, makes the
-//! program's memory pool and runs the `main` rustc writes, which runs the
-//! program's own `main` through std. What `main` returns is the command's
-//! return code.
+//! args, len)` (sdk/docs/guides/programs.md), on the command's stack -
+//! 32 KiB, unless the shell's `Stack` says more. [`start`] keeps exec's
+//! base, opens dos.library, makes the program's memory pool and tells the
+//! unwinder where the program's tables are (`eh`); then it runs `main` -
+//! rustc's, which runs the program's own through std - on a stack of its
+//! own (NewStackRun), as big as a thread's twice over: a panic's unwinding
+//! needs more than the command's. `main` runs in the main frame
+//! (`__poweros_main_frame`), a few lines of assembly that keep the
+//! callee-saved registers. What `main` returns is the command's return
+//! code.
 //!
 //! **The end.** Whether `main` returns or the program calls
-//! `std::process::exit`, the same code ends it: [`finish`] ends the
-//! threads still running and waits until none runs the program's code
-//! (`threads::end_all`), deletes the memory pool - and with it every
-//! block the program still held, which nothing else would give back - and
-//! closes the libraries. `exit` gets there from wherever the main task
-//! calls it by putting the stack back where the entry left it: the
-//! program's frames are not unwound (nothing is, on this target), as a C
-//! program's are not by `exit`. From another thread it cannot reach that
+//! `std::process::exit`, the program ends in the main frame: `exit` gets
+//! there from wherever the main task calls it by putting the stack back
+//! where the frame left it - the program's frames are not unwound, as a
+//! C program's are not by `exit`. There `main_ended` ends the threads
+//! still running and waits until none runs the program's code
+//! (`threads::end_all`), while the stack a scoped thread may borrow from
+//! is still there; the frame returns, NewStackRun gives the stack back,
+//! and [`finish`] deletes the memory pool - and with it every block the
+//! program still held, which nothing else would give back - and closes the
+//! libraries. From another thread `exit` cannot reach the main task's
 //! stack, and aborts.
 //!
 //! **Threads** are dos processes (`threads`), their locks futexes made of
@@ -25,13 +31,17 @@
 //! std's locks, but has no thread-locals: `println!` and
 //! `thread::current` are not for it.
 //!
-//! **An abort** - a panic, this target having no unwinding - is a
-//! dead-end Guru, `AN_ProgramPanic`, after std has written the panic's
-//! message to the error output.
+//! **A panic** unwinds the stack, as on other systems: a thread's comes
+//! back from its join as an `Err`, `catch_unwind` catches one, and a panic
+//! on main that nothing catches ends the program with 101, after std has
+//! written its message to the error output. **An abort** - a panic while
+//! panicking, or one that would unwind past a library's frames - is a
+//! dead-end Guru, `AN_ProgramPanic`.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub mod abi;
+pub mod eh;
 pub mod futex;
 pub mod threads;
 
@@ -39,7 +49,7 @@ pub mod threads;
 #[path = "../unsupported/common.rs"]
 mod unsupported_common;
 
-use core::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicPtr, AtomicUsize, Ordering};
 
 pub use unsupported_common::{init, unsupported, unsupported_err};
 
@@ -47,8 +57,9 @@ use crate::arch::global_asm;
 use crate::ffi::c_void;
 use crate::ptr;
 
-/// Where `_program_entry`'s frame is, for `exit` to go back to.
-static mut __poweros_entry_frame: usize = 0;
+/// Where the main frame is (`__poweros_main_frame`), for `exit` to come
+/// back to: the stack pointer it left, its frame record 80 bytes above.
+static mut __poweros_main_sp: usize = 0;
 
 /// The main task: the one the entry runs in.
 static MAIN_TASK: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
@@ -57,18 +68,24 @@ static MAIN_TASK: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 pub static ARGS: AtomicPtr<u8> = AtomicPtr::new(ptr::null_mut());
 pub static ARGS_LEN: AtomicUsize = AtomicUsize::new(0);
 
-// The entry. The callee-saved registers and the return address go in a
-// frame of the entry's own, whose address is kept: `start` runs on it,
-// and `__poweros_exit` comes back to it from anywhere in the program.
-// Either way the program ends at .Lpoweros_end, which runs `finish` and
-// returns the code to dos.
+/// The stack `main` runs on, unless the shell gives a command more: what
+/// a thread gets twice over, since a panic's unwinding takes some.
+const MAIN_STACK: usize = 2 * crate::sys::thread::DEFAULT_MIN_STACK_SIZE;
+
+// The main frame: `main` runs here, on a stack of its own, and the
+// program ends here, whether `main` returns or `exit` comes back from
+// anywhere in it. The callee-saved registers and the return address are
+// kept in the frame, its record 80 bytes up, as AAPCS64 has it, and the
+// stack pointer in `__poweros_main_sp`; `main_ended` - the threads ended,
+// while the stack they may borrow from is still there - gets the code and
+// answers the one the program returns.
 global_asm!(
     r#"
-    .section .text._program_entry, "ax"
-    .global _program_entry
-    .type _program_entry, %function
+    .section .text.__poweros_main_frame, "ax"
+    .global __poweros_main_frame
+    .type __poweros_main_frame, %function
     .p2align 2
-_program_entry:
+__poweros_main_frame:
     sub     sp, sp, #160
     stp     x19, x20, [sp, #0]
     stp     x21, x22, [sp, #16]
@@ -80,15 +97,13 @@ _program_entry:
     stp     d10, d11, [sp, #112]
     stp     d12, d13, [sp, #128]
     stp     d14, d15, [sp, #144]
-    mov     x29, sp
-    adrp    x9, {frame}
+    add     x29, sp, #80
+    adrp    x9, {main_sp}
     mov     x10, sp
-    str     x10, [x9, :lo12:{frame}]
-    bl      {start}
-.Lpoweros_end:
-    mov     w19, w0
-    bl      {finish}
-    mov     w0, w19
+    str     x10, [x9, :lo12:{main_sp}]
+    bl      {run_main}
+.Lpoweros_main_end:
+    bl      {main_ended}
     ldp     d14, d15, [sp, #144]
     ldp     d12, d13, [sp, #128]
     ldp     d10, d11, [sp, #112]
@@ -101,40 +116,60 @@ _program_entry:
     ldp     x19, x20, [sp, #0]
     add     sp, sp, #160
     ret
-    .size _program_entry, . - _program_entry
+    .size __poweros_main_frame, . - __poweros_main_frame
 
     .section .text.__poweros_exit, "ax"
     .global __poweros_exit
     .type __poweros_exit, %function
     .p2align 2
 __poweros_exit:
-    adrp    x9, {frame}
-    ldr     x10, [x9, :lo12:{frame}]
+    adrp    x9, {main_sp}
+    ldr     x10, [x9, :lo12:{main_sp}]
     mov     sp, x10
-    b       .Lpoweros_end
+    add     x29, sp, #80
+    b       .Lpoweros_main_end
     .size __poweros_exit, . - __poweros_exit
     "#,
-    frame = sym __poweros_entry_frame,
-    start = sym start,
-    finish = sym finish,
+    main_sp = sym __poweros_main_sp,
+    run_main = sym run_main,
+    main_ended = sym main_ended,
 );
 
 unsafe extern "C" {
     /// What rustc writes for the program's `main`: std's runtime around it.
     fn main(argc: i32, argv: *const *const u8) -> i32;
-    /// Back to the entry's frame, the program ending with `code`.
+    /// The main frame: `run_main`, then `main_ended`, on the stack it is
+    /// called on - NewStackRun's code.
+    fn __poweros_main_frame(arg: *mut c_void) -> i32;
+    /// Back to the main frame, the program ending with `code`.
     fn __poweros_exit(code: i32) -> !;
 }
 
 /// What a program returns when std cannot start it: dos's RETURN_FAIL.
 const RETURN_FAIL: i32 = 20;
 
-/// The program's start, on the entry's frame: what it keeps, then `main`.
-unsafe extern "C" fn start(sys: abi::Base, args: *const u8, len: usize) -> i32 {
+/// Whether `main` has been started: NewStackRun's -1 is its own only if
+/// not.
+static MAIN_RAN: AtomicBool = AtomicBool::new(false);
+
+/// Where dos starts the program: what it keeps, `main` on a stack of its
+/// own, and the program's end.
+#[unsafe(no_mangle)]
+unsafe extern "C" fn _program_entry(sys: abi::Base, args: *const u8, len: usize) -> i32 {
+    // SAFETY: what dos handed the entry.
+    let code = unsafe { start(sys, args, len) };
+    // SAFETY: once, at the end, nothing of the program running any more.
+    unsafe { finish() };
+    code
+}
+
+/// What the program keeps, then `main`.
+unsafe fn start(sys: abi::Base, args: *const u8, len: usize) -> i32 {
     abi::SYS.store(sys, Ordering::Release);
     ARGS.store(args.cast_mut(), Ordering::Release);
     ARGS_LEN.store(len, Ordering::Release);
-    MAIN_TASK.store(abi::find_self(), Ordering::Release);
+    let me = abi::find_self();
+    MAIN_TASK.store(me, Ordering::Release);
     // SAFETY: exec's own library, by its name.
     let dos = unsafe { abi::open_library(c"dos.library", 0) };
     if dos.is_null() {
@@ -148,14 +183,42 @@ unsafe extern "C" fn start(sys: abi::Base, args: *const u8, len: usize) -> i32 {
         return RETURN_FAIL;
     }
     abi::POOL.store(pool, Ordering::Release);
+    eh::init();
     futex::init();
-    if !threads::init(MAIN_TASK.load(Ordering::Relaxed)) {
+    if !threads::init(me) {
         return RETURN_FAIL;
     }
     take_argument_line(args, len);
+    // As much stack as the shell gave the command (its `Stack`), if that
+    // is more.
+    // SAFETY: the caller's own Task.
+    let (lower, upper) = unsafe { abi::task_stack(me) };
+    let size = MAIN_STACK.max(upper - lower).min(u32::MAX as usize) as u32;
+    // SAFETY: the main frame, NewStackRun's code, with nothing for its
+    // argument.
+    let code = unsafe { abi::new_stack_run(__poweros_main_frame, ptr::null_mut(), size) };
+    if MAIN_RAN.load(Ordering::Acquire) {
+        return code;
+    }
+    // No memory for the stack: `main` on the command's own, then.
+    // SAFETY: as above.
+    unsafe { __poweros_main_frame(ptr::null_mut()) }
+}
+
+/// `main`, in the main frame.
+unsafe extern "C" fn run_main() -> i32 {
+    MAIN_RAN.store(true, Ordering::Release);
     // SAFETY: rustc's main, which std's runtime starts from; its arguments
     // are read from ARGS instead (sys::args).
     unsafe { main(0, ptr::null()) }
+}
+
+/// The end of `main`, in the main frame: whether it returned or `exit`
+/// came back here, every thread std started ended - before the stack goes,
+/// since a scoped thread may borrow from it.
+unsafe extern "C" fn main_ended(code: i32) -> i32 {
+    threads::end_all();
+    code
 }
 
 /// The shell lends a command its argument line as the first bytes of its
@@ -189,10 +252,9 @@ fn take_argument_line(args: *const u8, len: usize) {
     }
 }
 
-/// The program's end, whichever way it came: the pool with all the
-/// program still had, and the libraries, given back.
-unsafe extern "C" fn finish() {
-    threads::end_all();
+/// The program's end, whichever way it came, after `main_ended`: the
+/// pool with all the program still had, and the libraries, given back.
+unsafe fn finish() {
     let pool = abi::POOL.swap(ptr::null_mut(), Ordering::AcqRel);
     if !pool.is_null() {
         // SAFETY: the pool start made; nothing runs that uses it now.
@@ -220,7 +282,8 @@ pub fn exit(code: i32) -> ! {
     if abi::find_self() != MAIN_TASK.load(Ordering::Acquire) {
         rtabort!("std::process::exit from a thread other than the main one");
     }
-    // SAFETY: the entry's frame is below every frame of the main task's.
+    // SAFETY: the main task, in `main`: the main frame holds every frame
+    // it has.
     unsafe { __poweros_exit(code) }
 }
 

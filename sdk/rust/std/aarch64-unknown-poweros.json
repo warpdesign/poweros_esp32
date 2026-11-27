@@ -7,6 +7,7 @@
   "dynamic-linking": false,
   "emit-debug-gdb-scripts": false,
   "executables": true,
+  "frame-pointer": "non-leaf",
   "features": "+v8a,+strict-align,+neon,+crc,-aes,-sha2",
   "has-thread-local": false,
   "linker": "rust-lld",
@@ -20,7 +21,7 @@
     "tier": 3
   },
   "os": "poweros",
-  "panic-strategy": "abort",
+  "panic-strategy": "unwind",
   "position-independent-executables": false,
   "relocation-model": "static",
   "code-model": "small",
