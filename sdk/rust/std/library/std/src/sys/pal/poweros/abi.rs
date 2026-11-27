@@ -113,12 +113,24 @@ pub const AN_PROGRAM_PANIC: u32 = 0x0100_0101;
 /// Where a Task keeps its stack's bounds, `tc_UserData` and its number
 /// (sdk/libs/exec/tasks.zig; the generated bindings assert the same
 /// offsets).
+const TASK_STATE: usize = 33;
 const TASK_EXCEPT_DATA: usize = 64;
 const TASK_EXCEPT_CODE: usize = 72;
 const TASK_SP_LOWER: usize = 104;
 const TASK_SP_UPPER: usize = 112;
 const TASK_USER_DATA: usize = 136;
 const TASK_ID: usize = 224;
+
+/// tc_State: a task taken away (`TaskState.removed`), or one not yet
+/// made (`invalid`).
+pub const TS_INVALID: u8 = 0;
+pub const TS_REMOVED: u8 = 6;
+
+/// `task`'s state (tc_State).
+pub unsafe fn task_state(task: *mut c_void) -> u8 {
+    // SAFETY: the caller's - a Task, or memory that was one.
+    unsafe { task.byte_add(TASK_STATE).cast::<u8>().read_volatile() }
+}
 
 /// `task`'s stack, as exec knows it: its lowest address and the one past
 /// its top.
