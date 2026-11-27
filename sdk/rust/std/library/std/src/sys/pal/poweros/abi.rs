@@ -110,10 +110,20 @@ pub unsafe fn alert_at(alert: u32, at: usize, text: *const u8) {
 pub const AT_DEAD_END: u32 = 0x8000_0000;
 pub const AN_PROGRAM_PANIC: u32 = 0x0100_0101;
 
-/// Where a Task keeps `tc_UserData` and its number (sdk/libs/exec/tasks.zig;
-/// the generated bindings assert the same offsets).
+/// Where a Task keeps its stack's bounds, `tc_UserData` and its number
+/// (sdk/libs/exec/tasks.zig; the generated bindings assert the same
+/// offsets).
+const TASK_SP_LOWER: usize = 104;
+const TASK_SP_UPPER: usize = 112;
 const TASK_USER_DATA: usize = 136;
 const TASK_ID: usize = 224;
+
+/// `task`'s stack, as exec knows it: its lowest address and the one past
+/// its top.
+pub unsafe fn task_stack(task: *mut c_void) -> (usize, usize) {
+    // SAFETY: the caller's - a Task that exists.
+    unsafe { (task.byte_add(TASK_SP_LOWER).cast::<usize>().read(), task.byte_add(TASK_SP_UPPER).cast::<usize>().read()) }
+}
 
 /// `task`'s tc_UserData.
 pub unsafe fn task_user_data(task: *mut c_void) -> *mut c_void {
@@ -125,6 +135,17 @@ pub unsafe fn task_user_data(task: *mut c_void) -> *mut c_void {
 pub unsafe fn task_id(task: *mut c_void) -> u32 {
     // SAFETY: the caller's - a Task that exists.
     unsafe { task.byte_add(TASK_ID).cast::<u32>().read() }
+}
+
+/// NewStackRun's code: gets its argument, answers a number.
+pub type StackFn = unsafe extern "C" fn(*mut c_void) -> i32;
+
+/// `code(arg)` on a stack of `size` bytes of its own, the task's bounds
+/// moved to it meanwhile; what `code` answers, or -1 for no memory.
+pub unsafe fn new_stack_run(code: StackFn, arg: *mut c_void, size: u32) -> i32 {
+    let sys = sys();
+    // SAFETY: NewStackRun, vector 104.
+    unsafe { vector::<unsafe extern "C" fn(Base, StackFn, *mut c_void, u32) -> i32>(sys, -840)(sys, code, arg, size) }
 }
 
 /// An exec spinlock (sdk/libs/exec/locks.zig: 56 bytes, word-aligned),
