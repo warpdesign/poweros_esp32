@@ -1,3 +1,13 @@
+--- a/panic_unwind/src/lib.rs
++++ b/panic_unwind/src/lib.rs
+@@ -36,6 +36,7 @@
+         all(target_family = "windows", target_env = "gnu"),
+         target_os = "psp",
+         target_os = "xous",
++        target_os = "poweros",
+         target_os = "solid_asp3",
+         all(target_family = "unix", not(any(target_os = "espidf", target_os = "nuttx"))),
+         all(target_vendor = "fortanix", target_env = "sgx"),
 --- a/std/build.rs
 +++ b/std/build.rs
 @@ -58,6 +58,7 @@
@@ -96,6 +106,16 @@
      target_os = "trusty" => {
          mod trusty;
          pub use self::trusty::*;
+--- a/std/src/sys/personality/mod.rs
++++ b/std/src/sys/personality/mod.rs
+@@ -29,6 +29,7 @@
+         all(target_family = "windows", target_env = "gnu"),
+         target_os = "psp",
+         target_os = "xous",
++        target_os = "poweros",
+         target_os = "solid_asp3",
+         all(target_family = "unix", not(target_os = "espidf"), not(target_os = "nuttx")),
+         all(target_vendor = "fortanix", target_env = "sgx"),
 --- a/std/src/sys/random/mod.rs
 +++ b/std/src/sys/random/mod.rs
 @@ -65,6 +65,10 @@
@@ -238,3 +258,48 @@
      target_os = "vexos" => {
          mod vexos;
          #[expect(unused)]
+--- a/unwind/Cargo.toml
++++ b/unwind/Cargo.toml
+@@ -16,7 +16,7 @@
+ [target.'cfg(not(all(windows, target_env = "msvc")))'.dependencies]
+ libc = { version = "0.2.140", features = ['rustc-dep-of-std'], default-features = false }
+ 
+-[target.'cfg(target_os = "xous")'.dependencies]
++[target.'cfg(any(target_os = "xous", target_os = "poweros"))'.dependencies]
+ unwinding = { version = "0.2.7", features = ['rustc-dep-of-std', 'unwinder', 'fde-custom'], default-features = false }
+ 
+ [features]
+--- a/unwind/src/lib.rs
++++ b/unwind/src/lib.rs
+@@ -30,6 +30,7 @@
+         all(target_vendor = "fortanix", target_env = "sgx"),
+         all(target_os = "wasi", panic = "unwind"),
+         target_os = "xous",
++        target_os = "poweros",
+     ) => {
+         mod libunwind;
+         pub use libunwind::*;
+--- a/unwind/src/libunwind.rs
++++ b/unwind/src/libunwind.rs
+@@ -2,8 +2,8 @@
+ 
+ use core::ffi::{c_int, c_void};
+ 
+-// Use the unwinding crate as unwinder on Xous
+-#[cfg(target_os = "xous")]
++// Use the unwinding crate as unwinder on Xous and PowerOS
++#[cfg(any(target_os = "xous", target_os = "poweros"))]
+ pub use unwinding::custom_eh_frame_finder::{
+     EhFrameFinder, FrameInfo, FrameInfoKind, set_custom_eh_frame_finder,
+ };
+--- a/unwind/src/types.rs
++++ b/unwind/src/types.rs
+@@ -55,7 +55,7 @@
+ }
+ 
+ // Check the size of _Unwind_Exception against the source of truth when using the unwinding crate.
+-#[cfg(target_os = "xous")]
++#[cfg(any(target_os = "xous", target_os = "poweros"))]
+ const _: () = {
+     assert!(size_of::<unwinding::abi::UnwindException>() == size_of::<_Unwind_Exception>());
+ };
