@@ -122,54 +122,67 @@
      target_os = "vexos" => {
          mod vexos;
          pub use vexos::*;
---- a/std/src/sys/sync/condvar/no_threads.rs
-+++ b/std/src/sys/sync/condvar/no_threads.rs
-@@ -8,6 +8,9 @@
-     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
-     // signal handlers).
-     not(target_os = "vexos"),
-+    // PowerOS: std has no threads of its own yet; its locks are no one
-+    // else's (sdk/rust/std/README.md).
-+    not(target_os = "poweros"),
-     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
-     // can't spawn threads.
-     not(target_os = "trusty"),
---- a/std/src/sys/sync/mutex/no_threads.rs
-+++ b/std/src/sys/sync/mutex/no_threads.rs
-@@ -6,6 +6,9 @@
-     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
-     // signal handlers).
-     not(target_os = "vexos"),
-+    // PowerOS: std has no threads of its own yet; its locks are no one
-+    // else's (sdk/rust/std/README.md).
-+    not(target_os = "poweros"),
-     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
-     // can't spawn threads.
-     not(target_os = "trusty"),
---- a/std/src/sys/sync/once/no_threads.rs
-+++ b/std/src/sys/sync/once/no_threads.rs
-@@ -8,6 +8,9 @@
-     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
-     // signal handlers).
-     not(target_os = "vexos"),
-+    // PowerOS: std has no threads of its own yet; its locks are no one
-+    // else's (sdk/rust/std/README.md).
-+    not(target_os = "poweros"),
-     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
-     // can't spawn threads.
-     not(target_os = "trusty"),
---- a/std/src/sys/sync/rwlock/no_threads.rs
-+++ b/std/src/sys/sync/rwlock/no_threads.rs
-@@ -6,6 +6,9 @@
-     // the main thread, but they are forbidden from accessing sync primitives (the same as UNIX
-     // signal handlers).
-     not(target_os = "vexos"),
-+    // PowerOS: std has no threads of its own yet; its locks are no one
-+    // else's (sdk/rust/std/README.md).
-+    not(target_os = "poweros"),
-     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
-     // can't spawn threads.
-     not(target_os = "trusty"),
+--- a/std/src/sys/sync/condvar/mod.rs
++++ b/std/src/sys/sync/condvar/mod.rs
+@@ -11,6 +11,7 @@
+         all(target_family = "wasm", target_feature = "atomics"),
+         target_os = "hermit",
+         all(target_os = "wasi", target_env = "p3"),
++        target_os = "poweros",
+     ) => {
+         mod futex;
+         pub use futex::Condvar;
+--- a/std/src/sys/sync/futex/mod.rs
++++ b/std/src/sys/sync/futex/mod.rs
+@@ -35,5 +35,8 @@
+     target_os = "motor" => {
+         pub use moto_rt::futex::*;
+     }
++    target_os = "poweros" => {
++        pub use crate::sys::pal::futex::*;
++    }
+     _ => {}
+ }
+--- a/std/src/sys/sync/mutex/mod.rs
++++ b/std/src/sys/sync/mutex/mod.rs
+@@ -10,6 +10,7 @@
+         all(target_family = "wasm", target_feature = "atomics"),
+         target_os = "hermit",
+         all(target_os = "wasi", target_env = "p3"),
++        target_os = "poweros",
+     ) => {
+         mod futex;
+         pub use futex::Mutex;
+--- a/std/src/sys/sync/once/mod.rs
++++ b/std/src/sys/sync/once/mod.rs
+@@ -20,6 +20,7 @@
+         target_os = "fuchsia",
+         target_os = "hermit",
+         all(target_os = "wasi", target_env = "p3"),
++        target_os = "poweros",
+     ) => {
+         mod futex;
+         pub use futex::{Once, OnceState};
+--- a/std/src/sys/sync/rwlock/mod.rs
++++ b/std/src/sys/sync/rwlock/mod.rs
+@@ -11,6 +11,7 @@
+         target_os = "hermit",
+         target_os = "motor",
+         all(target_os = "wasi", target_env = "p3"),
++        target_os = "poweros",
+     ) => {
+         mod futex;
+         pub use futex::RwLock;
+--- a/std/src/sys/sync/thread_parking/mod.rs
++++ b/std/src/sys/sync/thread_parking/mod.rs
+@@ -11,6 +11,7 @@
+         target_os = "motor",
+         target_os = "hermit",
+         all(target_os = "wasi", target_env = "p3"),
++        target_os = "poweros",
+     ) => {
+         mod futex;
+         pub use futex::Parker;
 --- a/std/src/sys/thread/mod.rs
 +++ b/std/src/sys/thread/mod.rs
 @@ -91,6 +91,13 @@
@@ -178,44 +191,40 @@
      }
 +    target_os = "poweros" => {
 +        mod poweros;
-+        pub use poweros::{available_parallelism, sleep, yield_now};
-+        #[expect(dead_code)]
-+        mod unsupported;
-+        pub use unsupported::{DEFAULT_MIN_STACK_SIZE, Thread, current_os_id, set_name};
++        pub use poweros::{
++            DEFAULT_MIN_STACK_SIZE, Thread, available_parallelism, current_os_id, set_name, sleep,
++            yield_now,
++        };
 +    }
      target_os = "vexos" => {
          mod vexos;
          pub use vexos::{sleep, sleep_until, yield_now};
 --- a/std/src/sys/thread_local/mod.rs
 +++ b/std/src/sys/thread_local/mod.rs
-@@ -40,6 +40,7 @@
-         target_os = "zkvm",
-         target_os = "trusty",
-         target_os = "vexos",
-+        target_os = "poweros",
-     ) => {
-         mod no_threads;
-         pub use no_threads::{EagerStorage, LazyStorage, thread_local_inner};
-@@ -119,6 +120,7 @@
-             target_os = "zkvm",
-             target_os = "trusty",
-             target_os = "vexos",
-+            target_os = "poweros",
-         ) => {
-             pub(crate) fn enable() {
-                 // FIXME: Right now there is no concept of "thread exit" on
---- a/std/src/sys/thread_local/no_threads.rs
-+++ b/std/src/sys/thread_local/no_threads.rs
-@@ -12,6 +12,9 @@
-     // Since there is only one context that's allowed to access thread locals, it's sound to use the
-     // no_threads implementation.
-     not(target_os = "vexos"),
-+    // PowerOS: std has no threads of its own yet; its locks are no one
-+    // else's (sdk/rust/std/README.md).
-+    not(target_os = "poweros"),
-     // Trusty is "target_has_threads" because it needs atomics for shared-memory IPC, but processes
-     // can't spawn threads.
-     not(target_os = "trusty"),
+@@ -134,7 +134,7 @@
+                 use crate::rt::thread_cleanup;
+             }
+         }
+-        any(target_os = "hermit", target_os = "xous") => {
++        any(target_os = "hermit", target_os = "xous", target_os = "poweros") => {
+             // `std` is the only runtime, so it just calls the destructor functions
+             // itself when the time comes.
+             pub(crate) fn enable() {}
+@@ -204,6 +204,14 @@
+             pub(crate) use xous::destroy_tls;
+             pub(super) use xous::{Key, get, set};
+             use xous::{create, destroy};
++        }
++        target_os = "poweros" => {
++            mod racy;
++            mod poweros;
++            pub(super) use racy::LazyKey;
++            pub(crate) use poweros::destroy_tls;
++            pub(super) use poweros::{Key, get, set};
++            use poweros::{create, destroy};
+         }
+         target_os = "motor" => {
+             mod racy;
 --- a/std/src/sys/time/mod.rs
 +++ b/std/src/sys/time/mod.rs
 @@ -18,6 +18,10 @@
