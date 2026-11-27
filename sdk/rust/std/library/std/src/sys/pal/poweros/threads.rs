@@ -27,6 +27,15 @@
 //! end message: whichever lets go last frees it. A join waits for
 //! `ended`, then lets go; the end message is taken off the port
 //! ([`reap`]) when the next thread is started, or at the program's end.
+//!
+//! **A task std did not start** - one the `poweros` crate started, say -
+//! gets a block the first time it takes a thread-local: one made for it,
+//! on a list of its own, known by the task and its number (`Task.id`,
+//! never given to another task), since its `tc_UserData` is not std's to
+//! use. Its thread-locals' destructors are not run, as the main task's
+//! are not: std does not see it end. A block whose task has gone is freed
+//! when the next such task's is made, the values in it left to the
+//! program's memory, which goes when the program ends.
 
 use crate::alloc::{GlobalAlloc, Layout, System};
 use crate::cell::UnsafeCell;
@@ -121,12 +130,32 @@ static LIVE_COUNT: AtomicUsize = AtomicUsize::new(0);
 static SPAWNING: AtomicUsize = AtomicUsize::new(0);
 static PROGRAM_ENDING: AtomicBool = AtomicBool::new(false);
 
+/// The blocks of tasks std did not start, under their lock.
+struct Foreign {
+    lock: UnsafeCell<abi::Lock>,
+    head: UnsafeCell<*mut Stranger>,
+}
+// SAFETY: under its lock.
+unsafe impl Sync for Foreign {}
+static FOREIGN: Foreign = Foreign { lock: UnsafeCell::new(abi::Lock([0; 56])), head: UnsafeCell::new(ptr::null_mut()) };
+
+/// A task std did not start: its block, and which task it is.
+struct Stranger {
+    block: Block,
+    task: *mut c_void,
+    id: u32,
+    next: *mut Stranger,
+}
+
 /// Made ready by the entry, on the main task, before `main`: false when
 /// there is no port for the end messages.
 pub fn init(main_task: *mut c_void) -> bool {
     MAIN.owner.store(main_task, Ordering::Release);
-    // SAFETY: the lock's own memory, once, before any thread.
-    unsafe { abi::init_lock(LIVE.lock.get(), c"std threads", abi::LOCKORDER_DRIVER) };
+    // SAFETY: the locks' own memory, once, before any thread.
+    unsafe {
+        abi::init_lock(LIVE.lock.get(), c"std threads", abi::LOCKORDER_DRIVER);
+        abi::init_lock(FOREIGN.lock.get(), c"std tasks", abi::LOCKORDER_DRIVER);
+    }
     let port = abi::create_msg_port();
     REAPER.store(port, Ordering::Release);
     !port.is_null()
@@ -147,20 +176,118 @@ pub fn spawning() -> bool {
     SPAWNING.load(Ordering::SeqCst) != 0
 }
 
-/// The calling task's block: the main task's, a thread's std started, or
-/// none for a task std does not know (one the `poweros` crate started,
-/// say).
-pub fn current() -> Option<&'static Block> {
-    let me = abi::find_self();
-    if MAIN.owner.load(Ordering::Relaxed) == me {
+/// The calling task's block if std started it, or it is the main task's;
+/// none for another task.
+pub fn own() -> Option<&'static Block> {
+    started(abi::find_self())
+}
+
+/// `task`'s block if it is the main task or one std started.
+fn started(task: *mut c_void) -> Option<&'static Block> {
+    if MAIN.owner.load(Ordering::Relaxed) == task {
         return Some(&MAIN);
     }
-    // SAFETY: the caller's own Task. A thread std started has its block
-    // there, which names it; what another task has there is read for one
-    // word and is not it.
+    // SAFETY: a Task that exists. A thread std started has its block
+    // there, which names it. What another task has there is read for one
+    // word when it can be a pointer - word-aligned and past the first
+    // page, which is never memory - and is not it.
     unsafe {
-        let block = abi::task_user_data(me) as *const Block;
-        if !block.is_null() && (*block).owner.load(Ordering::Relaxed) == me { Some(&*block) } else { None }
+        let block = abi::task_user_data(task) as *const Block;
+        if block.addr() < 4096 || !block.is_aligned() {
+            return None;
+        }
+        if (*block).owner.load(Ordering::Relaxed) == task { Some(&*block) } else { None }
+    }
+}
+
+/// Whether `task` is a thread std started.
+pub fn is_thread(task: *mut c_void) -> bool {
+    task != main_task() && started(task).is_some()
+}
+
+/// The calling task's block, whichever task it is: for a task std did not
+/// start, the one made for it; none when there is no memory for that.
+pub fn current() -> Option<&'static Block> {
+    let me = abi::find_self();
+    started(me).or_else(|| stranger(me))
+}
+
+/// The block of `me`, a task std did not start: found, or made.
+#[cold]
+fn stranger(me: *mut c_void) -> Option<&'static Block> {
+    // SAFETY: the caller's own Task.
+    let id = unsafe { abi::task_id(me) };
+    let _held = Held::take(&FOREIGN.lock);
+    // SAFETY: the lock is held; the list's nodes are there until they are
+    // taken off it, under it.
+    unsafe {
+        let mut at = *FOREIGN.head.get();
+        while !at.is_null() {
+            if (*at).task == me && (*at).id == id {
+                return Some(&(*at).block);
+            }
+            at = (*at).next;
+        }
+        sweep();
+        let node = System.alloc(Layout::new::<Stranger>()).cast::<Stranger>();
+        if node.is_null() {
+            return None;
+        }
+        node.write(Stranger { block: Block::new(), task: me, id, next: *FOREIGN.head.get() });
+        (*node).block.owner.store(me, Ordering::Relaxed);
+        *FOREIGN.head.get() = node;
+        Some(&(*node).block)
+    }
+}
+
+/// The blocks of tasks that have gone taken off the list and freed, with
+/// their thread-locals' tables: what the values in them hold stays in the
+/// program's memory. Under the lock.
+///
+/// A task has gone when its Task no longer holds its number, or says it
+/// was taken away: the memory stays readable, freed or not, and a number
+/// is never another task's, so a task still there is never taken for
+/// gone. (Asking exec for the number would miss one moving from one
+/// core's lists to another's.) One that has gone and left its Task as it
+/// was - killed - keeps its block.
+unsafe fn sweep() {
+    // SAFETY: the caller's - the lock held.
+    unsafe {
+        let mut link: *mut *mut Stranger = FOREIGN.head.get();
+        while !(*link).is_null() {
+            let node = *link;
+            let task = (*node).task;
+            let state = abi::task_state(task);
+            if abi::task_id(task) == (*node).id && state != abi::TS_REMOVED && state != abi::TS_INVALID {
+                link = &raw mut (*node).next;
+                continue;
+            }
+            *link = (*node).next;
+            let Tls { slots, len } = *(*node).block.tls.get();
+            if len > 0 {
+                System.dealloc(slots.cast(), Layout::array::<*mut u8>(len).unwrap_unchecked());
+            }
+            ptr::drop_in_place(node);
+            System.dealloc(node.cast(), Layout::new::<Stranger>());
+        }
+    }
+}
+
+/// A lock taken, for as long as the guard is.
+struct Held(&'static UnsafeCell<abi::Lock>);
+
+impl Held {
+    fn take(lock: &'static UnsafeCell<abi::Lock>) -> Held {
+        // SAFETY: made ready by init.
+        unsafe { abi::acquire_lock(lock.get()) };
+        Held(lock)
+    }
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        // SAFETY: taken by `take`.
+        unsafe { abi::release_lock(self.0.get()) };
     }
 }
 

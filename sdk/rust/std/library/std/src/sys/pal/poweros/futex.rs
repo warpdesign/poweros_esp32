@@ -19,8 +19,9 @@
 //! The main task waits for the exit waitable too, which a thread's exit
 //! signals: once its wait is over it leaves (`exit`).
 //!
-//! A thread std knows waits with the node in its block (`threads.rs`),
-//! which stays until the program ends; another task, with one on its stack.
+//! A thread std started, and the main task, wait with the node in their
+//! block (`threads.rs`), which stays until the program ends; another
+//! task, with one on its stack.
 //! A thread the program's end kills while it waits leaves its node on a
 //! list, still in memory, and the others go on.
 
@@ -156,7 +157,7 @@ pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>)
     let address = futex.as_ptr().addr();
     let mut own = Waiter::new();
     let on_main = crate::sys::pal::threads::on_main();
-    let waiter: *mut Waiter = match crate::sys::pal::threads::current() {
+    let waiter: *mut Waiter = match crate::sys::pal::threads::own() {
         Some(block) => block.waiter.get(),
         None => &raw mut own,
     };

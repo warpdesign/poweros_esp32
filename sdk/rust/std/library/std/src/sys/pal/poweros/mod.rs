@@ -27,9 +27,9 @@
 //!
 //! **Threads** are dos processes (`threads`), their locks futexes made of
 //! exec's waitables (`futex`), their thread-locals tables std keeps
-//! (`sys::thread_local::key`). A task the `poweros` crate starts may take
-//! std's locks, but has no thread-locals: `println!` and
-//! `thread::current` are not for it.
+//! (`sys::thread_local::key`). A task the program starts some other way -
+//! the `poweros` crate's `task::spawn` - may use std as a thread does
+//! (`std::os::poweros`).
 //!
 //! **A panic** unwinds the stack, as on other systems: a thread's comes
 //! back from its join as an `Err`, `catch_unwind` catches one, and a panic
@@ -221,6 +221,7 @@ unsafe extern "C" fn run_main() -> i32 {
 unsafe extern "C" fn main_ended(code: i32) -> i32 {
     let code = exit::ending(code);
     threads::end_all();
+    exit::end_asker();
     exit::restore(MAIN_TASK.load(Ordering::Relaxed));
     code
 }
