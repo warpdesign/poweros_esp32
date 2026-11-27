@@ -52,6 +52,7 @@ pub fn builtFor(chip: Chip) bool {
 /// `poweros` toolchain.
 pub const std_programs = [_]Program{
     .{ .bin = "hello-std", .disk = "c/test/RustStd" },
+    .{ .bin = "threads-std", .disk = "c/test/RustThreads" },
 };
 
 /// A program's load file, and its place on the disk.
