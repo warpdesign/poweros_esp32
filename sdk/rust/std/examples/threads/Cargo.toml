@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "threads-std"
+description = "std's threads, locks and thread-locals on PowerOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "threads-std"
+test = false
+bench = false
