@@ -9,19 +9,21 @@
 //! return code.
 //!
 //! **The end.** Whether `main` returns or the program calls
-//! `std::process::exit`, the same code ends it: [`finish`] deletes the
-//! memory pool - and with it every block the program still held, which
-//! nothing else would give back - and closes the libraries. `exit` gets
-//! there from wherever it is called by putting the stack back where the
-//! entry left it: the program's frames are not unwound (nothing is, on
-//! this target), as a C program's are not by `exit`.
+//! `std::process::exit`, the same code ends it: [`finish`] ends the
+//! threads still running and waits until none runs the program's code
+//! (`threads::end_all`), deletes the memory pool - and with it every
+//! block the program still held, which nothing else would give back - and
+//! closes the libraries. `exit` gets there from wherever the main task
+//! calls it by putting the stack back where the entry left it: the
+//! program's frames are not unwound (nothing is, on this target), as a C
+//! program's are not by `exit`. From another thread it cannot reach that
+//! stack, and aborts.
 //!
-//! **One task.** std does not start threads here yet, so what it keeps -
-//! the locks behind `stdout`, its thread-locals - is the main task's. A
-//! task the program starts with the `poweros` crate's `task::spawn` must
-//! not use std's own state (`println!`, `std::io::stdout`): it uses the
-//! crate's instead. `exit` from such a task stops the machine with a
-//! Guru, since it cannot reach the entry's stack.
+//! **Threads** are dos processes (`threads`), their locks futexes made of
+//! exec's waitables (`futex`), their thread-locals tables std keeps
+//! (`sys::thread_local::key`). A task the `poweros` crate starts may take
+//! std's locks, but has no thread-locals: `println!` and
+//! `thread::current` are not for it.
 //!
 //! **An abort** - a panic, this target having no unwinding - is a
 //! dead-end Guru, `AN_ProgramPanic`, after std has written the panic's
@@ -30,6 +32,8 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub mod abi;
+pub mod futex;
+pub mod threads;
 
 #[expect(dead_code)]
 #[path = "../unsupported/common.rs"]
@@ -144,6 +148,10 @@ unsafe extern "C" fn start(sys: abi::Base, args: *const u8, len: usize) -> i32 {
         return RETURN_FAIL;
     }
     abi::POOL.store(pool, Ordering::Release);
+    futex::init();
+    if !threads::init(MAIN_TASK.load(Ordering::Relaxed)) {
+        return RETURN_FAIL;
+    }
     take_argument_line(args, len);
     // SAFETY: rustc's main, which std's runtime starts from; its arguments
     // are read from ARGS instead (sys::args).
@@ -184,6 +192,7 @@ fn take_argument_line(args: *const u8, len: usize) {
 /// The program's end, whichever way it came: the pool with all the
 /// program still had, and the libraries, given back.
 unsafe extern "C" fn finish() {
+    threads::end_all();
     let pool = abi::POOL.swap(ptr::null_mut(), Ordering::AcqRel);
     if !pool.is_null() {
         // SAFETY: the pool start made; nothing runs that uses it now.
@@ -209,7 +218,7 @@ pub unsafe fn cleanup() {}
 /// task.
 pub fn exit(code: i32) -> ! {
     if abi::find_self() != MAIN_TASK.load(Ordering::Acquire) {
-        rtabort!("std::process::exit from a task std did not start");
+        rtabort!("std::process::exit from a thread other than the main one");
     }
     // SAFETY: the entry's frame is below every frame of the main task's.
     unsafe { __poweros_exit(code) }
