@@ -16,6 +16,9 @@
 //! - `RustThreads detach`: leaves a thread running when `main` returns,
 //!   which the program's end stops;
 //! - `RustThreads exit`: `std::process::exit(3)` with threads running;
+//! - `RustThreads exit-busy`, `exit-join`, `exit-sleep`, `exit-read`: a
+//!   thread's `exit` (4 to 7), with the main task computing, waiting in a
+//!   join, asleep, or reading a line - the program ends once it has one;
 //! - `RustThreads panic`: a panic on main, which ends the program with
 //!   101, as on other systems.
 
@@ -314,6 +317,42 @@ fn main() {
             });
             println!("exit 3, with a thread spinning");
             std::process::exit(3);
+        }
+        // A thread's exit, with the main task in its own code, waiting in
+        // a join, asleep, or reading the console - which it finishes first.
+        "exit-busy" | "exit-join" | "exit-sleep" | "exit-read" => {
+            let started = Instant::now();
+            let code = match arg.as_str() {
+                "exit-busy" => 4,
+                "exit-join" => 5,
+                "exit-sleep" => 6,
+                _ => 7,
+            };
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(50));
+                println!("a thread exits with {code}, {:?} in", started.elapsed());
+                std::process::exit(code);
+            });
+            match arg.as_str() {
+                "exit-busy" => loop {
+                    std::hint::black_box(work(0, 1000));
+                },
+                "exit-join" => {
+                    let _ = thread::spawn(|| loop {
+                        thread::park();
+                    })
+                    .join();
+                }
+                "exit-sleep" => thread::sleep(Duration::from_secs(10)),
+                _ => {
+                    let mut line = String::new();
+                    let _ = std::io::stdin().read_line(&mut line);
+                    loop {
+                        std::hint::black_box(work(0, 1000));
+                    }
+                }
+            }
+            println!("FAIL the main task went on");
         }
         "panic" => {
             println!("a panic on main: the program's return code is 101");
