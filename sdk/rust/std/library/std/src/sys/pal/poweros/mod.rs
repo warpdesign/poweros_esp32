@@ -22,8 +22,8 @@
 //! is still there; the frame returns, NewStackRun gives the stack back,
 //! and [`finish`] deletes the memory pool - and with it every block the
 //! program still held, which nothing else would give back - and closes the
-//! libraries. From another thread `exit` cannot reach the main task's
-//! stack, and aborts.
+//! libraries. `exit` on another thread has the main task go there, once
+//! it is somewhere it may leave from (`exit`).
 //!
 //! **Threads** are dos processes (`threads`), their locks futexes made of
 //! exec's waitables (`futex`), their thread-locals tables std keeps
@@ -42,6 +42,7 @@
 
 pub mod abi;
 pub mod eh;
+pub mod exit;
 pub mod futex;
 pub mod threads;
 
@@ -188,6 +189,7 @@ unsafe fn start(sys: abi::Base, args: *const u8, len: usize) -> i32 {
     if !threads::init(me) {
         return RETURN_FAIL;
     }
+    exit::init(me);
     take_argument_line(args, len);
     // As much stack as the shell gave the command (its `Stack`), if that
     // is more.
@@ -217,8 +219,28 @@ unsafe extern "C" fn run_main() -> i32 {
 /// came back here, every thread std started ended - before the stack goes,
 /// since a scoped thread may borrow from it.
 unsafe extern "C" fn main_ended(code: i32) -> i32 {
+    let code = exit::ending(code);
     threads::end_all();
+    exit::restore(MAIN_TASK.load(Ordering::Relaxed));
     code
+}
+
+/// Where the main frame's record is: the top of the chain of frames
+/// `main` runs in.
+pub fn main_frame_record() -> usize {
+    // SAFETY: written once, by the main frame, before `main` runs.
+    unsafe { (&raw const __poweros_main_sp).read() + 80 }
+}
+
+/// Back to the main frame, the program ending with `code`.
+///
+/// # Safety
+///
+/// On the main task, in `main`, at a point it may leave from: whatever it
+/// was doing is dropped.
+pub unsafe fn leave(code: i32) -> ! {
+    // SAFETY: the caller's.
+    unsafe { __poweros_exit(code) }
 }
 
 /// The shell lends a command its argument line as the first bytes of its
@@ -276,11 +298,12 @@ unsafe fn finish() {
 // NOTE: this is not guaranteed to run, for example when the program aborts.
 pub unsafe fn cleanup() {}
 
-/// `std::process::exit`: the program ends with `code`, from the main
-/// task.
+/// `std::process::exit`: the program ends with `code`, from wherever the
+/// main task is; from another task, once the main task gets there
+/// (`exit`).
 pub fn exit(code: i32) -> ! {
     if abi::find_self() != MAIN_TASK.load(Ordering::Acquire) {
-        rtabort!("std::process::exit from a thread other than the main one");
+        exit::exit_elsewhere(code);
     }
     // SAFETY: the main task, in `main`: the main frame holds every frame
     // it has.

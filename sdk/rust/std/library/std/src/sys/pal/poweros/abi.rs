@@ -113,6 +113,8 @@ pub const AN_PROGRAM_PANIC: u32 = 0x0100_0101;
 /// Where a Task keeps its stack's bounds, `tc_UserData` and its number
 /// (sdk/libs/exec/tasks.zig; the generated bindings assert the same
 /// offsets).
+const TASK_EXCEPT_DATA: usize = 64;
+const TASK_EXCEPT_CODE: usize = 72;
 const TASK_SP_LOWER: usize = 104;
 const TASK_SP_UPPER: usize = 112;
 const TASK_USER_DATA: usize = 136;
@@ -135,6 +137,62 @@ pub unsafe fn task_user_data(task: *mut c_void) -> *mut c_void {
 pub unsafe fn task_id(task: *mut c_void) -> u32 {
     // SAFETY: the caller's - a Task that exists.
     unsafe { task.byte_add(TASK_ID).cast::<u32>().read() }
+}
+
+/// A task's exception code (tc_ExceptCode): gets the signals that raised
+/// it and tc_ExceptData; answers the signals to enable again.
+pub type ExceptFn = unsafe extern "C" fn(u32, *mut c_void) -> u32;
+
+/// `task`'s exception code and its data.
+pub unsafe fn task_except(task: *mut c_void) -> (Option<ExceptFn>, *mut c_void) {
+    // SAFETY: the caller's - a Task that exists.
+    unsafe {
+        (task.byte_add(TASK_EXCEPT_CODE).cast::<Option<ExceptFn>>().read(), task.byte_add(TASK_EXCEPT_DATA).cast::<*mut c_void>().read())
+    }
+}
+
+/// `task`'s exception code and its data set, as a task sets its own.
+pub unsafe fn set_task_except(task: *mut c_void, code: Option<ExceptFn>, data: *mut c_void) {
+    // SAFETY: the caller's - its own Task, its exception signals off while
+    // the two change.
+    unsafe {
+        task.byte_add(TASK_EXCEPT_DATA).cast::<*mut c_void>().write_volatile(data);
+        task.byte_add(TASK_EXCEPT_CODE).cast::<Option<ExceptFn>>().write_volatile(code);
+    }
+}
+
+pub unsafe fn signal(task: *mut c_void, signals: u32) {
+    let sys = sys();
+    // SAFETY: Signal, vector 43.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut c_void, u32)>(sys, -352)(sys, task, signals) }
+}
+
+/// The caller's signals: `new` for the bits in `mask`; what they were.
+pub fn set_signal(new: u32, mask: u32) -> u32 {
+    let sys = sys();
+    // SAFETY: SetSignal, vector 45.
+    unsafe { vector::<unsafe extern "C" fn(Base, u32, u32) -> u32>(sys, -368)(sys, new, mask) }
+}
+
+/// A signal of the caller's own, any free one: its number, or -1.
+pub fn alloc_signal() -> i8 {
+    let sys = sys();
+    // SAFETY: AllocSignal, vector 46.
+    unsafe { vector::<unsafe extern "C" fn(Base, i8) -> i8>(sys, -376)(sys, -1) }
+}
+
+pub fn free_signal(signal: i8) {
+    let sys = sys();
+    // SAFETY: FreeSignal, vector 47.
+    unsafe { vector::<unsafe extern "C" fn(Base, i8)>(sys, -384)(sys, signal) }
+}
+
+/// Which of the caller's signals raise its exception code: `new` for the
+/// bits in `mask`; the set as it was.
+pub unsafe fn set_except(new: u32, mask: u32) -> u32 {
+    let sys = sys();
+    // SAFETY: SetExcept, vector 49.
+    unsafe { vector::<unsafe extern "C" fn(Base, u32, u32) -> u32>(sys, -400)(sys, new, mask) }
 }
 
 /// NewStackRun's code: gets its argument, answers a number.
@@ -207,6 +265,21 @@ pub unsafe fn wait_for(waitable: *mut Waitable, timeout_us: u64) -> i32 {
     let list = [waitable];
     // SAFETY: WaitForAny, vector 142.
     unsafe { vector::<unsafe extern "C" fn(Base, *const *mut Waitable, u32, u64) -> i32>(sys, -1144)(sys, list.as_ptr(), 1, timeout_us) }
+}
+
+/// Waits until one of `waitables` is signalled - its index - or
+/// `timeout_us` has gone by: WAIT_TIMEOUT.
+pub unsafe fn wait_for_any(waitables: &[*mut Waitable], timeout_us: u64) -> i32 {
+    let sys = sys();
+    // SAFETY: WaitForAny, vector 142.
+    unsafe {
+        vector::<unsafe extern "C" fn(Base, *const *mut Waitable, u32, u64) -> i32>(sys, -1144)(
+            sys,
+            waitables.as_ptr(),
+            waitables.len() as u32,
+            timeout_us,
+        )
+    }
 }
 
 /// Microseconds since the machine came up.

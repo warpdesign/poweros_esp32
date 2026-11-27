@@ -3,12 +3,13 @@
 //!
 //! Sleeping is exec's `WaitForAny` with a time limit and nothing to wait
 //! for - the core is given away - then the system counter for what is
-//! left of the last tick.
+//! left of the last tick. The main task's sleep ends early for a thread's
+//! exit (`sys::pal::exit`).
 
 use crate::ffi::CStr;
 use crate::io;
 use crate::num::NonZero;
-use crate::sys::pal::{abi, threads};
+use crate::sys::pal::{abi, exit, threads};
 use crate::thread::ThreadInit;
 use crate::time::{Duration, Instant};
 
@@ -48,12 +49,18 @@ pub fn set_name(_name: &CStr) {
 
 pub fn sleep(dur: Duration) {
     let deadline = Instant::now() + dur;
+    let on_main = threads::on_main();
     if dur >= Duration::from_millis(1) {
         let mut never = abi::Waitable::new();
         let us = dur.as_micros().min((abi::WAIT_FOREVER - 1) as u128) as u64;
-        // SAFETY: a waitable of its own, which nobody signals: the time
-        // limit is what ends the wait.
-        unsafe { abi::wait_for(&mut never, us) };
+        // A waitable of its own, which nobody signals: the time limit is
+        // what ends the wait - or, on the main task, a thread's exit.
+        let waitables = [&raw mut never, exit::waitable()];
+        // SAFETY: both there for the wait.
+        unsafe { abi::wait_for_any(&waitables[..if on_main { 2 } else { 1 }], us) };
+        if on_main {
+            exit::if_asked();
+        }
     }
     while Instant::now() < deadline {
         crate::hint::spin_loop();

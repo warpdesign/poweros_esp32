@@ -16,6 +16,9 @@
 //! it takes the bucket, and a waiter looks at it with the bucket taken, a
 //! wake is never missed between the look and the wait.
 //!
+//! The main task waits for the exit waitable too, which a thread's exit
+//! signals: once its wait is over it leaves (`exit`).
+//!
 //! A thread std knows waits with the node in its block (`threads.rs`),
 //! which stays until the program ends; another task, with one on its stack.
 //! A thread the program's end kills while it waits leaves its node on a
@@ -24,7 +27,7 @@
 use crate::cell::UnsafeCell;
 use crate::ptr;
 use crate::sync::atomic::{Atomic, Ordering};
-use crate::sys::pal::abi;
+use crate::sys::pal::{abi, exit};
 use crate::time::Duration;
 
 /// An atomic for use as a futex that is at least 32-bits but may be larger
@@ -152,6 +155,7 @@ impl Drop for Held {
 pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>) -> bool {
     let address = futex.as_ptr().addr();
     let mut own = Waiter::new();
+    let on_main = crate::sys::pal::threads::on_main();
     let waiter: *mut Waiter = match crate::sys::pal::threads::current() {
         Some(block) => block.waiter.get(),
         None => &raw mut own,
@@ -175,14 +179,27 @@ pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>)
         None => abi::WAIT_FOREVER,
         Some(time) => time.as_micros().min((abi::WAIT_FOREVER - 1) as u128) as u64,
     };
-    // SAFETY: the waiter's waitable, there until it is off the list.
-    let answer = unsafe { abi::wait_for(&raw mut (*waiter).waitable, timeout_us) };
-    let held = Held::take(bucket);
-    // SAFETY: the lock is held; a waiter not woken is on the list still.
-    let woken = unsafe { (*waiter).woken };
-    if !woken {
-        // SAFETY: as above.
-        unsafe { held.remove(waiter) };
+    // The main task waits for a thread's exit as well.
+    // SAFETY: the waiter's waitable, there until it is off the list, and
+    // the exit waitable.
+    let answer = unsafe {
+        let waitables = [&raw mut (*waiter).waitable, exit::waitable()];
+        abi::wait_for_any(&waitables[..if on_main { 2 } else { 1 }], timeout_us)
+    };
+    let woken = {
+        let held = Held::take(bucket);
+        // SAFETY: the lock is held; a waiter not woken is on the list
+        // still.
+        let woken = unsafe { (*waiter).woken };
+        if !woken {
+            // SAFETY: as above.
+            unsafe { held.remove(waiter) };
+        }
+        woken
+    };
+    // Off every list, holding nothing: the main task may leave from here.
+    if on_main {
+        exit::if_asked();
     }
     woken || answer != abi::WAIT_TIMEOUT
 }
