@@ -5,10 +5,11 @@ An ordinary Rust program - `fn main`, `println!`, `std::env::args`,
 target, `aarch64-unknown-poweros`,
 against Rust's standard library with a PowerOS platform added. It is a
 load file like any other: the shell runs it, `Version` reads it, and a
-panic is a Guru.
+panic unwinds, as on other systems.
 
 Milestone 1 was what a command needs; milestone 2, threads and the
-locks between them. Files and the network are the next ones (see
+locks between them, panics that unwind, `exit` from any thread, and std
+in tasks the `poweros` crate starts. Files and the network are the next ones (see
 [What it has, and what not yet](#what-it-has-and-what-not-yet)).
 
 ## What it needs
@@ -64,7 +65,10 @@ panic` shows what a panic gives.
 `examples/threads` is `C:test/RustThreads`: a line for each of std's
 threads, channels and locks it tries, and `all held` at the end.
 `RustThreads detach` and `RustThreads exit` end the program with a
-thread still running, `RustThreads panic` panics in a thread.
+thread still running. `RustThreads exit-busy`, `exit-join`, `exit-sleep`
+and `exit-read` exit from a thread while the main task computes, joins,
+sleeps or reads a line; `exit-task` exits from a `poweros` crate task the
+main task joins. `RustThreads panic` panics on main.
 
 ## How it works
 
@@ -74,15 +78,33 @@ The platform is std's `sys` for `target_os = "poweros"`: new files in
 choices.
 
 - **The entry.** dos starts a program at `_program_entry(SysBase, args,
-  len)`. A few lines of assembly save the caller's registers and its
-  stack pointer and call `start`. `start` keeps exec's base, opens
-  dos.library, makes the program's memory pool, takes the argument line
-  off the input, and runs the `main` rustc writes, which runs the
-  program's own through std. `main`'s result is the return code.
+  len)`, on the command's stack (32 KiB, or the shell's `Stack`).
+  `start` keeps exec's base, opens dos.library, makes the program's
+  memory pool, tells the unwinder where the program's tables are, and
+  takes the argument line off the input. Then it runs the `main` rustc
+  writes, which runs the program's own through std, on a stack of its own
+  (exec's `NewStackRun`, 256 KiB or the shell's `Stack` if more), since
+  unwinding takes more than the command's. `main` runs in a main frame, a
+  few lines of assembly that keep the callee-saved registers. `main`'s
+  result is the return code.
 - **The end.** Returning from `main` and `std::process::exit(n)` both end
-  in `finish`. `exit` gets back to the entry's frame by putting the stack
-  pointer back, without unwinding, as C's `exit` does. `finish` deletes
-  the memory pool and closes the libraries.
+  in the main frame. `exit` gets back to it by putting the stack pointer
+  back, without unwinding, as C's `exit` does. There the threads still
+  running are ended, while the stack a scoped thread may borrow from is
+  still there; then `NewStackRun` gives the stack back, and `finish`
+  deletes the memory pool and closes the libraries.
+- **`exit` from another thread** stores the code and has the main task
+  get to the main frame. It signals a waitable that std's waits on the
+  main task include (a futex's, `sleep`'s), and raises the main task's
+  task exception until the program is ending. The main task only leaves
+  from where that drops nothing it must not. A std wait leaves once the
+  wait is over and off every list. The exception leaves when it
+  interrupted the program's own code: where the main task was, its link
+  register and every return address up to the main frame are the
+  program's, and no thread is being started. In `Wait`, or in a
+  library's code, the exception does nothing and the next one tries
+  again, so a main task reading the console leaves once its line has
+  come. The thread that exits waits to be ended with the rest.
 - **Memory.** Every allocation is a block of the program's pool (exec's
   `AllocPooled`). Deleting the pool at the end gives back everything,
   whatever the program leaked: `Avail` reads the same before a run and
@@ -106,15 +128,21 @@ choices.
 - **Random.** `HashMap`'s keys and std's random bytes come from
   crypto.library's `RandomBytes`, the machine's generator: the Pi 4's
   RNG200. QEMU's virt has none, and gets them from timing jitter there.
-- **A panic** prints std's message on the error output, then a dead-end
-  Guru, `AN_ProgramPanic`:
+- **A panic** unwinds the stack, as on other systems. The unwinder is
+  the `unwinding` crate's, as on Xous, and reads the program's own unwind
+  tables, which its link keeps (`program_std.ld`, `--eh-frame-hdr`). A
+  thread's panic comes back from its `join` as an `Err`, and a `Mutex` it
+  held is poisoned. `catch_unwind` catches one. A panic on main that
+  nothing catches prints std's message on the error output and ends the
+  program with return code 101:
 
   ```
-  thread 'main' (1) panicked at examples/hello/src/main.rs:55:26:
+  thread 'main' (29) panicked at examples/hello/src/main.rs:55:26:
   asked to panic, with 2 arguments
-  *** Guru Meditation #81000101.424D7A38
-  *** a Rust program aborted: its panic is on its error output
   ```
+
+  An abort - a panic while panicking, or one that would unwind past a
+  library's frames - is a dead-end Guru, `AN_ProgramPanic`.
 
 - **Threads** are dos processes, on whichever core is free, started with
   the program's input, output and error output lent (`println!` from any
@@ -139,32 +167,55 @@ choices.
   in a static, a thread's where its process's `tc_UserData` points. A
   thread's destructors run as it ends; the main task's do not (its
   memory goes with the program).
+- **Tasks std did not start** - the `poweros` crate's `task::spawn` -
+  use std as a thread does: `println!`, `thread::current`, thread-locals.
+  Such a task gets a block the first time it takes a thread-local. The
+  block is on a list of its own, known by the task and its number
+  (`Task.id`, never another task's), since its `tc_UserData` is not
+  std's. Its destructors are not run: std does not see it end. A block
+  whose task has gone is freed when the next such task's is made.
 
-std cannot use the `poweros` crate, so its calls to exec, dos and
+std cannot depend on the `poweros` crate, so its calls to exec, dos and
 crypto go through vectors it writes itself (`sys/pal/poweros/abi.rs`).
 `scripts/rust-std-vectors.py` checks every one against the generated
 bindings.
+
+A program may use the crate all the same, without its entry, panic
+handler and allocator, which std has. `std::os::poweros` hands it exec's
+base:
+
+```toml
+poweros = { path = "../../../poweros", default-features = false, features = ["alloc"] }
+```
+
+```rust
+let base = std::ptr::NonNull::new(std::os::poweros::exec_base().cast()).unwrap();
+// SAFETY: exec's base, which std was handed.
+let exec = unsafe { poweros::exec::Exec::from_raw(base) };
+poweros::rt::set_exec(&exec); // for its tasks and its error texts
+```
 
 ## What it has, and what not yet
 
 | | |
 |---|---|
-| has | `println!`/`eprintln!`/stdin, `env::args`, `process::exit`, the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics as Gurus; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
+| has | `println!`/`eprintln!`/stdin, `env::args`, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
 | not yet | `std::fs`, `std::net`, `std::process::Command`, `std::env::var` |
 
 **What threads cannot do (yet):**
 
-- `std::process::exit` is the main thread's: from another it aborts,
-  since only the main task can get back to the entry's stack.
-- A panic is an abort (the target has no unwinding), in a thread as
-  anywhere: the Guru, not an `Err` from `join`.
-- A thread the program's end kills leaves its Task behind - about 1 KiB
+- `exit` from a thread waits for the main task to be somewhere it may
+  leave from: a main task blocked in a library call - reading the
+  console - ends the program once the call has returned.
+- A task the program's end kills leaves its Task behind - 928 bytes
   each, as exec keeps a killed task's Task for whoever may still name it.
-  A program that joins its threads leaves nothing.
-- A task the `poweros` crate starts (`task::spawn`) may take std's
-  locks, but has no thread-locals: `println!`, `thread::current` and
-  the like abort there with a message. std's own threads are the ones
-  for std.
+  That is a thread still running at the end, or the thread that called
+  `exit`. A program that joins its threads and returns leaves nothing.
+- A task std did not start keeps its thread-locals until the program
+  ends: their destructors are not run, and the values stay in the
+  program's memory.
+- A panic that would unwind past a library's frames - out of a callback
+  a library called - aborts there.
 
 **Paths** are still std's Unix rules. dos's (`SYS:C`, `/` for the
 parent) come with `std::fs`.
@@ -179,9 +230,11 @@ The patch is made against one nightly's sources. A newer one is a new
 
 | | |
 |---|---|
-| `aarch64-unknown-poweros.json` | the target |
-| `std.patch` | the poweros arm in each of std's choices of platform (18 files) |
-| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key` |
-| `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std`, the link |
+| `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
+| `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
+| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os` (25 files) |
+| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key` |
+| `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases |
+| `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
 | `examples/threads/` | `C:test/RustThreads` |

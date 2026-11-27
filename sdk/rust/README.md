@@ -303,6 +303,29 @@ when what holds it is dropped. Nothing gives it back when the program
 ends, so a leaked block stays gone until the machine restarts. Running
 out of memory is a panic, and so a Guru.
 
+## In a std program
+
+The crate's features are `rt` (the panic handler), `heap` (the global
+allocator) and `alloc` (what needs `alloc`: tasks, `fs::read`,
+`read_to_end`), which `heap` brings. `rt` and `heap` are on by default.
+A program written with std ([Rust's std on PowerOS](std/README.md)) has
+std's entry, panic handler and allocator, so it takes the crate with
+`alloc` alone, and gets exec's base from std:
+
+```toml
+poweros = { path = "../../../poweros", default-features = false, features = ["alloc"] }
+```
+
+```rust
+let base = std::ptr::NonNull::new(std::os::poweros::exec_base().cast()).unwrap();
+// SAFETY: exec's base, which std was handed.
+let exec = unsafe { poweros::exec::Exec::from_raw(base) };
+poweros::rt::set_exec(&exec); // for tasks and error texts
+```
+
+Its tasks may use std there as std's threads do: `println!`,
+`thread::current`, thread-locals.
+
 ## What to keep in mind
 
 - **The stack.** A command runs on `CLI_DEFAULT_STACK`, 32 KiB on the
