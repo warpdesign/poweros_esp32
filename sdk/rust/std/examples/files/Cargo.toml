@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "files-std"
+description = "std::fs on PowerOS: files and drawers through dos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "files-std"
+test = false
+bench = false
+
+[dependencies]
