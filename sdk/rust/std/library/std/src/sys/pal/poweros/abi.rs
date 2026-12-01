@@ -685,6 +685,46 @@ pub unsafe fn system_tag_list(command: *const u8, tags: *const TagItem) -> i32 {
     unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *const TagItem) -> i32>(dos, -1072)(dos, command, tags) }
 }
 
+// dos's variables: a process's local ones, and the global ones in ENV:
+// (sdk/libs/dos/var.zig).
+
+pub const LV_VAR: u32 = 0;
+pub const GVF_GLOBAL_ONLY: u32 = 0x100;
+pub const GVF_LOCAL_ONLY: u32 = 0x200;
+
+pub unsafe fn set_var(name: *const u8, buffer: *const u8, size: isize, flags: u32) -> bool {
+    let dos = dos();
+    // SAFETY: SetVar, vector 122.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *const u8, isize, u32) -> bool>(dos, -984)(dos, name, buffer, size, flags) }
+}
+
+/// The bytes copied, or -1; IoErr is the value's whole length.
+pub unsafe fn get_var(name: *const u8, buffer: *mut u8, size: isize, flags: u32) -> isize {
+    let dos = dos();
+    // SAFETY: GetVar, vector 123.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *mut u8, isize, u32) -> isize>(dos, -992)(dos, name, buffer, size, flags) }
+}
+
+pub unsafe fn delete_var(name: *const u8, flags: u32) -> bool {
+    let dos = dos();
+    // SAFETY: DeleteVar, vector 124.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, u32) -> bool>(dos, -1000)(dos, name, flags) }
+}
+
+/// Where a Process keeps its local variables (pr_LocalVars, a MinList),
+/// and what a LocalVar holds (sdk/libs/dos/var.zig): its type, its
+/// flags, its name, its value and the value's length.
+pub const PROCESS_LOCAL_VARS: usize = 824;
+pub const LOCAL_VAR_TYPE: usize = 16;
+pub const LOCAL_VAR_NAME: usize = 24;
+pub const LOCAL_VAR_VALUE: usize = 32;
+pub const LOCAL_VAR_LEN: usize = 40;
+/// A LocalVar's type bit that hides it (LVF_IGNORE).
+pub const LVF_IGNORE: u8 = 1 << 7;
+/// A Task's node type (ln_Type, after the two links) and a process's.
+pub const TASK_NODE_TYPE: usize = 16;
+pub const NT_PROCESS: u8 = 13;
+
 /// Waits `ticks` fiftieths of a second, giving the core to others.
 pub fn delay(ticks: u32) {
     let dos = dos();
