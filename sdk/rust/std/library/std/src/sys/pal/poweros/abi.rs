@@ -409,6 +409,7 @@ pub fn io_err() -> i32 {
 /// dos's date: days since 1 January 1978, minutes into the day, ticks
 /// (1/50 s) into the minute.
 #[repr(C)]
+#[derive(Clone, Copy, Debug)]
 pub struct DateStamp {
     pub days: i32,
     pub minute: i32,
@@ -429,6 +430,216 @@ pub unsafe fn get_program_name(buffer: *mut u8, size: u32) -> bool {
     let dos = dos();
     // SAFETY: GetProgramName, vector 72.
     unsafe { vector::<unsafe extern "C" fn(Base, *mut u8, u32) -> bool>(dos, -584)(dos, buffer, size) }
+}
+
+// dos.library's files, locks and names, for std::fs. A name is a C
+// string; a lock and a file handle are dos's, to be given back.
+
+/// A dos lock (sdk/libs/dos/dosextens.zig's FileLock).
+pub type FileLock = *mut c_void;
+
+pub const MODE_OLDFILE: i32 = 1005;
+pub const MODE_NEWFILE: i32 = 1006;
+pub const MODE_READWRITE: i32 = 1004;
+pub const OFFSET_BEGINNING: i32 = -1;
+pub const OFFSET_CURRENT: i32 = 0;
+pub const OFFSET_END: i32 = 1;
+pub const SHARED_LOCK: i32 = -2;
+pub const EXCLUSIVE_LOCK: i32 = -1;
+
+/// What Examine tells of a file or a drawer (sdk/libs/dos/dos.zig's
+/// FileInfoBlock: 392 bytes, its sizes 64 bits on a 4-byte boundary).
+#[repr(C, align(8))]
+pub struct FileInfoBlock {
+    pub disk_key: usize,
+    pub dir_entry_type: i32,
+    pub file_name: [u8; 256],
+    pub protection: u32,
+    pub entry_type: i32,
+    size: [u32; 2],
+    num_blocks: [u32; 2],
+    pub date: DateStamp,
+    pub comment: [u8; 80],
+    pub owner_uid: u16,
+    pub owner_gid: u16,
+}
+
+const _: () = assert!(crate::mem::size_of::<FileInfoBlock>() == 392);
+const _: () = assert!(crate::mem::offset_of!(FileInfoBlock, size) == 276);
+const _: () = assert!(crate::mem::offset_of!(FileInfoBlock, date) == 292);
+
+impl FileInfoBlock {
+    pub const fn new() -> FileInfoBlock {
+        FileInfoBlock {
+            disk_key: 0,
+            dir_entry_type: 0,
+            file_name: [0; 256],
+            protection: 0,
+            entry_type: 0,
+            size: [0; 2],
+            num_blocks: [0; 2],
+            date: DateStamp { days: 0, minute: 0, tick: 0 },
+            comment: [0; 80],
+            owner_uid: 0,
+            owner_gid: 0,
+        }
+    }
+
+    /// The size in bytes: two words, low first, as AArch64 lays a u64.
+    pub fn size(&self) -> u64 {
+        self.size[0] as u64 | (self.size[1] as u64) << 32
+    }
+
+    /// The name, up to its NUL.
+    pub fn name(&self) -> &[u8] {
+        let len = self.file_name.iter().position(|&b| b == 0).unwrap_or(self.file_name.len());
+        &self.file_name[..len]
+    }
+}
+
+pub unsafe fn lock(name: *const u8, mode: i32) -> FileLock {
+    let dos = dos();
+    // SAFETY: Lock, vector 35.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, i32) -> FileLock>(dos, -288)(dos, name, mode) }
+}
+
+pub unsafe fn unlock(lock: FileLock) {
+    let dos = dos();
+    // SAFETY: UnLock, vector 36.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock)>(dos, -296)(dos, lock) }
+}
+
+pub unsafe fn dup_lock(lock: FileLock) -> FileLock {
+    let dos = dos();
+    // SAFETY: DupLock, vector 37.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock) -> FileLock>(dos, -304)(dos, lock) }
+}
+
+/// The process's current drawer made `lock`: the one it had, which is
+/// now the caller's.
+pub unsafe fn current_dir(lock: FileLock) -> FileLock {
+    let dos = dos();
+    // SAFETY: CurrentDir, vector 40.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock) -> FileLock>(dos, -328)(dos, lock) }
+}
+
+pub unsafe fn create_dir(name: *const u8) -> FileLock {
+    let dos = dos();
+    // SAFETY: CreateDir, vector 41.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8) -> FileLock>(dos, -336)(dos, name) }
+}
+
+pub unsafe fn delete_file(name: *const u8) -> bool {
+    let dos = dos();
+    // SAFETY: DeleteFile, vector 42.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8) -> bool>(dos, -344)(dos, name) }
+}
+
+pub unsafe fn open(name: *const u8, mode: i32) -> FileHandle {
+    let dos = dos();
+    // SAFETY: Open, vector 47.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, i32) -> FileHandle>(dos, -384)(dos, name, mode) }
+}
+
+pub unsafe fn close(file: FileHandle) -> bool {
+    let dos = dos();
+    // SAFETY: Close, vector 48.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle) -> bool>(dos, -392)(dos, file) }
+}
+
+/// The position before the move, or -1.
+pub unsafe fn seek(file: FileHandle, position: i64, mode: i32) -> i64 {
+    let dos = dos();
+    // SAFETY: Seek, vector 51.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle, i64, i32) -> i64>(dos, -416)(dos, file, position, mode) }
+}
+
+pub unsafe fn examine(lock: FileLock, fib: *mut FileInfoBlock) -> bool {
+    let dos = dos();
+    // SAFETY: Examine, vector 57.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock, *mut FileInfoBlock) -> bool>(dos, -464)(dos, lock, fib) }
+}
+
+pub unsafe fn ex_next(lock: FileLock, fib: *mut FileInfoBlock) -> bool {
+    let dos = dos();
+    // SAFETY: ExNext, vector 58.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock, *mut FileInfoBlock) -> bool>(dos, -472)(dos, lock, fib) }
+}
+
+pub unsafe fn examine_fh(file: FileHandle, fib: *mut FileInfoBlock) -> bool {
+    let dos = dos();
+    // SAFETY: ExamineFH, vector 59.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle, *mut FileInfoBlock) -> bool>(dos, -480)(dos, file, fib) }
+}
+
+pub unsafe fn get_current_dir_name(buffer: *mut u8, size: u32) -> bool {
+    let dos = dos();
+    // SAFETY: GetCurrentDirName, vector 76.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut u8, u32) -> bool>(dos, -616)(dos, buffer, size) }
+}
+
+pub unsafe fn name_from_lock(lock: FileLock, buffer: *mut u8, size: u32) -> bool {
+    let dos = dos();
+    // SAFETY: NameFromLock, vector 77.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileLock, *mut u8, u32) -> bool>(dos, -624)(dos, lock, buffer, size) }
+}
+
+pub unsafe fn rename(from: *const u8, to: *const u8) -> bool {
+    let dos = dos();
+    // SAFETY: Rename, vector 86.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *const u8) -> bool>(dos, -696)(dos, from, to) }
+}
+
+pub unsafe fn set_protection(name: *const u8, bits: u32) -> bool {
+    let dos = dos();
+    // SAFETY: SetProtection, vector 87.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, u32) -> bool>(dos, -704)(dos, name, bits) }
+}
+
+pub unsafe fn set_file_date(name: *const u8, date: *const DateStamp) -> bool {
+    let dos = dos();
+    // SAFETY: SetFileDate, vector 89.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *const DateStamp) -> bool>(dos, -720)(dos, name, date) }
+}
+
+/// The new size, or -1.
+pub unsafe fn set_file_size(file: FileHandle, offset: i64, mode: i32) -> i64 {
+    let dos = dos();
+    // SAFETY: SetFileSize, vector 91.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle, i64, i32) -> i64>(dos, -736)(dos, file, offset, mode) }
+}
+
+pub unsafe fn name_from_fh(file: FileHandle, buffer: *mut u8, size: u32) -> bool {
+    let dos = dos();
+    // SAFETY: NameFromFH, vector 94.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle, *mut u8, u32) -> bool>(dos, -760)(dos, file, buffer, size) }
+}
+
+pub unsafe fn flush(file: FileHandle) -> bool {
+    let dos = dos();
+    // SAFETY: Flush, vector 100.
+    unsafe { vector::<unsafe extern "C" fn(Base, FileHandle) -> bool>(dos, -808)(dos, file) }
+}
+
+/// `code`'s text into `buffer`, without a header: its length, 0 for none.
+pub unsafe fn fault(code: i32, buffer: *mut u8, len: i32) -> i32 {
+    let dos = dos();
+    // SAFETY: Fault, vector 120.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *const u8, *mut u8, i32) -> i32>(dos, -968)(dos, code, ptr::null(), buffer, len) }
+}
+
+/// The drawer the program was loaded from (PROGDIR:): dos's, not to be
+/// given back; null when it has none.
+pub fn get_program_dir() -> FileLock {
+    let dos = dos();
+    // SAFETY: GetProgramDir, vector 69.
+    unsafe { vector::<unsafe extern "C" fn(Base) -> FileLock>(dos, -560)(dos) }
+}
+
+pub fn set_io_err(code: i32) -> i32 {
+    let dos = dos();
+    // SAFETY: SetIoErr, vector 12.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32) -> i32>(dos, -104)(dos, code) }
 }
 
 /// Waits `ticks` fiftieths of a second, giving the core to others.
