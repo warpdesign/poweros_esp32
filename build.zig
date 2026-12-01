@@ -207,7 +207,7 @@ pub fn build(b: *std.Build) void {
     // And those written with Rust's std (sdk/rust/std), built with the
     // poweros toolchain: the `rust-std` step, and -Drust-std.
     const rust_std_programs = addRustStdPrograms(b, sdk_dep);
-    const rust_std_on_disk = b.option(bool, "rust-std", "Put the Rust programs written with std (sdk/rust/std, built with the poweros toolchain of scripts/fetch-rust-std.sh) on the AArch64 disk images: C:test/RustStd") orelse false;
+    const rust_std_on_disk = b.option(bool, "rust-std", "Put the Rust programs written with std (sdk/rust/std, built with the poweros toolchain of scripts/fetch-rust-std.sh) on the AArch64 disk images: C:test/RustStd, RustThreads, RustStress and RustStdFiles") orelse false;
 
     const disk_images = addDiskImages(b, .{
         .board = board,
