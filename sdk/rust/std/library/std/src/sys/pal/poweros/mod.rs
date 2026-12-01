@@ -16,8 +16,9 @@
 //! `std::process::exit`, the program ends in the main frame: `exit` gets
 //! there from wherever the main task calls it by putting the stack back
 //! where the frame left it - the program's frames are not unwound, as a
-//! C program's are not by `exit`. There `main_ended` ends the threads
-//! still running and waits until none runs the program's code
+//! C program's are not by `exit`. There `main_ended` ends std's net task
+//! (sys/net/connection/poweros), closing the sockets left, then the threads
+//! still running, and waits until none runs the program's code
 //! (`threads::end_all`), while the stack a scoped thread may borrow from
 //! is still there; the frame returns, NewStackRun gives the stack back,
 //! and [`finish`] deletes the memory pool - and with it every block the
@@ -223,6 +224,9 @@ unsafe extern "C" fn run_main() -> i32 {
 /// since a scoped thread may borrow from it.
 unsafe extern "C" fn main_ended(code: i32) -> i32 {
     let code = exit::ending(code);
+    // The net task's calls given up and its sockets closed while the
+    // threads that wait for them still run.
+    crate::sys::net::end();
     threads::end_all();
     exit::end_asker();
     open::close_all();

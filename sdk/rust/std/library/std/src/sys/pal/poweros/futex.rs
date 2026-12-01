@@ -207,7 +207,13 @@ pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>)
 
 /// Wakes one task waiting on `futex`: whether there was one.
 pub fn futex_wake(futex: &Atomic<u32>) -> bool {
-    let address = futex.as_ptr().addr();
+    futex_wake_at(futex.as_ptr().addr())
+}
+
+/// Wakes one task waiting on the futex at `address`, which may have gone
+/// since its value was set - only the address is looked at, and a waiter
+/// takes a wake that is not its own as a futex's waiter does.
+pub fn futex_wake_at(address: usize) -> bool {
     Held::take(bucket(address)).wake(address, 1) > 0
 }
 

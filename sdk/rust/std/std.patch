@@ -146,6 +146,32 @@
      any(target_os = "vexos", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
          mod generic;
          pub use generic::*;
+--- a/std/src/sys/net/connection/mod.rs
++++ b/std/src/sys/net/connection/mod.rs
+@@ -29,6 +29,10 @@
+         mod uefi;
+         pub use uefi::*;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
++    }
+     _ => {
+         mod unsupported;
+         pub use unsupported::*;
+--- a/std/src/sys/net/hostname/mod.rs
++++ b/std/src/sys/net/hostname/mod.rs
+@@ -8,6 +8,10 @@
+         mod windows;
+         pub use windows::hostname;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::hostname;
++    }
+     _ => {
+         mod unsupported;
+         pub use unsupported::hostname;
 --- a/std/src/sys/pal/mod.rs
 +++ b/std/src/sys/pal/mod.rs
 @@ -24,6 +24,10 @@

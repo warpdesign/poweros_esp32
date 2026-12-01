@@ -31,7 +31,10 @@
 //!   its own code.
 //!
 //! A main task waiting in a library - reading the console, say - leaves
-//! once that call has returned.
+//! once that call has returned. So does one waiting for a call it handed
+//! to another task, which writes to its stack until it answers - std's
+//! network calls ([`stay`]): it has the call given up, and leaves once it
+//! is answered.
 //!
 //! **Where the main task was.** exec runs a task's exception on the
 //! task's stack, right below the frame the interrupt saved there
@@ -143,10 +146,40 @@ pub fn waitable() -> *mut abi::Waitable {
     EXIT.0.get()
 }
 
+/// Whether a thread has asked the program to end.
+pub fn asked() -> bool {
+    STATE.load(Ordering::Acquire) == ASKED
+}
+
+/// How many calls the main task waits for that another task answers, on
+/// its stack: it leaves from nowhere until they are.
+static STAYING: AtomicU32 = AtomicU32::new(0);
+
+/// A call the caller hands to another task, which writes to the caller's
+/// stack until it answers: on the main task, it does not leave until the
+/// guard goes - and then does, if it was asked to meanwhile.
+pub struct Stay(bool);
+
+pub fn stay() -> Stay {
+    let on_main = threads::on_main();
+    if on_main {
+        STAYING.fetch_add(1, Ordering::AcqRel);
+    }
+    Stay(on_main)
+}
+
+impl Drop for Stay {
+    fn drop(&mut self) {
+        if self.0 && STAYING.fetch_sub(1, Ordering::AcqRel) == 1 {
+            if_asked();
+        }
+    }
+}
+
 /// On the main task, at a point it may leave from: the program ends here,
 /// if a thread has asked it to.
 pub fn if_asked() {
-    if STATE.load(Ordering::Acquire) == ASKED && threads::on_main() {
+    if STATE.load(Ordering::Acquire) == ASKED && threads::on_main() && STAYING.load(Ordering::Acquire) == 0 {
         // SAFETY: the main task, in its own code, holding nothing.
         unsafe { super::leave(CODE.load(Ordering::Acquire)) }
     }
@@ -246,10 +279,11 @@ const FRAME_SPSR: usize = 33 * 8;
 const SPSR_EL1H: usize = 0b0101;
 
 /// Whether the main task, its exception running, was interrupted in the
-/// program's own code - in no library, and starting no thread.
+/// program's own code - in no library, starting no thread and waiting
+/// for no call another task answers.
 #[inline(never)]
 fn may_leave() -> bool {
-    if threads::spawning() {
+    if threads::spawning() || STAYING.load(Ordering::Acquire) != 0 {
         return false;
     }
     let Some(frame) = interrupted() else { return false };
