@@ -53,6 +53,7 @@ pub fn builtFor(chip: Chip) bool {
 pub const std_programs = [_]Program{
     .{ .bin = "hello-std", .disk = "c/test/RustStd" },
     .{ .bin = "threads-std", .disk = "c/test/RustThreads" },
+    .{ .bin = "stress-std", .disk = "c/test/RustStress" },
 };
 
 /// A program's load file, and its place on the disk.

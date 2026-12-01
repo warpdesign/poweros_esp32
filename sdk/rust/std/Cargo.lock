@@ -11,6 +11,13 @@ name = "poweros"
 version = "0.1.0"
 
 [[package]]
+name = "stress-std"
+version = "0.1.0"
+dependencies = [
+ "poweros",
+]
+
+[[package]]
 name = "threads-std"
 version = "0.1.0"
 dependencies = [
