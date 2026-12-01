@@ -9,7 +9,7 @@
 
 [workspace]
 resolver = "3"
-members = ["examples/hello", "examples/threads"]
+members = ["examples/hello", "examples/threads", "examples/stress"]
 
 [workspace.package]
 version = "0.1.0"

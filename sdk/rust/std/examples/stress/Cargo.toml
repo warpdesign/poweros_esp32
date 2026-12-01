@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "stress-std"
+description = "std's threads and locks, one kind of work at a time, over and over: what makes a machine stop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "stress-std"
+test = false
+bench = false
+
+[dependencies]
+# Tasks started without std::thread, to tell std's threads from exec's tasks.
+poweros = { path = "../../../poweros", default-features = false, features = ["alloc"] }

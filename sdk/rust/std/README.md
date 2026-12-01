@@ -70,6 +70,11 @@ and `exit-read` exit from a thread while the main task computes, joins,
 sleeps or reads a line; `exit-task` exits from a `poweros` crate task the
 main task joins. `RustThreads panic` panics on main.
 
+`examples/stress` is `C:test/RustStress`: one kind of that work over and
+over, a line before and after each round - `RustStress mutex 1000`, or
+`RustStress all` for each kind in turn until it is stopped - to tell
+which kind of work makes a machine stop, and after how much of it.
+
 ## How it works
 
 The platform is std's `sys` for `target_os = "poweros"`: new files in
@@ -238,3 +243,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
 | `examples/threads/` | `C:test/RustThreads` |
+| `examples/stress/` | `C:test/RustStress` |
