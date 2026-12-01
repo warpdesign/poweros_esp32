@@ -226,6 +226,7 @@ unsafe extern "C" fn main_ended(code: i32) -> i32 {
     threads::end_all();
     exit::end_asker();
     open::close_all();
+    crate::sys::env::restore_main();
     exit::restore(MAIN_TASK.load(Ordering::Relaxed));
     code
 }

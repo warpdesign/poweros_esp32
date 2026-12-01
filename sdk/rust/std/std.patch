@@ -77,6 +77,19 @@
      target_os = "xous" => {
          mod xous;
          pub use xous::*;
+--- a/std/src/sys/env/mod.rs
++++ b/std/src/sys/env/mod.rs
+@@ -55,6 +55,10 @@
+         mod zkvm;
+         pub use zkvm::*;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
++    }
+     _ => {
+         mod unsupported;
+         pub use unsupported::*;
 --- a/std/src/sys/env_consts.rs
 +++ b/std/src/sys/env_consts.rs
 @@ -334,6 +334,17 @@
