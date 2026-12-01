@@ -91,6 +91,17 @@ variables handed to a thread and to a command, and the shell's put back:
 `Set RUSTENV_SHELL mine`, then `RustEnv`, which changes it, and `Get
 RUSTENV_SHELL` says `mine` again.
 
+`examples/net` is `C:test/RustNet`: on the machine itself (lo0), with no
+network, a TCP echo over IPv4 and IPv6, two threads reading and writing
+one stream at once, timeouts, a socket that does not wait, a connection
+refused, a port in use and one listened on again past TIME_WAIT, a peek,
+a stream shut for writing, UDP datagrams, the options, `localhost`
+looked up and `hostname`. `RustNet connect 10.0.2.2:7777 hello` talks to
+an echo server on the host of QEMU's user network, `RustNet serve 5555`
+echoes one connection made to the machine, `RustNet lookup example.com`
+asks the name servers, and `RustNet exit` exits from a thread while the
+main task waits in an `accept`.
+
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
 `RustStress all` for each kind in turn until it is stopped - to tell
@@ -115,9 +126,9 @@ choices.
   result is the return code.
 - **The end.** Returning from `main` and `std::process::exit(n)` both end
   in the main frame. `exit` gets back to it by putting the stack pointer
-  back, without unwinding, as C's `exit` does. There the threads still
-  running are ended, while the stack a scoped thread may borrow from is
-  still there; then `NewStackRun` gives the stack back, and `finish`
+  back, without unwinding, as C's `exit` does. There std's net task is
+  ended, closing the sockets left, then the threads still running, while
+  the stack a scoped thread may borrow from is still there; then `NewStackRun` gives the stack back, and `finish`
   deletes the memory pool and closes the libraries.
 - **`exit` from another thread** stores the code and has the main task
   get to the main frame. It signals a waitable that std's waits on the
@@ -127,10 +138,12 @@ choices.
   wait is over and off every list. The exception leaves when it
   interrupted the program's own code: where the main task was, its link
   register and every return address up to the main frame are the
-  program's, and no thread is being started. In `Wait`, or in a
-  library's code, the exception does nothing and the next one tries
-  again, so a main task reading the console leaves once its line has
-  come. The thread that exits waits to be ended with the rest.
+  program's, no thread is being started, and no socket call is waiting
+  on the net task (which writes the answer to the main task's stack: the
+  call is given up first). In `Wait`, or in a library's code, the
+  exception does nothing and the next one tries again, so a main task
+  reading the console leaves once its line has come. The thread that
+  exits waits to be ended with the rest.
 - **Memory.** Every allocation is a block of the program's pool (exec's
   `AllocPooled`). Deleting the pool at the end gives back everything,
   whatever the program leaked: `Avail` reads the same before a run and
@@ -226,9 +239,29 @@ choices.
   stay as they are. A variable removed while a global one has its name
   is hidden from then on. The main task's are the shell's, so what the
   program changed there is put back as it ends.
+- **Networking** is bsdsocket.library's: `TcpStream`, `TcpListener`,
+  `UdpSocket`, IPv4 and IPv6. A library base belongs to the task that
+  opened it - its sockets, its error number, a signal of its task's that
+  its waits use - while a Rust socket moves from thread to thread, so std
+  opens the library once, on a task of its own (`std net`, started by
+  the first call), and makes every socket call there. Its sockets never
+  wait: a call that would (a read with nothing come, an `accept`, a
+  `connect`) is kept and made again when `WaitSelect` says the socket is
+  ready, so two threads may read and write one stream at once, and the
+  timeouts are the task's (a read out of time is `WouldBlock`, as on
+  Unix). The calling thread waits on a futex. A name is looked up
+  (`lookup_host`, `ToSocketAddrs`) on the thread that asks, with a base
+  of its own for that one call, since a lookup may wait for the name
+  servers; `net::hostname` likewise. A listener has `SO_REUSEADDR`, as on
+  Unix: it may listen again on its port while its last connections wait
+  out TIME_WAIT (bsdsocket.library 1.21, which never shares a port with
+  another listener). Not there: an IPv4 socket's TTL (`set_ttl`), and a
+  linger with a time, which would hold the net task.
 - **Errors** are dos's codes: `IoErr` is the OS error, its kind told
   from the code (`ERROR_OBJECT_NOT_FOUND` is `NotFound`), its text
-  dos's (`Fault`): `object not found (os error 205)`.
+  dos's (`Fault`): `object not found (os error 205)`. A socket's are
+  bsdsocket.library's errnos, BSD's numbers, below dos's: `connection
+  refused (os error 61)` is `ConnectionRefused`.
 - **Paths** are dos's, handed to it as they are: `SYS:C/Dir`, `RAM:x`, a
   name from the current drawer, `/` for its parent. A path with a `:`
   before its first `/` is absolute, so one joined onto another replaces
@@ -272,8 +305,8 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 
 | | |
 |---|---|
-| has | `println!`/`eprintln!`/stdin, `env::args`, `env::var`, `vars`, `set_var`, `remove_var` (dos's local and global variables), `process::Command` (`status`, `output`, `spawn`, `wait`, `try_wait`, `kill` as Ctrl-C, pipes, NIL:, files, variables, `current_dir`), `std::io::pipe`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
-| not yet | `std::net`; a global variable set from std (they are files in ENV:, `Setenv`'s); a command's cleared environment (`env_clear`); a command's errors apart while its output is the program's; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
+| has | `println!`/`eprintln!`/stdin, `env::args`, `env::var`, `vars`, `set_var`, `remove_var` (dos's local and global variables), `std::net` (`TcpStream`, `TcpListener`, `UdpSocket`, IPv4 and IPv6, timeouts, non-blocking, multicast, `lookup_host`, `hostname`), `process::Command` (`status`, `output`, `spawn`, `wait`, `try_wait`, `kill` as Ctrl-C, pipes, NIL:, files, variables, `current_dir`), `std::io::pipe`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
+| not yet | an IPv4 socket's TTL, a linger with a time; a global variable set from std (they are files in ENV:, `Setenv`'s); a command's cleared environment (`env_clear`); a command's errors apart while its output is the program's; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
 
 **What threads cannot do (yet):**
 
@@ -305,8 +338,8 @@ The patch is made against one nightly's sources. A newer one is a new
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
 | `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
-| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (32 files) |
-| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`, `env`; `pal/poweros/open.rs` keeps what is open of dos's |
+| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path`, `std::net`'s (34 files) |
+| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`, `env`, `net/connection` (with the net task, `server.rs`), `net/hostname`; `pal/poweros/open.rs` keeps what is open of dos's |
 | `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
 | `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
@@ -315,3 +348,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `examples/files/` | `C:test/RustStdFiles` |
 | `examples/command/` | `C:test/RustCommand` |
 | `examples/env/` | `C:test/RustEnv` |
+| `examples/net/` | `C:test/RustNet` |
