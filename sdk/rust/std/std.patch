@@ -182,6 +182,32 @@
          target_os = "solid_asp3",
          all(target_family = "unix", not(target_os = "espidf"), not(target_os = "nuttx")),
          all(target_vendor = "fortanix", target_env = "sgx"),
+--- a/std/src/sys/pipe/mod.rs
++++ b/std/src/sys/pipe/mod.rs
+@@ -13,6 +13,10 @@
+         mod motor;
+         pub use motor::{Pipe, pipe};
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::{Pipe, new_name, pipe};
++    }
+     _ => {
+         mod unsupported;
+         pub use unsupported::{Pipe, pipe};
+--- a/std/src/sys/process/mod.rs
++++ b/std/src/sys/process/mod.rs
+@@ -15,6 +15,10 @@
+         mod motor;
+         use motor as imp;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        use poweros as imp;
++    }
+     _ => {
+         mod unsupported;
+         use unsupported as imp;
 --- a/std/src/sys/random/mod.rs
 +++ b/std/src/sys/random/mod.rs
 @@ -65,6 +65,10 @@
