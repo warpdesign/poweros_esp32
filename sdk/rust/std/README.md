@@ -10,8 +10,8 @@ panic unwinds, as on other systems.
 Milestone 1 was what a command needs; milestone 2, threads and the
 locks between them, panics that unwind, `exit` from any thread, and std
 in tasks the `poweros` crate starts; milestone 3, files and drawers
-through dos, with dos's paths, and commands the shell runs. The network
-is the next one (see
+through dos, with dos's paths, commands the shell runs, and dos's
+variables as the environment. The network is the next one (see
 [What it has, and what not yet](#what-it-has-and-what-not-yet)).
 
 ## What it needs
@@ -84,6 +84,12 @@ other test programs run with `std::process::Command` - their output read
 back, a return code, a line to one's input, errors apart from output,
 an argument with quotes and stars, a variable, a drawer, NIL:, a file,
 one left running, waited for and stopped with `kill`.
+
+`examples/env` is `C:test/RustEnv`: local variables set, read, listed
+and removed, a global one (ENV:) read and hidden behind a local one,
+variables handed to a thread and to a command, and the shell's put back:
+`Set RUSTENV_SHELL mine`, then `RustEnv`, which changes it, and `Get
+RUSTENV_SHELL` says `mine` again.
 
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
@@ -211,6 +217,15 @@ choices.
   it are the shell's local ones (`Set`, before it), its drawer the shell
   starts in (`NP_CurrentDir`). `kill` is Ctrl-C to that shell, as
   `Break` sends it: a command stops where it looks for it.
+- **The environment** is dos's variables: `env::var` is what the
+  shell's `$name` is - the local variable (`Set`), else the global one
+  in ENV: (`Setenv`) - and `env::vars` lists both, a local one hiding a
+  global one of its name. `set_var` and `remove_var` change the calling
+  thread's local ones: each thread is a process with its own, copied
+  from the thread that started it, as a command's are; the global ones
+  stay as they are. A variable removed while a global one has its name
+  is hidden from then on. The main task's are the shell's, so what the
+  program changed there is put back as it ends.
 - **Errors** are dos's codes: `IoErr` is the OS error, its kind told
   from the code (`ERROR_OBJECT_NOT_FOUND` is `NotFound`), its text
   dos's (`Fault`): `object not found (os error 205)`.
@@ -257,8 +272,8 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 
 | | |
 |---|---|
-| has | `println!`/`eprintln!`/stdin, `env::args`, `process::Command` (`status`, `output`, `spawn`, `wait`, `try_wait`, `kill` as Ctrl-C, pipes, NIL:, files, variables, `current_dir`), `std::io::pipe`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
-| not yet | `std::net`, `std::env::var`; a command's cleared environment (`env_clear`); a command's errors apart while its output is the program's; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
+| has | `println!`/`eprintln!`/stdin, `env::args`, `env::var`, `vars`, `set_var`, `remove_var` (dos's local and global variables), `process::Command` (`status`, `output`, `spawn`, `wait`, `try_wait`, `kill` as Ctrl-C, pipes, NIL:, files, variables, `current_dir`), `std::io::pipe`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
+| not yet | `std::net`; a global variable set from std (they are files in ENV:, `Setenv`'s); a command's cleared environment (`env_clear`); a command's errors apart while its output is the program's; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
 
 **What threads cannot do (yet):**
 
@@ -290,8 +305,8 @@ The patch is made against one nightly's sources. A newer one is a new
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
 | `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
-| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (31 files) |
-| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`; `pal/poweros/open.rs` keeps what is open of dos's |
+| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (32 files) |
+| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`, `env`; `pal/poweros/open.rs` keeps what is open of dos's |
 | `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
 | `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
@@ -299,3 +314,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `examples/stress/` | `C:test/RustStress` |
 | `examples/files/` | `C:test/RustStdFiles` |
 | `examples/command/` | `C:test/RustCommand` |
+| `examples/env/` | `C:test/RustEnv` |
