@@ -69,6 +69,34 @@ pub fn find_self() -> *mut c_void {
     unsafe { vector::<unsafe extern "C" fn(Base, *const u8) -> *mut c_void>(sys, -336)(sys, ptr::null()) }
 }
 
+/// A task's name (its Node's ln_Name, sdk/libs/exec/nodes.zig).
+pub unsafe fn task_name<'a>(task: *mut c_void) -> &'a crate::ffi::CStr {
+    // SAFETY: the caller's - a Task that exists, whose name is there while
+    // it does.
+    unsafe {
+        let name = task.byte_add(24).cast::<*const crate::ffi::c_char>().read();
+        if name.is_null() { c"" } else { crate::ffi::CStr::from_ptr(name) }
+    }
+}
+
+/// The highest CLI number in use.
+pub fn max_cli() -> u32 {
+    let dos = dos();
+    // SAFETY: MaxCli, vector 130.
+    unsafe { vector::<unsafe extern "C" fn(Base) -> u32>(dos, -1048)(dos) }
+}
+
+/// The CLI process with number `num`, or null: it may end as soon as this
+/// returns.
+pub fn find_cli_proc(num: u32) -> *mut c_void {
+    let dos = dos();
+    // SAFETY: FindCliProc, vector 131.
+    unsafe { vector::<unsafe extern "C" fn(Base, u32) -> *mut c_void>(dos, -1056)(dos, num) }
+}
+
+/// Ctrl-C, the signal a command is asked to stop by (SIGBREAKF_CTRL_C).
+pub const SIGBREAKF_CTRL_C: u32 = 1 << 12;
+
 /// How many cores the machine runs.
 pub fn core_count() -> u32 {
     let sys = sys();
@@ -642,6 +670,21 @@ pub fn set_io_err(code: i32) -> i32 {
     unsafe { vector::<unsafe extern "C" fn(Base, i32) -> i32>(dos, -104)(dos, code) }
 }
 
+/// SystemTagList's tags (sdk/libs/dos/dostags.zig): its streams.
+const SYS_DUMMY: u32 = 0x8000_0000 + 32;
+pub const SYS_INPUT: u32 = SYS_DUMMY + 1;
+pub const SYS_OUTPUT: u32 = SYS_DUMMY + 2;
+
+/// `command` - a line, or several - run in a new shell, waited for: the
+/// last line's return code, or -1 (IoErr) when it cannot start. Without
+/// SYS_Asynch the streams stay the caller's; CreateNewProc's tags pass
+/// through.
+pub unsafe fn system_tag_list(command: *const u8, tags: *const TagItem) -> i32 {
+    let dos = dos();
+    // SAFETY: SystemTagList, vector 133.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const u8, *const TagItem) -> i32>(dos, -1072)(dos, command, tags) }
+}
+
 /// Waits `ticks` fiftieths of a second, giving the core to others.
 pub fn delay(ticks: u32) {
     let dos = dos();
@@ -666,6 +709,7 @@ pub const NP_CLOSE_INPUT: u32 = NP_DUMMY + 6;
 pub const NP_CLOSE_OUTPUT: u32 = NP_DUMMY + 7;
 pub const NP_ERROR: u32 = NP_DUMMY + 8;
 pub const NP_CLOSE_ERROR: u32 = NP_DUMMY + 9;
+pub const NP_CURRENT_DIR: u32 = NP_DUMMY + 10;
 pub const NP_STACK_SIZE: u32 = NP_DUMMY + 11;
 pub const NP_NAME: u32 = NP_DUMMY + 12;
 pub const NP_USER_DATA: u32 = NP_DUMMY + 26;

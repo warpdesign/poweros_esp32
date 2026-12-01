@@ -359,6 +359,11 @@ enum Must {
 }
 
 impl File {
+    /// The dos handle, for a command's stream.
+    pub(crate) fn handle(&self) -> abi::FileHandle {
+        self.handle
+    }
+
     pub fn open(path: &Path, opts: &OpenOptions) -> io::Result<File> {
         let (mode, must) = opts.mode()?;
         with_name(path, &|name| {
