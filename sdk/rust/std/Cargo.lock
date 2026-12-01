@@ -19,6 +19,10 @@ name = "hello-std"
 version = "0.1.0"
 
 [[package]]
+name = "net-std"
+version = "0.1.0"
+
+[[package]]
 name = "poweros"
 version = "0.1.0"
 
