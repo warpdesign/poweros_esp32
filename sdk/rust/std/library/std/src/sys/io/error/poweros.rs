@@ -1,6 +1,10 @@
 //! dos's errors as std's: the code a failed call leaves (`IoErr`) is the
 //! OS error's number, its kind told from the code, its text dos's own
 //! (`Fault`).
+//!
+//! A socket's errors are bsdsocket.library's (`Errno`): BSD's numbers,
+//! below 100, where dos has none (its codes start at 103). Their kinds
+//! and texts are told here (sys/net/connection/poweros).
 
 use crate::fmt;
 use crate::io::ErrorKind;
@@ -40,12 +44,19 @@ pub fn errno() -> i32 {
     abi::io_err()
 }
 
-/// Ctrl-C: dos's break, which a call that is stopped by it says.
+/// Ctrl-C: dos's break, which a call that is stopped by it says - or a
+/// socket's call, EINTR.
 pub fn is_interrupted(code: i32) -> bool {
-    code == ERROR_BREAK
+    code == ERROR_BREAK || code == abi::EINTR
 }
 
+/// The highest of bsdsocket.library's error numbers, and above it dos's.
+const SOCKET_ERRORS: i32 = 99;
+
 pub fn decode_error_kind(code: i32) -> ErrorKind {
+    if (1..=SOCKET_ERRORS).contains(&code) {
+        return socket_error_kind(code);
+    }
     match code {
         ERROR_OBJECT_NOT_FOUND | ERROR_DIR_NOT_FOUND | ERROR_DEVICE_NOT_MOUNTED => ErrorKind::NotFound,
         ERROR_OBJECT_EXISTS => ErrorKind::AlreadyExists,
@@ -69,8 +80,89 @@ pub fn decode_error_kind(code: i32) -> ErrorKind {
     }
 }
 
-/// dos's text for `code` (`Fault`), "dos error" where it has none.
+/// A socket's error number's kind, as Unix tells BSD's.
+fn socket_error_kind(code: i32) -> ErrorKind {
+    match code {
+        abi::EPERM | abi::EACCES => ErrorKind::PermissionDenied,
+        abi::EINTR => ErrorKind::Interrupted,
+        abi::ENOMEM | abi::ENOBUFS => ErrorKind::OutOfMemory,
+        abi::EINVAL => ErrorKind::InvalidInput,
+        abi::ENOSPC => ErrorKind::StorageFull,
+        abi::EPIPE | abi::ESHUTDOWN => ErrorKind::BrokenPipe,
+        abi::EWOULDBLOCK => ErrorKind::WouldBlock,
+        abi::EINPROGRESS => ErrorKind::InProgress,
+        abi::ENOPROTOOPT | abi::EPROTONOSUPPORT | abi::ESOCKTNOSUPPORT | abi::EOPNOTSUPP | abi::EPFNOSUPPORT | abi::EAFNOSUPPORT => {
+            ErrorKind::Unsupported
+        }
+        abi::EADDRINUSE => ErrorKind::AddrInUse,
+        abi::EADDRNOTAVAIL => ErrorKind::AddrNotAvailable,
+        abi::ENETDOWN => ErrorKind::NetworkDown,
+        abi::ENETUNREACH => ErrorKind::NetworkUnreachable,
+        abi::ECONNABORTED => ErrorKind::ConnectionAborted,
+        abi::ECONNRESET | abi::ENETRESET => ErrorKind::ConnectionReset,
+        abi::ENOTCONN => ErrorKind::NotConnected,
+        abi::ETIMEDOUT => ErrorKind::TimedOut,
+        abi::ECONNREFUSED => ErrorKind::ConnectionRefused,
+        abi::EHOSTDOWN | abi::EHOSTUNREACH => ErrorKind::HostUnreachable,
+        _ => ErrorKind::Uncategorized,
+    }
+}
+
+/// What a socket's error number means (bsdsocket.library's errnoText's
+/// words).
+fn socket_error_text(code: i32) -> &'static str {
+    match code {
+        abi::EPERM => "operation not permitted",
+        abi::EINTR => "interrupted",
+        abi::EIO => "input/output error",
+        abi::ENXIO => "no such interface",
+        abi::EBADF => "not a socket of this program's",
+        abi::ENOMEM => "out of memory",
+        abi::EACCES => "permission denied",
+        abi::EFAULT => "bad address",
+        abi::EINVAL => "invalid argument",
+        abi::EMFILE => "too many sockets open",
+        abi::ENOSPC => "no space left",
+        abi::EPIPE => "broken pipe",
+        abi::EWOULDBLOCK => "resource temporarily unavailable",
+        abi::EINPROGRESS => "operation now in progress",
+        abi::EALREADY => "operation already in progress",
+        abi::ENOTSOCK => "not a socket",
+        abi::EDESTADDRREQ => "destination address required",
+        abi::EMSGSIZE => "message too long",
+        abi::EPROTOTYPE => "protocol wrong type for socket",
+        abi::ENOPROTOOPT => "protocol not available",
+        abi::EPROTONOSUPPORT => "protocol not supported",
+        abi::ESOCKTNOSUPPORT => "socket type not supported",
+        abi::EOPNOTSUPP => "operation not supported",
+        abi::EPFNOSUPPORT => "protocol family not supported",
+        abi::EAFNOSUPPORT => "address family not supported",
+        abi::EADDRINUSE => "address already in use",
+        abi::EADDRNOTAVAIL => "can't assign requested address",
+        abi::ENETDOWN => "network is down",
+        abi::ENETUNREACH => "network is unreachable",
+        abi::ENETRESET => "network dropped connection on reset",
+        abi::ECONNABORTED => "software caused connection abort",
+        abi::ECONNRESET => "connection reset by peer",
+        abi::ENOBUFS => "no buffer space available",
+        abi::EISCONN => "socket is already connected",
+        abi::ENOTCONN => "socket is not connected",
+        abi::ESHUTDOWN => "can't send after socket shutdown",
+        abi::ETOOMANYREFS => "too many references",
+        abi::ETIMEDOUT => "operation timed out",
+        abi::ECONNREFUSED => "connection refused",
+        abi::EHOSTDOWN => "host is down",
+        abi::EHOSTUNREACH => "no route to host",
+        _ => "socket error",
+    }
+}
+
+/// dos's text for `code` (`Fault`), "dos error" where it has none; a
+/// socket's error number's own.
 pub fn format_error(code: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    if (1..=SOCKET_ERRORS).contains(&code) {
+        return f.write_str(socket_error_text(code));
+    }
     let mut text = [0u8; 128];
     // SAFETY: a buffer of that length.
     let len = unsafe { abi::fault(code, text.as_mut_ptr(), text.len() as i32) };
