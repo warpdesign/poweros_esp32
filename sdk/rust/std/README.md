@@ -238,7 +238,7 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 | | |
 |---|---|
 | has | `println!`/`eprintln!`/stdin, `env::args`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
-| not yet | `std::net`, `std::process::Command`, `std::env::var`; file locks, links, `File::try_clone`, a file's creation and access times (dos keeps one date, the last change's) |
+| not yet | `std::net`, `std::process::Command`, `std::env::var`; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
 
 **What threads cannot do (yet):**
 

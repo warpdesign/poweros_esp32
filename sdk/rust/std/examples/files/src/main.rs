@@ -83,6 +83,7 @@ fn main() {
     check("its size and kind", meta.len() == 11 && meta.is_file() && !meta.is_dir(), (meta.len(), meta.file_type()));
     let age = meta.modified().ok().and_then(|t| SystemTime::now().duration_since(t).ok());
     check("its date, just now", age.is_some_and(|age| age < Duration::from_secs(120)), age);
+    check("accessed is that date; created is none", meta.accessed().ok() == meta.modified().ok() && meta.created().is_err(), meta.created().map_err(|e| e.kind()));
 
     // Appended to, moved in, cut.
     let mut file = OpenOptions::new().append(true).open(&notes).unwrap();

@@ -21,7 +21,8 @@
 //! still open then (sys/pal/poweros/open.rs).
 //!
 //! **Metadata.** The size, the date (dos keeps one, the time of the last
-//! change), and the protection bits: `readonly` is the write and delete
+//! change, which is the last access's too; there is no creation date),
+//! and the protection bits: `readonly` is the write and delete
 //! bits being set, which forbid them. A drawer, a file and a soft link are
 //! told by dos's entry type. There are no hard links std can make, nor
 //! soft ones.
@@ -152,10 +153,15 @@ impl FileAttr {
         Ok(SystemTime::from_date_stamp(&self.date))
     }
 
+    /// The last change's date: dos keeps no other, so the last access is
+    /// taken to be that, as a file system mounted without access times
+    /// has it.
     pub fn accessed(&self) -> io::Result<SystemTime> {
-        unsupported()
+        self.modified()
     }
 
+    /// None: dos keeps no creation date, and the last change's is not
+    /// one - an error, as on a file system without birth times.
     pub fn created(&self) -> io::Result<SystemTime> {
         unsupported()
     }
