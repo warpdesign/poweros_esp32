@@ -52,4 +52,7 @@ cp -R "$std/library/." "$library/"
 (cd "$library" && patch -p1 -s --no-backup-if-mismatch < "$std/std.patch")
 
 rustup toolchain link poweros "$dest"
+# cargo does not see a change to the sources of a std it builds
+# (-Zbuild-std): the std programs' std is built again from these.
+(cd "$std" && cargo clean -q) 2>/dev/null || true
 echo "fetch-rust-std: toolchain 'poweros' in $dest ($nightly, std patched for PowerOS)"

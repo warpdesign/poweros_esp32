@@ -29,6 +29,20 @@
  #[cfg(target_os = "redox")]
  pub mod redox;
  #[cfg(target_os = "rtems")]
+--- a/std/src/path.rs
++++ b/std/src/path.rs
+@@ -1344,6 +1344,11 @@
+         let buf = self.inner.as_encoded_bytes();
+         let mut need_sep = buf.last().map(|c| !is_sep_byte(*c)).unwrap_or(false);
+ 
++        // on PowerOS, nothing goes between a volume's `:` and what follows
++        if cfg!(target_os = "poweros") && buf.last() == Some(&b':') {
++            need_sep = false
++        }
++
+         let self_comps = self.components();
+         let self_prefix_len = self_comps.prefix_len();
+ 
 --- a/std/src/sys/alloc/mod.rs
 +++ b/std/src/sys/alloc/mod.rs
 @@ -92,6 +92,10 @@
@@ -52,17 +66,17 @@
  ))]
  mod common;
  
-@@ -55,6 +56,10 @@
-     all(target_family = "wasm", target_os = "linux") => {
+@@ -56,6 +57,10 @@
          mod wali;
          pub use wali::*;
-+    }
+     }
 +    target_os = "poweros" => {
 +        mod poweros;
 +        pub use poweros::*;
-     }
++    }
      target_os = "xous" => {
          mod xous;
+         pub use xous::*;
 --- a/std/src/sys/env_consts.rs
 +++ b/std/src/sys/env_consts.rs
 @@ -334,6 +334,17 @@
@@ -93,17 +107,32 @@
          target_os = "vexos" => {
              let _ = code;
  
+--- a/std/src/sys/fs/mod.rs
++++ b/std/src/sys/fs/mod.rs
+@@ -47,6 +47,10 @@
+         mod vexos;
+         use vexos as imp;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        use poweros as imp;
++    }
+     _ => {
+         mod unsupported;
+         use unsupported as imp;
 --- a/std/src/sys/io/error/mod.rs
 +++ b/std/src/sys/io/error/mod.rs
-@@ -31,7 +31,7 @@
+@@ -31,6 +31,10 @@
          mod xous;
          pub use xous::*;
      }
--    any(target_os = "vexos", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
-+    any(target_os = "vexos", target_os = "poweros", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
++    }
+     any(target_os = "vexos", target_family = "wasm", target_os = "zkvm", target_os = "trusty") => {
          mod generic;
          pub use generic::*;
-     }
 --- a/std/src/sys/pal/mod.rs
 +++ b/std/src/sys/pal/mod.rs
 @@ -24,6 +24,10 @@
@@ -117,6 +146,32 @@
      target_os = "trusty" => {
          mod trusty;
          pub use self::trusty::*;
+--- a/std/src/sys/path/mod.rs
++++ b/std/src/sys/path/mod.rs
+@@ -40,6 +40,10 @@
+         mod windows_prefix;
+         pub use cygwin::*;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        pub use poweros::*;
++    }
+     _ => {
+         mod unix;
+         pub use unix::*;
+--- a/std/src/sys/paths/mod.rs
++++ b/std/src/sys/paths/mod.rs
+@@ -38,6 +38,10 @@
+         mod uefi;
+         use uefi as imp;
+     }
++    target_os = "poweros" => {
++        mod poweros;
++        use poweros as imp;
++    }
+     target_family = "unix" => {
+         mod unix;
+         use unix as imp;
 --- a/std/src/sys/personality/mod.rs
 +++ b/std/src/sys/personality/mod.rs
 @@ -29,6 +29,7 @@
@@ -241,11 +296,10 @@
              // `std` is the only runtime, so it just calls the destructor functions
              // itself when the time comes.
              pub(crate) fn enable() {}
-@@ -204,6 +204,14 @@
-             pub(crate) use xous::destroy_tls;
+@@ -205,6 +205,14 @@
              pub(super) use xous::{Key, get, set};
              use xous::{create, destroy};
-+        }
+         }
 +        target_os = "poweros" => {
 +            mod racy;
 +            mod poweros;
@@ -253,9 +307,10 @@
 +            pub(crate) use poweros::destroy_tls;
 +            pub(super) use poweros::{Key, get, set};
 +            use poweros::{create, destroy};
-         }
++        }
          target_os = "motor" => {
              mod racy;
+             #[cfg(test)]
 --- a/std/src/sys/time/mod.rs
 +++ b/std/src/sys/time/mod.rs
 @@ -18,6 +18,10 @@

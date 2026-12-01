@@ -52,11 +52,26 @@ impl SystemTime {
     pub const MIN: SystemTime = SystemTime(Duration::ZERO);
 
     pub fn now() -> SystemTime {
-        let date = crate::sys::pal::abi::date_stamp();
+        SystemTime::from_date_stamp(&crate::sys::pal::abi::date_stamp())
+    }
+
+    /// A dos date - a file's, say - as a time since 1970.
+    pub(crate) fn from_date_stamp(date: &crate::sys::pal::abi::DateStamp) -> SystemTime {
         let days = DAYS_1970_TO_1978 + date.days.max(0) as u64;
         let seconds = days * 86_400 + date.minute.max(0) as u64 * 60 + date.tick.max(0) as u64 / 50;
         let nanos = (date.tick.max(0) as u32 % 50) * 20_000_000;
         SystemTime(Duration::new(seconds, nanos))
+    }
+
+    /// The dos date of this time, to the tick below it; 1 January 1978 for
+    /// a time before that, which dos cannot say.
+    pub(crate) fn to_date_stamp(&self) -> crate::sys::pal::abi::DateStamp {
+        let since_1978 = self.0.saturating_sub(Duration::from_secs(DAYS_1970_TO_1978 * 86_400));
+        let seconds = since_1978.as_secs();
+        let days = (seconds / 86_400).min(i32::MAX as u64) as i32;
+        let minute = (seconds % 86_400 / 60) as i32;
+        let tick = (seconds % 60 * 50) as i32 + (since_1978.subsec_nanos() / 20_000_000) as i32;
+        crate::sys::pal::abi::DateStamp { days, minute, tick }
     }
 
     pub fn sub_time(&self, other: &SystemTime) -> Result<Duration, Duration> {

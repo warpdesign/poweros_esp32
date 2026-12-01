@@ -44,7 +44,10 @@ pub mod abi;
 pub mod eh;
 pub mod exit;
 pub mod futex;
+pub mod open;
 pub mod threads;
+
+pub use open::set_current_dir;
 
 #[expect(dead_code)]
 #[path = "../unsupported/common.rs"]
@@ -222,6 +225,7 @@ unsafe extern "C" fn main_ended(code: i32) -> i32 {
     let code = exit::ending(code);
     threads::end_all();
     exit::end_asker();
+    open::close_all();
     exit::restore(MAIN_TASK.load(Ordering::Relaxed));
     code
 }
