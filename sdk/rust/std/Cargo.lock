@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "command-std"
+version = "0.1.0"
+
+[[package]]
 name = "files-std"
 version = "0.1.0"
 
