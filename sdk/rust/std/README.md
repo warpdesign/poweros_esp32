@@ -9,7 +9,8 @@ panic unwinds, as on other systems.
 
 Milestone 1 was what a command needs; milestone 2, threads and the
 locks between them, panics that unwind, `exit` from any thread, and std
-in tasks the `poweros` crate starts. Files and the network are the next ones (see
+in tasks the `poweros` crate starts; milestone 3, files and drawers
+through dos, with dos's paths. The network is the next one (see
 [What it has, and what not yet](#what-it-has-and-what-not-yet)).
 
 ## What it needs
@@ -69,6 +70,13 @@ thread still running. `RustThreads exit-busy`, `exit-join`, `exit-sleep`
 and `exit-read` exit from a thread while the main task computes, joins,
 sleeps or reads a line; `exit-task` exits from a `poweros` crate task the
 main task joins. `RustThreads panic` panics on main.
+
+`examples/files` is `C:test/RustStdFiles`: files written, read, appended
+to, moved in and cut, their metadata, a drawer's entries, renames,
+drawers made and removed, the current drawer, a read-only file, and
+errors, in `T:RustStdFiles` - or in `<drawer>/RustStdFiles` with
+`RustStdFiles Work:`. `RustStdFiles leave` ends with a file still open,
+which the next run deletes.
 
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
@@ -172,6 +180,31 @@ choices.
   in a static, a thread's where its process's `tc_UserData` points. A
   thread's destructors run as it ends; the main task's do not (its
   memory goes with the program).
+- **Files and drawers** are dos's: a `File` is a file handle (`Open`),
+  read and written with nothing buffered on the way, moved in with
+  `Seek` and cut with `SetFileSize`; metadata and a drawer's entries are
+  a lock and `Examine`/`ExNext`. `OpenOptions` pick dos's mode - an
+  existing file, a new or emptied one, or either as it is - and look
+  first whether the file is there where POSIX's flags would. A file
+  whose protection forbids writing is not opened to be written. `rename`
+  replaces a file that is there, as on other systems, though dos's own
+  does not. A file or a drawer left open when the program ends - after
+  `exit`, or in a thread the end killed - is closed then: dos would keep
+  it in use for as long as the machine runs.
+- **Errors** are dos's codes: `IoErr` is the OS error, its kind told
+  from the code (`ERROR_OBJECT_NOT_FOUND` is `NotFound`), its text
+  dos's (`Fault`): `object not found (os error 205)`.
+- **Paths** are dos's, handed to it as they are: `SYS:C/Dir`, `RAM:x`, a
+  name from the current drawer, `/` for its parent. A path with a `:`
+  before its first `/` is absolute, so one joined onto another replaces
+  it, and nothing goes between a `:` and what follows (`RAM:` and `x`
+  are `RAM:x`). The rest is std's `Path`: it splits at `/` only, so the
+  volume stays in the first part (`SYS:C`), and it takes a `/` at the
+  start for a root. `env::current_dir` is dos's name for the current
+  drawer, `set_current_dir` changes the calling thread's (each is a
+  process with its own, which the threads it starts begin in) - the main
+  task's is the shell's, put back as the program ends. `temp_dir` is
+  `T:`; `current_exe` is the program's drawer (`PROGDIR:`) and name.
 - **Tasks std did not start** - the `poweros` crate's `task::spawn` -
   use std as a thread does: `println!`, `thread::current`, thread-locals.
   Such a task gets a block the first time it takes a thread-local. The
@@ -204,8 +237,8 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 
 | | |
 |---|---|
-| has | `println!`/`eprintln!`/stdin, `env::args`, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
-| not yet | `std::fs`, `std::net`, `std::process::Command`, `std::env::var` |
+| has | `println!`/`eprintln!`/stdin, `env::args`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
+| not yet | `std::net`, `std::process::Command`, `std::env::var`; file locks, links, `File::try_clone`, a file's creation and access times (dos keeps one date, the last change's) |
 
 **What threads cannot do (yet):**
 
@@ -222,8 +255,8 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 - A panic that would unwind past a library's frames - out of a callback
   a library called - aborts there.
 
-**Paths** are still std's Unix rules. dos's (`SYS:C`, `/` for the
-parent) come with `std::fs`.
+**dos refuses** to delete a file that is open, or to rename over one:
+close it first.
 
 ## Moving to a newer nightly
 
@@ -237,10 +270,11 @@ The patch is made against one nightly's sources. A newer one is a new
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
 | `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
-| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os` (25 files) |
-| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key` |
-| `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases |
+| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (29 files) |
+| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`; `pal/poweros/open.rs` keeps what is open of dos's |
+| `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
 | `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
 | `examples/threads/` | `C:test/RustThreads` |
 | `examples/stress/` | `C:test/RustStress` |
+| `examples/files/` | `C:test/RustStdFiles` |
