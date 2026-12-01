@@ -10,7 +10,8 @@ panic unwinds, as on other systems.
 Milestone 1 was what a command needs; milestone 2, threads and the
 locks between them, panics that unwind, `exit` from any thread, and std
 in tasks the `poweros` crate starts; milestone 3, files and drawers
-through dos, with dos's paths. The network is the next one (see
+through dos, with dos's paths, and commands the shell runs. The network
+is the next one (see
 [What it has, and what not yet](#what-it-has-and-what-not-yet)).
 
 ## What it needs
@@ -77,6 +78,12 @@ drawers made and removed, the current drawer, a read-only file, and
 errors, in `T:RustStdFiles` - or in `<drawer>/RustStdFiles` with
 `RustStdFiles Work:`. `RustStdFiles leave` ends with a file still open,
 which the next run deletes.
+
+`examples/command` is `C:test/RustCommand`: the shell's commands and the
+other test programs run with `std::process::Command` - their output read
+back, a return code, a line to one's input, errors apart from output,
+an argument with quotes and stars, a variable, a drawer, NIL:, a file,
+one left running, waited for and stopped with `kill`.
 
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
@@ -191,6 +198,19 @@ choices.
   does not. A file or a drawer left open when the program ends - after
   `exit`, or in a thread the end killed - is closed then: dos would keep
   it in use for as long as the machine runs.
+- **Commands** are lines the shell runs (`SystemTagList`), as a command
+  typed at a prompt is: `Command::new("Dir").arg("SYS:")` is `Dir SYS:`,
+  found where the shell finds a command, its status its return code (0,
+  5 WARN, 10 ERROR, 20 FAIL). An argument with a space or a character of
+  the shell's or `ReadArgs`'s is quoted; one without stays as it is, so
+  `ALL` is still a keyword. A thread of std's runs each and keeps its
+  code, which `wait` joins. Its input and output are the program's,
+  NIL:, a file or a pipe - dos's PIPE: handler, which `std::io::pipe`
+  is too; its errors go where the shell sends a command's, its output,
+  unless they are NIL: or a pipe of their own (`*>`). Variables set for
+  it are the shell's local ones (`Set`, before it), its drawer the shell
+  starts in (`NP_CurrentDir`). `kill` is Ctrl-C to that shell, as
+  `Break` sends it: a command stops where it looks for it.
 - **Errors** are dos's codes: `IoErr` is the OS error, its kind told
   from the code (`ERROR_OBJECT_NOT_FOUND` is `NotFound`), its text
   dos's (`Fault`): `object not found (os error 205)`.
@@ -237,8 +257,8 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 
 | | |
 |---|---|
-| has | `println!`/`eprintln!`/stdin, `env::args`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
-| not yet | `std::net`, `std::process::Command`, `std::env::var`; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
+| has | `println!`/`eprintln!`/stdin, `env::args`, `process::Command` (`status`, `output`, `spawn`, `wait`, `try_wait`, `kill` as Ctrl-C, pipes, NIL:, files, variables, `current_dir`), `std::io::pipe`, `std::fs` (files, metadata, `read_dir`, `create_dir_all`, `remove_dir_all`, `rename`, `copy`, read-only), `env::current_dir`, `set_current_dir`, `temp_dir`, `current_exe`, dos's errors as `io::Error`s, `process::exit` (from any thread), the allocator (`Vec`, `String`, `Box`, `HashMap`, `BTreeMap`), `time::Instant`, `time::SystemTime`, random keys, panics that unwind (`catch_unwind`, a thread's in its `join`, poisoned locks); `std::os::poweros`; `thread::spawn`, `Builder`, `scope`, `park`, `sleep`, `available_parallelism`, `thread_local!`, `Mutex`, `Condvar`, `RwLock`, `Barrier`, `OnceLock`, `LazyLock`, `mpsc` |
+| not yet | `std::net`, `std::env::var`; a command's cleared environment (`env_clear`); a command's errors apart while its output is the program's; file locks, links, `File::try_clone`, a file's creation time (dos keeps one date, the last change's, which `accessed` answers too) |
 
 **What threads cannot do (yet):**
 
@@ -270,11 +290,12 @@ The patch is made against one nightly's sources. A newer one is a new
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
 | `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
-| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (29 files) |
-| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`; `pal/poweros/open.rs` keeps what is open of dos's |
+| `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path` (31 files) |
+| `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`; `pal/poweros/open.rs` keeps what is open of dos's |
 | `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
 | `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
 | `examples/hello/` | `C:test/RustStd` |
 | `examples/threads/` | `C:test/RustThreads` |
 | `examples/stress/` | `C:test/RustStress` |
 | `examples/files/` | `C:test/RustStdFiles` |
+| `examples/command/` | `C:test/RustCommand` |
