@@ -773,3 +773,279 @@ pub unsafe fn random_bytes(crypto: Base, buffer: *mut u8, length: u32) {
     // SAFETY: RandomBytes, vector 4.
     unsafe { vector::<unsafe extern "C" fn(Base, *mut u8, u32)>(crypto, -40)(crypto, buffer, length) }
 }
+
+// bsdsocket.library: the TCP/IP stack (sdk/fd/bsdsocket_lib.fd). A base
+// is its opener's own - its descriptor table, its error number, and a
+// signal of its task's that its waits use - so it is used on that task
+// only (sys/net/connection/poweros).
+
+pub const BSDSOCKET_NAME: &crate::ffi::CStr = c"bsdsocket.library";
+
+// sdk/libs/bsdsocket/bsdsocket.zig's constants.
+pub const AF_UNSPEC: u8 = 0;
+pub const AF_INET: u8 = 2;
+pub const AF_INET6: u8 = 28;
+pub const SOCK_STREAM: i32 = 1;
+pub const SOCK_DGRAM: i32 = 2;
+pub const IPPROTO_IP: i32 = 0;
+pub const IPPROTO_TCP: i32 = 6;
+pub const IPPROTO_IPV6: i32 = 41;
+pub const IP_MULTICAST_TTL: i32 = 10;
+pub const IP_MULTICAST_LOOP: i32 = 11;
+pub const IP_ADD_MEMBERSHIP: i32 = 12;
+pub const IP_DROP_MEMBERSHIP: i32 = 13;
+pub const IPV6_UNICAST_HOPS: i32 = 4;
+pub const IPV6_MULTICAST_HOPS: i32 = 10;
+pub const IPV6_MULTICAST_LOOP: i32 = 11;
+pub const IPV6_JOIN_GROUP: i32 = 12;
+pub const IPV6_LEAVE_GROUP: i32 = 13;
+pub const IPV6_V6ONLY: i32 = 27;
+pub const MSG_PEEK: u32 = 0x2;
+pub const SOL_SOCKET: i32 = 0xFFFF;
+pub const SO_REUSEADDR: i32 = 0x0004;
+pub const SO_KEEPALIVE: i32 = 0x0008;
+pub const SO_BROADCAST: i32 = 0x0020;
+pub const SO_LINGER: i32 = 0x0080;
+pub const SO_ERROR: i32 = 0x1007;
+pub const TCP_NODELAY: i32 = 0x01;
+pub const SHUT_RD: i32 = 0;
+pub const SHUT_WR: i32 = 1;
+pub const SHUT_RDWR: i32 = 2;
+pub const FIONBIO: u32 = 0x8004_667E;
+pub const FD_SETSIZE: usize = 256;
+pub const SBTC_BREAKMASK: u32 = 1;
+pub const SBTC_DTABLESIZE: u32 = 8;
+
+/// SocketBaseTagList's tag that sets `code` to ti_Data.
+pub const fn sbtm_setval(code: u32) -> u32 {
+    0x8000_0000 | ((code & 0x3FFF) << 1) | 1
+}
+
+// Its error numbers (Errno), BSD's.
+pub const EPERM: i32 = 1;
+pub const EINTR: i32 = 4;
+pub const EIO: i32 = 5;
+pub const ENXIO: i32 = 6;
+pub const EBADF: i32 = 9;
+pub const ENOMEM: i32 = 12;
+pub const EACCES: i32 = 13;
+pub const EFAULT: i32 = 14;
+pub const EINVAL: i32 = 22;
+pub const EMFILE: i32 = 24;
+pub const ENOSPC: i32 = 28;
+pub const EPIPE: i32 = 32;
+pub const EWOULDBLOCK: i32 = 35;
+pub const EINPROGRESS: i32 = 36;
+pub const EALREADY: i32 = 37;
+pub const ENOTSOCK: i32 = 38;
+pub const EDESTADDRREQ: i32 = 39;
+pub const EMSGSIZE: i32 = 40;
+pub const EPROTOTYPE: i32 = 41;
+pub const ENOPROTOOPT: i32 = 42;
+pub const EPROTONOSUPPORT: i32 = 43;
+pub const ESOCKTNOSUPPORT: i32 = 44;
+pub const EOPNOTSUPP: i32 = 45;
+pub const EPFNOSUPPORT: i32 = 46;
+pub const EAFNOSUPPORT: i32 = 47;
+pub const EADDRINUSE: i32 = 48;
+pub const EADDRNOTAVAIL: i32 = 49;
+pub const ENETDOWN: i32 = 50;
+pub const ENETUNREACH: i32 = 51;
+pub const ENETRESET: i32 = 52;
+pub const ECONNABORTED: i32 = 53;
+pub const ECONNRESET: i32 = 54;
+pub const ENOBUFS: i32 = 55;
+pub const EISCONN: i32 = 56;
+pub const ENOTCONN: i32 = 57;
+pub const ESHUTDOWN: i32 = 58;
+pub const ETOOMANYREFS: i32 = 59;
+pub const ETIMEDOUT: i32 = 60;
+pub const ECONNREFUSED: i32 = 61;
+pub const EHOSTDOWN: i32 = 64;
+pub const EHOSTUNREACH: i32 = 65;
+
+/// A socket address: a sockaddr_in (16 bytes) or a sockaddr_in6 (28), in
+/// a sockaddr_storage's room - its length and family first.
+#[repr(C, align(8))]
+pub struct SockAddr {
+    pub bytes: [u8; 128],
+}
+
+impl SockAddr {
+    pub const fn new() -> SockAddr {
+        SockAddr { bytes: [0; 128] }
+    }
+}
+
+/// A set of descriptors, a bit each (fd_set).
+#[repr(C)]
+pub struct FdSet {
+    pub bits: [u32; FD_SETSIZE / 32],
+}
+
+impl FdSet {
+    pub const fn new() -> FdSet {
+        FdSet { bits: [0; FD_SETSIZE / 32] }
+    }
+    pub fn set(&mut self, fd: i32) {
+        self.bits[fd as usize / 32] |= 1 << (fd as usize % 32);
+    }
+    pub fn has(&self, fd: i32) -> bool {
+        self.bits[fd as usize / 32] & (1 << (fd as usize % 32)) != 0
+    }
+}
+
+/// timer.device's time: seconds and microseconds.
+#[repr(C)]
+pub struct TimeVal {
+    pub secs: u32,
+    pub micro: u32,
+}
+
+/// One address GetAddrInfo found (addrinfo).
+#[repr(C)]
+pub struct AddrInfo {
+    pub flags: i32,
+    pub family: i32,
+    pub socktype: i32,
+    pub protocol: i32,
+    pub addrlen: u32,
+    pub canonname: *mut u8,
+    pub addr: *mut SockAddr,
+    pub next: *mut AddrInfo,
+}
+
+pub unsafe fn socket(sb: Base, domain: i32, socket_type: i32, protocol: i32) -> i32 {
+    // SAFETY: Socket, vector 4.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, i32, i32) -> i32>(sb, -40)(sb, domain, socket_type, protocol) }
+}
+
+pub unsafe fn bind(sb: Base, fd: i32, address: *const SockAddr, length: u32) -> i32 {
+    // SAFETY: Bind, vector 5.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *const SockAddr, u32) -> i32>(sb, -48)(sb, fd, address, length) }
+}
+
+pub unsafe fn connect(sb: Base, fd: i32, address: *const SockAddr, length: u32) -> i32 {
+    // SAFETY: Connect, vector 6.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *const SockAddr, u32) -> i32>(sb, -56)(sb, fd, address, length) }
+}
+
+/// `length` bytes to `to`, or to the connected peer with a null one.
+pub unsafe fn send_to(sb: Base, fd: i32, message: *const u8, length: u32, flags: u32, to: *const SockAddr, to_length: u32) -> i32 {
+    // SAFETY: SendTo, vector 7.
+    unsafe {
+        vector::<unsafe extern "C" fn(Base, i32, *const u8, u32, u32, *const SockAddr, u32) -> i32>(sb, -64)(
+            sb, fd, message, length, flags, to, to_length,
+        )
+    }
+}
+
+/// Into `buffer`, and where it came from if `from` is not null.
+pub unsafe fn recv_from(sb: Base, fd: i32, buffer: *mut u8, length: u32, flags: u32, from: *mut SockAddr, from_length: *mut u32) -> i32 {
+    // SAFETY: RecvFrom, vector 9.
+    unsafe {
+        vector::<unsafe extern "C" fn(Base, i32, *mut u8, u32, u32, *mut SockAddr, *mut u32) -> i32>(sb, -80)(
+            sb, fd, buffer, length, flags, from, from_length,
+        )
+    }
+}
+
+pub unsafe fn set_sock_opt(sb: Base, fd: i32, level: i32, option: i32, value: *const u8, length: u32) -> i32 {
+    // SAFETY: SetSockOpt, vector 11.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, i32, i32, *const u8, u32) -> i32>(sb, -96)(sb, fd, level, option, value, length) }
+}
+
+pub unsafe fn get_sock_opt(sb: Base, fd: i32, level: i32, option: i32, value: *mut u8, length: *mut u32) -> i32 {
+    // SAFETY: GetSockOpt, vector 12.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, i32, i32, *mut u8, *mut u32) -> i32>(sb, -104)(sb, fd, level, option, value, length) }
+}
+
+pub unsafe fn get_sock_name(sb: Base, fd: i32, address: *mut SockAddr, length: *mut u32) -> i32 {
+    // SAFETY: GetSockName, vector 13.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *mut SockAddr, *mut u32) -> i32>(sb, -112)(sb, fd, address, length) }
+}
+
+pub unsafe fn get_peer_name(sb: Base, fd: i32, address: *mut SockAddr, length: *mut u32) -> i32 {
+    // SAFETY: GetPeerName, vector 14.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *mut SockAddr, *mut u32) -> i32>(sb, -120)(sb, fd, address, length) }
+}
+
+pub unsafe fn ioctl_socket(sb: Base, fd: i32, request: u32, argument: *mut u8) -> i32 {
+    // SAFETY: IoctlSocket, vector 15.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, u32, *mut u8) -> i32>(sb, -128)(sb, fd, request, argument) }
+}
+
+pub unsafe fn close_socket(sb: Base, fd: i32) -> i32 {
+    // SAFETY: CloseSocket, vector 16.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32) -> i32>(sb, -136)(sb, fd) }
+}
+
+/// Until a socket in the sets is ready, one of `*signals` comes or
+/// `timeout` (null: none) passes.
+pub unsafe fn wait_select(
+    sb: Base,
+    count: i32,
+    read: *mut FdSet,
+    write: *mut FdSet,
+    timeout: *mut TimeVal,
+    signals: *mut u32,
+) -> i32 {
+    // SAFETY: WaitSelect, vector 17.
+    unsafe {
+        vector::<unsafe extern "C" fn(Base, i32, *mut FdSet, *mut FdSet, *mut FdSet, *mut TimeVal, *mut u32) -> i32>(sb, -144)(
+            sb,
+            count,
+            read,
+            write,
+            ptr::null_mut(),
+            timeout,
+            signals,
+        )
+    }
+}
+
+/// The error number of the base's last call that failed.
+pub unsafe fn socket_errno(sb: Base) -> i32 {
+    // SAFETY: Errno, vector 19.
+    unsafe { vector::<unsafe extern "C" fn(Base) -> i32>(sb, -160)(sb) }
+}
+
+pub unsafe fn socket_base_tag_list(sb: Base, tags: *const TagItem) -> i32 {
+    // SAFETY: SocketBaseTagList, vector 23.
+    unsafe { vector::<unsafe extern "C" fn(Base, *const TagItem) -> i32>(sb, -192)(sb, tags) }
+}
+
+pub unsafe fn listen(sb: Base, fd: i32, backlog: i32) -> i32 {
+    // SAFETY: Listen, vector 29.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, i32) -> i32>(sb, -240)(sb, fd, backlog) }
+}
+
+pub unsafe fn accept(sb: Base, fd: i32, address: *mut SockAddr, length: *mut u32) -> i32 {
+    // SAFETY: Accept, vector 30.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, *mut SockAddr, *mut u32) -> i32>(sb, -248)(sb, fd, address, length) }
+}
+
+pub unsafe fn shutdown(sb: Base, fd: i32, how: i32) -> i32 {
+    // SAFETY: Shutdown, vector 31.
+    unsafe { vector::<unsafe extern "C" fn(Base, i32, i32) -> i32>(sb, -256)(sb, fd, how) }
+}
+
+pub unsafe fn get_host_name(sb: Base, name: *mut u8, length: u32) -> i32 {
+    // SAFETY: GetHostName, vector 42.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut u8, u32) -> i32>(sb, -344)(sb, name, length) }
+}
+
+/// `node`'s addresses as a list in `*result`: 0, or an EAI_* code.
+pub unsafe fn get_addr_info(sb: Base, node: *const u8, service: *const u8, hints: *const AddrInfo, result: *mut *mut AddrInfo) -> i32 {
+    // SAFETY: GetAddrInfo, vector 49.
+    unsafe {
+        vector::<unsafe extern "C" fn(Base, *const u8, *const u8, *const AddrInfo, *mut *mut AddrInfo) -> i32>(sb, -400)(
+            sb, node, service, hints, result,
+        )
+    }
+}
+
+pub unsafe fn free_addr_info(sb: Base, list: *mut AddrInfo) {
+    // SAFETY: FreeAddrInfo, vector 50.
+    unsafe { vector::<unsafe extern "C" fn(Base, *mut AddrInfo)>(sb, -408)(sb, list) }
+}
