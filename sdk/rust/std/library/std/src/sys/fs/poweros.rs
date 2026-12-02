@@ -25,7 +25,9 @@
 //! and the protection bits: `readonly` is the write and delete
 //! bits being set, which forbid them. A drawer, a file and a soft link are
 //! told by dos's entry type. There are no hard links std can make, nor
-//! soft ones.
+//! soft ones. A file opened new is its handle's alone until it is closed
+//! - no lock, no other handle, no delete or rename: its metadata is read
+//! from its drawer's entries.
 
 use crate::ffi::OsString;
 use crate::fmt;
@@ -49,6 +51,7 @@ const ST_SOFTLINK: i32 = 3;
 const FIBF_DELETE: u32 = 1 << 0;
 const FIBF_WRITE: u32 = 1 << 2;
 
+const ERROR_OBJECT_IN_USE: i32 = 202;
 const ERROR_OBJECT_EXISTS: i32 = 203;
 const ERROR_WRITE_PROTECTED: i32 = 223;
 const ERROR_OBJECT_NOT_FOUND: i32 = 205;
@@ -91,9 +94,47 @@ impl Drop for Lock {
     }
 }
 
-/// What `name` is, if there is anything there.
+/// What `name` is, if there is anything there. A file opened new
+/// (`MODE_NEWFILE`: `create_new`, `truncate`) is its handle's alone until
+/// it is closed, and refuses a lock: it is read from its drawer's entries
+/// instead, as `List` reads it.
 fn attr_of(name: *const u8) -> io::Result<FileAttr> {
-    Lock::take(name, abi::SHARED_LOCK)?.examine()
+    match Lock::take(name, abi::SHARED_LOCK) {
+        Ok(lock) => lock.examine(),
+        Err(e) if e.raw_os_error() == Some(ERROR_OBJECT_IN_USE) => in_drawer(name).unwrap_or(Err(e)),
+        Err(e) => Err(e),
+    }
+}
+
+/// `name`'s entry among its drawer's, if its drawer can be read and has
+/// it - the last part of the name, matched as dos matches, letters' case
+/// aside.
+fn in_drawer(name: *const u8) -> Option<io::Result<FileAttr>> {
+    // SAFETY: a C string.
+    let full = unsafe { crate::ffi::CStr::from_ptr(name.cast()) }.to_bytes();
+    let cut = full.iter().rposition(|&b| b == b'/' || b == b':').map_or(0, |at| at + 1);
+    let leaf = &full[cut..];
+    if leaf.is_empty() {
+        return None;
+    }
+    // The slash before the last part goes, unless it is a parent's: at
+    // the start, or after a colon or another slash.
+    let end = if cut >= 2 && full[cut - 1] == b'/' && !matches!(full[cut - 2], b'/' | b':') { cut - 1 } else { cut };
+    let mut drawer = full[..end].to_vec();
+    drawer.push(0);
+    let lock = Lock::take(drawer.as_ptr(), abi::SHARED_LOCK).ok()?;
+    let mut fib = crate::boxed::Box::new(abi::FileInfoBlock::new());
+    // SAFETY: the lock, and the block ExNext goes on from.
+    if !unsafe { abi::examine(lock.0, &mut *fib) } || !FileType(fib.entry_type).is_dir() {
+        return None;
+    }
+    // SAFETY: as above.
+    while unsafe { abi::ex_next(lock.0, &mut *fib) } {
+        if fib.name().eq_ignore_ascii_case(leaf) {
+            return Some(Ok(FileAttr::of(&fib)));
+        }
+    }
+    None
 }
 
 /// Whether `name` is there: an error other than its not being there is
@@ -108,6 +149,8 @@ fn there(name: *const u8) -> io::Result<bool> {
     }
     match abi::io_err() {
         ERROR_OBJECT_NOT_FOUND | 204 | 218 => Ok(false),
+        // Its handle's alone (`attr_of`): there.
+        ERROR_OBJECT_IN_USE => Ok(true),
         code => Err(dos_error(code)),
     }
 }

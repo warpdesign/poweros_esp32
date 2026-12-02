@@ -341,7 +341,9 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
   a library called - aborts there.
 
 **dos refuses** to delete a file that is open, or to rename over one:
-close it first.
+close it first. A file being made (`File::create`, `create_new`) is its
+handle's alone until it is closed - no other handle opens it, not even
+to read, and it is not renamed - though `metadata` and `exists` see it.
 
 **Crates.** A crate that needs only std builds and runs as it is
 (`examples/crates`). One that picks its code by system has nothing for
