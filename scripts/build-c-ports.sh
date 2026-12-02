@@ -23,7 +23,8 @@
 #    the disk has Mozilla's roots as one PEM file, cert.pem, beside the
 #    system's own store of them (scripts/fetch-certs.sh).
 # 2. curl: libcurl and the curl command, on OpenSSL and the libraries of
-#    0, with SYS:Certificates/cert.pem as its CA bundle.
+#    0, with SYS:Certificates/cert.pem as its CA bundle - and Ladybird's
+#    patches to it (sdk/c/ports/curl/), laid on a copy of its sources.
 #
 # Needs the sysroot (scripts/build-c-toolchain.sh, then `./zig build
 # c-sysroot`), the sources of scripts/fetch-c-ports.sh, perl and make.
@@ -123,9 +124,14 @@ build_openssl() {
 build_curl() {
     need "curl-$curl_version"
     dir="$build/curl"
-    rm -rf "$dir"
+    source="$build/curl-src"
+    rm -rf "$dir" "$source"
     mkdir -p "$dir"
-    (cd "$dir" && "$ports/curl-$curl_version/configure" \
+    cp -R "$ports/curl-$curl_version" "$source"
+    for p in "$root"/sdk/c/ports/curl/*.patch; do
+        patch -d "$source" -p1 --quiet < "$p"
+    done
+    (cd "$dir" && "$source/configure" \
         --host=aarch64-unknown-linux-musl --prefix="$prefix" \
         --disable-shared --enable-static \
         --with-openssl="$prefix" --with-ca-bundle=/SYS/Certificates/cert.pem --without-ca-path \

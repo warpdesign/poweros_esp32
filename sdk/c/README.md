@@ -18,7 +18,9 @@ SQLite 3.54 (`C:SQLite3`), OpenSSL 3.6 (`C:net/openssl`), and curl 8.23
 (`C:net/curl`) on OpenSSL, zlib 1.4, brotli 1.2 (`C:brotli`), zstd 1.6
 (`C:zstd`) and nghttp2 1.71: HTTP/1.1 and HTTP/2, HTTPS, WebSockets,
 answers compressed by gzip, deflate, br or zstd - curl as Ladybird
-builds it, at the releases it has, but HTTP/3. All unchanged.
+builds it, at the releases it has, with its three patches to curl
+(`ports/curl/`), but HTTP/3, which Ladybird only tries where a site
+offers it and goes without. The rest unchanged.
 
 The layer is the PowerOS side of each call: files and drawers through
 dos, memory from the program's pool, threads as dos processes, commands
