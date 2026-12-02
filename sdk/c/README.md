@@ -16,6 +16,10 @@ the machine's one address space, as every PowerOS program does.
 What is ported so far, as its releases are: Lua 5.5 (`C:Lua`) and
 SQLite 3.54 (`C:SQLite3`), both unchanged.
 
+The layer is the PowerOS side of each call: files and drawers through
+dos, memory from the program's pool, threads as dos processes, commands
+the shell runs, pipes of PIPE:, sockets of bsdsocket.library.
+
 ## What it needs
 
 ```sh
@@ -28,7 +32,8 @@ scripts/fetch-c-ports.sh            # the ports' sources, for Lua and SQLite
 Homebrew's clang: musl 1.2.6 with `musl/` laid over it, compiler-rt's
 builtins at the clang's version, and libunwind, libc++abi and libc++ from
 the same LLVM release (`llvm/poweros.patch` has libc++ take PowerOS for
-Linux where musl is what it asks about). It takes a minute.
+Linux where musl is what it asks about). It takes a minute. `musl.patch`
+is laid on musl's sources too: names looked up by bsdsocket.library.
 
 ## Building
 
@@ -123,15 +128,53 @@ run their handlers; a signal left to its default ends the program, with
 date, which is local time taken for UTC, finer than its fiftieths of a
 second by the counter. Sleeps are dos's Delay, to the fiftieth above.
 
+**Commands** - posix_spawn, and so system and popen - are lines dos's
+shell runs (`SystemTagList`), as Rust's `std::process::Command` has them:
+`C:List SYS:` for `posix_spawn("C:List", {"List", "SYS:"})`, an argument
+the shell would take for its own put in quotes, a name without a slash
+found as the shell finds commands, and `/bin/sh -c line` the line itself.
+The command reads its 0 and writes its 1 as the file actions leave them
+(a pipe, a file, NIL: for one closed); its errors go to its 2 - through a
+relay of the layer's when that is not its output, since a channel of
+PIPE: takes one writer. Its environment is what the program's differs by
+from dos's variables (`Set` lines before it). Its return code is its exit
+status, 127 when it could not start; waitpid waits for it, and kill sends
+its shell Ctrl-C. execve runs the command in the program's place: started,
+waited for, the program ended with its status. The program's end waits
+for the commands it started that still run. fork is not had.
+
+**Pipes** are dos's PIPE: channels, one of their own each
+(`PIPE:c-<pid>-<n>`): a read waits while the writer holds its end.
+
+**Sockets** are bsdsocket.library's - IPv4 and IPv6, TCP and UDP - made
+on a process of the layer's ("C net") that holds the library's one base,
+since a base is its opener's and the program's sockets are used from any
+thread. The library's sockets never wait there: a call that would is kept
+until WaitSelect says the socket is ready, or its time is up (SO_RCVTIMEO,
+SO_SNDTIMEO). poll and select take sockets, files and consoles together.
+Linux's numbers - addresses, options, flags, errors - are made BSD's and
+back. Names are looked up by the library (getaddrinfo, gethostbyname),
+with the name servers the machine has; /etc/hosts and the numbers first,
+as musl does (`musl.patch`). socketpair is two TCP sockets over the
+loopback, AF_UNIX being not had; no SIGPIPE is raised, the write fails
+with EPIPE.
+
 **Tracing.** `Set CTRACE 1` before a program has the layer write every
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.
 
+## The checks
+
+`C:test/CTest` (files, directories, the environment, memory, signals,
+time), `CThreads`, `CSpawn` (commands and pipes; needs C:Lua) and `CNet`
+(sockets on the loopback; `CNet example.com` also looks the name up and
+fetches its page's head over QEMU's user network) each say PASS or FAIL
+for every check and return how many failed.
+
 ## What it has, and what not yet
 
-Not yet: `fork`, `exec` and `posix_spawn` (`system`, `popen`), pipes,
-sockets (bsdsocket.library is there to be the layer's), `poll` on more
-than consoles and files, signals from outside the program (Ctrl-C as
-SIGINT), the CPU's exceptions as SIGSEGV, `dlopen`, the time zone
-database, memory protections and reservations larger than the RAM -
-which is what a browser engine's heaps and WebAssembly ask for.
+Not yet: `fork`, AF_UNIX sockets and descriptors passed in messages,
+signals from outside the program (Ctrl-C as SIGINT), the CPU's exceptions
+as SIGSEGV, `dlopen`, the time zone database, memory protections and
+reservations larger than the RAM - which is what a browser engine's heaps
+and WebAssembly ask for.

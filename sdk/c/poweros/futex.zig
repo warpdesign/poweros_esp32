@@ -106,6 +106,41 @@ pub fn wait(futex: *const u32, expected: u32, timeout_ns: ?u64) isize {
     }
 }
 
+/// A wait on `futex` while it is `expected`, which on the main task also
+/// ends when a thread's exit asks for the program's end - without
+/// leaving: its caller has something to see to first (`.exit_asked`).
+pub fn waitStay(futex: *const u32, expected: u32) enum { woken, exit_asked } {
+    const address = @intFromPtr(futex);
+    const b = bucketOf(address);
+    var w: Waiter = .{ .address = address };
+    rt.sys.AcquireLock(&b.lock);
+    if (@atomicLoad(u32, futex, .seq_cst) != expected) {
+        rt.sys.ReleaseLock(&b.lock);
+        return .woken;
+    }
+    w.prev = b.tail;
+    if (b.tail) |t| t.next = &w else b.head = &w;
+    b.tail = &w;
+    rt.sys.ReleaseLock(&b.lock);
+    const on_main = rt.me() == rt.main_task;
+    const waitables = [2]*exec.Waitable{ &w.waitable, &exit_waitable };
+    while (true) {
+        const got = rt.sys.WaitForAny(&waitables, if (on_main) 2 else 1, exec.WAIT_FOREVER);
+        rt.sys.AcquireLock(&b.lock);
+        if (w.woken) {
+            rt.sys.ReleaseLock(&b.lock);
+            return .woken;
+        }
+        if (got == 1) {
+            unlink(b, &w);
+            rt.sys.ReleaseLock(&b.lock);
+            return .exit_asked;
+        }
+        rt.sys.ResetWaitable(&w.waitable);
+        rt.sys.ReleaseLock(&b.lock);
+    }
+}
+
 /// FUTEX_WAKE: up to `count` of those waiting on `futex`, the oldest
 /// first. How many.
 pub fn wake(futex: *const u32, count: usize) isize {

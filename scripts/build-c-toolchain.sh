@@ -13,8 +13,9 @@
 #
 # 1. musl ($musl_version), the C library, with sdk/c/musl/ laid over its
 #    sources: the few files that would talk to a Linux kernel or to
-#    TPIDR_EL0 call the PowerOS layer instead (sdk/c/poweros). Its headers
-#    and libc.a go into the sysroot.
+#    TPIDR_EL0 call the PowerOS layer instead (sdk/c/poweros), and
+#    sdk/c/musl.patch has names looked up by bsdsocket.library. Its
+#    headers and libc.a go into the sysroot.
 # 2. compiler-rt's builtins from LLVM's sources at the clang's own
 #    version: what the compiler calls for what the CPU has no instruction
 #    for, the 128-bit long double's arithmetic above all.
@@ -73,6 +74,7 @@ build_musl() {
     rm -rf "$dir"
     tar -xzf "$tarball" -C "$build"
     cp -R "$root/sdk/c/musl/." "$dir/"
+    patch -s -p1 -d "$dir" < "$root/sdk/c/musl.patch"
     (
         cd "$dir"
         CC="$clang" AR="$llvm/llvm-ar" RANLIB="$llvm/llvm-ranlib" \

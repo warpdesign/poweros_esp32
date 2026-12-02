@@ -18,6 +18,10 @@
 //!   (`-femulated-tls`).
 //! - `futex.zig`: the futexes musl's locks are made of.
 //! - `env.zig`: the environment, dos's variables.
+//! - `process.zig`: commands - posix_spawn, waitpid, execve - as lines
+//!   dos's shell runs.
+//! - `sockets.zig`: sockets on bsdsocket.library, its calls made on a
+//!   task of the layer's; poll and select over them; names looked up.
 //! - `signals.zig`: signal handlers, run when the program raises one.
 //!
 //! Everything a program takes - memory, files, locks - is given back
@@ -37,6 +41,8 @@ comptime {
     _ = @import("syscall.zig");
     _ = @import("thread.zig");
     _ = @import("signals.zig");
+    _ = @import("process.zig");
+    _ = @import("sockets.zig");
 }
 
 /// exec, as the entry was handed it.
@@ -97,4 +103,11 @@ pub fn counter() struct { count: u64, rate: u64 } {
         : [r] "=r" (-> u64),
     );
     return .{ .count = count, .rate = @max(rate, 1) };
+}
+
+/// A line in the system log, for the layer's own debugging.
+pub fn log(comptime format: []const u8, args: anytype) void {
+    var line: [200]u8 = undefined;
+    const text = @import("std").fmt.bufPrint(&line, "\x013poweros-c: " ++ format ++ "\n", args) catch return;
+    for (text) |ch| sys.RawPutChar(ch);
 }
