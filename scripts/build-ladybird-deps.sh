@@ -109,10 +109,13 @@ open(target, "a").write("\n")
 EOF
 
 # The sysroot's fingerprint, which the triplet passes through to vcpkg's
-# hash of each package's build: a package built on an older musl, libc++
-# or layer is built again. The packages are cached apart from other
+# hash of each package's build: a package built on older headers is built
+# again. The packages are cached apart from other
 # vcpkg builds'.
-POWEROS_SYSROOT_ID=$(cd "$root/toolchain/c-poweros" && find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -c1-16)
+# Its headers: the packages are static libraries, compiled against the
+# sysroot and linked by the programs that use them, so a change to musl's
+# or the layer's code builds none of them again; one to a header does.
+POWEROS_SYSROOT_ID=$(cd "$root/toolchain/c-poweros/include" && find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -c1-16)
 export POWEROS_SYSROOT_ID
 mkdir -p "$work/archives" "$root/toolchain/c-src/vcpkg-downloads"
 VCPKG_ROOT="$vcpkg_root"

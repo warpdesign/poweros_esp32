@@ -23,6 +23,7 @@ const E = errno.E;
 const randomBytes = @import("syscall.zig").getrandom;
 const sockets = @import("sockets.zig");
 const events = @import("events.zig");
+const unix = @import("unix.zig");
 
 pub const max_fds = 256;
 
@@ -44,7 +45,7 @@ pub const AT_FDCWD: isize = -100;
 
 /// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
 /// directory's lock; or one of /dev's devices the layer is itself.
-pub const Kind = enum { stream, file, dir, random, zero, socket, event };
+pub const Kind = enum { stream, file, dir, random, zero, socket, event, unix };
 
 /// An open file, which one descriptor or more stand for.
 pub const Open = struct {
@@ -81,7 +82,37 @@ pub const Open = struct {
     /// (EFD_SEMAPHORE) rather than all (events.zig).
     count: u64 = 0,
     semaphore: bool = false,
+    /// An AF_UNIX socket's endpoint (unix.zig).
+    ep: ?*unix.Endpoint = null,
 };
+
+// An open file, and what it keeps beside it, is the system's memory, not
+// the program's pool: a descriptor sent to another program, or handed to a
+// command, is held there after this program has ended.
+fn sysAlloc(size: usize) ?[*]u8 {
+    return @ptrCast(rt.sys.AllocMem(size, sdk.exec.MEMF_SYSTEM));
+}
+
+fn sysFree(block: [*]u8, size: usize) void {
+    rt.sys.FreeMem(@ptrCast(block), size);
+}
+
+/// An AF_UNIX socket's open file (unix.zig).
+pub fn newUnix(ep: *unix.Endpoint, flags: u32) ?*Open {
+    return newOpen(.{ .kind = .unix, .ep = ep, .flags = O_RDWR | flags });
+}
+
+/// Whether `open` may be held by another program - sent in a message,
+/// handed to a command: what it is is the system's, or dos's. A socket of
+/// the net task's, an eventfd (a program's own futexes wake its readers)
+/// and 0, 1 and 2 as the program was started with them are not.
+pub fn transferable(open: *Open) bool {
+    for (&streams) |*s| if (open == s) return false;
+    return switch (open.kind) {
+        .stream, .file, .dir, .random, .zero, .unix => true,
+        .socket, .event => false,
+    };
+}
 
 /// An eventfd's open file (events.zig).
 pub fn newEvent(count: u64, semaphore: bool, flags: u32) ?*Open {
@@ -115,6 +146,41 @@ pub fn init() void {
         s.refs = 1 << 30;
         table[i] = s;
     }
+    claimHandoff();
+}
+
+/// The name of the variable a command's descriptors beside 0, 1 and 2
+/// are named by: the number of what the program that started it handed
+/// it (unix.handOff, process.zig).
+pub const handoff_var = "__POWEROS_FDS";
+
+/// The descriptors the program that started this one handed it, each on
+/// its number; the variable taken away, so that neither the environment
+/// nor a command this one starts sees it.
+fn claimHandoff() void {
+    var buf: [16]u8 = undefined;
+    const got = rt.dos.GetVar(handoff_var, &buf, buf.len, dos.GVF_LOCAL_ONLY);
+    if (got <= 0) return;
+    _ = rt.dos.DeleteVar(handoff_var, dos.GVF_LOCAL_ONLY);
+    const id = std.fmt.parseInt(u32, std.mem.sliceTo(buf[0..@intCast(got)], 0), 10) catch return;
+    const h = unix.claim(id) orelse return;
+    for (h.fds[0..h.count], h.opens[0..h.count]) |fd, o| {
+        if (fd < 3 or fd >= max_fds or table[@intCast(fd)] != null) {
+            release(o);
+            continue;
+        }
+        table[@intCast(fd)] = o;
+        cloexec[@intCast(fd)] = false;
+    }
+    unix.freeHandoff(h);
+}
+
+/// Whether `fd` is open and kept across an exec.
+pub fn inheritable(fd: isize) bool {
+    if (fd < 0 or fd >= max_fds) return false;
+    rt.sys.AcquireLock(&table_lock);
+    defer rt.sys.ReleaseLock(&table_lock);
+    return table[@intCast(fd)] != null and !cloexec[@intCast(fd)];
 }
 
 /// The open file `fd` stands for.
@@ -139,7 +205,7 @@ pub fn install(open: *Open, from: usize, close_on_exec: bool) isize {
 }
 
 fn newOpen(o: Open) ?*Open {
-    const block = rt.alloc(@sizeOf(Open)) orelse return null;
+    const block = sysAlloc(@sizeOf(Open)) orelse return null;
     const open: *Open = @ptrCast(@alignCast(block));
     open.* = o;
     return open;
@@ -155,10 +221,11 @@ pub fn release(open: *Open) void {
     if (@atomicRmw(u32, &open.refs, .Sub, 1, .acq_rel) != 1) return;
     if (open.fh) |fh| _ = rt.dos.Close(fh);
     if (open.kind == .socket) sockets.closeSocket(open.sock);
+    if (open.ep) |ep| unix.closeEndpoint(ep);
     if (open.lock) |lock| rt.dos.UnLock(lock);
-    if (open.fib) |fib| rt.free(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
-    if (open.name) |name| rt.free(@ptrCast(name), std.mem.len(name) + 1);
-    rt.free(@ptrCast(open), @sizeOf(Open));
+    if (open.fib) |fib| sysFree(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
+    if (open.name) |name| sysFree(@ptrCast(name), std.mem.len(name) + 1);
+    sysFree(@ptrCast(open), @sizeOf(Open));
 }
 
 /// The slot of `fd` emptied: what it held, or null.
@@ -245,7 +312,7 @@ pub fn pipe2(fds: *[2]i32, flags: usize) isize {
 }
 
 fn copyName(name: []const u8) ?[*:0]u8 {
-    const block = rt.alloc(name.len + 1) orelse return null;
+    const block = sysAlloc(name.len + 1) orelse return null;
     @memcpy(block[0..name.len], name);
     block[name.len] = 0;
     return @ptrCast(block);
@@ -360,19 +427,19 @@ pub fn openDevice(kind: Kind, flags: usize) isize {
 
 fn openDir(name: [*:0]const u8, close_on_exec: bool) isize {
     const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
-    const block = rt.alloc(@sizeOf(dos.FileInfoBlock)) orelse {
+    const block = sysAlloc(@sizeOf(dos.FileInfoBlock)) orelse {
         rt.dos.UnLock(lock);
         return -E.NOMEM;
     };
     const fib: *dos.FileInfoBlock = @ptrCast(@alignCast(block));
     fib.* = .{};
     if (!rt.dos.Examine(lock, fib) or !dos.isDirectory(fib.dir_entry_type)) {
-        rt.free(block, @sizeOf(dos.FileInfoBlock));
+        sysFree(block, @sizeOf(dos.FileInfoBlock));
         rt.dos.UnLock(lock);
         return -E.NOTDIR;
     }
     const o = newOpen(.{ .kind = .dir, .lock = lock, .fib = fib, .started = true, .flags = O_RDONLY | O_DIRECTORY }) orelse {
-        rt.free(block, @sizeOf(dos.FileInfoBlock));
+        sysFree(block, @sizeOf(dos.FileInfoBlock));
         rt.dos.UnLock(lock);
         return -E.NOMEM;
     };
@@ -393,6 +460,7 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
         },
         .socket => return sockets.recvfrom(fd, buf, len, 0, null, null),
         .event => return events.read(o, buf, len),
+        .unix => return unix.read(o, buf, len),
         .stream, .file => {},
     }
     const fh = o.fh orelse return 0;
@@ -410,6 +478,7 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
         .random, .zero => return @intCast(len),
         .socket => return sockets.sendto(fd, buf, len, 0, null, 0),
         .event => return events.write(o, buf, len),
+        .unix => return unix.write(o, buf, len),
         .stream, .file => {},
     }
     const fh = o.fh orelse return @intCast(len);
@@ -491,7 +560,7 @@ fn sizeOf(fh: *dos.FileHandle) i64 {
 pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
     const o = get(fd) orelse return -E.BADF;
     switch (o.kind) {
-        .stream, .socket, .event => return -E.SPIPE,
+        .stream, .socket, .event, .unix => return -E.SPIPE,
         .random, .zero => return 0,
         .dir => {
             // rewinddir: the walk starts again.
@@ -637,7 +706,7 @@ pub fn fstat(fd: isize, st: *Kstat) isize {
             statOf(&fib, st);
             return 0;
         },
-        .socket => {
+        .socket, .unix => {
             st.* = .{ .mode = S_IFSOCK | 0o777, .blksize = 4096 };
             return 0;
         },
