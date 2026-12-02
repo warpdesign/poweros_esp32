@@ -915,6 +915,7 @@ impl SockAddr {
 
 /// A set of descriptors, a bit each (fd_set).
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct FdSet {
     pub bits: [u32; FD_SETSIZE / 32],
 }

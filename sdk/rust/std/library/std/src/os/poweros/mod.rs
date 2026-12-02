@@ -21,6 +21,7 @@
 #![forbid(unsafe_op_in_unsafe_fn)]
 
 pub mod ffi;
+pub mod net;
 
 use crate::ffi::c_void;
 use crate::sys::abi;
