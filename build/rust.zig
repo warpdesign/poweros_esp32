@@ -58,6 +58,7 @@ pub const std_programs = [_]Program{
     .{ .bin = "command-std", .disk = "c/test/RustCommand" },
     .{ .bin = "env-std", .disk = "c/test/RustEnv" },
     .{ .bin = "net-std", .disk = "c/test/RustNet" },
+    .{ .bin = "crates-std", .disk = "c/test/RustCrates" },
 };
 
 /// A program's load file, and its place on the disk.
