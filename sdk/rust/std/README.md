@@ -114,6 +114,16 @@ http://10.0.2.2:8000/` fetches a page with ureq from the host of QEMU's
 user network (`python3 -m http.server 8000` there). A check a crate
 cannot make on PowerOS yet prints `n/a`.
 
+`examples/tokio` is `C:test/RustTokio`: tokio's net, on mio and socket2
+as the workspace takes them. A TCP echo with 16 clients at once, a
+mebibyte through it both ways at once (`into_split`), a connection
+refused, a read ended by tokio's timer, UDP datagrams and their senders,
+`TcpSocket`'s options, listener and connect (socket2), a linger set by
+`SockRef`, a task woken from a thread outside the runtime, and the
+current-thread runtime. Every socket call and every poll is a call on
+the net task, so a round trip is some 2.3 ms through tokio in QEMU, 0.85
+through std's blocking calls (`RustTokio latency`).
+
 `examples/https` is `C:test/RustHttps`: HTTPS with rustls, ring's
 cryptography under it, and ureq over it. ring's digests, HMAC, AES-GCM,
 ChaCha20-Poly1305, X25519, Ed25519 and ECDSA P-256 against their
@@ -367,10 +377,14 @@ to read, and it is not renamed - though `metadata` and `exists` see it.
 (`examples/crates`). One that picks its code by system has nothing for
 PowerOS until it is taught it:
 
-- **libc's systems only:** `socket2` and `mio` - so `tokio::net`,
-  `hyper` and `reqwest`, though tokio's runtimes, timers and channels run
-  - `ctrlc`, `crossterm`, `console` and `indicatif`, `dirs`. They do not
-  build. `ureq` makes HTTP and HTTPS requests on std's sockets instead.
+- **libc's systems only:** `ctrlc`, `crossterm`, `console` and
+  `indicatif`, `dirs`. They do not build. `socket2` and `mio`, and so
+  `tokio::net`, did not either: the workspace takes them, and tokio, with
+  PowerOS among their systems (`[patch.crates-io]` in `Cargo.toml`, a
+  pull request to each), on `std::os::poweros::net` - socket2's calls on
+  the net task, mio's selector on its `Poller` (`examples/tokio`).
+  `hyper` and `reqwest` are tokio's and socket2's, untried yet. `ureq`
+  makes HTTP and HTTPS requests on std's sockets as they are.
 - **A stub for other systems:** `tempfile`'s named files
   (`NamedTempFile`, `tempfile()`, `persist`) answer "operation not
   supported on this platform"; `tempdir` works. With a backend of
@@ -423,3 +437,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `examples/net/` | `C:test/RustNet` |
 | `examples/crates/` | `C:test/RustCrates` |
 | `examples/https/` | `C:test/RustHttps` |
+| `examples/tokio/` | `C:test/RustTokio` |

@@ -657,6 +657,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mio"
+version = "1.2.5"
+source = "git+https://github.com/warpdesign/mio?branch=poweros#b6fc48ebfed44e25c27aa83b0e2a1fc50a56eb8b"
+dependencies = [
+ "libc",
+ "wasi",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "net-std"
 version = "0.1.0"
 
@@ -1031,6 +1041,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
+name = "socket2"
+version = "0.6.5"
+source = "git+https://github.com/warpdesign/socket2?branch=poweros#8ca7964433cc7af2e9d0e19c450e9828404a1580"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "stress-std"
 version = "0.1.0"
 dependencies = [
@@ -1106,11 +1125,15 @@ dependencies = [
 [[package]]
 name = "tokio"
 version = "1.54.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
+source = "git+https://github.com/warpdesign/tokio?branch=poweros#c6cb6fbee4bc9e824e2d5300cc1657d104203029"
 dependencies = [
+ "bytes",
+ "libc",
+ "mio",
  "pin-project-lite",
+ "socket2",
  "tokio-macros",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1122,6 +1145,14 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tokio-std"
+version = "0.1.0"
+dependencies = [
+ "socket2",
+ "tokio",
 ]
 
 [[package]]

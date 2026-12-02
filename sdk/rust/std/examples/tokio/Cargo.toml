@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "tokio-std"
+description = "tokio's net on PowerOS: mio and socket2 over std::os::poweros::net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tokio-std"
+test = false
+bench = false
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+socket2 = { version = "0.6", features = ["all"] }
