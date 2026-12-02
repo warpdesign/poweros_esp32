@@ -34,6 +34,7 @@ scripts/build-c-toolchain.sh        # once, and after a change to musl/ or llvm/
 scripts/fetch-c-ports.sh            # the ports' sources
 ./zig build c-sysroot               # the layer into the sysroot
 scripts/build-c-ports.sh            # zlib, brotli, zstd, nghttp2, OpenSSL, curl
+scripts/build-ladybird-deps.sh      # Ladybird's dependencies, by vcpkg
 scripts/fetch-certs.sh              # the roots TLS trusts (SYS:Certificates)
 ```
 
@@ -82,11 +83,30 @@ zig-out/bin/elf2seg hello hello.seg     # the load file
 They compile for the Pi 4's Cortex-A72 (which the A76 boards run as it is)
 and link the way elf2seg wants a program: the static relocation model and
 the small code model, laid out from 0 by `program_c.ld`, its relocations
-kept. The target is `aarch64-unknown-none-elf` with `__poweros__` and
-`__unix__` defined (and `_GNU_SOURCE` for C++, as on Linux): LLVM has no
-PowerOS target, and the none target gives the right code. `-fPIC`,
-`-fPIE`, `-pie` and `-shared` are dropped: nothing is a shared object
-here, and builds ask for them anyway (OpenSSL's libraries, libtool's).
+kept. The target is `aarch64-unknown-none-elf` with `__poweros__`,
+`__linux__` and `__unix__` defined (and `_GNU_SOURCE` for C++, as on
+Linux): LLVM has no PowerOS target, and the none target gives the right
+code.
+
+**`__linux__`**, because what a program calls is Linux's: musl, Linux's
+headers (`linux/`, `asm/`, from Alpine's linux-headers), the system calls
+the layer answers by Linux's numbers. Code written for Linux takes its
+Linux paths - libc++'s atomic waits are futexes, libvpx and opus ask
+`getauxval(AT_HWCAP)` what the CPU has - as on WSL's first version. Code
+that must tell PowerOS apart looks at `__poweros__` first. A Linux call
+the layer does not have fails with ENOSYS at run time, and is logged
+once.
+
+`AT_HWCAP` is Linux's bits for what every core has: FP and Advanced SIMD
+always, AES, PMULL, SHA1, SHA2, SHA512 and CRC32 where platform.resource
+says so (`0xfb` on QEMU's A76; the Pi 4's A72 has no crypto
+extensions).
+
+Nothing is a shared object here, and builds ask for one anyway:
+`-fPIC`, `-fPIE` and `-pie` are dropped, and a link with `-shared` makes
+one relocatable object of the library's own objects (`ld -r`), which a
+program that links it takes in as any object - what the library was to
+be linked with is the program's to link.
 
 For CMake, `cmake/PowerOS.cmake` is the toolchain file
 (`-DCMAKE_TOOLCHAIN_FILE=sdk/c/cmake/PowerOS.cmake`): the two compilers,
@@ -94,6 +114,19 @@ LLVM's tools, the system named Linux - what a project knows what to do
 with - libraries and headers looked for in the sysroot and in
 `toolchain/c-ports` alone, pkg-config's files the ports' own, everything
 static.
+
+**Ladybird's dependencies** are vcpkg's, as Ladybird builds them:
+`scripts/build-ladybird-deps.sh` clones vcpkg at Ladybird's baseline into
+`toolchain/vcpkg` and builds Ladybird's list - from the port's own
+checkout, `~/Documents/Dev/ladybird-poweros` (`LADYBIRD=` for another),
+with its overlay ports - for the triplet `vcpkg/triplets/arm64-poweros`,
+into `toolchain/c-vcpkg`. Left out: ANGLE, Vulkan, D-Bus and Qt; added:
+ncurses, which libedit takes from a Linux system. vcpkg takes a build for
+Linux on a Mac of the same CPU for no cross build, so the triplet tells
+autotools `--host` and hands meson `vcpkg/meson-cross.ini` (PowerOS's
+compilers, static libraries) and `vcpkg/meson-native.ini` (the Mac's,
+for the tools a port runs while it builds). The sysroot's fingerprint is
+in each package's hash: a new musl, libc++ or layer builds them again.
 
 ## A program
 

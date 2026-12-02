@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/auxv.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -160,6 +161,16 @@ int main(int argc, char **argv)
     long ms = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
     check(ms >= 45 && ms < 200, "nanosleep 50 ms");
     check(time(NULL) > 252460800, "time: after 1978");
+
+    /* The CPU, as a program built for Linux asks after it. */
+    unsigned long hwcap = getauxval(AT_HWCAP);
+    printf("  AT_HWCAP: %#lx\n", hwcap);
+    check((hwcap & 3) == 3, "getauxval(AT_HWCAP): FP and Advanced SIMD");
+#ifdef __linux__
+    check(1, "__linux__ defined, with __poweros__");
+#else
+    check(0, "__linux__ defined, with __poweros__");
+#endif
 
     printf("%d failed\n", failed);
     return failed;

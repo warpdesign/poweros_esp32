@@ -6,6 +6,7 @@
 #
 #   scripts/build-c-toolchain.sh             all of it
 #   scripts/build-c-toolchain.sh musl        only musl
+#   scripts/build-c-toolchain.sh headers     only Linux's headers
 #   scripts/build-c-toolchain.sh builtins    only compiler-rt's builtins
 #   scripts/build-c-toolchain.sh cxx         only libunwind, libc++abi, libc++
 #
@@ -16,6 +17,11 @@
 #    TPIDR_EL0 call the PowerOS layer instead (sdk/c/poweros), and
 #    sdk/c/musl.patch has names looked up by bsdsocket.library. Its
 #    headers and libc.a go into the sysroot.
+# 1b. Linux's headers for programs (linux/, asm/, asm-generic/...), as
+#    Alpine's linux-headers package has them for AArch64: what a musl
+#    system has beside musl's own, and what code written for Linux
+#    includes for the calls the layer answers by Linux's numbers
+#    (linux/futex.h for libc++'s atomic waits).
 # 2. compiler-rt's builtins from LLVM's sources at the clang's own
 #    version: what the compiler calls for what the CPU has no instruction
 #    for, the 128-bit long double's arithmetic above all.
@@ -32,6 +38,10 @@ set -eu
 
 musl_version=1.2.6
 musl_sha256=d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a
+# Alpine 3.24's package, signed by Alpine; its sum as fetched.
+linux_headers=linux-headers-7.0.0-r1
+linux_headers_url=https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/$linux_headers.apk
+linux_headers_sha256=d61656e81116040ebac0bc8d9046a3ba97f01a00ee085809103576e8a437468f
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 src="$root/toolchain/c-src"
@@ -56,7 +66,7 @@ target=aarch64-unknown-none-elf
 cflags="--target=$target -mcpu=cortex-a72+nocrypto -mno-outline-atomics"
 cflags="$cflags -fno-pic -fno-pie -mcmodel=small -femulated-tls"
 cflags="$cflags -fno-omit-frame-pointer -momit-leaf-frame-pointer"
-cflags="$cflags -ffunction-sections -fdata-sections -D__poweros__ -D__unix__ -D__unix"
+cflags="$cflags -ffunction-sections -fdata-sections -D__poweros__ -D__linux__ -D__linux -D__unix__ -D__unix"
 
 mkdir -p "$src" "$sysroot" "$build"
 
@@ -86,6 +96,29 @@ build_musl() {
         make install >/dev/null
     )
     echo "build-c-toolchain: musl $musl_version in $sysroot"
+}
+
+build_headers() {
+    apk="$src/$linux_headers.apk"
+    if [ ! -f "$apk" ]; then
+        curl -fL -o "$apk.part" "$linux_headers_url"
+        mv "$apk.part" "$apk"
+    fi
+    echo "$linux_headers_sha256  $apk" | shasum -a 256 -c - >/dev/null || {
+        echo "build-c-toolchain: $apk is not the package it should be" >&2
+        exit 1
+    }
+    dir="$build/$linux_headers"
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    tar -xzf "$apk" -C "$dir" usr/include 2>/dev/null
+    # Each of its drawers in place of the one there, musl's own left be.
+    for d in "$dir"/usr/include/*/; do
+        name=$(basename "$d")
+        rm -rf "$sysroot/include/$name"
+        cp -R "$d" "$sysroot/include/$name"
+    done
+    echo "build-c-toolchain: $linux_headers in $sysroot/include"
 }
 
 # LLVM's sources at the clang's version, only the runtimes' folders.
@@ -197,8 +230,9 @@ build_cxx() {
 
 case "${1:-all}" in
     musl) build_musl ;;
+    headers) build_headers ;;
     builtins) build_builtins ;;
     cxx) build_cxx ;;
-    all) build_musl; build_builtins; build_cxx ;;
-    *) echo "usage: $0 [musl|builtins|cxx|all]" >&2; exit 2 ;;
+    all) build_musl; build_headers; build_builtins; build_cxx ;;
+    *) echo "usage: $0 [musl|headers|builtins|cxx|all]" >&2; exit 2 ;;
 esac

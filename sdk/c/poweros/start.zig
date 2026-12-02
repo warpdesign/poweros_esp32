@@ -58,6 +58,7 @@ var main_ran = false;
 const AT_NULL = 0;
 const AT_PAGESZ = 6;
 const AT_HWCAP = 16;
+const AT_HWCAP2 = 26;
 const AT_RANDOM = 25;
 
 /// dos's RETURN_FAIL: what the program returns when it cannot start.
@@ -218,7 +219,7 @@ fn makeVector(line: []const u8) bool {
         0;
     const words = split(line, null);
     const environment = @import("env.zig").collect();
-    const aux_words = 4 * 2;
+    const aux_words = 5 * 2;
     const slots = 1 + words + 1 + environment.len + 1 + aux_words;
     const text = name_len + 1 + line.len + words;
     const bytes = slots * @sizeOf(usize) + text;
@@ -243,12 +244,39 @@ fn makeVector(line: []const u8) bool {
     aux[0..aux_words].* = .{
         AT_PAGESZ, 4096,
         AT_RANDOM, @intFromPtr(&random),
-        AT_HWCAP,  0,
+        AT_HWCAP,  hwcap(),
+        AT_HWCAP2, 0,
         AT_NULL,   0,
     };
     argc = @intCast(1 + words);
     vector = vec;
     return true;
+}
+
+/// AT_HWCAP: what the cores have, in Linux's bits for AArch64, which a
+/// program reads with getauxval to pick its code (libvpx, opus, OpenSSL,
+/// zlib's CRC). FP and Advanced SIMD are every AArch64 core's; the rest is
+/// what platform.resource says every core has and the system keeps across
+/// a task switch (CpuFeature). Nought besides the two where it is not had.
+fn hwcap() usize {
+    const HWCAP_FP = 1 << 0;
+    const HWCAP_ASIMD = 1 << 1;
+    var bits: usize = HWCAP_FP | HWCAP_ASIMD;
+    const pf = sdk.interface.platform;
+    const base: *pf.PlatformBase = @ptrCast(rt.sys.OpenResource(pf.NAME) orelse return bits);
+    const features = sdk.resources.platform;
+    const map = [_]struct { u32, usize }{
+        .{ features.CPUF_AES, 1 << 3 }, // HWCAP_AES
+        .{ features.CPUF_CLMUL, 1 << 4 }, // HWCAP_PMULL
+        .{ features.CPUF_SHA1, 1 << 5 }, // HWCAP_SHA1
+        .{ features.CPUF_SHA256, 1 << 6 }, // HWCAP_SHA2
+        .{ features.CPUF_CRC32, 1 << 7 }, // HWCAP_CRC32
+        .{ features.CPUF_SHA512, 1 << 21 }, // HWCAP_SHA512
+    };
+    for (map) |m| {
+        if (base.CpuFeature(m[0])) bits |= m[1];
+    }
+    return bits;
 }
 
 /// Where `split` puts the words: their pointers, and their bytes.
