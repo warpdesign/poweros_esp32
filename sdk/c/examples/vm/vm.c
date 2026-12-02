@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: MIT */
 /*
  * CVm: address space reserved with no memory behind it, as a garbage
- * collector's heap and a WebAssembly memory use it - mmap of PROT_NONE or
+ * collector's heap and a WebAssembly memory use it - mmap with
  * MAP_NORESERVE, mprotect, memory as pages are first touched, madvise
  * taking it back, MAP_FIXED inside, munmap of a head, a tail and the
- * whole - and threads faulting on the same pages at once. Each check says
+ * whole - threads faulting on the same pages at once, and what is not a
+ * reservation: PROT_NONE alone, and a thread's stack of 2 MiB. Each check says
  * PASS or FAIL; the return code is how many failed.
  */
 #define _GNU_SOURCE
@@ -13,6 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <time.h>
 
 static const char version[] __attribute__((section(".version"), used)) =
     "\0$VER: CVm 1.0 (02.12.2026)\r\n";
@@ -54,6 +56,15 @@ static void *touch(void *arg)
         p[1] = (unsigned char)t->seed;
         p[0] = 0xaa;
     }
+    return NULL;
+}
+
+/* A sleep is an exception taken on the thread's stack. */
+static void *sleeper(void *arg)
+{
+    (void)arg;
+    struct timespec ts = { 0, 20 * 1000 * 1000 };
+    nanosleep(&ts, NULL);
     return NULL;
 }
 
@@ -130,6 +141,19 @@ int main(void)
             threads_ok = 0;
     check(threads_ok, "4 threads on 2048 pages");
     check(munmap(region, size) == 0, "the region given back");
+
+    /* PROT_NONE without MAP_NORESERVE is RAM: musl maps a thread's stack
+     * so, and the kernel takes an exception only on a stack in RAM. */
+    unsigned char *plain = mmap(NULL, 4 * MiB, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    check(plain != MAP_FAILED && (uintptr_t)plain < 256 * GiB, "PROT_NONE alone: not a reservation");
+    if (plain != MAP_FAILED)
+        munmap(plain, 4 * MiB);
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 2 * MiB);
+    pthread_t big_stack;
+    void *rv = (void *)1;
+    check(pthread_create(&big_stack, &attr, sleeper, NULL) == 0 && pthread_join(big_stack, &rv) == 0 && rv == NULL, "a thread with a 2 MiB stack, sleeping");
 
     printf("%d failed\n", failed);
     return failed;

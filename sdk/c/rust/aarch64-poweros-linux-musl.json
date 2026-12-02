@@ -1,0 +1,39 @@
+{
+  "arch": "aarch64",
+  "cpu": "cortex-a72",
+  "crt-static-default": true,
+  "crt-static-respected": true,
+  "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128-Fn32",
+  "default-uwtable": true,
+  "dynamic-linking": false,
+  "env": "musl",
+  "features": "+v8a,-aes,-sha2,-outline-atomics",
+  "frame-pointer": "non-leaf",
+  "has-thread-local": true,
+  "linker": "poweros-cc",
+  "linker-flavor": "gnu-cc",
+  "llvm-target": "aarch64-unknown-linux-musl",
+  "max-atomic-width": 128,
+  "metadata": {
+    "description": "PowerOS on AArch64, through musl and the PowerOS layer, as Linux",
+    "host_tools": false,
+    "std": true,
+    "tier": 3
+  },
+  "os": "linux",
+  "vendor": "poweros",
+  "position-independent-executables": false,
+  "static-position-independent-executables": false,
+  "relocation-model": "static",
+  "code-model": "small",
+  "tls-model": "emulated",
+  "relro-level": "off",
+  "stack-probes": {
+    "kind": "inline"
+  },
+  "target-family": [
+    "unix"
+  ],
+  "target-mcount": "\u0001_mcount",
+  "target-pointer-width": 64
+}

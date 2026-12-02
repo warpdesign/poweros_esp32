@@ -21,6 +21,9 @@
 
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
+# For a project that has to tell PowerOS from Linux - what it would load
+# with dlopen, a shared object it would ship - as __poweros__ tells code.
+set(POWEROS TRUE)
 
 get_filename_component(_poweros_c "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 get_filename_component(_poweros_root "${_poweros_c}/../.." ABSOLUTE)
