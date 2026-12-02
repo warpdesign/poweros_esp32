@@ -248,6 +248,14 @@ the net task's sockets beside them waits in the net task). A name is
 the registry's, not a file's: it is let go when its socket closes, and
 stat and unlink do not see it. SO_PEERCRED's pid is the peer's program's.
 
+**memfd_create** is memory as a file (`poweros/memfd.zig`), which
+programs share by sending its descriptor - Ladybird's AnonymousBuffer.
+It is the system's memory, page-aligned; mapped with MAP_SHARED it is its
+own address, in every program, and a mapping holds it as its descriptors
+do (MAP_PRIVATE is a copy). ftruncate sizes it, and once mapped it grows
+only within what it had; read, write, seek, fstat and Linux's seals
+(F_ADD_SEALS, F_GET_SEALS) are had.
+
 **eventfd** is a counter of the layer's, which poll sees with the rest: a
 write from another thread ends a poll that waits on sockets too (the net
 task answers it, and poll looks again) - the way curl's multi handle
@@ -264,8 +272,8 @@ time), `CThreads`, `CSpawn` (commands and pipes; needs C:Lua), `CNet`
 (sockets on the loopback, and eventfd; `CNet example.com` also looks the
 name up and fetches its page's head over QEMU's user network) and
 `CUnix` (AF_UNIX in one program, and between it and commands it starts:
-a socket handed on descriptor 5, a file and a socket sent back, a
-connection by name) each say PASS or FAIL for every check and return how
+a socket handed on descriptor 5, a file, a socket and a memfd sent back
+and forth, a connection by name; memfd's mappings and seals) each say PASS or FAIL for every check and return how
 many failed.
 
 ## What it has, and what not yet

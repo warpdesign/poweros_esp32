@@ -71,6 +71,9 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.writev) => files.writev(fd(a), @ptrFromInt(b), c),
         nr(.pread64) => files.pread(fd(a), @ptrFromInt(b), c, @bitCast(d), false),
         nr(.pwrite64) => files.pread(fd(a), @ptrFromInt(b), c, @bitCast(d), true),
+        // A 64-bit position is the low word whole (the kernel's pos_from_hilo).
+        nr(.preadv), nr(.preadv2) => vectorAt(fd(a), @ptrFromInt(b), c, @bitCast(d), false),
+        nr(.pwritev), nr(.pwritev2) => vectorAt(fd(a), @ptrFromInt(b), c, @bitCast(d), true),
         nr(.openat) => openat(fd(a), @ptrFromInt(b), c),
         nr(.close) => files.close(fd(a)),
         nr(.lseek) => files.lseek(fd(a), @bitCast(b), c),
@@ -160,6 +163,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.execve) => process.execve(@ptrFromInt(a), @ptrFromInt(b), @ptrFromInt(c)),
         nr(.pipe2) => files.pipe2(@ptrFromInt(a), b),
         nr(.eventfd2) => eventfd.eventfd2(a, b),
+        nr(.memfd_create) => @import("memfd.zig").create(@ptrFromInt(a), b),
         nr(.clone), nr(.clone3) => -E.NOSYS,
 
         // Signals.
@@ -189,6 +193,24 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
 fn kill(pid: isize, sig: usize) isize {
     if (pid == 0 or pid == rt.main_task.id) return signals.raise(sig);
     return if (process.kill(pid, sig)) 0 else -E.SRCH;
+}
+
+/// preadv, pwritev and their 2s (whose flags - RWF_NOAPPEND, RWF_HIPRI
+/// and the rest - change nothing here): each buffer in turn at the
+/// position, or at the file's own for -1, until one comes short.
+fn vectorAt(f: isize, iov: [*]const files.Iovec, count: usize, offset: i64, writing: bool) isize {
+    var done: isize = 0;
+    for (iov[0..count]) |v| {
+        if (v.len == 0) continue;
+        const r = if (offset == -1)
+            (if (writing) files.write(f, v.base, v.len) else files.read(f, v.base, v.len))
+        else
+            files.pread(f, v.base, v.len, offset + done, writing);
+        if (r < 0) return if (done > 0) done else r;
+        done += r;
+        if (@as(usize, @intCast(r)) < v.len) break;
+    }
+    return done;
 }
 
 /// `x`'s open file when it is an AF_UNIX socket's.
