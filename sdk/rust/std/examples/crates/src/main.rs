@@ -8,7 +8,8 @@
 //! custom backend, which std answers), sha2, flate2, chrono, rayon,
 //! crossbeam-channel, tiny_http, log and env_logger, tempfile, itertools,
 //! tokio (its runtimes, timers, tasks and channels), uuid, toml and
-//! parking_lot.
+//! parking_lot (its locks contended, and whether its waiting threads
+//! sleep).
 //!
 //! `RustCrates --only <name>` runs one check; `--list` names them;
 //! `--get <url>` fetches a page with ureq (plain HTTP: the host of QEMU's
@@ -273,16 +274,128 @@ fn small() {
     check("uuid: a v4", id.get_version_num() == 4 && id != uuid::Uuid::new_v4(), id);
     let table: Result<toml::Table, _> = "[machine]\nname = \"PowerOS\"\ncores = 4\n".parse();
     check("toml: a table", table.as_ref().is_ok_and(|t| t["machine"]["cores"].as_integer() == Some(4)), &table);
-    let lock = std::sync::Arc::new(parking_lot::Mutex::new(0u32));
-    let workers: Vec<_> = (0..4)
+}
+
+/// parking_lot's locks, contended: its threads park when a lock is held -
+/// a spin on PowerOS with the crate's generic parker, a sleep with one on
+/// std's `thread::park`. The times say which.
+fn locks() {
+    use parking_lot::{Condvar, Mutex, RwLock};
+    use std::sync::Arc;
+    let lock = Arc::new(Mutex::new(0u32));
+    let started = Instant::now();
+    let workers: Vec<_> = (0..8)
         .map(|_| {
             let lock = lock.clone();
-            std::thread::spawn(move || (0..1000).for_each(|_| *lock.lock() += 1))
+            std::thread::spawn(move || {
+                for _ in 0..20_000 {
+                    let mut held = lock.lock();
+                    *held += 1;
+                    std::hint::black_box(&mut *held);
+                }
+            })
         })
         .collect();
     workers.into_iter().for_each(|w| w.join().unwrap());
     let total = *lock.lock();
-    check("parking_lot: a Mutex over threads", total == 4000, total);
+    check("parking_lot: a Mutex, 8 threads", total == 160_000, (total, started.elapsed()));
+
+    let table = Arc::new(RwLock::new(vec![0u32; 64]));
+    let started = Instant::now();
+    let readers: Vec<_> = (0..6)
+        .map(|_| {
+            let table = table.clone();
+            std::thread::spawn(move || (0..5_000).map(|i| table.read()[i % 64] as u64).sum::<u64>())
+        })
+        .collect();
+    let writers: Vec<_> = (0..2)
+        .map(|_| {
+            let table = table.clone();
+            std::thread::spawn(move || (0..5_000).for_each(|i| table.write()[i % 64] += 1))
+        })
+        .collect();
+    readers.into_iter().for_each(|r| drop(r.join().unwrap()));
+    writers.into_iter().for_each(|w| w.join().unwrap());
+    let sum: u32 = table.read().iter().sum();
+    check("parking_lot: an RwLock, 6 readers and 2 writers", sum == 10_000, (sum, started.elapsed()));
+
+    // A ping-pong: each side waits on the Condvar for the other's turn.
+    let turn = Arc::new((Mutex::new(0u32), Condvar::new()));
+    let other = turn.clone();
+    let started = Instant::now();
+    let pong = std::thread::spawn(move || {
+        let (lock, changed) = &*other;
+        for n in (1..2000).step_by(2) {
+            let mut at = lock.lock();
+            while *at != n {
+                changed.wait(&mut at);
+            }
+            *at += 1;
+            changed.notify_one();
+        }
+    });
+    {
+        let (lock, changed) = &*turn;
+        for n in (0..2000).step_by(2) {
+            let mut at = lock.lock();
+            while *at != n {
+                changed.wait(&mut at);
+            }
+            *at += 1;
+            changed.notify_one();
+        }
+    }
+    pong.join().unwrap();
+    check("parking_lot: a Condvar ping-pong, 2000 turns", *turn.0.lock() == 2000, started.elapsed());
+
+    let (lock, changed) = &*turn;
+    let mut held = lock.lock();
+    let started = Instant::now();
+    let waited = changed.wait_for(&mut held, Duration::from_millis(50));
+    let took = started.elapsed();
+    check(
+        "parking_lot: a Condvar's wait_for times out",
+        waited.timed_out() && took >= Duration::from_millis(45) && took < Duration::from_secs(1),
+        took,
+    );
+    drop(held);
+    let free = lock.try_lock_for(Duration::from_millis(10));
+    check("parking_lot: try_lock_for", free.is_some(), free.map(|g| *g));
+
+    // Work timed alone, then while six threads wait on a Condvar: threads
+    // that sleep leave it the cores.
+    fn work() -> Duration {
+        let started = Instant::now();
+        let mut x = 1u64;
+        for i in 0..20_000_000u64 {
+            x = std::hint::black_box(x.wrapping_mul(6364136223846793005).wrapping_add(i));
+        }
+        started.elapsed()
+    }
+    let alone = work();
+    let gate = Arc::new((Mutex::new(false), Condvar::new()));
+    let waiters: Vec<_> = (0..6)
+        .map(|_| {
+            let gate = gate.clone();
+            std::thread::spawn(move || {
+                let mut open = gate.0.lock();
+                while !*open {
+                    gate.1.wait(&mut open);
+                }
+            })
+        })
+        .collect();
+    std::thread::sleep(Duration::from_millis(50));
+    let beside = work();
+    *gate.0.lock() = true;
+    gate.1.notify_all();
+    waiters.into_iter().for_each(|w| w.join().unwrap());
+    let ratio = beside.as_secs_f64() / alone.as_secs_f64();
+    if ratio < 1.5 {
+        check("parking_lot: waiting threads sleep", true, (alone, beside));
+    } else {
+        println!("n/a  parking_lot: waiting threads spin (the crate's generic parker): the work took {ratio:.1} times as long ({alone:?}, {beside:?})");
+    }
 }
 
 fn get(url: &str) {
@@ -331,7 +444,7 @@ fn tokio() {
     check("tokio: current_thread, spawn_blocking", matches!(joined, (Ok(20), Ok(22))), joined);
 }
 
-const CHECKS: [(&str, fn()); 13] = [
+const CHECKS: [(&str, fn()); 14] = [
     ("regex", regex),
     ("serde", serde),
     ("clap", clap),
@@ -344,6 +457,7 @@ const CHECKS: [(&str, fn()); 13] = [
     ("http", http),
     ("logging", logging),
     ("small", small),
+    ("locks", locks),
     ("tokio", tokio),
 ];
 
