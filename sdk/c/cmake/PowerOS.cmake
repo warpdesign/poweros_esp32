@@ -14,6 +14,10 @@
 # prefix (toolchain/c-ports, POWEROS_C_PORTS to name another), never the
 # Mac's; programs CMake runs while building are the Mac's. Everything is
 # static: there are no shared objects.
+#
+# Under vcpkg (sdk/c/vcpkg/triplets/arm64-poweros.cmake chain-loads this
+# file) the ports' prefix is vcpkg's installed tree, which vcpkg adds to
+# the paths itself, and its pkg-config files are vcpkg's to name.
 
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
@@ -41,7 +45,15 @@ foreach(_tool ar ranlib nm objcopy objdump strip readelf)
         NO_DEFAULT_PATH)
 endforeach()
 
-set(CMAKE_FIND_ROOT_PATH "${_poweros_sysroot}" "${_poweros_ports}")
+if(DEFINED VCPKG_TARGET_TRIPLET OR DEFINED ENV{VCPKG_ROOT} OR DEFINED Z_VCPKG_ROOT_DIR)
+    set(_poweros_vcpkg TRUE)
+else()
+    set(_poweros_vcpkg FALSE)
+endif()
+list(APPEND CMAKE_FIND_ROOT_PATH "${_poweros_sysroot}")
+if(NOT _poweros_vcpkg)
+    list(APPEND CMAKE_FIND_ROOT_PATH "${_poweros_ports}")
+endif()
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -51,5 +63,7 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "PowerOS has no shared objects")
 set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 
 # pkg-config's .pc files are the ports' own, not Homebrew's.
-set(ENV{PKG_CONFIG_LIBDIR} "${_poweros_ports}/lib/pkgconfig")
-set(ENV{PKG_CONFIG_SYSROOT_DIR} "")
+if(NOT _poweros_vcpkg)
+    set(ENV{PKG_CONFIG_LIBDIR} "${_poweros_ports}/lib/pkgconfig")
+    set(ENV{PKG_CONFIG_SYSROOT_DIR} "")
+endif()
