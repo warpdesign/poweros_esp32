@@ -31,6 +31,10 @@ pub static DOS: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 pub static POOL: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 /// crypto.library, opened on the first random bytes.
 pub static CRYPTO: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
+/// utility.library, opened on the first date turned into UTC or back.
+pub static UTILITY: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
+/// What a library's static holds when it was asked for and is not there.
+pub const NO_LIBRARY: Base = ptr::without_provenance_mut(1);
 
 /// The function at `lvo` in `base`'s jump table.
 #[inline(always)]
@@ -449,6 +453,38 @@ pub fn date_stamp() -> DateStamp {
     let dos = dos();
     // SAFETY: DateStamp, vector 43.
     unsafe { vector::<unsafe extern "C" fn(Base, *mut DateStamp) -> *mut DateStamp>(dos, -352)(dos, &mut date) };
+    date
+}
+
+// utility.library (sdk/fd/utility_lib.fd).
+
+/// Whether `library`'s jump table reaches the vector at `lvo`: one whose
+/// version is older than the vector is shorter (lib_NegSize).
+pub unsafe fn has_vector(library: Base, lvo: isize) -> bool {
+    // SAFETY: the caller's - an open library, whose lib_NegSize is the
+    // u16 at 34 (sdk/libs/exec/libraries.zig).
+    let neg_size = unsafe { library.byte_add(34).cast::<u16>().read() };
+    neg_size as isize >= -lvo
+}
+
+/// UtcToDate's vector, the later of the two dates' (utility.library 1.3).
+pub const UTC_TO_DATE: isize = -544;
+
+/// `date`, in the zone the system clock keeps, as seconds since 1970 in
+/// UTC, and the fraction of the second in nanoseconds.
+pub unsafe fn date_to_utc(utility: Base, date: &DateStamp) -> (i64, u32) {
+    let mut nanoseconds = 0u32;
+    // SAFETY: DateToUtc, vector 66.
+    let seconds = unsafe { vector::<unsafe extern "C" fn(Base, *const DateStamp, *mut u32) -> i64>(utility, -536)(utility, date, &mut nanoseconds) };
+    (seconds, nanoseconds)
+}
+
+/// Seconds since 1970 in UTC as a date in the zone the system clock
+/// keeps, to the second.
+pub unsafe fn utc_to_date(utility: Base, seconds: i64) -> DateStamp {
+    let mut date = DateStamp { days: 0, minute: 0, tick: 0 };
+    // SAFETY: UtcToDate, vector 67.
+    unsafe { vector::<unsafe extern "C" fn(Base, i64, *mut DateStamp)>(utility, UTC_TO_DATE)(utility, seconds, &mut date) };
     date
 }
 

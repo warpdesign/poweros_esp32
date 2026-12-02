@@ -297,6 +297,11 @@ unsafe fn finish() {
         // SAFETY: what random bytes opened.
         unsafe { abi::close_library(crypto) };
     }
+    let utility = abi::UTILITY.swap(ptr::null_mut(), Ordering::AcqRel);
+    if !utility.is_null() && utility != abi::NO_LIBRARY {
+        // SAFETY: what the first date in UTC opened.
+        unsafe { abi::close_library(utility) };
+    }
     let dos = abi::DOS.swap(ptr::null_mut(), Ordering::AcqRel);
     if !dos.is_null() {
         // SAFETY: what start opened.

@@ -174,8 +174,14 @@ choices.
   `*"`, `**`, `*N` and `*E` inside them are a quote, a star, a newline and
   an escape.
 - **Time.** `Instant` is the system counter (`CNTVCT_EL0`, at
-  `CNTFRQ_EL0`), the same on every core. `SystemTime` is dos's date
-  (`DateStamp`), the machine's own time, taken as UTC.
+  `CNTFRQ_EL0`), the same on every core. `SystemTime` is UTC: dos's
+  date (`DateStamp`), and a file's, are the local time of the zone in
+  `ENV:Sys/timezone`, which utility.library's `DateToUtc` and
+  `UtcToDate` turn into UTC and back (as the system's own `TimeSync` and
+  `Date` do). Neither the Pi 4 nor QEMU's virt has a clock that keeps
+  the date over a power cut that PowerOS reads, so the date is 1 January
+  1978 until `C:net/TimeSync` sets it: the boot does
+  (`S:Network-Startup`) once the network is up.
 - **Random.** `HashMap`'s keys and std's random bytes come from
   crypto.library's `RandomBytes`, the machine's generator: the Pi 4's
   RNG200. QEMU's virt has none, and gets them from timing jitter there.
