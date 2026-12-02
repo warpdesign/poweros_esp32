@@ -164,6 +164,9 @@ struct Sock {
     nonblocking: AtomicBool,
     read_timeout: AtomicU64,
     write_timeout: AtomicU64,
+    /// Handed out as a raw socket (`into_raw_socket`): no longer std's to
+    /// close.
+    released: AtomicBool,
 }
 
 impl Sock {
@@ -185,7 +188,29 @@ impl Sock {
             nonblocking: AtomicBool::new(false),
             read_timeout: AtomicU64::new(0),
             write_timeout: AtomicU64::new(0),
+            released: AtomicBool::new(false),
         }
+    }
+
+    /// A socket made some other way (`from_raw_socket`): its family as
+    /// the library says.
+    fn of_raw(fd: i32) -> Sock {
+        let family = once(move |sb| {
+            let mut raw = abi::SockAddr::new();
+            let mut length = raw.bytes.len() as u32;
+            // SAFETY: the base, on its task; room for an address.
+            check(sb, unsafe { abi::get_sock_name(sb, fd, &mut raw, &mut length) })?;
+            Ok(raw.bytes[1])
+        });
+        Sock::of(fd, family.ok().filter(|&family| family == abi::AF_INET6).unwrap_or(abi::AF_INET))
+    }
+
+    /// The descriptor given up: std neither closes it nor, if this was
+    /// the last of its clones, keeps anything of it.
+    fn into_raw(sock: Arc<Sock>) -> i32 {
+        let fd = sock.fd;
+        sock.released.store(true, Ordering::Relaxed);
+        fd
     }
 
     fn set_option(&self, level: i32, option: i32, value: &[u8]) -> io::Result<()> {
@@ -349,6 +374,9 @@ fn nonblocking(sb: abi::Base, fd: i32) -> Result<(), i32> {
 
 impl Drop for Sock {
     fn drop(&mut self) {
+        if self.released.load(Ordering::Relaxed) {
+            return;
+        }
         let fd = self.fd;
         // Once the program is ending, the library has closed it.
         // SAFETY: the base, on its task; its descriptor, closed once.
@@ -874,4 +902,174 @@ pub fn lookup_host(host: &str, port: u16) -> io::Result<LookupHost> {
         }
         Ok(LookupHost { addresses: addresses.into_iter() })
     })
+}
+
+// --- raw sockets and polls (std::os::poweros::net) ------------------------------
+
+macro_rules! raw_sockets {
+    ($($kind:ident),*) => {$(
+        impl $kind {
+            /// The descriptor, in the net task's table.
+            pub fn raw_socket(&self) -> i32 {
+                self.sock.fd
+            }
+
+            /// A descriptor of the net task's table as this kind of
+            /// socket, which closes it when it is dropped.
+            pub fn from_raw_socket(fd: i32) -> $kind {
+                $kind { sock: Arc::new(Sock::of_raw(fd)) }
+            }
+
+            /// The descriptor, no longer closed by std; a clone
+            /// (`try_clone`) shares it, and is the caller's to keep from
+            /// using it once it is closed.
+            pub fn into_raw_socket(self) -> i32 {
+                Sock::into_raw(self.sock)
+            }
+        }
+    )*};
+}
+
+raw_sockets!(TcpStream, TcpListener, UdpSocket);
+
+/// `call` on the net task, with its library base.
+pub fn on_net_task<T: Send>(call: impl FnOnce(abi::Base) -> T + Send) -> io::Result<T> {
+    once(|sb| Ok(call(sb)))
+}
+
+/// `attempt` on the net task, and again each time socket `fd` is ready
+/// for reading (or writing, `write`), until it no longer answers
+/// EWOULDBLOCK, or `timeout` has passed: then `WouldBlock`, as a call out
+/// of time answers.
+pub fn when_ready<T: Send>(
+    fd: i32,
+    write: bool,
+    timeout: Option<Duration>,
+    mut attempt: impl FnMut(abi::Base) -> Result<T, i32> + Send,
+) -> io::Result<T> {
+    let interest = if write { Interest::Write } else { Interest::Read };
+    let deadline = timeout.map(|timeout| abi::uptime_us().saturating_add(micros(timeout)));
+    let mut answer: Option<io::Result<T>> = None;
+    server::run(deadline, &mut |sb, event| {
+        answer = Some(match event {
+            Event::First | Event::Ready => match attempt(sb) {
+                Err(abi::EWOULDBLOCK) => return Step::Wait(fd, interest),
+                done => done.map_err(os_error),
+            },
+            Event::TimedOut => Err(os_error(abi::EWOULDBLOCK)),
+            Event::Ending => Err(server::ending()),
+        });
+        Step::Done
+    })?;
+    answer.unwrap_or_else(|| Err(server::ending()))
+}
+
+/// A socket a poll asks about: what it waits for, and what it found.
+#[derive(Clone, Copy, Debug)]
+pub struct PollEntry {
+    pub fd: i32,
+    pub read: bool,
+    pub write: bool,
+    pub readable: bool,
+    pub writable: bool,
+}
+
+/// One wait on many sockets, which another thread may end (`wake`).
+pub struct Poller {
+    woken: AtomicBool,
+}
+
+impl Poller {
+    pub const fn new() -> Poller {
+        Poller { woken: AtomicBool::new(false) }
+    }
+
+    /// The poll waiting now, or the next one, ended.
+    pub fn wake(&self) {
+        self.woken.store(true, Ordering::Release);
+        server::wake();
+    }
+
+    /// Until one of `entries` is ready for what it waits for, `wake` is
+    /// called, or `timeout` has passed (none: no end; zero: a look, no
+    /// wait): how many are ready, each marked.
+    pub fn poll(&self, entries: &mut [PollEntry], timeout: Option<Duration>) -> io::Result<usize> {
+        let mut list = Vec::with_capacity(entries.len() * 2);
+        for entry in entries.iter_mut() {
+            entry.readable = false;
+            entry.writable = false;
+            if entry.read {
+                list.push((entry.fd, Interest::Read));
+            }
+            if entry.write {
+                list.push((entry.fd, Interest::Write));
+            }
+        }
+        if list.iter().any(|&(fd, _)| !(0..abi::FD_SETSIZE as i32).contains(&fd)) {
+            return Err(io::const_error!(io::ErrorKind::InvalidInput, "a socket past what a poll's set holds"));
+        }
+        let look = timeout.is_some_and(|timeout| timeout.is_zero());
+        let deadline = timeout.filter(|timeout| !timeout.is_zero()).map(|timeout| abi::uptime_us().saturating_add(micros(timeout)));
+        let list = &list[..];
+        let woken = &self.woken;
+        let mut answer: Option<io::Result<(abi::FdSet, abi::FdSet)>> = None;
+        server::run_woken(deadline, woken, &mut |sb, event| {
+            answer = Some(match event {
+                Event::First | Event::Ready => {
+                    let (read, write, count) = ready_now(sb, list);
+                    if count == 0 && !woken.swap(false, Ordering::AcqRel) && !look {
+                        return Step::WaitAny(list);
+                    }
+                    Ok((read, write))
+                }
+                Event::TimedOut => Ok((abi::FdSet::new(), abi::FdSet::new())),
+                Event::Ending => Err(server::ending()),
+            });
+            Step::Done
+        })?;
+        let (read, write) = answer.unwrap_or_else(|| Err(server::ending()))?;
+        let mut ready = 0;
+        for entry in entries.iter_mut() {
+            entry.readable = entry.read && read.has(entry.fd);
+            entry.writable = entry.write && write.has(entry.fd);
+            ready += (entry.readable || entry.writable) as usize;
+        }
+        Ok(ready)
+    }
+}
+
+/// Which of `list` are ready now, and how many: a WaitSelect that does
+/// not wait. A socket the library refuses in a set - closed, say - is
+/// taken as ready, for its read or write to tell why.
+fn ready_now(sb: abi::Base, list: &[(i32, Interest)]) -> (abi::FdSet, abi::FdSet, usize) {
+    let select = |each: &[(i32, Interest)], read: &mut abi::FdSet, write: &mut abi::FdSet| {
+        let mut count = 0;
+        for &(fd, interest) in each {
+            match interest {
+                Interest::Read => read.set(fd),
+                Interest::Write => write.set(fd),
+            }
+            count = count.max(fd + 1);
+        }
+        let mut time = abi::TimeVal { secs: 0, micro: 0 };
+        let mut signals = 0u32;
+        // SAFETY: the base, on its task; its sets and its time.
+        unsafe { abi::wait_select(sb, count, read, write, &mut time, &mut signals) }
+    };
+    let (mut read, mut write) = (abi::FdSet::new(), abi::FdSet::new());
+    let ready = select(list, &mut read, &mut write);
+    if ready >= 0 {
+        return (read, write, ready as usize);
+    }
+    let (mut read, mut write, mut count) = (abi::FdSet::new(), abi::FdSet::new(), 0);
+    for &(fd, interest) in list {
+        let (mut one_read, mut one_write) = (abi::FdSet::new(), abi::FdSet::new());
+        let answer = select(&[(fd, interest)], &mut one_read, &mut one_write);
+        let set = if interest == Interest::Read { &mut read } else { &mut write };
+        if answer != 0 {
+            set.set(fd);
+            count += 1;
+        }
+    }
+    (read, write, count)
 }

@@ -13,8 +13,11 @@
 //!
 //! **A call** is a job on the caller's stack, which the caller waits for:
 //! the net task runs it with the base and why ([`Event`]), and it says
-//! whether it is done or what it waits for ([`Step`]); its answer it
-//! keeps itself, where the caller finds it.
+//! whether it is done or what it waits for ([`Step`]) - one socket, or
+//! any of several (a poll, `std::os::poweros::net::Poller`); its answer
+//! it keeps itself, where the caller finds it. A call may have a flag
+//! another thread sets to have it run again ([`run_woken`]): a poll's
+//! wake.
 //!
 //! **The program's end** ([`end`]) ends the task before the threads are
 //! ended: the calls it still has are given up (`Event::Ending`), and the
@@ -51,21 +54,25 @@ pub enum Interest {
 }
 
 /// What a job says when it has run: done, or waiting until socket `fd` is
-/// ready. After `TimedOut` or `Ending` it is done whatever it says.
+/// ready, or until any of these is - a list the job keeps while it waits.
+/// After `TimedOut` or `Ending` it is done whatever it says.
 pub enum Step {
     Done,
     Wait(i32, Interest),
+    WaitAny(*const [(i32, Interest)]),
 }
 
 pub type Job<'a> = dyn FnMut(abi::Base, Event) -> Step + Send + 'a;
 
 /// A call: its job, when it is given up (uptime, µs), and whether it is
-/// done - 1, a futex its caller waits on.
+/// done - 1, a futex its caller waits on; and the flag that has it run
+/// again, if it has one.
 struct Call {
     job: *mut Job<'static>,
     deadline: Option<u64>,
     done: AtomicU32,
     give_up: AtomicBool,
+    woken: *const AtomicBool,
 }
 
 #[derive(Clone, Copy)]
@@ -115,11 +122,22 @@ fn no_library() -> io::Error {
 
 /// `job` run on the net task until it is done, given up at `deadline`.
 pub fn run(deadline: Option<u64>, job: &mut Job<'_>) -> io::Result<()> {
+    run_call(deadline, ptr::null(), job)
+}
+
+/// `job` run as [`run`] does, and run again (`Event::Ready`) while it
+/// waits once `woken` is set and [`wake`] called: the job looks at the
+/// flag itself.
+pub fn run_woken(deadline: Option<u64>, woken: &AtomicBool, job: &mut Job<'_>) -> io::Result<()> {
+    run_call(deadline, woken, job)
+}
+
+fn run_call(deadline: Option<u64>, woken: *const AtomicBool, job: &mut Job<'_>) -> io::Result<()> {
     let _stay = exit::stay();
     // SAFETY: only the lifetime goes - this waits until the job is done,
     // and the net task does not touch it after.
     let job: *mut Job<'static> = unsafe { mem::transmute::<*mut Job<'_>, *mut Job<'static>>(job) };
-    let call = Call { job, deadline, done: AtomicU32::new(0), give_up: AtomicBool::new(false) };
+    let call = Call { job, deadline, done: AtomicU32::new(0), give_up: AtomicBool::new(false), woken };
     hand(&call)?;
     // The futex's wait on the main task ends at a thread's exit too (a
     // parker's would wait again): then the call is given up, and waited
@@ -174,7 +192,7 @@ fn hand(call: &Call) -> io::Result<()> {
 }
 
 /// The net task woken, to look at its calls again.
-fn wake() {
+pub fn wake() {
     let held = shared();
     if let State::Running { task, mask } = held.state {
         // SAFETY: as in `hand`.
@@ -206,12 +224,24 @@ pub fn end() {
     shared().state = State::Ended;
 }
 
-/// A call that waits for its socket.
+/// A call that waits for its socket (`one`), or for any of its sockets
+/// (`any`, the job's list).
 #[derive(Clone, Copy)]
 struct Pending {
     call: CallRef,
-    fd: i32,
-    interest: Interest,
+    one: [(i32, Interest); 1],
+    any: Option<*const [(i32, Interest)]>,
+}
+
+impl Pending {
+    /// The sockets it waits for.
+    fn each(&self) -> &[(i32, Interest)] {
+        match self.any {
+            // SAFETY: the job's list, which it keeps while it waits.
+            Some(list) => unsafe { &*list },
+            None => &self.one,
+        }
+    }
 }
 
 /// The net task: the library opened on it, and its signal.
@@ -282,14 +312,22 @@ impl Net {
                 let pending = self.pending[at];
                 // SAFETY: a call not done yet, its caller waiting.
                 let call = unsafe { &*pending.call.0 };
+                // SAFETY: the caller's flag, there while its call is.
+                let woken = !call.woken.is_null() && unsafe { (*call.woken).load(Ordering::Acquire) };
                 let event = if call.give_up.load(Ordering::Acquire) {
                     Some(Event::Ending)
                 } else if call.deadline.is_some_and(|deadline| deadline <= now) {
                     Some(Event::TimedOut)
+                } else if woken {
+                    Some(Event::Ready)
                 } else {
                     None
                 };
                 match event {
+                    Some(Event::Ready) => {
+                        self.pending.swap_remove(at);
+                        self.step(pending.call, Event::Ready);
+                    }
                     Some(event) => {
                         self.pending.swap_remove(at);
                         self.finish(pending.call, event);
@@ -304,11 +342,13 @@ impl Net {
             let mut count = 0;
             let mut until: Option<u64> = None;
             for pending in &self.pending {
-                match pending.interest {
-                    Interest::Read => read.set(pending.fd),
-                    Interest::Write => write.set(pending.fd),
+                for &(fd, interest) in pending.each() {
+                    match interest {
+                        Interest::Read => read.set(fd),
+                        Interest::Write => write.set(fd),
+                    }
+                    count = count.max(fd + 1);
                 }
-                count = count.max(pending.fd + 1);
                 // SAFETY: as above.
                 if let Some(deadline) = unsafe { (*pending.call.0).deadline } {
                     until = Some(until.map_or(deadline, |until| until.min(deadline)));
@@ -331,8 +371,8 @@ impl Net {
             let mut again = Vec::new();
             while at < self.pending.len() {
                 let pending = self.pending[at];
-                let set = if pending.interest == Interest::Read { &read } else { &write };
-                if ready < 0 || set.has(pending.fd) {
+                let is_ready = |&(fd, interest): &(i32, Interest)| if interest == Interest::Read { read.has(fd) } else { write.has(fd) };
+                if ready < 0 || pending.each().iter().any(is_ready) {
                     again.push(self.pending.swap_remove(at));
                 } else {
                     at += 1;
@@ -354,11 +394,16 @@ impl Net {
         }
         // SAFETY: as above; only the net task runs the job.
         let job = unsafe { &mut *(*call.0).job };
+        let in_set = |fd: i32| (0..abi::FD_SETSIZE as i32).contains(&fd);
         match job(self.base, event) {
-            Step::Wait(fd, interest) if (0..abi::FD_SETSIZE as i32).contains(&fd) => {
-                self.pending.push(Pending { call, fd, interest });
+            Step::Wait(fd, interest) if in_set(fd) => {
+                self.pending.push(Pending { call, one: [(fd, interest)], any: None });
             }
-            Step::Wait(..) => self.finish(call, Event::Ending),
+            // SAFETY: the job's list, which it keeps while it waits.
+            Step::WaitAny(list) if unsafe { &*list }.iter().all(|&(fd, _)| in_set(fd)) => {
+                self.pending.push(Pending { call, one: [(-1, Interest::Read)], any: Some(list) });
+            }
+            Step::Wait(..) | Step::WaitAny(..) => self.finish(call, Event::Ending),
             Step::Done => done(call),
         }
     }
