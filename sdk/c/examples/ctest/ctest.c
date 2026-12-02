@@ -8,6 +8,7 @@
  *   CTest abort      abort(): the return code is 134
  *   CTest cat        stdin to stdout, until its end
  */
+#define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -15,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
 #include <sys/auxv.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -23,6 +25,9 @@
 
 static const char version[] __attribute__((section(".version"), used)) =
     "\0$VER: CTest 1.0 (02.12.2026)\r\n";
+
+/* A main stack bigger than the layer's least, as a program asks for one. */
+const size_t __poweros_stack_size = 512 * 1024;
 
 static int failed;
 
@@ -161,6 +166,16 @@ int main(int argc, char **argv)
     long ms = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
     check(ms >= 45 && ms < 200, "nanosleep 50 ms");
     check(time(NULL) > 252460800, "time: after 1978");
+
+    /* The main thread's stack, as a garbage collector scans it. */
+    pthread_attr_t attr;
+    void *stack_at = NULL;
+    size_t stack_size = 0;
+    int here = 0;
+    int got_attr = pthread_getattr_np(pthread_self(), &attr) == 0 && pthread_attr_getstack(&attr, &stack_at, &stack_size) == 0;
+    printf("  main stack: %p, %zu bytes\n", stack_at, stack_size);
+    check(got_attr && (char *)&here > (char *)stack_at && (char *)&here < (char *)stack_at + stack_size, "pthread_getattr_np: the main thread's stack");
+    check(stack_size >= 512 * 1024, "__poweros_stack_size: the stack asked for");
 
     /* The CPU, as a program built for Linux asks after it. */
     unsigned long hwcap = getauxval(AT_HWCAP);

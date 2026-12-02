@@ -9,7 +9,10 @@
 //! (`split`) - the environment, dos's variables (`env.zig`), and the auxiliary vector musl reads at its
 //! start (`AT_PAGESZ`, `AT_RANDOM`). Then `main` runs on a stack of its
 //! own (NewStackRun), as big as the shell's `Stack` gives the command, or
-//! `main_stack` if that is less, in the main frame
+//! `main_stack` if that is less - or what the program asks for, if more,
+//! by defining `const size_t __poweros_stack_size` (Linux gives a
+//! program's main thread 8 MiB, which a deep recursion counts on) - in the
+//! main frame
 //! (`__poweros_main_frame`), which calls musl's `__libc_start_main`: it
 //! sets musl up, runs the constructors and `main`, and `exit` with what
 //! `main` returns.
@@ -152,7 +155,7 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     takeArgumentLine(line);
     if (!makeVector(line)) return RETURN_FAIL;
     const task = rt.main_task;
-    const size = @min(@max(main_stack, task.sp_upper - task.sp_lower), std.math.maxInt(u32));
+    const size = @min(@max(main_stack, __poweros_stack_size, task.sp_upper - task.sp_lower), std.math.maxInt(u32));
     const code = sys.NewStackRun(&__poweros_main_frame, null, @intCast(size));
     if (main_ran) return code;
     // No memory for the stack: `main` on the command's own, then.
@@ -163,7 +166,28 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
 /// which comes back to the frame; it does not return here.
 export fn __poweros_run_main() callconv(.c) i32 {
     main_ran = true;
+    // The stack NewStackRun runs `main` on: the task's bounds while it does.
+    const me = rt.me();
+    main_lower = me.sp_lower;
+    main_upper = me.sp_upper;
     return __libc_start_main(&main, argc, vector, null, null, null);
+}
+
+/// The main stack a program asks for: its own definition, or libc.a's 0
+/// (sdk/c/musl/src/poweros/stack_size.c), which the linker takes only when
+/// the program has none. (A weak symbol would not do: the code reaches it
+/// relative to where it runs, and a program does not run at 0.)
+extern const __poweros_stack_size: usize;
+
+/// The main thread's stack, which musl's pthread_getattr_np asks for
+/// (sdk/c/musl/src/thread/pthread_getattr_np.c): a Linux process's is
+/// found from the auxiliary vector at its top, which this one's is not.
+var main_lower: usize = 0;
+var main_upper: usize = 0;
+
+export fn __poweros_main_stack(lower: *usize, upper: *usize) callconv(.c) void {
+    lower.* = main_lower;
+    upper.* = main_upper;
 }
 
 /// The end of `main`, in the main frame, whether it returned or `exit`
