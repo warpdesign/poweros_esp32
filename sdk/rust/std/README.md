@@ -106,7 +106,8 @@ main task waits in an `accept`.
 are, each used by a check - regex, serde and serde_json, clap, anyhow,
 tempfile and walkdir, rand and getrandom, sha2, flate2, chrono, rayon,
 crossbeam-channel, tiny_http (a server on lo0, asked twice), log and
-env_logger, uuid, toml, parking_lot, and tokio's runtimes, both kinds,
+env_logger, uuid, toml, parking_lot's locks contended, and tokio's
+runtimes, both kinds,
 with timers, tasks, channels and `spawn_blocking`. `RustCrates --only
 tokio` runs one check, `--list` names them, and `RustCrates --get
 http://10.0.2.2:8000/` fetches a page with ureq from the host of QEMU's
@@ -357,13 +358,18 @@ PowerOS until it is taught it:
 - **A stub for other systems:** `tempfile`'s named files
   (`NamedTempFile`, `tempfile()`, `persist`) answer "operation not
   supported on this platform"; `tempdir` works. With a backend of
-  std::fs's (proposed upstream) they work as dos lets them: a named file
+  std::fs's (a pull request to the crate) they work as dos lets them: a named file
   is made, written, deleted when dropped, and a `TempPath` persisted;
   `persist` while the file is open, `persist_noclobber` (no hard links),
   `tempfile()` and `reopen` are refused - `RustCrates` checks each once
   the crate has it.
 - **A generic fallback:** `parking_lot` parks a thread by spinning on its
-  core until it is woken; it works, and costs a core while it waits.
+  core until it is woken: its locks work, but a thread waiting on one of
+  them keeps a core busy - beside six waiting threads, `RustCrates
+  --only locks` takes 4 to 6 times as long over its work. With a parker
+  on std's `thread::park` (a pull request to the crate) the waiters
+  sleep, and the work takes as long as alone; a Condvar's hand-over from
+  thread to thread is a wake then, some 25 µs.
 
 ## Moving to a newer nightly
 
