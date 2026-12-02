@@ -356,7 +356,12 @@ PowerOS until it is taught it:
   requests on std's sockets instead.
 - **A stub for other systems:** `tempfile`'s named files
   (`NamedTempFile`, `tempfile()`, `persist`) answer "operation not
-  supported on this platform"; `tempdir` works.
+  supported on this platform"; `tempdir` works. With a backend of
+  std::fs's (proposed upstream) they work as dos lets them: a named file
+  is made, written, deleted when dropped, and a `TempPath` persisted;
+  `persist` while the file is open, `persist_noclobber` (no hard links),
+  `tempfile()` and `reopen` are refused - `RustCrates` checks each once
+  the crate has it.
 - **A generic fallback:** `parking_lot` parks a thread by spinning on its
   core until it is woken; it works, and costs a core while it waits.
 

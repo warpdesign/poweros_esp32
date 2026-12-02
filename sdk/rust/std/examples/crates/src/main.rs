@@ -14,7 +14,7 @@
 //! `--get <url>` fetches a page with ureq (plain HTTP: the host of QEMU's
 //! user network, `http://10.0.2.2:8000/`).
 
-use std::io::{Read, Write};
+use std::io::{Read, Seek, Write};
 use std::net::TcpStream;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -112,7 +112,7 @@ fn files() {
     // tempfile's named files are its unix.rs or windows.rs; other systems
     // get a stub (file/imp/other.rs) that refuses them.
     let named = tempfile::NamedTempFile::new_in(dir.path());
-    let mut named = match named {
+    let named = match named {
         Err(e) if e.to_string().contains("operation not supported on this platform") => {
             println!("n/a  tempfile: a named file: the crate has no backend for PowerOS");
             None
@@ -122,16 +122,44 @@ fn files() {
             named.ok()
         }
     };
-    if let Some(named) = &mut named {
-        serde_json::to_writer_pretty(&mut *named, &vec![1, 2, 3]).unwrap();
+    if let Some(mut named) = named {
+        serde_json::to_writer_pretty(&mut named, &vec![1, 2, 3]).unwrap();
+        // Read back through its own handle: dos opens a file being made
+        // to nobody else.
         named.flush().unwrap();
-        let back: Result<Vec<u32>, _> = serde_json::from_reader(std::fs::File::open(named.path()).unwrap());
+        named.seek(std::io::SeekFrom::Start(0)).unwrap();
+        let back: Result<Vec<u32>, _> = serde_json::from_reader(&mut named);
         check("tempfile: a named file, JSON in it", back.as_ref().is_ok_and(|v| *v == [1, 2, 3]), &back);
+        named_files(dir.path(), named);
     }
     let path = dir.path().to_owned();
-    drop(named);
     drop(dir);
     check("tempfile: the drawer gone with it", !path.exists(), &path);
+}
+
+/// What a tempfile with a backend for PowerOS (std::fs's) does: dos opens
+/// a file being made to nobody else, deletes and renames no open file, and
+/// has no hard links.
+fn named_files(dir: &std::path::Path, named: tempfile::NamedTempFile) {
+    let at = named.path().to_owned();
+    drop(named);
+    check("tempfile: a named file, deleted when dropped", !at.exists(), &at);
+    let kept = tempfile::NamedTempFile::new_in(dir).unwrap();
+    let to = dir.join("kept.txt");
+    let persisted = kept.into_temp_path().persist(&to);
+    check("tempfile: a TempPath persisted", persisted.is_ok() && to.exists(), persisted.map_err(|e| e.error.to_string()));
+    let open = tempfile::NamedTempFile::new_in(dir).unwrap();
+    let busy = open.persist(dir.join("busy.txt"));
+    check("tempfile: persist while open, refused by dos", busy.is_err(), busy.as_ref().err().map(|e| e.error.to_string()));
+    drop(busy); // the error holds the file
+    let noclobber = tempfile::NamedTempFile::new_in(dir).unwrap().into_temp_path().persist_noclobber(dir.join("nc.txt"));
+    check("tempfile: persist_noclobber, no hard links", noclobber.is_err(), noclobber.err().map(|e| e.error.to_string()));
+    let unnamed = tempfile::tempfile();
+    check("tempfile: tempfile(), refused", unnamed.is_err(), unnamed.as_ref().err().map(|e| e.to_string()));
+    let reopened = tempfile::NamedTempFile::new_in(dir).unwrap().reopen();
+    check("tempfile: reopen, refused", reopened.is_err(), reopened.err().map(|e| e.to_string()));
+    let leftovers: Vec<_> = std::fs::read_dir(dir).unwrap().filter_map(Result::ok).filter(|e| e.path().is_file()).map(|e| e.file_name()).collect();
+    check("tempfile: nothing left but what was kept", leftovers == [std::ffi::OsString::from("kept.txt")], &leftovers);
 }
 
 fn rand() {
