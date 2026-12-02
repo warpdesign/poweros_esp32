@@ -24,6 +24,7 @@ const randomBytes = @import("syscall.zig").getrandom;
 const sockets = @import("sockets.zig");
 const events = @import("events.zig");
 const unix = @import("unix.zig");
+const memfd = @import("memfd.zig");
 
 pub const max_fds = 256;
 
@@ -45,7 +46,7 @@ pub const AT_FDCWD: isize = -100;
 
 /// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
 /// directory's lock; or one of /dev's devices the layer is itself.
-pub const Kind = enum { stream, file, dir, random, zero, socket, event, unix };
+pub const Kind = enum { stream, file, dir, random, zero, socket, event, unix, memfd };
 
 /// An open file, which one descriptor or more stand for.
 pub const Open = struct {
@@ -84,6 +85,9 @@ pub const Open = struct {
     semaphore: bool = false,
     /// An AF_UNIX socket's endpoint (unix.zig).
     ep: ?*unix.Endpoint = null,
+    /// A memfd's memory (memfd.zig), and the position in it.
+    shm: ?*memfd.Shared = null,
+    pos: u64 = 0,
 };
 
 // An open file, and what it keeps beside it, is the system's memory, not
@@ -95,6 +99,11 @@ fn sysAlloc(size: usize) ?[*]u8 {
 
 fn sysFree(block: [*]u8, size: usize) void {
     rt.sys.FreeMem(@ptrCast(block), size);
+}
+
+/// A memfd's open file (memfd.zig).
+pub fn newMemfd(shm: *memfd.Shared) ?*Open {
+    return newOpen(.{ .kind = .memfd, .shm = shm, .flags = O_RDWR });
 }
 
 /// An AF_UNIX socket's open file (unix.zig).
@@ -109,7 +118,7 @@ pub fn newUnix(ep: *unix.Endpoint, flags: u32) ?*Open {
 pub fn transferable(open: *Open) bool {
     for (&streams) |*s| if (open == s) return false;
     return switch (open.kind) {
-        .stream, .file, .dir, .random, .zero, .unix => true,
+        .stream, .file, .dir, .random, .zero, .unix, .memfd => true,
         .socket, .event => false,
     };
 }
@@ -222,6 +231,7 @@ pub fn release(open: *Open) void {
     if (open.fh) |fh| _ = rt.dos.Close(fh);
     if (open.kind == .socket) sockets.closeSocket(open.sock);
     if (open.ep) |ep| unix.closeEndpoint(ep);
+    if (open.shm) |shm| memfd.release(shm);
     if (open.lock) |lock| rt.dos.UnLock(lock);
     if (open.fib) |fib| sysFree(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
     if (open.name) |name| sysFree(@ptrCast(name), std.mem.len(name) + 1);
@@ -342,6 +352,8 @@ pub fn fcntl(fd: isize, cmd: usize, arg: usize) isize {
             break :blk 0;
         },
         6, 7 => 0,
+        memfd.F_ADD_SEALS => if (open.shm) |shm| memfd.addSeals(shm, arg) else -E.INVAL,
+        memfd.F_GET_SEALS => if (open.shm) |shm| memfd.getSeals(shm) else -E.INVAL,
         else => -E.INVAL,
     };
 }
@@ -461,6 +473,11 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
         .socket => return sockets.recvfrom(fd, buf, len, 0, null, null),
         .event => return events.read(o, buf, len),
         .unix => return unix.read(o, buf, len),
+        .memfd => {
+            const n = memfd.pread(o.shm.?, buf, len, o.pos);
+            if (n > 0) o.pos += @intCast(n);
+            return n;
+        },
         .stream, .file => {},
     }
     const fh = o.fh orelse return 0;
@@ -479,6 +496,11 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
         .socket => return sockets.sendto(fd, buf, len, 0, null, 0),
         .event => return events.write(o, buf, len),
         .unix => return unix.write(o, buf, len),
+        .memfd => {
+            const n = memfd.pwrite(o.shm.?, buf, len, o.pos);
+            if (n > 0) o.pos += @intCast(n);
+            return n;
+        },
         .stream, .file => {},
     }
     const fh = o.fh orelse return @intCast(len);
@@ -526,8 +548,9 @@ pub fn writev(fd: isize, iov: [*]const Iovec, count: usize) isize {
 /// pread and pwrite: at `offset`, the file's position put back after.
 pub fn pread(fd: isize, buf: [*]u8, len: usize, offset: i64, writing: bool) isize {
     const o = get(fd) orelse return -E.BADF;
-    if (o.kind != .file) return -E.SPIPE;
     if (offset < 0) return -E.INVAL;
+    if (o.kind == .memfd) return if (writing) memfd.pwrite(o.shm.?, buf, len, @intCast(offset)) else memfd.pread(o.shm.?, buf, len, @intCast(offset));
+    if (o.kind != .file) return -E.SPIPE;
     const was = lseek(fd, 0, 1);
     if (was < 0) return was;
     const moved = lseek(fd, offset, 0);
@@ -570,6 +593,18 @@ pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
             o.entries = 0;
             o.started = rt.dos.Examine(o.lock, o.fib.?);
             return 0;
+        },
+        .memfd => {
+            const base: i64 = switch (whence) {
+                0 => 0,
+                1 => @intCast(o.pos),
+                2 => @intCast(memfd.sizeOf(o.shm.?)),
+                else => return -E.INVAL,
+            };
+            const target = std.math.add(i64, base, offset) catch return -E.OVERFLOW;
+            if (target < 0) return -E.INVAL;
+            o.pos = @intCast(target);
+            return @intCast(target);
         },
         .file => {},
     }
@@ -623,6 +658,7 @@ fn fillToBeyond(o: *Open) isize {
 
 pub fn ftruncate(fd: isize, size: i64) isize {
     const o = get(fd) orelse return -E.BADF;
+    if (o.kind == .memfd) return if (size < 0) -E.INVAL else memfd.truncate(o.shm.?, @intCast(size));
     if (o.kind != .file) return -E.INVAL;
     if (o.flags & O_ACCMODE == O_RDONLY) return -E.BADF;
     if (size < 0) return -E.INVAL;
@@ -704,6 +740,10 @@ pub fn fstat(fd: isize, st: *Kstat) isize {
         },
         .file => if (rt.dos.ExamineFH(o.fh, &fib)) {
             statOf(&fib, st);
+            return 0;
+        },
+        .memfd => {
+            st.* = .{ .mode = S_IFREG | 0o600, .size = @intCast(memfd.sizeOf(o.shm.?)) };
             return 0;
         },
         .socket, .unix => {

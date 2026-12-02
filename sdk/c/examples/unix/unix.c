@@ -4,13 +4,14 @@
  * listener and its connections on threads, poll, descriptors sent along)
  * and between two: a socket handed to a command it starts (posix_spawn's
  * dup2, as Ladybird hands its children their IPC socket), a file and a
- * socket sent back over it, and a connection by name. Each check says
+ * socket sent back over it, a memfd both map, and a connection by name. Each check says
  * PASS or FAIL; the return code is how many failed.
  *
  *   CUnix               the checks
  *   CUnix child <fd>    the command's side: talks on descriptor <fd>
  *   CUnix connect       the command's side: connects to "\0cunix-test"
  */
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -21,6 +22,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
 #include <sys/un.h>
@@ -118,6 +121,18 @@ static int child(int fd)
     memset(buf, 0, sizeof buf);
     if (read(sv[0], buf, sizeof buf - 1) <= 0 || strcmp(buf, "over the new one") != 0)
         return 15;
+    /* A memfd the program sent: its memory, mapped here too. */
+    int m = -1;
+    if (recv_fd(fd, buf, 1, &m) != 1 || buf[0] != 'M' || m < 0)
+        return 17;
+    char *shared = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, m, 0);
+    if (shared == MAP_FAILED || strcmp(shared, "from the program") != 0)
+        return 18;
+    strcpy(shared + 100, "from the command");
+    munmap(shared, 4096);
+    close(m);
+    if (write(fd, "done", 4) != 4)
+        return 19;
     /* The program's end of `fd` closes: the end, here. */
     if (read(fd, buf, sizeof buf) != 0)
         return 16;
@@ -284,6 +299,31 @@ static void in_one_program(void)
     close(l);
 }
 
+static void memfds(void)
+{
+    int m = memfd_create("test", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    check(m >= 0 && ftruncate(m, 65536) == 0, "memfd_create, ftruncate");
+    struct stat st;
+    check(fstat(m, &st) == 0 && st.st_size == 65536, "fstat: its size");
+    char *a = mmap(NULL, 65536, PROT_READ | PROT_WRITE, MAP_SHARED, m, 0);
+    char *b = mmap(NULL, 65536, PROT_READ | PROT_WRITE, MAP_SHARED, m, 0);
+    check(a != MAP_FAILED && b != MAP_FAILED, "mapped twice");
+    strcpy(a + 1000, "one mapping");
+    check(strcmp(b + 1000, "one mapping") == 0, "the two are the same memory");
+    char buf[16] = { 0 };
+    check(pread(m, buf, 11, 1000) == 11 && strcmp(buf, "one mapping") == 0, "read through the descriptor");
+    check(pwrite(m, "written", 7, 2000) == 7 && memcmp(a + 2000, "written", 7) == 0, "written through it");
+    check(fcntl(m, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW) == 0 && fcntl(m, F_GET_SEALS) == (F_SEAL_SHRINK | F_SEAL_GROW), "seals");
+    check(ftruncate(m, 4096) < 0 && errno == EPERM, "a sealed one does not shrink");
+    close(m);
+    check(strcmp(a + 1000, "one mapping") == 0, "its memory outlives its descriptor");
+    munmap(a, 65536);
+    munmap(b, 65536);
+    int n = memfd_create("plain", 0);
+    check(fcntl(n, F_ADD_SEALS, F_SEAL_GROW) < 0 && errno == EPERM, "no seals without MFD_ALLOW_SEALING");
+    close(n);
+}
+
 static void between_programs(void)
 {
     /* A socket handed to a command on descriptor 5, as posix_spawn's
@@ -314,6 +354,15 @@ static void between_programs(void)
     check(s >= 0 && write(s, "over the new one", 16) == 16, "talked on");
     if (s >= 0)
         close(s);
+    int m = memfd_create("shared", MFD_CLOEXEC);
+    ftruncate(m, 4096);
+    char *shared = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, m, 0);
+    strcpy(shared, "from the program");
+    check(send_fd(sv[0], "M", 1, m) == 1, "a memfd sent to the command");
+    close(m);
+    memset(buf, 0, sizeof buf);
+    check(read(sv[0], buf, 4) == 4 && strcmp(shared + 100, "from the command") == 0, "what the command wrote in its mapping is in ours");
+    munmap(shared, 4096);
     close(sv[0]);
     int status = -1;
     check(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0, "the command saw it all (returns 0)");
@@ -345,6 +394,7 @@ int main(int argc, char **argv)
     if (argc > 1 && strcmp(argv[1], "connect") == 0)
         return connect_side();
     in_one_program();
+    memfds();
     between_programs();
     printf("%d failed\n", failed);
     return failed;

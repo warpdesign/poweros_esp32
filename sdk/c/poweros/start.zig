@@ -176,6 +176,7 @@ export fn __poweros_main_ended(code: i32) callconv(.c) i32 {
     @import("unix.zig").endProgram();
     @import("thread.zig").endAll();
     files.closeAll();
+    @import("memory.zig").endAll();
     paths.restoreCurrentDir();
     return code;
 }

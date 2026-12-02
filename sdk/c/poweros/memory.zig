@@ -20,6 +20,7 @@
 
 const std = @import("std");
 const rt = @import("poweros.zig");
+const memfd = @import("memfd.zig");
 const files = @import("files.zig");
 const errno = @import("errno.zig");
 const sdk = @import("sdk");
@@ -42,6 +43,9 @@ const Mapping = struct {
     /// The pool's block the mapping is in, and its size.
     raw: [*]u8,
     raw_len: usize,
+    /// A memfd's memory mapped with MAP_SHARED: the memfd's, held by the
+    /// mapping, and no block of the pool's.
+    shm: ?*memfd.Shared = null,
 };
 
 var mappings: ?*Mapping = null;
@@ -79,8 +83,38 @@ fn newMapping(len: usize) ?*Mapping {
 }
 
 fn freeMapping(m: *Mapping) void {
-    rt.free(m.raw, m.raw_len);
+    if (m.shm) |shm| memfd.unmap(shm) else rt.free(m.raw, m.raw_len);
     rt.free(@ptrCast(m), @sizeOf(Mapping));
+}
+
+/// A memfd's memory, MAP_SHARED: where it is, in every program, kept on
+/// the list for munmap to let go of.
+fn mapShared(shm: *memfd.Shared, len: usize, offset: u64) isize {
+    const at = memfd.map(shm, len, offset);
+    if (at < 0) return at;
+    const record: *Mapping = @ptrCast(@alignCast(rt.alloc(@sizeOf(Mapping)) orelse {
+        memfd.unmap(shm);
+        return -E.NOMEM;
+    }));
+    record.* = .{ .next = null, .base = @intCast(at), .len = std.mem.alignForward(usize, len, page), .raw = undefined, .raw_len = 0, .shm = shm };
+    obtain();
+    record.next = mappings;
+    mappings = record;
+    release();
+    return at;
+}
+
+/// The program's end: the memfds it has mapped let go of. (The pool its
+/// other mappings are in goes as a whole.)
+pub fn endAll() void {
+    obtain();
+    var at = mappings;
+    mappings = null;
+    release();
+    while (at) |m| {
+        at = m.next;
+        if (m.shm) |shm| memfd.unmap(shm);
+    }
 }
 
 /// The mapping `addr` is in, taken off the list when `unlink`.
@@ -106,7 +140,14 @@ pub fn mappingBase(addr: usize) ?usize {
 pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offset: i64) isize {
     if (len == 0 or offset < 0 or @as(u64, @bitCast(offset)) % page != 0) return -E.INVAL;
     const anonymous = flags & MAP_ANONYMOUS != 0;
-    if (!anonymous and flags & MAP_SHARED != 0 and prot & PROT_WRITE != 0) return -E.NODEV;
+    if (!anonymous and flags & MAP_SHARED != 0) {
+        const o = files.get(fd) orelse return -E.BADF;
+        if (o.kind == .memfd) {
+            if (flags & MAP_FIXED != 0) return -E.INVAL;
+            return mapShared(o.shm.?, len, @bitCast(offset));
+        }
+        if (prot & PROT_WRITE != 0) return -E.NODEV;
+    }
     if (flags & MAP_FIXED != 0) {
         // Only inside a mapping already made: anywhere else is no one's.
         const m = find(addr, false) orelse return -E.NOMEM;
@@ -134,7 +175,7 @@ pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offse
 /// A file's bytes from `offset`, as many as there are up to `len`.
 fn readInto(fd: isize, at: [*]u8, len: usize, offset: i64) isize {
     const o = files.get(fd) orelse return -E.BADF;
-    if (o.kind != .file) return -E.NODEV;
+    if (o.kind != .file and o.kind != .memfd) return -E.NODEV;
     var done: usize = 0;
     while (done < len) {
         const got = files.pread(fd, at + done, len - done, offset + @as(i64, @intCast(done)), false);
@@ -150,7 +191,7 @@ pub fn munmap(addr: usize, len: usize) isize {
     obtain();
     var link = &mappings;
     while (link.*) |m| : (link = &m.next) {
-        if (m.base == addr and std.mem.alignForward(usize, len, page) >= m.len) {
+        if (m.base == addr and (m.shm != null or std.mem.alignForward(usize, len, page) >= m.len)) {
             link.* = m.next;
             release();
             freeMapping(m);
