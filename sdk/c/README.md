@@ -14,9 +14,11 @@ which does what Linux would with exec's and dos's calls. Programs share
 the machine's one address space, as every PowerOS program does.
 
 What is ported so far, as its releases are: Lua 5.5 (`C:Lua`),
-SQLite 3.54 (`C:SQLite3`), OpenSSL 3.6 (`C:net/openssl`) and curl 8.23 on
-it (`C:net/curl`: HTTP, HTTPS, WebSockets and the rest), all unchanged.
-OpenSSL and curl are the releases Ladybird builds with.
+SQLite 3.54 (`C:SQLite3`), OpenSSL 3.6 (`C:net/openssl`), and curl 8.23
+(`C:net/curl`) on OpenSSL, zlib 1.4, brotli 1.2 (`C:brotli`), zstd 1.6
+(`C:zstd`) and nghttp2 1.71: HTTP/1.1 and HTTP/2, HTTPS, WebSockets,
+answers compressed by gzip, deflate, br or zstd - curl as Ladybird
+builds it, at the releases it has, but HTTP/3. All unchanged.
 
 The layer is the PowerOS side of each call: files and drawers through
 dos, memory from the program's pool, threads as dos processes, commands
@@ -27,9 +29,9 @@ the shell runs, pipes of PIPE:, sockets of bsdsocket.library.
 ```sh
 brew install llvm lld cmake ninja
 scripts/build-c-toolchain.sh        # once, and after a change to musl/ or llvm/
-scripts/fetch-c-ports.sh            # the ports' sources: Lua, SQLite, OpenSSL, curl
+scripts/fetch-c-ports.sh            # the ports' sources
 ./zig build c-sysroot               # the layer into the sysroot
-scripts/build-c-ports.sh            # OpenSSL and curl, by their own builds
+scripts/build-c-ports.sh            # zlib, brotli, zstd, nghttp2, OpenSSL, curl
 scripts/fetch-certs.sh              # the roots TLS trusts (SYS:Certificates)
 ```
 
@@ -41,9 +43,10 @@ Linux where musl is what it asks about). It takes a minute. `musl.patch`
 is laid on musl's sources too: names looked up by bsdsocket.library.
 
 `build-c-ports.sh` builds the ports that come with build systems of their
-own as their releases are built anywhere - OpenSSL's `Configure`, curl's
-`configure` - with `poweros-cc` as the compiler (OpenSSL's linux-aarch64,
-its C code; curl as `aarch64-unknown-linux-musl`), into the prefix
+own as their releases are built anywhere - CMake's for zlib, brotli, zstd
+and nghttp2, OpenSSL's `Configure`, curl's `configure` - with `poweros-cc`
+as the compiler (OpenSSL's linux-aarch64, its C code; curl as
+`aarch64-unknown-linux-musl`), into the prefix
 `toolchain/c-ports`, where a port finds the libraries of those before
 it. The zig build makes load files of the programs in its `bin/` (`built`
 in `build/c.zig`). Run it again after a change to the layer, with
@@ -82,6 +85,13 @@ kept. The target is `aarch64-unknown-none-elf` with `__poweros__` and
 PowerOS target, and the none target gives the right code. `-fPIC`,
 `-fPIE`, `-pie` and `-shared` are dropped: nothing is a shared object
 here, and builds ask for them anyway (OpenSSL's libraries, libtool's).
+
+For CMake, `cmake/PowerOS.cmake` is the toolchain file
+(`-DCMAKE_TOOLCHAIN_FILE=sdk/c/cmake/PowerOS.cmake`): the two compilers,
+LLVM's tools, the system named Linux - what a project knows what to do
+with - libraries and headers looked for in the sysroot and in
+`toolchain/c-ports` alone, pkg-config's files the ports' own, everything
+static.
 
 ## A program
 

@@ -9,16 +9,21 @@
 # `built`).
 #
 #   scripts/build-c-ports.sh            all of them, in order
-#   scripts/build-c-ports.sh openssl    only OpenSSL
-#   scripts/build-c-ports.sh curl       only curl (needs OpenSSL's)
+#   scripts/build-c-ports.sh <name>...  those only: zlib, brotli, zstd,
+#                                       nghttp2, openssl, curl
 #
+# Those with CMake builds are built with sdk/c/cmake/PowerOS.cmake.
+#
+# 0. zlib, brotli, zstd and nghttp2: the libraries curl is built with for
+#    Ladybird - compressed answers (gzip and deflate, br, zstd) and
+#    HTTP/2. brotli's and zstd's commands too, C:brotli and C:zstd.
 # 1. OpenSSL: libcrypto, libssl and the openssl command, without the
 #    assembly (C's code is the same on every board). OPENSSLDIR is
 #    SYS:Certificates - /SYS/Certificates, as the layer names it - where
 #    the disk has Mozilla's roots as one PEM file, cert.pem, beside the
 #    system's own store of them (scripts/fetch-certs.sh).
-# 2. curl: libcurl and the curl command, on OpenSSL, with
-#    SYS:Certificates/cert.pem as its CA bundle.
+# 2. curl: libcurl and the curl command, on OpenSSL and the libraries of
+#    0, with SYS:Certificates/cert.pem as its CA bundle.
 #
 # Needs the sysroot (scripts/build-c-toolchain.sh, then `./zig build
 # c-sysroot`), the sources of scripts/fetch-c-ports.sh, perl and make.
@@ -42,12 +47,61 @@ llvm=$(find_llvm)
 
 openssl_version=3.6.5
 curl_version=8.23.0
+zlib_version=1.4
+brotli_version=1.2.1
+zstd_version=1.6.0
+nghttp2_version=1.71.0
+
+# pkg-config finds the ports' libraries, never Homebrew's.
+PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig"
+PKG_CONFIG_PATH=
+export PKG_CONFIG_LIBDIR PKG_CONFIG_PATH
 
 need() {
     if [ ! -d "$ports/$1" ]; then
         echo "build-c-ports: no $ports/$1 (scripts/fetch-c-ports.sh)" >&2
         exit 1
     fi
+}
+
+# cmake_port <name> <source dir> <cmake options>...: configured, built
+# and installed into the prefix.
+cmake_port() {
+    name=$1 source=$2
+    shift 2
+    dir="$build/$name"
+    rm -rf "$dir"
+    cmake -S "$source" -B "$dir" -G Ninja \
+        -DCMAKE_TOOLCHAIN_FILE="$root/sdk/c/cmake/PowerOS.cmake" \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
+        -DCMAKE_INSTALL_LIBDIR=lib "$@"
+    cmake --build "$dir" -j "$jobs"
+    cmake --install "$dir"
+}
+
+build_zlib() {
+    need "zlib-$zlib_version"
+    cmake_port zlib "$ports/zlib-$zlib_version" \
+        -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_TESTING=OFF
+}
+
+build_brotli() {
+    need "brotli-$brotli_version"
+    cmake_port brotli "$ports/brotli-$brotli_version" -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF
+}
+
+build_zstd() {
+    need "zstd-$zstd_version"
+    cmake_port zstd "$ports/zstd-$zstd_version/build/cmake" \
+        -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_PROGRAMS=ON \
+        -DZSTD_BUILD_TESTS=OFF -DZSTD_MULTITHREAD_SUPPORT=ON
+}
+
+build_nghttp2() {
+    need "nghttp2-$nghttp2_version"
+    cmake_port nghttp2 "$ports/nghttp2-$nghttp2_version" \
+        -DENABLE_LIB_ONLY=ON -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON \
+        -DENABLE_DOC=OFF -DBUILD_TESTING=OFF
 }
 
 build_openssl() {
@@ -75,16 +129,18 @@ build_curl() {
         --host=aarch64-unknown-linux-musl --prefix="$prefix" \
         --disable-shared --enable-static \
         --with-openssl="$prefix" --with-ca-bundle=/SYS/Certificates/cert.pem --without-ca-path \
-        --without-libpsl --without-zlib --without-brotli --without-zstd \
-        --without-nghttp2 --without-libidn2 --disable-ldap --disable-docs \
+        --with-zlib="$prefix" --with-brotli="$prefix" --with-zstd="$prefix" \
+        --with-nghttp2="$prefix" --without-libpsl --without-libidn2 \
+        --disable-ldap --disable-docs \
         CC="$cc" AR="$llvm/llvm-ar" RANLIB="$llvm/llvm-ranlib")
     make -C "$dir" -j"$jobs"
     make -C "$dir" install
 }
 
-case "${1:-all}" in
-    openssl) build_openssl ;;
-    curl) build_curl ;;
-    all) build_openssl; build_curl ;;
-    *) echo "build-c-ports: openssl, curl or all" >&2; exit 1 ;;
-esac
+if [ $# = 0 ]; then set -- zlib brotli zstd nghttp2 openssl curl; fi
+for port in "$@"; do
+    case "$port" in
+        zlib | brotli | zstd | nghttp2 | openssl | curl) "build_$port" ;;
+        *) echo "build-c-ports: no port $port (zlib, brotli, zstd, nghttp2, openssl, curl)" >&2; exit 1 ;;
+    esac
+done
