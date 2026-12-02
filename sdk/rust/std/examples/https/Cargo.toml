@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "https-std"
+description = "HTTPS on PowerOS: rustls with ring's cryptography, and ureq over it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "https-std"
+test = false
+bench = false
+
+[dependencies]
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+# ring's provider only: rustls's default is aws-lc-rs, whose C needs CMake
+# and a C library.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+ring = "0.17"
+# ring's random numbers: getrandom 0.2, whose custom backend std defines
+# (library/std/src/sys/random/poweros.rs) once this feature lets it.
+getrandom02 = { package = "getrandom", version = "0.2", features = ["custom"] }
