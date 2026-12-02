@@ -47,6 +47,14 @@
 //! code (built to run at one address), a PC-relative
 //! reach of a fixed address (a direct call into the ROM - go through a
 //! pointer, which is a word the loader leaves alone), the GOT or TLS.
+//!
+//! The one reach of the GOT a program may have is one the linker made
+//! PC-relative: clang reaches a weak symbol through the GOT even in code
+//! built for one address (C's `extern weak`, which musl has), and lld
+//! turns the ADRP and LDR of such a reach into an ADRP and ADD, or a NOP
+//! and an ADR, of the symbol itself once it knows where it is - nothing
+//! is left of the GOT then. A weak symbol nothing defined stays a load,
+//! of a GOT entry that holds 0, which is 0 wherever the program goes.
 
 const std = @import("std");
 const mem = std.mem;
@@ -131,6 +139,7 @@ const SHT_RELA = 4;
 const SHF_ALLOC = 2;
 const SHF_EXECINSTR = 4;
 
+const SHN_UNDEF = 0;
 const SHN_ABS = 0xFFF1;
 
 const EM_XTENSA = 94;
@@ -194,6 +203,8 @@ const R_AARCH64_LDST16_ABS_LO12_NC = 284;
 const R_AARCH64_LDST32_ABS_LO12_NC = 285;
 const R_AARCH64_LDST64_ABS_LO12_NC = 286;
 const R_AARCH64_LDST128_ABS_LO12_NC = 299;
+const R_AARCH64_ADR_GOT_PAGE = 311;
+const R_AARCH64_LD64_GOT_LO12_NC = 312;
 
 const R_X86_64_NONE = 0;
 const R_X86_64_64 = 1;
@@ -423,6 +434,11 @@ fn collectRelocs(layout: *const Layout, elf: []const u8, machine: u16, sections:
                     },
                     .absolute_code => fatal("{s}: an absolute address in the code at 0x{x}: {s}", .{ rela.name, r_offset, advice(machine) }),
                     .narrow_address => fatal("{s}: a 32-bit address word at 0x{x} in a 64-bit program: the loader relocates doublewords", .{ rela.name, r_offset }),
+                    .got => {
+                        if (!gotReach(segments, site_segment, r_offset, kind, symbolSection(layout, elf, symtab, sym), symbolValue(layout, elf, symtab, sym)))
+                            fatal("{s}: the code at 0x{x} loads an address from the GOT, which the loader does not relocate", .{ rela.name, r_offset });
+                        continue;
+                    },
                     .unsupported => fatal("{s}: relocation type {d} at 0x{x} is not supported (GOT, TLS?)", .{ rela.name, kind, r_offset }),
                 }
             } else switch (kind) {
@@ -470,6 +486,9 @@ const RiscvKind = enum {
     /// A 32-bit word holding an address in a 64-bit program, where the
     /// loader relocates doublewords.
     narrow_address,
+    /// An AArch64 reach of the GOT (ADRP and LDR): right only as the
+    /// linker relaxed it (`gotReach`).
+    got,
     unsupported,
 };
 
@@ -502,6 +521,7 @@ fn aarch64Kind(kind: u32) RiscvKind {
         R_AARCH64_LD_PREL_LO19, R_AARCH64_ADR_PREL_LO21, R_AARCH64_ADR_PREL_PG_HI21, R_AARCH64_ADR_PREL_PG_HI21_NC => .pc_relative,
         R_AARCH64_TSTBR14, R_AARCH64_CONDBR19, R_AARCH64_JUMP26, R_AARCH64_CALL26 => .pc_relative,
         R_AARCH64_MOVW_UABS_G0...R_AARCH64_MOVW_SABS_G2 => .absolute_code,
+        R_AARCH64_ADR_GOT_PAGE, R_AARCH64_LD64_GOT_LO12_NC => .got,
         else => .unsupported,
     };
 }
@@ -522,6 +542,25 @@ fn x64Kind(kind: u32) RiscvKind {
         R_X86_64_32, R_X86_64_32S, R_X86_64_16, R_X86_64_8 => .absolute_code,
         else => .unsupported,
     };
+}
+
+/// Whether an AArch64 reach of the GOT at `r_offset` is one the loader
+/// may leave as it is: its ADRP (or the NOP lld put in its place), and
+/// the instruction after it relaxed into an ADD or an ADR of the symbol
+/// itself - or still the LDR of an entry for a weak symbol nothing
+/// defined, which holds 0.
+fn gotReach(segments: *[3]Segment, site_segment: u16, r_offset: u64, kind: u32, shndx: u16, value: u32) bool {
+    const seg = &segments[site_segment];
+    if (r_offset < seg.addr or r_offset + 4 > seg.addr + seg.bytes.items.len) return false;
+    const insn = mem.readInt(u32, seg.bytes.items[r_offset - seg.addr ..][0..4], .little);
+    const nop = 0xD503201F;
+    const is_adrp = insn & 0x9F000000 == 0x90000000;
+    const is_adr = insn & 0x9F000000 == 0x10000000;
+    const is_add = insn & 0xFF800000 == 0x91000000;
+    const is_ldr = insn & 0xFFC00000 == 0xF9400000;
+    if (kind == R_AARCH64_ADR_GOT_PAGE) return is_adrp or insn == nop;
+    if (is_adr or is_add) return true;
+    return is_ldr and shndx == SHN_UNDEF and value == 0;
 }
 
 /// What to build differently when a machine's code holds an absolute
