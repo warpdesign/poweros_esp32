@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# The archiver of the C that crates build for PowerOS (ring's, for one):
+# LLVM's, as zig has it. The host's own `ar` may not take ELF objects -
+# macOS's leaves them out of the archive - and zig is there already.
+ZIG_CACHE_NO_PRUNE=1 exec "$(dirname "$0")/../../../../zig" ar "$@"

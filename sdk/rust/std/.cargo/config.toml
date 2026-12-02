@@ -28,3 +28,11 @@ rustflags = [
     # defines, with crypto.library's bytes (library/std/src/sys/random/).
     "--cfg", 'getrandom_backend="custom"',
 ]
+
+# The C some crates build (ring's, for rustls): compiled by clang, which
+# takes the target's triple as it is, and archived by LLVM's archiver
+# (tools/ar). cc-rs would take the host's `cc` and `ar`, which on Linux
+# cannot build for AArch64 and on macOS leave ELF objects out.
+[env]
+CC_aarch64_unknown_poweros = "clang"
+AR_aarch64_unknown_poweros = { value = "tools/ar", relative = true }
