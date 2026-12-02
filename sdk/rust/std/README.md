@@ -102,6 +102,17 @@ echoes one connection made to the machine, `RustNet lookup example.com`
 asks the name servers, and `RustNet exit` exits from a thread while the
 main task waits in an `accept`.
 
+`examples/crates` is `C:test/RustCrates`: crates from crates.io, as they
+are, each used by a check - regex, serde and serde_json, clap, anyhow,
+tempfile and walkdir, rand and getrandom, sha2, flate2, chrono, rayon,
+crossbeam-channel, tiny_http (a server on lo0, asked twice), log and
+env_logger, uuid, toml, parking_lot, and tokio's runtimes, both kinds,
+with timers, tasks, channels and `spawn_blocking`. `RustCrates --only
+tokio` runs one check, `--list` names them, and `RustCrates --get
+http://10.0.2.2:8000/` fetches a page with ureq from the host of QEMU's
+user network (`python3 -m http.server 8000` there). A check a crate
+cannot make on PowerOS yet prints `n/a`.
+
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
 `RustStress all` for each kind in turn until it is stopped - to tell
@@ -167,6 +178,12 @@ choices.
 - **Random.** `HashMap`'s keys and std's random bytes come from
   crypto.library's `RandomBytes`, the machine's generator: the Pi 4's
   RNG200. QEMU's virt has none, and gets them from timing jitter there.
+  The `getrandom` crate (rand's, uuid's, and many another crate's) has no
+  backend for PowerOS: the workspace builds it with its custom one
+  (`--cfg getrandom_backend="custom"` in `.cargo/config.toml`), whose
+  function - `__getrandom_v03_custom` for 0.3, `__getrandom_custom` for
+  0.2 - std defines with the same bytes. A program of its own workspace
+  sets the same flag.
 - **A panic** unwinds the stack, as on other systems. The unwinder is
   the `unwinding` crate's, as on Xous, and reads the program's own unwind
   tables, which its link keeps (`program_std.ld`, `--eh-frame-hdr`). A
@@ -326,6 +343,21 @@ poweros::rt::set_exec(&exec); // for its tasks and its error texts
 **dos refuses** to delete a file that is open, or to rename over one:
 close it first.
 
+**Crates.** A crate that needs only std builds and runs as it is
+(`examples/crates`). One that picks its code by system has nothing for
+PowerOS until it is taught it:
+
+- **libc's systems only:** `socket2` and `mio` - so `tokio::net`,
+  `hyper` and `reqwest`, though tokio's runtimes, timers and channels run
+  - `ctrlc`, `crossterm`, `console` and `indicatif`, `dirs`. They do not
+  build. `ureq` (with `default-features = false`: no TLS) makes HTTP
+  requests on std's sockets instead.
+- **A stub for other systems:** `tempfile`'s named files
+  (`NamedTempFile`, `tempfile()`, `persist`) answer "operation not
+  supported on this platform"; `tempdir` works.
+- **A generic fallback:** `parking_lot` parks a thread by spinning on its
+  core until it is woken; it works, and costs a core while it waits.
+
 ## Moving to a newer nightly
 
 The patch is made against one nightly's sources. A newer one is a new
@@ -337,7 +369,7 @@ The patch is made against one nightly's sources. A newer one is a new
 | | |
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
-| `program_std.ld` | the link: the SDK's layout, with the unwind tables kept and the code's bounds named |
+| `program_std.ld` | the link: the SDK's layout, with the unwind tables kept, the code's bounds named, and `.bss` as aligned as its statics ask |
 | `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path`, `std::net`'s (34 files) |
 | `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`, `env`, `net/connection` (with the net task, `server.rs`), `net/hostname`; `pal/poweros/open.rs` keeps what is open of dos's |
 | `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
@@ -349,3 +381,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `examples/command/` | `C:test/RustCommand` |
 | `examples/env/` | `C:test/RustEnv` |
 | `examples/net/` | `C:test/RustNet` |
+| `examples/crates/` | `C:test/RustCrates` |

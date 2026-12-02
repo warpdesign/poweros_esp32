@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "crates-std"
+description = "crates.io's crates on PowerOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "crates-std"
+test = false
+bench = false
+
+[dependencies]
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+walkdir = "2"
+rand = "0.9"
+getrandom = "0.3"
+sha2 = "0.10"
+flate2 = "1"
+chrono = "0.4"
+rayon = "1"
+crossbeam-channel = "0.5"
+tiny_http = "0.12"
+log = "0.4"
+env_logger = "0.11"
+tempfile = "3"
+itertools = "0.14"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "time", "sync", "macros"] }
+uuid = { version = "1", features = ["v4"] }
+toml = "0.9"
+parking_lot = "0.12"
+ureq = { version = "3", default-features = false }
