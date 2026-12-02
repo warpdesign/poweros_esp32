@@ -364,11 +364,24 @@ fn raw_sockets() {
     });
     let Ok(Ok((fd, connecting))) = made else { return check("raw: a socket made, connecting", false, made) };
     check("raw: a socket made, its connect not waiting", connecting == EINPROGRESS || connecting == 0, connecting);
+    // Connected once the peer has a name; until then (ENOTCONN) made
+    // again when the socket is writable.
+    const EWOULDBLOCK: i32 = 35;
+    const ENOTCONN: i32 = 57;
     let connected = when_ready(fd, Interest::Writable, Some(Duration::from_secs(5)), |base| unsafe {
         let mut error = 0i32;
         let mut length = 4u32;
         raw::getsockopt(base, fd, SOL_SOCKET, SO_ERROR, (&raw mut error).cast(), &mut length);
-        Ok(error)
+        if error != 0 {
+            return Err(error);
+        }
+        let mut peer = [0u8; 28];
+        let mut length = peer.len() as u32;
+        if raw::getpeername(base, fd, peer.as_mut_ptr().cast(), &mut length) < 0 {
+            let error = raw::errno(base);
+            return Err(if error == ENOTCONN { EWOULDBLOCK } else { error });
+        }
+        Ok(0)
     });
     check("raw: connected once writable", matches!(connected, Ok(0)), connected.map_err(|e| e.kind()));
     let mut stream = unsafe { TcpStream::from_raw_socket(fd) };
