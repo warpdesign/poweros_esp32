@@ -60,6 +60,7 @@ pub const std_programs = [_]Program{
     .{ .bin = "net-std", .disk = "c/test/RustNet" },
     .{ .bin = "crates-std", .disk = "c/test/RustCrates" },
     .{ .bin = "https-std", .disk = "c/test/RustHttps" },
+    .{ .bin = "tokio-std", .disk = "c/test/RustTokio" },
 };
 
 /// A program's load file, and its place on the disk.
