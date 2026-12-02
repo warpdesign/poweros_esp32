@@ -6,7 +6,8 @@
 //! It writes a file and reads it back, appends to it, moves in it and
 //! cuts it, reads its metadata and a drawer's entries, renames over a
 //! file that is there, makes and removes drawers, changes the current
-//! drawer, makes a file read-only, and asks for what is not there - each
+//! drawer, makes a file read-only, looks at a file still being made, and
+//! asks for what is not there - each
 //! error's kind is std's, its text dos's. It joins dos paths with std's
 //! `Path`.
 //!
@@ -141,6 +142,20 @@ fn main() {
     check("open what is not there: NotFound", error.map(|e| e.kind()) == Some(ErrorKind::NotFound), error.map(|e| e.to_string()));
     let again = File::create_new(root.join("other"));
     check("create_new over a file: AlreadyExists", again.as_ref().err().map(|e| e.kind()) == Some(ErrorKind::AlreadyExists), again.err().map(|e| e.to_string()));
+    // A file being made is its handle's alone: dos locks it to nobody
+    // else, and std reads its metadata from its drawer.
+    let making = root.join("being made");
+    let mut new = File::create_new(&making).unwrap();
+    new.write_all(b"half").unwrap();
+    let meta = fs::metadata(&making);
+    check("a file being made: its metadata", meta.as_ref().is_ok_and(|m| m.is_file() && m.len() == 4), meta.as_ref().map(|m| m.len()));
+    check("a file being made: there", fs::exists(&making).ok() == Some(true) && making.exists(), fs::exists(&making));
+    let twice = File::create_new(&making);
+    check("a file being made: create_new again, AlreadyExists", twice.as_ref().err().map(|e| e.kind()) == Some(ErrorKind::AlreadyExists), twice.err().map(|e| e.to_string()));
+    let busy = fs::remove_file(&making);
+    check("a file being made: not deleted, ResourceBusy", busy.as_ref().err().map(|e| e.kind()) == Some(ErrorKind::ResourceBusy), busy.err().map(|e| e.to_string()));
+    drop(new);
+    check("a file being made, closed: deleted", fs::remove_file(&making).is_ok(), &making);
     let full = fs::remove_dir(root.join("inner"));
     check("remove_dir of a full drawer: DirectoryNotEmpty", full.as_ref().err().map(|e| e.kind()) == Some(ErrorKind::DirectoryNotEmpty), full.err().map(|e| e.to_string()));
     let not_a_file = fs::remove_file(root.join("inner"));
