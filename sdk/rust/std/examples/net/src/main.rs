@@ -7,8 +7,9 @@
 //! one stream at once, a read's timeout, a socket that does not wait, a
 //! connection refused, a port in use and one listened on again past
 //! TIME_WAIT, a stream shut for writing, a peek, UDP datagrams, the
-//! options, a lookup of `localhost`, and threads left waiting in an
-//! accept and a read as the program ends.
+//! options, a lookup of `localhost`, `std::os::poweros::net`'s poll and
+//! raw sockets, and threads left waiting in an accept and a read as the
+//! program ends.
 //!
 //! - `RustNet connect <address:port> [text]` sends the text (or a line of
 //!   its own) to an echo server and checks what comes back: the host at
@@ -265,6 +266,121 @@ fn names() {
 
 /// A thread left waiting in an accept, and one in a read: the program's
 /// end ends them, the net task closes their sockets.
+/// `std::os::poweros::net::Poller`: a wait on several sockets, ended by
+/// one that is ready, by its time, or by another thread's wake.
+fn poller() {
+    use std::os::poweros::net::{AsRawSocket, PollSocket, Poller};
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let poller = Poller::new();
+
+    let mut sockets = [PollSocket::new(listener.as_raw_socket(), true, false)];
+    let started = Instant::now();
+    let ready = poller.poll(&mut sockets, Some(Duration::from_millis(80)));
+    let took = started.elapsed();
+    check("poll: nothing ready, its time out", matches!(ready, Ok(0)) && took >= Duration::from_millis(80), (ready.map_err(|e| e.kind()), took));
+
+    let ready = poller.poll(&mut sockets, Some(Duration::ZERO));
+    check("poll: a look, no wait", matches!(ready, Ok(0)), ready.map_err(|e| e.kind()));
+
+    let client = TcpStream::connect(address).unwrap();
+    let ready = poller.poll(&mut sockets, Some(Duration::from_secs(5)));
+    check("poll: a listener readable with a connection", matches!(ready, Ok(1)) && sockets[0].is_readable(), ready.map_err(|e| e.kind()));
+    let (served, _) = listener.accept().unwrap();
+
+    // The accepted stream: writable, not readable until the client writes.
+    let mut sockets = [PollSocket::new(served.as_raw_socket(), true, true), PollSocket::new(listener.as_raw_socket(), true, false)];
+    let ready = poller.poll(&mut sockets, Some(Duration::from_secs(5)));
+    let marks = (sockets[0].is_readable(), sockets[0].is_writable(), sockets[1].is_readable());
+    check("poll: a stream writable, nothing to read, no other connection", matches!(ready, Ok(1)) && marks == (false, true, false), (ready.map_err(|e| e.kind()), marks));
+    let mut sockets = [PollSocket::new(served.as_raw_socket(), true, false)];
+    let writer = thread::spawn({
+        let mut client = client.try_clone().unwrap();
+        move || {
+            thread::sleep(Duration::from_millis(50));
+            client.write_all(b"ready").unwrap();
+        }
+    });
+    let ready = poller.poll(&mut sockets, None);
+    check("poll: readable once the other side wrote", matches!(ready, Ok(1)) && sockets[0].is_readable(), ready.map_err(|e| e.kind()));
+    writer.join().unwrap();
+
+    // A wake from another thread ends a poll with no end; one before it
+    // ends the next at once.
+    let mut idle = [PollSocket::new(listener.as_raw_socket(), true, false)];
+    let started = Instant::now();
+    let ready = thread::scope(|scope| {
+        scope.spawn(|| {
+            thread::sleep(Duration::from_millis(60));
+            poller.wake();
+        });
+        poller.poll(&mut idle, None)
+    });
+    let took = started.elapsed();
+    check("poll: ended by another thread's wake", matches!(ready, Ok(0)) && took >= Duration::from_millis(60) && took < Duration::from_secs(2), took);
+    poller.wake();
+    let started = Instant::now();
+    let ready = poller.poll(&mut idle, Some(Duration::from_secs(5)));
+    check("poll: a wake before it ends it at once", matches!(ready, Ok(0)) && started.elapsed() < Duration::from_secs(1), started.elapsed());
+    let ready = poller.poll(&mut idle, Some(Duration::from_millis(30)));
+    check("poll: the wake taken once", matches!(ready, Ok(0)), ready.map_err(|e| e.kind()));
+
+    // A socket closed meanwhile: found ready, for its read to say why.
+    let gone = TcpStream::connect(address).unwrap();
+    let raw = gone.as_raw_socket();
+    drop(gone);
+    let mut sockets = [PollSocket::new(raw, true, false)];
+    let ready = poller.poll(&mut sockets, Some(Duration::from_secs(2)));
+    check("poll: a socket closed meanwhile is ready", matches!(ready, Ok(1)), ready.map_err(|e| e.kind()));
+    drop((client, served));
+}
+
+/// `std::os::poweros::net`'s raw calls: a socket made on the net task, a
+/// connect that does not wait, then a std stream of it.
+fn raw_sockets() {
+    use std::os::poweros::net::{FromRawSocket, Interest, IntoRawSocket, on_net_task, raw, when_ready};
+    const AF_INET: i32 = 2;
+    const SOCK_STREAM: i32 = 1;
+    const FIONBIO: u32 = 0x8004_667E;
+    const EINPROGRESS: i32 = 36;
+    const SOL_SOCKET: i32 = 0xFFFF;
+    const SO_ERROR: i32 = 0x1007;
+    let address = echo_server("127.0.0.1:0").unwrap();
+    let SocketAddr::V4(v4) = address else { unreachable!() };
+    let mut sockaddr = [0u8; 16];
+    sockaddr[0] = 16;
+    sockaddr[1] = AF_INET as u8;
+    sockaddr[2..4].copy_from_slice(&v4.port().to_be_bytes());
+    sockaddr[4..8].copy_from_slice(&v4.ip().octets());
+
+    let made = on_net_task(|base| unsafe {
+        let fd = raw::socket(base, AF_INET, SOCK_STREAM, 0);
+        let mut on = 1i32;
+        if fd < 0 || raw::ioctl(base, fd, FIONBIO, (&raw mut on).cast()) < 0 {
+            return Err(raw::errno(base));
+        }
+        let answer = raw::connect(base, fd, sockaddr.as_ptr().cast(), 16);
+        Ok((fd, if answer < 0 { raw::errno(base) } else { 0 }))
+    });
+    let Ok(Ok((fd, connecting))) = made else { return check("raw: a socket made, connecting", false, made) };
+    check("raw: a socket made, its connect not waiting", connecting == EINPROGRESS || connecting == 0, connecting);
+    let connected = when_ready(fd, Interest::Writable, Some(Duration::from_secs(5)), |base| unsafe {
+        let mut error = 0i32;
+        let mut length = 4u32;
+        raw::getsockopt(base, fd, SOL_SOCKET, SO_ERROR, (&raw mut error).cast(), &mut length);
+        Ok(error)
+    });
+    check("raw: connected once writable", matches!(connected, Ok(0)), connected.map_err(|e| e.kind()));
+    let mut stream = unsafe { TcpStream::from_raw_socket(fd) };
+    let mut back = [0u8; 4];
+    let echoed = stream.write_all(b"raw\n").and_then(|()| stream.read_exact(&mut back));
+    check("raw: a std stream of it echoes", echoed.is_ok() && &back == b"raw\n", text(back.to_vec()));
+    check("raw: its peer as std has it", stream.peer_addr().ok() == Some(address), stream.peer_addr().ok());
+    let fd = stream.into_raw_socket();
+    let closed = on_net_task(|base| unsafe { raw::close(base, fd) });
+    check("raw: given up by std, closed by its owner", matches!(closed, Ok(0)), closed.map_err(|e| e.kind()));
+}
+
 fn left_waiting() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let at = listener.local_addr().unwrap();
@@ -354,6 +470,8 @@ fn main() {
             tcp6();
             udp();
             names();
+            poller();
+            raw_sockets();
             left_waiting();
         }
         _ => {
