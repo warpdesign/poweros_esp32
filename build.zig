@@ -20,6 +20,7 @@ const build_kernel = @import("build/kernel.zig");
 const build_qemu = @import("build/qemu.zig");
 const build_release = @import("build/release.zig");
 const build_rust = @import("build/rust.zig");
+const build_c = @import("build/c.zig");
 const build_tools = @import("build/tools.zig");
 const build_tests = @import("build/tests.zig");
 const build_help = @import("build/help.zig");
@@ -209,6 +210,11 @@ pub fn build(b: *std.Build) void {
     const rust_std_programs = addRustStdPrograms(b, sdk_dep);
     const rust_std_on_disk = b.option(bool, "rust-std", "Put the Rust programs written with std (sdk/rust/std, built with the poweros toolchain of scripts/fetch-rust-std.sh) on the AArch64 disk images: C:test/RustStd, RustThreads, RustStress, RustStdFiles, RustCommand, RustEnv, RustNet, RustCrates, RustHttps and RustTokio") orelse false;
 
+    // The programs written in C and C++ (sdk/c): built by clang with the
+    // `c` step, and on the AArch64 disks with -Dc.
+    const c_programs = build_c.addCPrograms(b, sdk_dep, optimize);
+    const c_on_disk = b.option(bool, "c", "Put the C and C++ programs (sdk/c, built by poweros-cc against the sysroot of scripts/build-c-toolchain.sh) on the AArch64 disk images: C:test/CHello") orelse false;
+
     const disk_images = addDiskImages(b, .{
         .board = board,
         .board_sets = board_sets,
@@ -217,7 +223,7 @@ pub fn build(b: *std.Build) void {
         .disk_rdb_blocks = disk_rdb_blocks,
         .disk_size = disk_size,
         .disk_tree_option = disk_tree_option,
-        .rust = build_rust.Built.join(b, if (rust_on_disk) rust_programs else null, if (rust_std_on_disk) rust_std_programs else null),
+        .rust = build_rust.Built.join(b, build_rust.Built.join(b, if (rust_on_disk) rust_programs else null, if (rust_std_on_disk) rust_std_programs else null), if (c_on_disk) c_programs else null),
         .mkfs = mkfs,
         .mkicon = mkicon,
         .optimize = optimize,

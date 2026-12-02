@@ -1,0 +1,616 @@
+// SPDX-License-Identifier: MIT
+//! File descriptors: a table of the program's open files, each a dos
+//! handle - or a lock, for a directory - with what POSIX keeps of an
+//! open file besides (its access mode, O_APPEND).
+//!
+//! 0, 1 and 2 are the process's input, output and error output (`Input`,
+//! `Output`, `ErrorOutput`; the output, for a process without an error
+//! output), which are the shell's and are never closed here. A program
+//! without an input reads nothing from 0; one without an output writes
+//! to 1 and 2 into nothing, and is told it all went.
+//!
+//! As POSIX has it, `dup` makes a second descriptor for the same open
+//! file: one `Open`, counted, closed with its last descriptor. The table
+//! has `max_fds`; whatever is open when the program ends is closed then.
+
+const std = @import("std");
+const sdk = @import("sdk");
+const rt = @import("poweros.zig");
+const paths = @import("paths.zig");
+const errno = @import("errno.zig");
+const dos = sdk.dos;
+const E = errno.E;
+const randomBytes = @import("syscall.zig").getrandom;
+
+pub const max_fds = 256;
+
+// open's flags, as musl's AArch64 has them.
+pub const O_ACCMODE = 0o3;
+pub const O_RDONLY = 0;
+pub const O_WRONLY = 1;
+pub const O_RDWR = 2;
+pub const O_CREAT = 0o100;
+pub const O_EXCL = 0o200;
+pub const O_TRUNC = 0o1000;
+pub const O_APPEND = 0o2000;
+pub const O_NONBLOCK = 0o4000;
+pub const O_DIRECTORY = 0o40000;
+pub const O_CLOEXEC = 0o2000000;
+pub const O_PATH = 0o10000000;
+
+pub const AT_FDCWD: isize = -100;
+
+/// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
+/// directory's lock; or one of /dev's devices the layer is itself.
+pub const Kind = enum { stream, file, dir, random, zero };
+
+/// An open file, which one descriptor or more stand for.
+pub const Open = struct {
+    kind: Kind,
+    fh: ?*dos.FileHandle = null,
+    /// A directory's lock.
+    lock: ?*dos.FileLock = null,
+    /// O_ACCMODE, O_APPEND, O_NONBLOCK.
+    flags: u32 = 0,
+    refs: u32 = 1,
+    /// A directory's walk (getdents64): its FileInfoBlock, whether
+    /// Examine has started it, whether ExNext is through, and whether
+    /// the block holds an entry not yet handed out.
+    fib: ?*dos.FileInfoBlock = null,
+    started: bool = false,
+    done: bool = false,
+    pending: bool = false,
+    /// How many entries the walk has handed out: a d_off.
+    entries: i64 = 0,
+    /// A file's position when a seek put it past the end (`lseek`).
+    beyond: ?i64 = null,
+};
+
+var table: [max_fds]?*Open = @splat(null);
+var cloexec: [max_fds]bool = @splat(false);
+var streams: [3]Open = undefined;
+
+pub fn init() void {
+    const input = rt.dos.Input();
+    const output = rt.dos.Output();
+    const errors = rt.dos.ErrorOutput() orelse output;
+    streams = .{
+        .{ .kind = .stream, .fh = input, .flags = O_RDONLY },
+        .{ .kind = .stream, .fh = output, .flags = O_WRONLY },
+        .{ .kind = .stream, .fh = errors, .flags = O_WRONLY },
+    };
+    // Never closed: a count no close brings to nothing.
+    for (&streams, 0..) |*s, i| {
+        s.refs = 1 << 30;
+        table[i] = s;
+    }
+}
+
+/// The open file `fd` stands for.
+pub fn get(fd: isize) ?*Open {
+    if (fd < 0 or fd >= max_fds) return null;
+    return table[@intCast(fd)];
+}
+
+/// The lowest free descriptor from `from` on, standing for `open`.
+pub fn install(open: *Open, from: usize, close_on_exec: bool) isize {
+    var fd = from;
+    while (fd < max_fds) : (fd += 1) {
+        if (table[fd] == null) {
+            table[fd] = open;
+            cloexec[fd] = close_on_exec;
+            return @intCast(fd);
+        }
+    }
+    return -E.MFILE;
+}
+
+fn newOpen(o: Open) ?*Open {
+    const block = rt.alloc(@sizeOf(Open)) orelse return null;
+    const open: *Open = @ptrCast(@alignCast(block));
+    open.* = o;
+    return open;
+}
+
+fn release(open: *Open) void {
+    open.refs -= 1;
+    if (open.refs != 0) return;
+    if (open.fh) |fh| _ = rt.dos.Close(fh);
+    if (open.lock) |lock| rt.dos.UnLock(lock);
+    if (open.fib) |fib| rt.free(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
+    rt.free(@ptrCast(open), @sizeOf(Open));
+}
+
+pub fn close(fd: isize) isize {
+    const open = get(fd) orelse return -E.BADF;
+    table[@intCast(fd)] = null;
+    release(open);
+    return 0;
+}
+
+pub fn closeAll() void {
+    for (0..max_fds) |fd| _ = close(@intCast(fd));
+}
+
+pub fn dup(fd: isize, from: usize, close_on_exec: bool) isize {
+    const open = get(fd) orelse return -E.BADF;
+    const new = install(open, from, close_on_exec);
+    if (new >= 0) open.refs += 1;
+    return new;
+}
+
+pub fn dup3(fd: isize, to: isize, flags: usize) isize {
+    const open = get(fd) orelse return -E.BADF;
+    if (fd == to or to < 0 or to >= max_fds) return -E.INVAL;
+    if (get(to) != null) _ = close(to);
+    table[@intCast(to)] = open;
+    cloexec[@intCast(to)] = flags & O_CLOEXEC != 0;
+    open.refs += 1;
+    return to;
+}
+
+pub fn fcntl(fd: isize, cmd: usize, arg: usize) isize {
+    const open = get(fd) orelse return -E.BADF;
+    const i: usize = @intCast(fd);
+    return switch (cmd) {
+        0 => dup(fd, arg, false), // F_DUPFD
+        1030 => dup(fd, arg, true), // F_DUPFD_CLOEXEC
+        1 => @intFromBool(cloexec[i]), // F_GETFD
+        2 => blk: { // F_SETFD
+            cloexec[i] = arg & 1 != 0;
+            break :blk 0;
+        },
+        3 => open.flags, // F_GETFL
+        4 => blk: { // F_SETFL: O_APPEND and O_NONBLOCK may change
+            const changeable: u32 = O_APPEND | O_NONBLOCK;
+            open.flags = (open.flags & ~changeable) | (@as(u32, @truncate(arg)) & changeable);
+            break :blk 0;
+        },
+        // F_GETLK, F_SETLK, F_SETLKW: nothing is locked, and it all may be.
+        5 => blk: {
+            const lock: *align(1) i16 = @ptrFromInt(arg);
+            lock.* = 2; // F_UNLCK
+            break :blk 0;
+        },
+        6, 7 => 0,
+        else => -E.INVAL,
+    };
+}
+
+/// Whether `name` is there: null if so or not, an errno for anything
+/// else that went wrong.
+fn there(name: [*:0]const u8) union(enum) { yes, no, err: isize } {
+    if (rt.dos.Lock(name, dos.SHARED_LOCK)) |lock| {
+        rt.dos.UnLock(lock);
+        return .yes;
+    }
+    const code = rt.dos.IoErr();
+    return switch (code) {
+        dos.ERROR_OBJECT_NOT_FOUND, dos.ERROR_DIR_NOT_FOUND, dos.ERROR_DEVICE_NOT_MOUNTED => .no,
+        else => .{ .err = -errno.fromDos(code) },
+    };
+}
+
+/// openat, the name already dos's, `dirfd` already the current directory.
+pub fn openName(name: [*:0]const u8, flags: usize) isize {
+    const acc = flags & O_ACCMODE;
+    const writes = acc != O_RDONLY;
+    const close_on_exec = flags & O_CLOEXEC != 0;
+    if (flags & (O_DIRECTORY | O_PATH) != 0 and !writes) return openDir(name, close_on_exec);
+    const Must = enum { nothing, be_there, be_absent };
+    var mode: i32 = dos.MODE_OLDFILE;
+    var must: Must = .nothing;
+    if (writes) {
+        if (flags & O_CREAT != 0 and flags & O_EXCL != 0) {
+            mode = dos.MODE_NEWFILE;
+            must = .be_absent;
+        } else if (flags & O_TRUNC != 0) {
+            mode = dos.MODE_NEWFILE;
+            if (flags & O_CREAT == 0) must = .be_there;
+        } else {
+            mode = dos.MODE_READWRITE;
+            if (flags & O_CREAT == 0) must = .be_there;
+        }
+    }
+    switch (must) {
+        .nothing => {},
+        .be_there => switch (there(name)) {
+            .yes => {},
+            .no => return -E.NOENT,
+            .err => |e| return e,
+        },
+        .be_absent => switch (there(name)) {
+            .yes => return -E.EXIST,
+            .no => {},
+            .err => |e| return e,
+        },
+    }
+    const fh = rt.dos.Open(name, mode) orelse {
+        const code = rt.dos.IoErr();
+        if (code == dos.ERROR_OBJECT_WRONG_TYPE) return if (writes) -E.ISDIR else openDir(name, close_on_exec);
+        return -errno.fromDos(code);
+    };
+    // A drawer opened as a file: one to read is walked as a directory.
+    var fib: dos.FileInfoBlock = .{};
+    if (rt.dos.ExamineFH(fh, &fib) and dos.isDirectory(fib.dir_entry_type)) {
+        _ = rt.dos.Close(fh);
+        return if (writes) -E.ISDIR else openDir(name, close_on_exec);
+    }
+    const kind: Kind = if (rt.dos.IsInteractive(fh)) .stream else .file;
+    const o = newOpen(.{ .kind = kind, .fh = fh, .flags = @truncate(flags & (O_ACCMODE | O_APPEND | O_NONBLOCK)) }) orelse {
+        _ = rt.dos.Close(fh);
+        return -E.NOMEM;
+    };
+    const fd = install(o, 0, close_on_exec);
+    if (fd < 0) release(o);
+    return fd;
+}
+
+/// /dev/urandom, /dev/random (crypto.library's bytes) and /dev/zero.
+pub fn openDevice(kind: Kind, flags: usize) isize {
+    const o = newOpen(.{ .kind = kind, .flags = @truncate(flags & (O_ACCMODE | O_NONBLOCK)) }) orelse return -E.NOMEM;
+    const fd = install(o, 0, flags & O_CLOEXEC != 0);
+    if (fd < 0) release(o);
+    return fd;
+}
+
+fn openDir(name: [*:0]const u8, close_on_exec: bool) isize {
+    const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
+    const block = rt.alloc(@sizeOf(dos.FileInfoBlock)) orelse {
+        rt.dos.UnLock(lock);
+        return -E.NOMEM;
+    };
+    const fib: *dos.FileInfoBlock = @ptrCast(@alignCast(block));
+    fib.* = .{};
+    if (!rt.dos.Examine(lock, fib) or !dos.isDirectory(fib.dir_entry_type)) {
+        rt.free(block, @sizeOf(dos.FileInfoBlock));
+        rt.dos.UnLock(lock);
+        return -E.NOTDIR;
+    }
+    const o = newOpen(.{ .kind = .dir, .lock = lock, .fib = fib, .started = true, .flags = O_RDONLY | O_DIRECTORY }) orelse {
+        rt.free(block, @sizeOf(dos.FileInfoBlock));
+        rt.dos.UnLock(lock);
+        return -E.NOMEM;
+    };
+    const fd = install(o, 0, close_on_exec);
+    if (fd < 0) release(o);
+    return fd;
+}
+
+pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.flags & O_ACCMODE == O_WRONLY) return -E.BADF;
+    switch (o.kind) {
+        .dir => return -E.ISDIR,
+        .random => return randomBytes(buf, len),
+        .zero => {
+            @memset(buf[0..len], 0);
+            return @intCast(len);
+        },
+        .stream, .file => {},
+    }
+    const fh = o.fh orelse return 0;
+    if (len == 0 or o.beyond != null) return 0;
+    const got = rt.dos.Read(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
+    if (got < 0) return -errno.fromDos(rt.dos.IoErr());
+    return got;
+}
+
+pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.flags & O_ACCMODE == O_RDONLY) return -E.BADF;
+    switch (o.kind) {
+        .dir => return -E.ISDIR,
+        .random, .zero => return @intCast(len),
+        .stream, .file => {},
+    }
+    const fh = o.fh orelse return @intCast(len);
+    if (len == 0) return 0;
+    if (o.flags & O_APPEND != 0 and o.kind == .file) {
+        o.beyond = null;
+        if (rt.dos.Seek(fh, 0, dos.OFFSET_END) < 0) return -errno.fromDos(rt.dos.IoErr());
+    } else if (o.beyond != null) {
+        const filled = fillToBeyond(o);
+        if (filled < 0) return filled;
+    }
+    const wrote = rt.dos.Write(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
+    if (wrote < 0) return -errno.fromDos(rt.dos.IoErr());
+    return wrote;
+}
+
+pub const Iovec = extern struct { base: [*]u8, len: usize };
+
+pub fn readv(fd: isize, iov: [*]const Iovec, count: usize) isize {
+    var total: isize = 0;
+    for (iov[0..count]) |v| {
+        if (v.len == 0) continue;
+        const got = read(fd, v.base, v.len);
+        if (got < 0) return if (total > 0) total else got;
+        total += got;
+        // A short read - a console's line, the end of the file - is all
+        // there is for now.
+        if (@as(usize, @intCast(got)) < v.len) break;
+    }
+    return total;
+}
+
+pub fn writev(fd: isize, iov: [*]const Iovec, count: usize) isize {
+    var total: isize = 0;
+    for (iov[0..count]) |v| {
+        if (v.len == 0) continue;
+        const wrote = write(fd, v.base, v.len);
+        if (wrote < 0) return if (total > 0) total else wrote;
+        total += wrote;
+        if (@as(usize, @intCast(wrote)) < v.len) break;
+    }
+    return total;
+}
+
+/// pread and pwrite: at `offset`, the file's position put back after.
+pub fn pread(fd: isize, buf: [*]u8, len: usize, offset: i64, writing: bool) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.kind != .file) return -E.SPIPE;
+    if (offset < 0) return -E.INVAL;
+    const was = lseek(fd, 0, 1);
+    if (was < 0) return was;
+    const moved = lseek(fd, offset, 0);
+    if (moved < 0) return moved;
+    // pwrite writes where it is told, O_APPEND or not, as Linux's does not.
+    const append = o.flags & O_APPEND;
+    o.flags &= ~@as(u32, O_APPEND);
+    const done = if (writing) write(fd, buf, len) else read(fd, buf, len);
+    o.flags |= append;
+    _ = lseek(fd, was, 0);
+    return done;
+}
+
+/// Where a file's end is.
+fn sizeOf(fh: *dos.FileHandle) i64 {
+    var fib: dos.FileInfoBlock = .{};
+    if (rt.dos.ExamineFH(fh, &fib)) return @intCast(fib.size);
+    // A handler that cannot say: its end, by seeking there and back.
+    const was = rt.dos.Seek(fh, 0, dos.OFFSET_END);
+    if (was < 0) return -1;
+    const size = rt.dos.Seek(fh, was, dos.OFFSET_BEGINNING);
+    return size;
+}
+
+/// lseek. POSIX's file may be put past its end, where a write puts zeros
+/// in between and a read finds the end; dos's seek fails there. So a
+/// position past the end is kept (`Open.beyond`) and the handle left at
+/// the end, until a write fills up to it (`fillToBeyond`) or a seek
+/// moves back.
+pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
+    const o = get(fd) orelse return -E.BADF;
+    switch (o.kind) {
+        .stream => return -E.SPIPE,
+        .random, .zero => return 0,
+        .dir => {
+            // rewinddir: the walk starts again.
+            if (offset != 0 or whence != 0) return -E.INVAL;
+            o.done = false;
+            o.pending = false;
+            o.entries = 0;
+            o.started = rt.dos.Examine(o.lock, o.fib.?);
+            return 0;
+        },
+        .file => {},
+    }
+    const fh = o.fh.?;
+    const base: i64 = switch (whence) {
+        0 => 0,
+        1 => o.beyond orelse blk: {
+            const now = rt.dos.Seek(fh, 0, dos.OFFSET_CURRENT);
+            if (now < 0) return -errno.fromDos(rt.dos.IoErr());
+            break :blk now;
+        },
+        2 => blk: {
+            const size = sizeOf(fh);
+            if (size < 0) return -errno.fromDos(rt.dos.IoErr());
+            break :blk size;
+        },
+        else => return -E.INVAL,
+    };
+    const target = std.math.add(i64, base, offset) catch return -E.OVERFLOW;
+    if (target < 0) return -E.INVAL;
+    const size = sizeOf(fh);
+    if (size < 0) return -errno.fromDos(rt.dos.IoErr());
+    if (target > size) {
+        if (rt.dos.Seek(fh, 0, dos.OFFSET_END) < 0) return -errno.fromDos(rt.dos.IoErr());
+        o.beyond = target;
+        return @intCast(target);
+    }
+    o.beyond = null;
+    if (rt.dos.Seek(fh, target, dos.OFFSET_BEGINNING) < 0) return -errno.fromDos(rt.dos.IoErr());
+    return @intCast(target);
+}
+
+/// Zeros from the file's end - where the handle is - up to a position a
+/// seek put past it, for a write there.
+fn fillToBeyond(o: *Open) isize {
+    const target = o.beyond orelse return 0;
+    const fh = o.fh.?;
+    const zeros: [4096]u8 = @splat(0);
+    var at = rt.dos.Seek(fh, 0, dos.OFFSET_END);
+    if (at < 0) return -errno.fromDos(rt.dos.IoErr());
+    at = rt.dos.Seek(fh, 0, dos.OFFSET_CURRENT);
+    while (at < target) {
+        const take: usize = @intCast(@min(target - at, zeros.len));
+        const wrote = rt.dos.Write(fh, &zeros, @intCast(take));
+        if (wrote <= 0) return -errno.fromDos(rt.dos.IoErr());
+        at += wrote;
+    }
+    o.beyond = null;
+    return 0;
+}
+
+pub fn ftruncate(fd: isize, size: i64) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.kind != .file) return -E.INVAL;
+    if (o.flags & O_ACCMODE == O_RDONLY) return -E.BADF;
+    if (size < 0) return -E.INVAL;
+    if (rt.dos.SetFileSize(o.fh, size, dos.OFFSET_BEGINNING) < 0) return -errno.fromDos(rt.dos.IoErr());
+    return 0;
+}
+
+pub fn fsync(fd: isize) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.fh) |fh| _ = rt.dos.Flush(fh);
+    return 0;
+}
+
+// The kernel's struct stat, as musl's AArch64 reads it (kstat.h).
+pub const Kstat = extern struct {
+    dev: u64 = 0,
+    ino: u64 = 0,
+    mode: u32 = 0,
+    nlink: u32 = 1,
+    uid: u32 = 0,
+    gid: u32 = 0,
+    rdev: u64 = 0,
+    pad: u64 = 0,
+    size: i64 = 0,
+    blksize: i32 = 4096,
+    pad2: i32 = 0,
+    blocks: i64 = 0,
+    atime: [2]i64 = .{ 0, 0 },
+    mtime: [2]i64 = .{ 0, 0 },
+    ctime: [2]i64 = .{ 0, 0 },
+    unused: [2]u32 = .{ 0, 0 },
+};
+
+const S_IFIFO = 0o010000;
+const S_IFCHR = 0o020000;
+const S_IFDIR = 0o040000;
+const S_IFREG = 0o100000;
+const S_IFLNK = 0o120000;
+
+/// Seconds since 1970 of a dos date, and the nanoseconds past them.
+pub fn unixTime(date: dos.DateStamp) [2]i64 {
+    const days_1970_to_1978 = 8 * 365 + 2;
+    const tick: i64 = @max(date.tick, 0);
+    const seconds = (days_1970_to_1978 + @as(i64, @max(date.days, 0))) * 86_400 + @as(i64, @max(date.minute, 0)) * 60 + @divTrunc(tick, 50);
+    return .{ seconds, @mod(tick, 50) * 20_000_000 };
+}
+
+/// What a FileInfoBlock says, as stat says it.
+pub fn statOf(fib: *const dos.FileInfoBlock, st: *Kstat) void {
+    st.* = .{};
+    const p = fib.protection;
+    // The low four bits forbid what they name; group and other are given
+    // what the owner is, writing aside.
+    var perm: u32 = 0;
+    if (p & dos.FIBF_READ == 0) perm |= 0o444;
+    if (p & dos.FIBF_WRITE == 0) perm |= 0o200;
+    if (p & dos.FIBF_EXECUTE == 0) perm |= 0o111;
+    const t = fib.dir_entry_type;
+    st.mode = perm | @as(u32, if (t == dos.ST_SOFTLINK) S_IFLNK else if (dos.isDirectory(t)) S_IFDIR else S_IFREG);
+    if (dos.isDirectory(t)) st.mode |= 0o111;
+    st.ino = fib.disk_key;
+    st.size = @intCast(fib.size);
+    st.blocks = @intCast((fib.size + 511) / 512);
+    st.mtime = unixTime(fib.date);
+    st.atime = st.mtime;
+    st.ctime = st.mtime;
+    st.uid = fib.owner_uid;
+    st.gid = fib.owner_gid;
+}
+
+pub fn fstat(fd: isize, st: *Kstat) isize {
+    const o = get(fd) orelse return -E.BADF;
+    var fib: dos.FileInfoBlock = .{};
+    switch (o.kind) {
+        .dir => if (rt.dos.Examine(o.lock, &fib)) {
+            statOf(&fib, st);
+            return 0;
+        },
+        .file => if (rt.dos.ExamineFH(o.fh, &fib)) {
+            statOf(&fib, st);
+            return 0;
+        },
+        .stream, .random, .zero => {},
+    }
+    // A console, a pipe, NIL:, a device of /dev's - or a handle its handler
+    // cannot say more of.
+    st.* = .{};
+    const fh = o.fh;
+    st.mode = 0o620 | @as(u32, if (fh != null and rt.dos.IsInteractive(fh)) S_IFCHR else if (fh == null) S_IFCHR else S_IFIFO);
+    if (fh != null and rt.dos.ExamineFH(fh, &fib)) st.size = @intCast(fib.size);
+    return 0;
+}
+
+/// stat of a name.
+pub fn statName(name: [*:0]const u8, st: *Kstat) isize {
+    const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse {
+        const code = rt.dos.IoErr();
+        // NIL: and the consoles are no file system's, and have no lock.
+        if (code == dos.ERROR_ACTION_NOT_KNOWN or code == dos.ERROR_NOT_IMPLEMENTED or code == dos.ERROR_OBJECT_WRONG_TYPE) {
+            st.* = .{ .mode = S_IFCHR | 0o666 };
+            return 0;
+        }
+        return -errno.fromDos(code);
+    };
+    defer rt.dos.UnLock(lock);
+    var fib: dos.FileInfoBlock = .{};
+    if (!rt.dos.Examine(lock, &fib)) return -errno.fromDos(rt.dos.IoErr());
+    statOf(&fib, st);
+    return 0;
+}
+
+/// Linux's struct linux_dirent64, as musl's readdir reads it.
+const Dirent64 = extern struct {
+    ino: u64 align(1),
+    off: i64 align(1),
+    reclen: u16 align(1),
+    type: u8,
+};
+
+pub fn getdents64(fd: isize, buf: [*]u8, len: usize) isize {
+    const o = get(fd) orelse return -E.BADF;
+    if (o.kind != .dir) return -E.NOTDIR;
+    const fib = o.fib.?;
+    var used: usize = 0;
+    while (true) {
+        if (!o.pending) {
+            if (o.done or !o.started) break;
+            if (!rt.dos.ExNext(o.lock, fib)) {
+                const code = rt.dos.IoErr();
+                o.done = true;
+                if (code == dos.ERROR_NO_MORE_ENTRIES) break;
+                if (used == 0) return -errno.fromDos(code);
+                break;
+            }
+            o.pending = true;
+        }
+        const name = std.mem.sliceTo(&fib.file_name, 0);
+        const reclen = std.mem.alignForward(usize, @sizeOf(Dirent64) + name.len + 1, 8);
+        if (used + reclen > len) {
+            if (used == 0) return -E.INVAL;
+            break;
+        }
+        o.entries += 1;
+        const rec: *Dirent64 = @ptrCast(buf + used);
+        const t = fib.dir_entry_type;
+        rec.* = .{
+            .ino = if (fib.disk_key != 0) fib.disk_key else @intCast(o.entries),
+            .off = o.entries,
+            .reclen = @intCast(reclen),
+            .type = if (t == dos.ST_SOFTLINK) 10 else if (dos.isDirectory(t)) 4 else 8,
+        };
+        const at = buf + used + @sizeOf(Dirent64);
+        @memcpy(at[0..name.len], name);
+        @memset(at[name.len..reclen - @sizeOf(Dirent64)], 0);
+        used += reclen;
+        o.pending = false;
+    }
+    return @intCast(used);
+}
+
+/// The lock of the directory `dirfd` stands for, for a name relative to
+/// it; null for the current directory.
+pub fn dirLock(dirfd: isize) union(enum) { cwd, lock: *dos.FileLock, err: isize } {
+    if (dirfd == AT_FDCWD) return .cwd;
+    const o = get(dirfd) orelse return .{ .err = -E.BADF };
+    if (o.kind != .dir) return .{ .err = -E.NOTDIR };
+    return .{ .lock = o.lock.? };
+}

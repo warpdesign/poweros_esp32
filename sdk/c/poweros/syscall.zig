@@ -1,0 +1,566 @@
+// SPDX-License-Identifier: MIT
+//! musl's system calls: `__poweros_syscall(n, a, b, c, d, e, f)`, with
+//! Linux's numbers for AArch64 and its arguments, answering what Linux
+//! would - a result, or an errno below 0. What PowerOS has no call for
+//! answers ENOSYS, and the system log says which (a warning, once each):
+//! where a port comes to a call the layer does not have yet.
+//!
+//! The calls by what they are about:
+//!
+//! - files and directories: `files.zig`, the names made dos's
+//!   (`paths.zig`), a name relative to a directory's descriptor looked
+//!   up from it (`inDir`);
+//! - memory: `memory.zig`;
+//! - signals: `signals.zig`;
+//! - time: the system counter (CLOCK_MONOTONIC) and dos's date
+//!   (CLOCK_REALTIME, as dos keeps it - local time, taken for UTC);
+//!   sleeping is dos's Delay, in fiftieths of a second;
+//! - the process: its pid is its task's number, uid and gid 0, the
+//!   machine's name `uname`'s.
+
+const std = @import("std");
+const sdk = @import("sdk");
+const rt = @import("poweros.zig");
+const files = @import("files.zig");
+const paths = @import("paths.zig");
+const memory = @import("memory.zig");
+const signals = @import("signals.zig");
+const start = @import("start.zig");
+const errno = @import("errno.zig");
+const futex = @import("futex.zig");
+const thread = @import("thread.zig");
+const dos = sdk.dos;
+const E = errno.E;
+const S = std.os.linux.syscalls.Arm64;
+
+fn nr(comptime s: S) usize {
+    return @intFromEnum(s);
+}
+
+/// Whether every call is written to the system log, with its arguments
+/// and its answer: the variable CTRACE set when the program starts
+/// (`Set CTRACE 1`).
+var tracing = false;
+
+pub fn initTrace() void {
+    var value: [4]u8 = undefined;
+    tracing = rt.dos.GetVar("CTRACE", &value, value.len, 0) >= 0;
+}
+
+export fn __poweros_syscall(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) callconv(.c) isize {
+    // A thread's exit asked the program to end: the main task leaves.
+    thread.leaveIfAsked();
+    if (!tracing) return dispatch(n, a, b, c, d, e, f);
+    const r = dispatch(n, a, b, c, d, e, f);
+    var line: [160]u8 = undefined;
+    const text = std.fmt.bufPrint(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}\n", .{ rt.me().id, n, a, b, c, d, r }) catch return r;
+    for (text) |ch| rt.sys.RawPutChar(ch);
+    return r;
+}
+
+fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) isize {
+    return switch (n) {
+        // Files.
+        nr(.read) => files.read(fd(a), @ptrFromInt(b), c),
+        nr(.write) => files.write(fd(a), @ptrFromInt(b), c),
+        nr(.readv) => files.readv(fd(a), @ptrFromInt(b), c),
+        nr(.writev) => files.writev(fd(a), @ptrFromInt(b), c),
+        nr(.pread64) => files.pread(fd(a), @ptrFromInt(b), c, @bitCast(d), false),
+        nr(.pwrite64) => files.pread(fd(a), @ptrFromInt(b), c, @bitCast(d), true),
+        nr(.openat) => openat(fd(a), @ptrFromInt(b), c),
+        nr(.close) => files.close(fd(a)),
+        nr(.lseek) => files.lseek(fd(a), @bitCast(b), c),
+        nr(.fstat) => files.fstat(fd(a), @ptrFromInt(b)),
+        nr(.fstatat64) => fstatat(fd(a), @ptrFromInt(b), @ptrFromInt(c), d),
+        nr(.getdents64) => files.getdents64(fd(a), @ptrFromInt(b), c),
+        nr(.dup) => files.dup(fd(a), 0, false),
+        nr(.dup3) => files.dup3(fd(a), fd(b), c),
+        nr(.fcntl) => files.fcntl(fd(a), b, c),
+        nr(.ioctl) => ioctl(fd(a), b, c),
+        nr(.ftruncate) => files.ftruncate(fd(a), @bitCast(b)),
+        nr(.fsync), nr(.fdatasync) => files.fsync(fd(a)),
+        nr(.sync) => 0,
+        nr(.getcwd) => getcwd(@ptrFromInt(a), b),
+        nr(.chdir) => chdir(@ptrFromInt(a)),
+        nr(.fchdir) => fchdir(fd(a)),
+        nr(.mkdirat) => mkdirat(fd(a), @ptrFromInt(b)),
+        nr(.unlinkat) => unlinkat(fd(a), @ptrFromInt(b), c),
+        nr(.renameat) => renameat(fd(a), @ptrFromInt(b), fd(c), @ptrFromInt(d)),
+        nr(.renameat2) => if (e != 0) -E.INVAL else renameat(fd(a), @ptrFromInt(b), fd(c), @ptrFromInt(d)),
+        nr(.faccessat), nr(.faccessat2) => faccessat(fd(a), @ptrFromInt(b), c),
+        nr(.readlinkat) => -E.INVAL,
+        nr(.fchmod), nr(.fchmodat), nr(.fchownat), nr(.fchown), nr(.utimensat) => 0,
+        nr(.umask) => umask(a),
+        nr(.ppoll) => ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
+
+        // Memory.
+        nr(.brk) => 0,
+        nr(.mmap) => memory.mmap(a, b, c, d, fd(e), @bitCast(f)),
+        nr(.munmap) => memory.munmap(a, b),
+        nr(.mremap) => memory.mremap(a, b, c, d),
+        nr(.madvise) => memory.madvise(a, b, c),
+        nr(.mprotect), nr(.msync), nr(.mlock), nr(.munlock), nr(.membarrier) => 0,
+
+        // The process.
+        nr(.exit) => exit(false, @truncate(@as(isize, @bitCast(a)))),
+        nr(.exit_group) => exit(true, @truncate(@as(isize, @bitCast(a)))),
+        nr(.set_tid_address) => blk: {
+            thread.setTidAddress(@ptrFromInt(a));
+            break :blk rt.me().id;
+        },
+        nr(.gettid) => rt.me().id,
+        nr(.getpid) => rt.main_task.id,
+        nr(.getppid) => 1,
+        nr(.getuid), nr(.geteuid), nr(.getgid), nr(.getegid) => 0,
+        nr(.setuid), nr(.setgid), nr(.setreuid), nr(.setregid), nr(.setresuid), nr(.setresgid) => if (a == 0) 0 else -E.PERM,
+        nr(.getresuid), nr(.getresgid) => blk: {
+            inline for (.{ a, b, c }) |p| @as(*u32, @ptrFromInt(p)).* = 0;
+            break :blk 0;
+        },
+        nr(.getpgid), nr(.getsid) => rt.main_task.id,
+        nr(.setpgid), nr(.setsid) => -E.PERM,
+        nr(.uname) => uname(@ptrFromInt(a)),
+        nr(.prlimit64) => prlimit(b, c, @ptrFromInt(d)),
+        nr(.getrlimit) => prlimit(a, 0, @ptrFromInt(b)),
+        nr(.setrlimit) => 0,
+        nr(.getrusage) => blk: {
+            @memset(@as([*]u8, @ptrFromInt(b))[0..144], 0);
+            break :blk 0;
+        },
+        nr(.getpriority) => 20,
+        nr(.setpriority), nr(.prctl) => 0,
+        nr(.sched_getaffinity) => affinity(b, @ptrFromInt(c)),
+        nr(.sched_yield) => 0,
+        nr(.getrandom) => getrandom(@ptrFromInt(a), b),
+        nr(.wait4), nr(.waitid) => -E.CHILD,
+        nr(.execve), nr(.clone), nr(.clone3) => -E.NOSYS,
+
+        // Signals.
+        nr(.rt_sigaction) => signals.sigaction(a, @ptrFromInt(b), @ptrFromInt(c)),
+        nr(.rt_sigprocmask) => signals.sigprocmask(a, @ptrFromInt(b), @ptrFromInt(c)),
+        nr(.rt_sigpending) => signals.pendingSet(@ptrFromInt(a)),
+        nr(.tkill) => if (a == rt.me().id) signals.raise(b) else -E.SRCH,
+        nr(.tgkill) => if (b == rt.me().id) signals.raise(c) else -E.SRCH,
+        nr(.kill) => if (a == 0 or a == rt.main_task.id) signals.raise(b) else -E.SRCH,
+        nr(.sigaltstack), nr(.set_robust_list) => 0,
+        nr(.rt_sigsuspend) => -E.INTR,
+        nr(.rt_sigtimedwait) => -E.AGAIN,
+
+        // Time.
+        nr(.clock_gettime) => clockGettime(a, @ptrFromInt(b)),
+        nr(.clock_getres) => clockGetres(@ptrFromInt(b)),
+        nr(.nanosleep) => sleep(0, 0, @ptrFromInt(a)),
+        nr(.clock_nanosleep) => sleep(a, b, @ptrFromInt(c)),
+
+        nr(.futex) => futex.call(a, b, c, d, e, f),
+
+        else => notHad(n),
+    };
+}
+
+fn fd(x: usize) isize {
+    // An int in a register: its upper half is no one's.
+    return @as(i32, @truncate(@as(isize, @bitCast(x))));
+}
+
+var warned: [512 / 8]u8 = @splat(0);
+
+fn notHad(n: usize) isize {
+    if (n < 512 and warned[n / 8] & (@as(u8, 1) << @intCast(n % 8)) == 0) {
+        warned[n / 8] |= @as(u8, 1) << @intCast(n % 8);
+        var line: [64]u8 = undefined;
+        const text = std.fmt.bufPrint(&line, "\x012poweros-c: system call {d} is not had\n", .{n}) catch return -E.NOSYS;
+        for (text) |ch| rt.sys.RawPutChar(ch);
+    }
+    return -E.NOSYS;
+}
+
+/// SYS_exit ends the calling thread, SYS_exit_group the program; on the
+/// main task both end the program (musl ends a program by exit_group, and
+/// the main thread only by it).
+fn exit(group: bool, code: i32) isize {
+    if (rt.me() == rt.main_task) start.__poweros_exit(code);
+    if (group) thread.exitElsewhere(code) else thread.exitThread();
+    rt.sys.AlertAt(sdk.exec.alerts.AT_DeadEnd | sdk.exec.alerts.AN_ProgramPanic, @intFromPtr(&exit), "a C program's exit was called from a task the layer did not start");
+    unreachable;
+}
+
+/// `f(name)` for a name relative to `dirfd`'s directory: dos's current
+/// directory made that one's while it runs.
+fn inDir(dirfd: isize, path: [*:0]const u8, comptime f: anytype, args: anytype) isize {
+    var buf: paths.Buffer = undefined;
+    const name = paths.toDos(path, &buf) orelse return -E.NAMETOOLONG;
+    const relative = path[0] != '/' and std.mem.indexOfScalar(u8, std.mem.span(path), ':') == null;
+    switch (files.dirLock(if (relative) dirfd else files.AT_FDCWD)) {
+        .cwd => return @call(.auto, f, .{name} ++ args),
+        .lock => |lock| {
+            const was = rt.dos.CurrentDir(lock);
+            defer _ = rt.dos.CurrentDir(was);
+            return @call(.auto, f, .{name} ++ args);
+        },
+        .err => |e| return e,
+    }
+}
+
+fn openat(dirfd: isize, path: [*:0]const u8, flags: usize) isize {
+    // The devices of /dev that are the layer's own, or the process's
+    // streams; the rest of /dev's names are dos's (paths.zig).
+    const name = std.mem.span(path);
+    if (std.mem.eql(u8, name, "/dev/urandom") or std.mem.eql(u8, name, "/dev/random")) return files.openDevice(.random, flags);
+    if (std.mem.eql(u8, name, "/dev/zero")) return files.openDevice(.zero, flags);
+    if (std.mem.eql(u8, name, "/dev/stdin")) return files.dup(0, 0, flags & files.O_CLOEXEC != 0);
+    if (std.mem.eql(u8, name, "/dev/stdout")) return files.dup(1, 0, flags & files.O_CLOEXEC != 0);
+    if (std.mem.eql(u8, name, "/dev/stderr")) return files.dup(2, 0, flags & files.O_CLOEXEC != 0);
+    return inDir(dirfd, path, files.openName, .{flags});
+}
+
+const AT_EMPTY_PATH = 0x1000;
+
+fn fstatat(dirfd: isize, path: [*:0]const u8, st: *files.Kstat, flags: usize) isize {
+    if (path[0] == 0) {
+        if (flags & AT_EMPTY_PATH != 0) return files.fstat(dirfd, st);
+        return -E.NOENT;
+    }
+    return inDir(dirfd, path, files.statName, .{st});
+}
+
+const TIOCGWINSZ = 0x5413;
+const TCGETS = 0x5401;
+const TCSETS = 0x5402;
+const TCSETSW = 0x5403;
+const TCSETSF = 0x5404;
+const FIONREAD = 0x541B;
+const FIONBIO = 0x5421;
+
+fn ioctl(desc: isize, request: usize, arg: usize) isize {
+    const o = files.get(desc) orelse return -E.BADF;
+    const tty = o.kind == .stream and o.fh != null and rt.dos.IsInteractive(o.fh);
+    switch (request) {
+        TIOCGWINSZ => {
+            if (!tty) return -E.NOTTY;
+            const ws: *[4]u16 = @ptrFromInt(arg);
+            ws.* = .{ 24, 80, 0, 0 };
+            return 0;
+        },
+        TCGETS => {
+            if (!tty) return -E.NOTTY;
+            // A termios of a line-edited console: ICANON and ECHO, ICRNL
+            // and OPOST|ONLCR, 8 bits.
+            const t: [*]u8 = @ptrFromInt(arg);
+            @memset(t[0..60], 0);
+            const flags: *[4]u32 = @ptrCast(@alignCast(t));
+            flags.* = .{ 0o400, 0o5, 0o60 | 0o200, 0o2 | 0o10 | 0o20 | 0o40 | 0o1000 | 0o100000 };
+            return 0;
+        },
+        TCSETS, TCSETSW, TCSETSF => return if (tty) 0 else -E.NOTTY,
+        FIONREAD => {
+            @as(*c_int, @ptrFromInt(arg)).* = 0;
+            return 0;
+        },
+        FIONBIO => return 0,
+        else => return -E.NOTTY,
+    }
+}
+
+fn getcwd(buf: [*]u8, size: usize) isize {
+    var name: [paths.max + 1]u8 = undefined;
+    if (!rt.dos.GetCurrentDirName(&name, name.len)) return -errno.fromDos(rt.dos.IoErr());
+    const dos_name = std.mem.sliceTo(&name, 0);
+    if (size == 0) return -E.RANGE;
+    const len = paths.toPosix(dos_name, buf[0 .. size - 1]) orelse return -E.RANGE;
+    buf[len] = 0;
+    return @intCast(len + 1);
+}
+
+fn chdirName(name: [*:0]const u8) isize {
+    const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
+    var fib: dos.FileInfoBlock = .{};
+    if (!rt.dos.Examine(lock, &fib) or !dos.isDirectory(fib.dir_entry_type)) {
+        rt.dos.UnLock(lock);
+        return -E.NOTDIR;
+    }
+    paths.setCurrentDir(lock);
+    return 0;
+}
+
+fn chdir(path: [*:0]const u8) isize {
+    var buf: paths.Buffer = undefined;
+    const name = paths.toDos(path, &buf) orelse return -E.NAMETOOLONG;
+    return chdirName(name);
+}
+
+fn fchdir(desc: isize) isize {
+    switch (files.dirLock(desc)) {
+        .lock => |lock| {
+            paths.setCurrentDir(rt.dos.DupLock(lock) orelse return -errno.fromDos(rt.dos.IoErr()));
+            return 0;
+        },
+        .cwd => return -E.BADF,
+        .err => |e| return e,
+    }
+}
+
+fn mkdirName(name: [*:0]const u8) isize {
+    const lock = rt.dos.CreateDir(name) orelse return -errno.fromDos(rt.dos.IoErr());
+    rt.dos.UnLock(lock);
+    return 0;
+}
+
+fn mkdirat(dirfd: isize, path: [*:0]const u8) isize {
+    return inDir(dirfd, path, mkdirName, .{});
+}
+
+/// What `name` is: a directory or not, or an errno.
+fn isDir(name: [*:0]const u8) union(enum) { yes, no, err: isize } {
+    const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return .{ .err = -errno.fromDos(rt.dos.IoErr()) };
+    defer rt.dos.UnLock(lock);
+    var fib: dos.FileInfoBlock = .{};
+    if (!rt.dos.Examine(lock, &fib)) return .{ .err = -errno.fromDos(rt.dos.IoErr()) };
+    return if (dos.isDirectory(fib.dir_entry_type)) .yes else .no;
+}
+
+const AT_REMOVEDIR = 0x200;
+
+fn unlinkName(name: [*:0]const u8, flags: usize) isize {
+    switch (isDir(name)) {
+        .yes => if (flags & AT_REMOVEDIR == 0) return -E.ISDIR,
+        .no => if (flags & AT_REMOVEDIR != 0) return -E.NOTDIR,
+        .err => |e| return e,
+    }
+    if (!rt.dos.DeleteFile(name)) return -errno.fromDos(rt.dos.IoErr());
+    return 0;
+}
+
+fn unlinkat(dirfd: isize, path: [*:0]const u8, flags: usize) isize {
+    return inDir(dirfd, path, unlinkName, .{flags});
+}
+
+fn renameat(old_dir: isize, old: [*:0]const u8, new_dir: isize, new: [*:0]const u8) isize {
+    if (old_dir != new_dir and old_dir != files.AT_FDCWD and new_dir != files.AT_FDCWD) return -E.XDEV;
+    var buf: paths.Buffer = undefined;
+    const to = paths.toDos(new, &buf) orelse return -E.NAMETOOLONG;
+    return inDir(if (old_dir != files.AT_FDCWD) old_dir else new_dir, old, renameName, .{to});
+}
+
+/// rename, as POSIX has it: a file already at the new name is replaced.
+fn renameName(from: [*:0]const u8, to: [*:0]const u8) isize {
+    if (rt.dos.Rename(from, to)) return 0;
+    const code = rt.dos.IoErr();
+    if (code != dos.ERROR_OBJECT_EXISTS) return -errno.fromDos(code);
+    switch (isDir(to)) {
+        .yes => return -E.ISDIR,
+        .no => {},
+        .err => |e| return e,
+    }
+    if (!rt.dos.DeleteFile(to)) return -errno.fromDos(rt.dos.IoErr());
+    if (!rt.dos.Rename(from, to)) return -errno.fromDos(rt.dos.IoErr());
+    return 0;
+}
+
+fn accessName(name: [*:0]const u8, mode: usize) isize {
+    const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
+    defer rt.dos.UnLock(lock);
+    var fib: dos.FileInfoBlock = .{};
+    if (!rt.dos.Examine(lock, &fib)) return -errno.fromDos(rt.dos.IoErr());
+    const p = fib.protection;
+    if (mode & 4 != 0 and p & dos.FIBF_READ != 0) return -E.ACCES;
+    if (mode & 2 != 0 and p & dos.FIBF_WRITE != 0) return -E.ACCES;
+    if (mode & 1 != 0 and p & dos.FIBF_EXECUTE != 0 and !dos.isDirectory(fib.dir_entry_type)) return -E.ACCES;
+    return 0;
+}
+
+fn faccessat(dirfd: isize, path: [*:0]const u8, mode: usize) isize {
+    return inDir(dirfd, path, accessName, .{mode});
+}
+
+var mask: usize = 0o022;
+
+fn umask(new: usize) isize {
+    const old = mask;
+    mask = new & 0o777;
+    return @intCast(old);
+}
+
+const Pollfd = extern struct { fd: i32, events: i16, revents: i16 };
+const POLLIN = 0x001;
+const POLLOUT = 0x004;
+const POLLNVAL = 0x020;
+
+/// poll: files are always ready; a console's input when a key waits
+/// (WaitForChar), for as long as the timeout says.
+fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
+    const deadline: ?u64 = if (timeout) |t| nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
+    while (true) {
+        var ready: isize = 0;
+        var waiter: ?*dos.FileHandle = null;
+        for (fds[0..count]) |*p| {
+            p.revents = 0;
+            if (p.fd < 0) continue;
+            const o = files.get(p.fd) orelse {
+                p.revents = POLLNVAL;
+                ready += 1;
+                continue;
+            };
+            if (p.events & POLLOUT != 0) p.revents |= POLLOUT;
+            if (p.events & POLLIN != 0) {
+                if (o.kind == .stream and o.fh != null and rt.dos.IsInteractive(o.fh)) {
+                    if (rt.dos.WaitForChar(o.fh, 0)) p.revents |= POLLIN else waiter = o.fh;
+                } else {
+                    p.revents |= POLLIN;
+                }
+            }
+            if (p.revents != 0) ready += 1;
+        }
+        if (ready > 0) return ready;
+        const now = nowNanos();
+        if (deadline) |dl| if (now >= dl) return 0;
+        // Wait for a key - a fiftieth of a second at most, then look again.
+        if (waiter) |w| {
+            const left_us: u64 = if (deadline) |dl| (dl - now) / 1000 else 20_000;
+            _ = rt.dos.WaitForChar(w, @intCast(@min(left_us, 20_000)));
+        } else {
+            rt.dos.Delay(1);
+        }
+    }
+}
+
+const Utsname = extern struct {
+    sysname: [65]u8,
+    nodename: [65]u8,
+    release: [65]u8,
+    version: [65]u8,
+    machine: [65]u8,
+    domainname: [65]u8,
+};
+
+fn uname(u: *Utsname) isize {
+    u.* = std.mem.zeroes(Utsname);
+    const put = struct {
+        fn put(field: *[65]u8, text: []const u8) void {
+            const len = @min(text.len, 64);
+            @memcpy(field[0..len], text[0..len]);
+        }
+    }.put;
+    put(&u.sysname, sdk.release.NAME);
+    put(&u.nodename, "poweros");
+    put(&u.release, sdk.release.SDK_VERSION_STRING);
+    put(&u.version, sdk.release.SDK_VERSION_STRING);
+    put(&u.machine, "aarch64");
+    put(&u.domainname, "(none)");
+    return 0;
+}
+
+fn prlimit(resource: usize, new: usize, old: ?*[2]u64) isize {
+    _ = new;
+    const infinity = std.math.maxInt(u64);
+    if (old) |o| o.* = switch (resource) {
+        3 => .{ rt.main_task.sp_upper - rt.main_task.sp_lower, infinity }, // RLIMIT_STACK
+        7 => .{ files.max_fds, files.max_fds }, // RLIMIT_NOFILE
+        else => .{ infinity, infinity },
+    };
+    return 0;
+}
+
+/// Every core: a thread runs on whichever exec gives it.
+fn affinity(size: usize, set: [*]u8) isize {
+    if (size < 8) return -E.INVAL;
+    @memset(set[0..size], 0);
+    const cores = @min(@max(rt.sys.CoreCount(), 1), 64);
+    for (0..cores) |i| set[i / 8] |= @as(u8, 1) << @intCast(i % 8);
+    return 8;
+}
+
+var crypto: ?*sdk.interface.crypto.CryptoBase = null;
+
+pub fn getrandom(buf: [*]u8, len: usize) isize {
+    if (crypto == null) {
+        crypto = @ptrCast(rt.sys.OpenLibrary(sdk.interface.crypto.NAME, 0) orelse return -E.NOSYS);
+    }
+    var done: usize = 0;
+    while (done < len) {
+        const take: u32 = @intCast(@min(len - done, 1 << 30));
+        crypto.?.RandomBytes(buf + done, take);
+        done += take;
+    }
+    return @intCast(len);
+}
+
+/// The libraries the calls opened, closed as the program ends.
+pub fn closeLibraries() void {
+    if (crypto) |c| rt.sys.CloseLibrary(@ptrCast(@alignCast(c)));
+    crypto = null;
+}
+
+// Time.
+
+const CLOCK_REALTIME = 0;
+const CLOCK_REALTIME_COARSE = 5;
+const CLOCK_REALTIME_ALARM = 8;
+const CLOCK_TAI = 11;
+const TIMER_ABSTIME = 1;
+
+/// When the program started, by the counter (`noteStart`).
+var start_nanos: u64 = 0;
+
+pub fn noteStart() void {
+    start_nanos = nowNanos();
+}
+
+const nowNanos = rt.nowNanos;
+
+/// The realtime clock less the counter: dos's date is in fiftieths of a
+/// second, the counter finer, so the time is the counter's plus this -
+/// set again whenever the date has moved away from it by more than a
+/// tick (the date was set, or the clock drifted).
+var realtime_offset: i64 = 0;
+var offset_set = false;
+
+pub fn realtimeNanos() i64 {
+    var ds: dos.DateStamp = .{};
+    _ = rt.dos.DateStamp(&ds);
+    const t = files.unixTime(ds);
+    const date_ns = t[0] * 1_000_000_000 + t[1];
+    const mono: i64 = @intCast(nowNanos());
+    const guess = mono + realtime_offset;
+    if (!offset_set or @abs(guess - date_ns) > 40_000_000) {
+        realtime_offset = date_ns - mono;
+        offset_set = true;
+        return date_ns;
+    }
+    return guess;
+}
+
+fn clockGettime(clock: usize, ts: *[2]i64) isize {
+    const ns: i64 = switch (clock) {
+        CLOCK_REALTIME, CLOCK_REALTIME_COARSE, CLOCK_REALTIME_ALARM, CLOCK_TAI => realtimeNanos(),
+        // MONOTONIC, MONOTONIC_RAW, MONOTONIC_COARSE, BOOTTIME: the
+        // counter.
+        1, 4, 6, 7, 9 => @intCast(nowNanos()),
+        // The process's and the thread's CPU time: the time since the
+        // program started, as if it had the CPU all along.
+        2, 3 => @intCast(nowNanos() -| start_nanos),
+        else => return -E.INVAL,
+    };
+    ts.* = .{ @divFloor(ns, 1_000_000_000), @mod(ns, 1_000_000_000) };
+    return 0;
+}
+
+fn clockGetres(ts: ?*[2]i64) isize {
+    if (ts) |t| t.* = .{ 0, @intCast(@max(1, 1_000_000_000 / rt.counter().rate)) };
+    return 0;
+}
+
+/// nanosleep and clock_nanosleep: dos's Delay, to the tick above.
+fn sleep(clock: usize, flags: usize, req: *const [2]i64) isize {
+    if (req[1] < 0 or req[1] >= 1_000_000_000 or req[0] < 0) return -E.INVAL;
+    var ns: i64 = req[0] * 1_000_000_000 + req[1];
+    if (flags & TIMER_ABSTIME != 0) {
+        const now: i64 = if (clock == CLOCK_REALTIME) realtimeNanos() else @intCast(nowNanos());
+        ns -= now;
+        if (ns <= 0) return 0;
+    }
+    const tick = 20_000_000;
+    const ticks = @divFloor(ns + tick - 1, tick);
+    if (ticks > 0) rt.dos.Delay(@intCast(@min(ticks, std.math.maxInt(u32))));
+    return 0;
+}

@@ -1,0 +1,119 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# poweros-cc, poweros-c++: clang for PowerOS programs on AArch64.
+#
+# Used as a compiler is used - `poweros-cc -O2 -c x.c`, `poweros-cc x.o y.o
+# -o prog` - it compiles for the Raspberry Pi 4's Cortex-A72 (which the
+# A76 boards run as it is) against the PowerOS sysroot, and links a
+# program the way sdk/tools/elf2seg wants one: the static relocation
+# model and the small code model, one run from address 0 laid out by
+# program_c.ld, its relocations kept (--emit-relocs). The result is an ELF
+# file; `elf2seg prog prog.seg` makes the load file.
+#
+# The sysroot is toolchain/c-poweros (scripts/build-c-toolchain.sh):
+# musl's headers and libc.a, the PowerOS layer (libpoweros.a), compiler-rt's
+# builtins and, for C++, libc++, libc++abi and libunwind. The compiler is
+# Homebrew's LLVM, or the one $POWEROS_LLVM names (its bin/ folder).
+#
+# What is set, and why:
+# - --target=aarch64-unknown-none-elf, with __poweros__ and __unix__: LLVM
+#   has no PowerOS target yet. The none target gives the right code; the
+#   two macros tell programs what they are built for, and that the C
+#   library is POSIX's.
+# - -femulated-tls: there is no thread pointer (TPIDR_EL0 is the exception
+#   vectors' scratch), so a thread-local is found through
+#   __emutls_get_address, which the layer answers.
+# - frame pointers on non-leaf functions: the Guru's backtrace walks them.
+# - _GNU_SOURCE for C++, as clang defines it for C++ on Linux.
+# - -ffunction-sections -fdata-sections, and --gc-sections when linking.
+#
+# --poweros-layer=<file> links that layer in place of the sysroot's: the
+# zig build passes the one it has just built.
+
+set -e
+
+here=$(cd "$(dirname "$0")" && pwd)
+sdk_c=$(dirname "$here")
+root=$(dirname "$(dirname "$sdk_c")")
+sysroot=${POWEROS_C_SYSROOT:-$root/toolchain/c-poweros}
+
+find_llvm() {
+    for dir in "$POWEROS_LLVM/bin" /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
+        if [ -x "$dir/clang" ]; then echo "$dir"; return; fi
+    done
+    dirname "$(command -v clang)"
+}
+find_lld() {
+    for dir in "$POWEROS_LLVM/bin" /opt/homebrew/opt/lld/bin /usr/local/opt/lld/bin /opt/homebrew/opt/llvm/bin; do
+        if [ -x "$dir/ld.lld" ]; then echo "$dir/ld.lld"; return; fi
+    done
+    command -v ld.lld
+}
+
+llvm=$(find_llvm)
+lld=$(find_lld)
+if [ ! -f "$sysroot/lib/libc.a" ]; then
+    echo "poweros-cc: no sysroot in $sysroot (scripts/build-c-toolchain.sh makes it)" >&2
+    exit 1
+fi
+
+case "$(basename "$0")" in
+    *++) cxx=1; clang="$llvm/clang++" ;;
+    *) cxx=0; clang="$llvm/clang" ;;
+esac
+
+# Linking, or only compiling: the libraries and the script go on a link.
+link=1
+layer="$sysroot/lib/libpoweros.a"
+nostdlibxx=0
+for arg in "$@"; do
+    case "$arg" in
+        -c|-S|-E|-M|-MM|-fsyntax-only|--version|-v|-dumpversion|-dumpmachine|-print-*|--print-*) link=0 ;;
+        -nostdlib++) nostdlibxx=1 ;;
+    esac
+done
+
+# --poweros-layer= is ours, not clang's: taken out of the arguments.
+first=1
+for arg in "$@"; do
+    if [ $first = 1 ]; then set --; first=0; fi
+    case "$arg" in
+        --poweros-layer=*) layer=${arg#--poweros-layer=} ;;
+        *) set -- "$@" "$arg" ;;
+    esac
+done
+
+resource=$("$llvm/clang" -print-resource-dir)
+
+flags="--target=aarch64-unknown-none-elf -mcpu=cortex-a72+nocrypto -mno-outline-atomics"
+flags="$flags -fno-pic -fno-pie -mcmodel=small -femulated-tls"
+flags="$flags -fno-omit-frame-pointer -momit-leaf-frame-pointer"
+flags="$flags -ffunction-sections -fdata-sections"
+flags="$flags -D__poweros__ -D__unix__ -D__unix"
+flags="$flags -nostdinc"
+if [ $cxx = 1 ]; then
+    # As clang has it for C++ on Linux: libc++'s headers take POSIX's and
+    # musl's extensions from the C headers.
+    flags="$flags -D_GNU_SOURCE -isystem $sysroot/include/c++/v1"
+fi
+flags="$flags -isystem $sysroot/include -isystem $resource/include"
+flags="$flags -Wno-unused-command-line-argument"
+
+if [ $link = 0 ]; then
+    # shellcheck disable=SC2086
+    exec "$clang" $flags "$@"
+fi
+
+libs="$sysroot/lib/libc.a $layer $sysroot/lib/libclang_rt.builtins.a"
+if [ $cxx = 1 ] && [ $nostdlibxx = 0 ]; then
+    libs="$sysroot/lib/libc++.a $sysroot/lib/libc++abi.a $sysroot/lib/libunwind.a $libs"
+fi
+
+# shellcheck disable=SC2086
+# -L the sysroot's lib/: a program's -lm, -lpthread, -lrt are musl's
+# (empty: all of it is in libc.a), as are libc++'s own asking for them.
+exec "$clang" $flags -nostdlib -static -no-pie --ld-path="$lld" -L"$sysroot/lib" \
+    -Wl,-T,"$sdk_c/program_c.ld" -Wl,--emit-relocs -Wl,--gc-sections \
+    -Wl,--eh-frame-hdr -Wl,--build-id=none -Wl,-z,norelro \
+    "$@" -Wl,--start-group $libs -Wl,--end-group

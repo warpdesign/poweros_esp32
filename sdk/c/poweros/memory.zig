@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: MIT
+//! mmap and its kin, from the program's memory pool. There is no virtual
+//! memory to map: a mapping is a block of RAM, page-aligned as POSIX
+//! promises (musl's malloc finds its bookkeeping by rounding an address
+//! down to its page), cleared, and kept in a list until munmap gives it
+//! back - or the program ends and the pool goes with it all.
+//!
+//! - an anonymous mapping is that block; a file's, MAP_PRIVATE, is a
+//!   block the file's bytes are read into. A file mapped MAP_SHARED to be
+//!   written is not had (ENODEV): what was written would not reach the
+//!   file;
+//! - protections are not had either: mprotect does nothing, and a page
+//!   mapped PROT_NONE may be read and written as any;
+//! - munmap gives a mapping back when it is given all of it; a part of
+//!   one is kept until the rest goes with it;
+//! - madvise's MADV_DONTNEED clears the pages, as Linux's next touch of
+//!   them would find them; the rest of its advice is taken and ignored.
+//!
+//! brk is not had: musl's malloc then asks mmap for all it needs.
+
+const std = @import("std");
+const rt = @import("poweros.zig");
+const files = @import("files.zig");
+const errno = @import("errno.zig");
+const sdk = @import("sdk");
+const dos = sdk.dos;
+const E = errno.E;
+
+pub const page = 4096;
+
+const MAP_SHARED = 0x01;
+const MAP_FIXED = 0x10;
+const MAP_ANONYMOUS = 0x20;
+const PROT_WRITE = 0x2;
+const MREMAP_MAYMOVE = 1;
+const MADV_DONTNEED = 4;
+
+const Mapping = struct {
+    next: ?*Mapping,
+    base: usize,
+    len: usize,
+    /// The pool's block the mapping is in, and its size.
+    raw: [*]u8,
+    raw_len: usize,
+};
+
+var mappings: ?*Mapping = null;
+var lock: sdk.exec.SignalSemaphore = .{};
+
+pub fn init() void {
+    rt.sys.InitSemaphore(&lock);
+}
+
+fn obtain() void {
+    rt.sys.ObtainSemaphore(&lock);
+}
+
+fn release() void {
+    rt.sys.ReleaseSemaphore(&lock);
+}
+
+/// A new mapping of `len` bytes, rounded up to pages, cleared.
+fn newMapping(len: usize) ?*Mapping {
+    const size = std.mem.alignForward(usize, len, page);
+    const raw_len = size + page - 1;
+    const raw = rt.alloc(raw_len) orelse return null;
+    const record: *Mapping = @ptrCast(@alignCast(rt.alloc(@sizeOf(Mapping)) orelse {
+        rt.free(raw, raw_len);
+        return null;
+    }));
+    const base = std.mem.alignForward(usize, @intFromPtr(raw), page);
+    record.* = .{ .next = null, .base = base, .len = size, .raw = raw, .raw_len = raw_len };
+    @memset(@as([*]u8, @ptrFromInt(base))[0..size], 0);
+    obtain();
+    record.next = mappings;
+    mappings = record;
+    release();
+    return record;
+}
+
+fn freeMapping(m: *Mapping) void {
+    rt.free(m.raw, m.raw_len);
+    rt.free(@ptrCast(m), @sizeOf(Mapping));
+}
+
+/// The mapping `addr` is in, taken off the list when `unlink`.
+fn find(addr: usize, unlink: bool) ?*Mapping {
+    obtain();
+    defer release();
+    var link = &mappings;
+    while (link.*) |m| : (link = &m.next) {
+        if (addr >= m.base and addr < m.base + m.len) {
+            if (unlink) link.* = m.next;
+            return m;
+        }
+    }
+    return null;
+}
+
+/// Where the mapping `addr` is in starts.
+pub fn mappingBase(addr: usize) ?usize {
+    const m = find(addr, false) orelse return null;
+    return m.base;
+}
+
+pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offset: i64) isize {
+    if (len == 0 or offset < 0 or @as(u64, @bitCast(offset)) % page != 0) return -E.INVAL;
+    const anonymous = flags & MAP_ANONYMOUS != 0;
+    if (!anonymous and flags & MAP_SHARED != 0 and prot & PROT_WRITE != 0) return -E.NODEV;
+    if (flags & MAP_FIXED != 0) {
+        // Only inside a mapping already made: anywhere else is no one's.
+        const m = find(addr, false) orelse return -E.NOMEM;
+        if (addr % page != 0 or addr + len > m.base + m.len) return -E.NOMEM;
+        const at: [*]u8 = @ptrFromInt(addr);
+        @memset(at[0..len], 0);
+        if (!anonymous) {
+            const got = readInto(fd, at, len, offset);
+            if (got < 0) return got;
+        }
+        return @intCast(addr);
+    }
+    const m = newMapping(len) orelse return -E.NOMEM;
+    if (!anonymous) {
+        const got = readInto(fd, @ptrFromInt(m.base), len, offset);
+        if (got < 0) {
+            _ = find(m.base, true);
+            freeMapping(m);
+            return got;
+        }
+    }
+    return @intCast(m.base);
+}
+
+/// A file's bytes from `offset`, as many as there are up to `len`.
+fn readInto(fd: isize, at: [*]u8, len: usize, offset: i64) isize {
+    const o = files.get(fd) orelse return -E.BADF;
+    if (o.kind != .file) return -E.NODEV;
+    var done: usize = 0;
+    while (done < len) {
+        const got = files.pread(fd, at + done, len - done, offset + @as(i64, @intCast(done)), false);
+        if (got < 0) return got;
+        if (got == 0) break;
+        done += @intCast(got);
+    }
+    return @intCast(done);
+}
+
+pub fn munmap(addr: usize, len: usize) isize {
+    if (addr % page != 0 or len == 0) return -E.INVAL;
+    obtain();
+    var link = &mappings;
+    while (link.*) |m| : (link = &m.next) {
+        if (m.base == addr and std.mem.alignForward(usize, len, page) >= m.len) {
+            link.* = m.next;
+            release();
+            freeMapping(m);
+            return 0;
+        }
+    }
+    release();
+    return 0;
+}
+
+pub fn mremap(old: usize, old_len: usize, new_len: usize, flags: usize) isize {
+    const m = find(old, false) orelse return -E.FAULT;
+    if (m.base != old) return -E.INVAL;
+    _ = old_len;
+    if (std.mem.alignForward(usize, new_len, page) <= m.len) return @intCast(old);
+    if (flags & MREMAP_MAYMOVE == 0) return -E.NOMEM;
+    const n = newMapping(new_len) orelse return -E.NOMEM;
+    @memcpy(@as([*]u8, @ptrFromInt(n.base))[0..m.len], @as([*]const u8, @ptrFromInt(m.base))[0..m.len]);
+    _ = find(old, true);
+    freeMapping(m);
+    return @intCast(n.base);
+}
+
+pub fn madvise(addr: usize, len: usize, advice: usize) isize {
+    if (advice == MADV_DONTNEED) {
+        if (find(addr, false) == null) return -E.NOMEM;
+        @memset(@as([*]u8, @ptrFromInt(addr))[0..len], 0);
+    }
+    return 0;
+}
