@@ -9,7 +9,7 @@
 
 [workspace]
 resolver = "3"
-members = ["examples/hello", "examples/threads", "examples/stress", "examples/files", "examples/command", "examples/env", "examples/net", "examples/crates", "examples/https"]
+members = ["examples/hello", "examples/threads", "examples/stress", "examples/files", "examples/command", "examples/env", "examples/net", "examples/crates", "examples/https", "examples/tokio"]
 
 [workspace.package]
 version = "0.1.0"
@@ -32,3 +32,9 @@ debug = "line-tables-only"
 # that alone, until ring has it.
 [patch.crates-io]
 ring = { git = "https://github.com/warpdesign/ring", branch = "poweros-0.17.14" }
+# socket2, mio and tokio's net with PowerOS among their systems, on
+# std::os::poweros::net (README.md, Crates): the releases the lock has,
+# and that alone.
+socket2 = { git = "https://github.com/warpdesign/socket2", branch = "poweros" }
+mio = { git = "https://github.com/warpdesign/mio", branch = "poweros" }
+tokio = { git = "https://github.com/warpdesign/tokio", branch = "poweros" }
