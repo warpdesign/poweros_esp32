@@ -39,3 +39,12 @@ fetch sqlite-3540100 https://sqlite.org/2026/sqlite-autoconf-3540100.tar.gz 926e
 # trust are scripts/fetch-certs.sh's, as the system's own TLS's are.
 fetch openssl-3.6.5 https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98
 fetch curl-8.23.0 https://curl.se/download/curl-8.23.0.tar.gz e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49
+# What Ladybird's curl is built with besides: zlib, brotli and zstd for
+# compressed answers, nghttp2 for HTTP/2. zlib's sum is zlib.net's,
+# nghttp2's its release's checksums.txt, zstd's its release's .sha256;
+# brotli has no tarball of its own, and its sum is that of GitHub's
+# archive of the v1.2.1 tag.
+fetch zlib-1.4 https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+fetch brotli-1.2.1 https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz 98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f
+fetch zstd-1.6.0 https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
+fetch nghttp2-1.71.0 https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.gz 0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc

@@ -86,6 +86,8 @@ pub const Built = struct {
 pub const built = [_]Built{
     .{ .name = "curl", .elf = built_dir ++ "/bin/curl", .disk = "c/net/curl" },
     .{ .name = "openssl", .elf = built_dir ++ "/bin/openssl", .disk = "c/net/openssl" },
+    .{ .name = "brotli", .elf = built_dir ++ "/bin/brotli", .disk = "c/brotli" },
+    .{ .name = "zstd", .elf = built_dir ++ "/bin/zstd", .disk = "c/zstd" },
 };
 
 /// The PowerOS layer, libpoweros.a.
