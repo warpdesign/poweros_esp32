@@ -31,8 +31,8 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// cell by its offset in it needs no more than its size.
 ///
 /// The reservations are a window of the address space the machine sets
-/// apart: on the AArch64 boards the upper half of the 39-bit space, 256
-/// GiB from 256 GiB up. The address space is the whole system's, so a
+/// apart: on the AArch64 boards the 48-bit space past the first 512 GiB,
+/// up to 128 TiB - what Linux gives a program. The address space is the whole system's, so a
 /// reserved range is seen by every task as it is by its holder.
 ///
 /// CONTEXT:
@@ -47,12 +47,12 @@ const ExecBase = @import("../exec.zig").ExecBase;
 ///
 /// NOTES:
 /// What a garbage collector's heap region, a WebAssembly memory with the
-/// guard past it and a JIT's code are made of: the C layer's mmap of
-/// PROT_NONE or MAP_NORESERVE.
+/// guard past it and a JIT's code are made of: the C layer's mmap with
+/// MAP_NORESERVE.
 ///
 /// BUGS:
-/// The window is 256 GiB on the AArch64 boards; the other machines have
-/// none yet.
+/// The other machines have no window yet. The reservations are at most
+/// 1024 ranges apart (touching ones are one).
 ///
 /// SEE ALSO:
 /// `SetAddressAccess`, `DiscardAddress`, `ReleaseAddress`

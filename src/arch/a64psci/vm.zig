@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 //! The reservations' page tables (exec's ReserveAddress and the rest,
-//! rom/libs/exec/vm/_vm.zig): the upper half of the 39-bit address space,
-//! 256 GiB from 256 GiB up, which start.S's identity map filled with
-//! device blocks of nothing and `init` empties.
+//! rom/libs/exec/vm/_vm.zig): the 48-bit address space past start.S's
+//! identity map, which is level-0 entry 0 (the first 512 GiB). The window
+//! is the rest of the lower half that Linux gives a program, from 512 GiB
+//! to 128 TiB: level-0 entries 1 to 255, empty at boot.
 //!
-//! **A GiB of the window** that holds a reservation has a level-2 table,
+//! **A reservation's tables** are made as it needs them: a level-1 table
+//! for each 512 GiB of the window it is in, a level-2 table for each GiB,
 //! its entries 2 MiB granules. A granule whose pages are all alike and
 //! have no memory is one entry, invalid; a granule with pages of
 //! different access, or with memory, has a level-3 table of 4 KiB pages.
@@ -35,14 +37,16 @@ const VMA_READ = sdk.exec.VMA_READ;
 const VMA_WRITE = sdk.exec.VMA_WRITE;
 const VMA_EXEC = sdk.exec.VMA_EXEC;
 
-extern var a64_page_table: [512]u64;
+extern var a64_page_l0: [512]u64;
 
 const gib: usize = 1 << 30;
 const granule: usize = 2 << 20;
 const page: usize = 4096;
-const window_first = 256;
-pub const window_base: usize = window_first * gib;
-pub const window_size: usize = 256 * gib;
+const l0_span: usize = 512 * gib;
+const window_first = 1;
+const window_last = 255;
+pub const window_base: usize = window_first * l0_span;
+pub const window_size: usize = (window_last + 1 - window_first) * l0_span;
 
 const DESC_VALID: u64 = 1;
 const DESC_TABLE: u64 = 3;
@@ -108,6 +112,10 @@ fn forget(address: usize) void {
         : .{ .memory = true });
 }
 
+fn l0Index(address: usize) usize {
+    return (address >> 39) & 511;
+}
+
 fn l1Index(address: usize) usize {
     return (address >> 30) & 511;
 }
@@ -120,18 +128,11 @@ fn l3Index(address: usize) usize {
     return (address >> 12) & 511;
 }
 
-/// The window emptied, and exec's hook filled in: at boot, before
-/// anything is reserved.
+/// Exec's hook filled in: at boot, before anything is reserved. The
+/// window's level-0 entries are empty from start.S.
 pub fn init(base: *ExecBase) void {
     sys_base = base;
     base.iface().InitLock(&lock, "exec VM tables", sdk.exec.LOCKORDER_SYSTEM + 2, sdk.exec.LOCKF_INTERRUPT);
-    for (window_first..512) |i| a64_page_table[i] = 0;
-    asm volatile (
-        \\dsb ishst
-        \\tlbi vmalle1is
-        \\dsb ish
-        \\isb
-        ::: .{ .memory = true });
     exec.vm_hardware.* = .{
         .window_base = window_base,
         .window_size = window_size,
@@ -158,6 +159,14 @@ const Spare = struct {
             if (p.* == 0) return false;
         };
         return true;
+    }
+
+    fn left(s: *const Spare) usize {
+        var n: usize = 0;
+        for (s.pages) |p| {
+            if (p != 0) n += 1;
+        }
+        return n;
     }
 
     fn use(s: *Spare) usize {
@@ -194,10 +203,25 @@ const Spare = struct {
     }
 };
 
+/// Under the lock: the level-1 table of the 512 GiB `address` is in,
+/// made with a spare page when there is none.
+fn l1(address: usize, spare: ?*Spare) ?*[512]u64 {
+    const e = &a64_page_l0[l0Index(address)];
+    if (isTable(e.*)) return tableOf(e.*);
+    const s = spare orelse return null;
+    const t: *[512]u64 = @ptrFromInt(s.use());
+    for (t) |*x| x.* = 0;
+    published();
+    e.* = @as(u64, @intFromPtr(t)) | DESC_TABLE;
+    published();
+    return t;
+}
+
 /// Under the lock: the level-2 table of the GiB `address` is in, made
 /// with a spare page when there is none.
 fn l2(address: usize, spare: ?*Spare) ?*[512]u64 {
-    const e = &a64_page_table[l1Index(address)];
+    const t1 = l1(address, spare) orelse return null;
+    const e = &t1[l1Index(address)];
     if (isTable(e.*)) return tableOf(e.*);
     const s = spare orelse return null;
     const t = s.use();
@@ -223,6 +247,13 @@ fn l3(address: usize, spare: ?*Spare) ?*[512]u64 {
     return t;
 }
 
+/// Under the lock: the tables `l2(address, ...)` would make.
+fn tablesNeeded(address: usize) usize {
+    const e0 = a64_page_l0[l0Index(address)];
+    if (!isTable(e0)) return 2;
+    return if (isTable(tableOf(e0)[l1Index(address)])) 0 else 1;
+}
+
 fn reserve(base: *ExecBase, address: usize, size: usize) bool {
     _ = base;
     var at = address;
@@ -235,9 +266,10 @@ fn reserve(base: *ExecBase, address: usize, size: usize) bool {
         }
         lock_acquire();
         while (at < end) : (at += granule) {
-            // A GiB with no table yet takes a spare page: none left, the
-            // lock let go and more taken.
-            if (!isTable(a64_page_table[l1Index(at)]) and spare.pages[0] == 0 and spare.pages[1] == 0) break;
+            // A GiB with no table yet takes a spare page, and its 512 GiB
+            // with none another: too few left, the lock let go and more
+            // taken.
+            if (tablesNeeded(at) > spare.left()) break;
             const t2 = l2(at, &spare).?;
             t2[l2Index(at)] = reservedEntry(sdk.exec.VMA_NONE);
         }
@@ -408,7 +440,9 @@ pub fn fault(address: usize, esr: u64) bool {
 fn faultLocked(address: usize, want: u32) bool {
     lock_acquire();
     defer lock_release();
-    const e1 = a64_page_table[l1Index(address)];
+    const e0 = a64_page_l0[l0Index(address)];
+    if (!isTable(e0)) return false;
+    const e1 = tableOf(e0)[l1Index(address)];
     if (!isTable(e1)) return false;
     const e2 = &tableOf(e1)[l2Index(address)];
     var t3: *[512]u64 = undefined;

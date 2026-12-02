@@ -9,7 +9,7 @@
 //!
 //! The machines that have it are those whose kernel fills in exec's
 //! address-space hook: the AArch64 boards, where the reservations are the
-//! upper half of the 39-bit address space. Elsewhere ReserveAddress
+//! 48-bit address space from 512 GiB to 128 TiB. Elsewhere ReserveAddress
 //! answers null.
 
 /// What a reservation's pages may be used for (SetAddressAccess): a

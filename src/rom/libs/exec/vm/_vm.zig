@@ -4,8 +4,9 @@
 //! memory a page gets when it is first touched (SINCE 1.53).
 //!
 //! **Exec's part** is what no machine changes: which ranges of the
-//! machine's window are reserved - a bit for each VM_GRANULE (2 MiB) of
-//! it, under `bits_lock` - and the pool of pages the memory comes from.
+//! machine's window are reserved - a list of ranges of whole VM_GRANULEs
+//! (2 MiB), under `ranges_lock` - and the pool of pages the memory comes
+//! from.
 //! **The machine's part** (`vm_hardware`, which the kernel fills in) is
 //! its page tables: what each page may be used for, and the memory mapped
 //! at it. A machine without it has an empty window, and ReserveAddress
@@ -56,61 +57,107 @@ fn noAccess(_: *ExecBase, _: usize, _: usize, _: u32, _: bool) bool {
 
 pub var vm_hardware: VmHardware = .{};
 
-// --- Which granules are reserved ----------------------------------------------
+// --- Which ranges are reserved ------------------------------------------------
 
-/// The most granules a window has: 256 GiB of 2 MiB.
-const max_granules = 128 * 1024;
-var reserved: [max_granules / 64]u64 = @splat(0);
-var bits_lock: exec.Lock = undefined;
+/// A reserved range: whole granules. The list is kept in address order,
+/// a range never touching the next - two that would are one.
+const Range = struct { start: usize, end: usize };
+
+/// The most ranges the reservations make. A window of the 48-bit space
+/// is too wide for a bit a granule; a list of ranges is as wide as what
+/// is reserved in it.
+const max_ranges = 1024;
+var ranges: [max_ranges]Range = undefined;
+var n_ranges: usize = 0;
+var ranges_lock: exec.Lock = undefined;
 var bits_ready = false;
 var init_lock: u32 = 0;
 
-fn granules() usize {
-    return @min(vm_hardware.window_size / exec.VM_GRANULE, max_granules);
+fn windowEnd() usize {
+    return vm_hardware.window_base + vm_hardware.window_size;
 }
 
-fn isSet(i: usize) bool {
-    return reserved[i / 64] & (@as(u64, 1) << @intCast(i % 64)) != 0;
-}
-
-fn setRange(first: usize, count: usize, on: bool) void {
-    for (first..first + count) |i| {
-        const bit = @as(u64, 1) << @intCast(i % 64);
-        if (on) reserved[i / 64] |= bit else reserved[i / 64] &= ~bit;
-    }
-}
-
-/// The first `count` granules free from a multiple of `align_granules`.
-fn findFree(count: usize, align_granules: usize) ?usize {
-    const n = granules();
-    var at: usize = 0;
-    while (at + count <= n) {
-        var clear = true;
-        var i = at;
-        while (i < at + count) : (i += 1) {
-            if (isSet(i)) {
-                clear = false;
-                break;
-            }
-        }
-        if (clear) return at;
-        // Past what was found set, on the next boundary.
-        at = std.mem.alignForward(usize, i + 1, align_granules);
+/// The first `size` bytes free at a multiple of `alignment`: its address.
+fn findFree(size: usize, alignment: usize) ?usize {
+    var gap_start = vm_hardware.window_base;
+    var i: usize = 0;
+    while (i <= n_ranges) : (i += 1) {
+        const gap_end = if (i < n_ranges) ranges[i].start else windowEnd();
+        const at = std.mem.alignForward(usize, gap_start, alignment);
+        if (at <= gap_end and gap_end - at >= size) return at;
+        if (i < n_ranges) gap_start = ranges[i].end;
     }
     return null;
 }
 
-/// Whether `[address, address + size)` is in the window and every granule
-/// of it reserved.
-pub fn isReserved(address: usize, size: usize) bool {
-    const base = vm_hardware.window_base;
-    if (size == 0 or address < base or address - base + size > vm_hardware.window_size) return false;
-    const first = (address - base) / exec.VM_GRANULE;
-    const last = (address - base + size - 1) / exec.VM_GRANULE;
-    sysLock(&bits_lock);
-    defer sysUnlock(&bits_lock);
-    for (first..last + 1) |i| if (!isSet(i)) return false;
+/// `[start, end)` added to the list, joined to the ranges it touches.
+/// False when the list is full.
+fn addRange(start: usize, end: usize) bool {
+    var i: usize = 0;
+    while (i < n_ranges and ranges[i].end < start) i += 1;
+    // ranges[i] is the first that ends at `start` or after it: free
+    // space never overlaps, so it touches the new one or is past it.
+    const joins_before = i < n_ranges and ranges[i].end == start;
+    const next = if (joins_before) i + 1 else i;
+    const joins_after = next < n_ranges and ranges[next].start == end;
+    if (joins_before and joins_after) {
+        ranges[i].end = ranges[next].end;
+        removeAt(next);
+    } else if (joins_before) {
+        ranges[i].end = end;
+    } else if (joins_after) {
+        ranges[next].start = start;
+    } else {
+        if (n_ranges == max_ranges) return false;
+        std.mem.copyBackwards(Range, ranges[i + 1 .. n_ranges + 1], ranges[i..n_ranges]);
+        ranges[i] = .{ .start = start, .end = end };
+        n_ranges += 1;
+    }
     return true;
+}
+
+fn removeAt(i: usize) void {
+    std.mem.copyForwards(Range, ranges[i .. n_ranges - 1], ranges[i + 1 .. n_ranges]);
+    n_ranges -= 1;
+}
+
+/// The range that holds all of `[start, end)`: its index.
+fn holding(start: usize, end: usize) ?usize {
+    for (ranges[0..n_ranges], 0..) |r, i| {
+        if (r.start <= start and end <= r.end) return i;
+        if (r.start >= end) break;
+    }
+    return null;
+}
+
+/// `[start, end)`, all of it reserved, taken out of the list. False when
+/// that would split a range and the list has no room for the second part.
+fn cutRange(start: usize, end: usize) bool {
+    const i = holding(start, end) orelse return false;
+    const r = ranges[i];
+    if (r.start == start and r.end == end) {
+        removeAt(i);
+    } else if (r.start == start) {
+        ranges[i].start = end;
+    } else if (r.end == end) {
+        ranges[i].end = start;
+    } else {
+        if (n_ranges == max_ranges) return false;
+        std.mem.copyBackwards(Range, ranges[i + 2 .. n_ranges + 1], ranges[i + 1 .. n_ranges]);
+        ranges[i].end = start;
+        ranges[i + 1] = .{ .start = end, .end = r.end };
+        n_ranges += 1;
+    }
+    return true;
+}
+
+/// Whether `[address, address + size)` is in the window and all of it
+/// reserved.
+pub fn isReserved(address: usize, size: usize) bool {
+    if (size == 0 or address < vm_hardware.window_base or address >= windowEnd() or windowEnd() - address < size) return false;
+    sysLock(&ranges_lock);
+    defer sysUnlock(&ranges_lock);
+    return holding(address, address + size) != null;
 }
 
 // --- The pool of pages ---------------------------------------------------------
@@ -147,7 +194,7 @@ fn ready(base: *ExecBase) bool {
     if (bits_ready) return true;
     sys_base = base;
     const sys = base.iface();
-    sys.InitLock(&bits_lock, "exec VM reservations", exec.LOCKORDER_SYSTEM, 0);
+    sys.InitLock(&ranges_lock, "exec VM reservations", exec.LOCKORDER_SYSTEM, 0);
     // After the machine's tables' lock (LOCKORDER_SYSTEM + 2), which a
     // fault holds while it takes a page.
     sys.InitLock(&pool_lock, "exec VM pages", exec.LOCKORDER_SYSTEM + 3, exec.LOCKF_INTERRUPT);
@@ -240,25 +287,23 @@ fn isPowerOfTwo(n: usize) bool {
 
 pub fn reserve(base: *ExecBase, size: usize, flags: u32) ?*anyopaque {
     _ = flags;
-    if (!ready(base) or size == 0 or size % exec.VM_GRANULE != 0) return null;
-    const count = size / exec.VM_GRANULE;
-    if (count > granules()) return null;
+    if (!ready(base) or size == 0 or size % exec.VM_GRANULE != 0 or size > vm_hardware.window_size) return null;
     // A size that is a power of two on a boundary of itself: a heap region
     // that finds its cells by their offset in it needs no more.
-    const align_granules: usize = if (isPowerOfTwo(count)) count else 1;
-    sysLock(&bits_lock);
-    const first = findFree(count, align_granules) orelse {
-        sysUnlock(&bits_lock);
+    const alignment: usize = if (isPowerOfTwo(size)) size else exec.VM_GRANULE;
+    sysLock(&ranges_lock);
+    const address = findFree(size, alignment) orelse {
+        sysUnlock(&ranges_lock);
         return null;
     };
-    setRange(first, count, true);
-    sysUnlock(&bits_lock);
-    const address = vm_hardware.window_base + first * exec.VM_GRANULE;
+    const added = addRange(address, address + size);
+    sysUnlock(&ranges_lock);
+    if (!added) return null;
     if (!vm_hardware.reserve(base, address, size)) {
         vm_hardware.release(base, address, size);
-        sysLock(&bits_lock);
-        setRange(first, count, false);
-        sysUnlock(&bits_lock);
+        sysLock(&ranges_lock);
+        _ = cutRange(address, address + size);
+        sysUnlock(&ranges_lock);
         return null;
     }
     return @ptrFromInt(address);
@@ -266,12 +311,15 @@ pub fn reserve(base: *ExecBase, size: usize, flags: u32) ?*anyopaque {
 
 pub fn release(base: *ExecBase, address: usize, size: usize) bool {
     if (!ready(base) or address % exec.VM_GRANULE != 0 or size % exec.VM_GRANULE != 0) return false;
-    if (!isReserved(address, size)) return false;
+    if (address < vm_hardware.window_base or address >= windowEnd() or windowEnd() - address < size) return false;
+    // The tables emptied with the list's lock held (the tables' lock comes
+    // after it): nothing is given the range before its pages are gone. A
+    // middle given back with the list full stays reserved; its holder may
+    // give it back with what is around it.
+    sysLock(&ranges_lock);
+    defer sysUnlock(&ranges_lock);
+    if (!cutRange(address, address + size)) return false;
     vm_hardware.release(base, address, size);
-    const first = (address - vm_hardware.window_base) / exec.VM_GRANULE;
-    sysLock(&bits_lock);
-    setRange(first, size / exec.VM_GRANULE, false);
-    sysUnlock(&bits_lock);
     return true;
 }
 
@@ -291,15 +339,26 @@ pub fn discard(base: *ExecBase, address: usize, size: usize) bool {
     return true;
 }
 
-test "free granules are found on a boundary of the size" {
-    vm_hardware = .{ .window_base = 256 << 30, .window_size = 256 << 30 };
+test "free ranges are found on a boundary of their size, and joined" {
+    const g = exec.VM_GRANULE;
+    const w = 512 << 30;
+    vm_hardware = .{ .window_base = w, .window_size = 255 << 39 };
     defer vm_hardware = .{};
-    reserved = @splat(0);
-    setRange(0, 3, true);
-    try std.testing.expectEqual(@as(?usize, 3), findFree(5, 1));
-    try std.testing.expectEqual(@as(?usize, 4), findFree(4, 4));
-    try std.testing.expectEqual(@as(?usize, 16384), findFree(16384, 16384));
-    setRange(0, granules(), true);
-    try std.testing.expectEqual(@as(?usize, null), findFree(1, 1));
-    reserved = @splat(0);
+    n_ranges = 0;
+    try std.testing.expect(addRange(w, w + 3 * g));
+    try std.testing.expectEqual(@as(?usize, w + 3 * g), findFree(5 * g, g));
+    try std.testing.expectEqual(@as(?usize, w + 4 * g), findFree(4 * g, 4 * g));
+    try std.testing.expectEqual(@as(?usize, w + (32 << 30)), findFree(32 << 30, 32 << 30));
+    try std.testing.expect(addRange(w + 3 * g, w + 5 * g));
+    try std.testing.expectEqual(@as(usize, 1), n_ranges);
+    try std.testing.expect(cutRange(w + g, w + 2 * g));
+    try std.testing.expectEqual(@as(usize, 2), n_ranges);
+    try std.testing.expect(holding(w + g, w + 2 * g) == null);
+    try std.testing.expect(holding(w + 2 * g, w + 5 * g) != null);
+    try std.testing.expect(addRange(w + g, w + 2 * g));
+    try std.testing.expectEqual(@as(usize, 1), n_ranges);
+    n_ranges = 0;
+    try std.testing.expect(addRange(w, w + vm_hardware.window_size));
+    try std.testing.expectEqual(@as(?usize, null), findFree(g, g));
+    n_ranges = 0;
 }

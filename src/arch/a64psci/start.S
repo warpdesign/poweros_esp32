@@ -94,10 +94,11 @@
 /* The memory types (MAIR_EL1): 0 device nGnRE, 1 normal write-back,
    2 normal non-cacheable. */
 #define MAIR_VALUE      0x44FF04
-/* TCR_EL1: 39-bit addresses through TTBR0 from a level-1 table, 4 KiB
+/* TCR_EL1: 48-bit addresses through TTBR0 from a level-0 table, 4 KiB
    pages, the walks write-back and inner shareable; no TTBR1; a 40-bit
-   physical address space. */
-#define TCR_VALUE       0x280803519
+   physical address space. The identity map is the level-0 table's first
+   entry, 512 GiB; the rest of it is exec's reservations' (vm.zig). */
+#define TCR_VALUE       0x280803510
 
 /* A block's or page's attributes: accessed; RAM normal write-back and
    inner shareable, the kernel's code read-only too (AP[2]), the rest
@@ -160,7 +161,7 @@
     msr     mair_el1, x9
     ldr     x9, =TCR_VALUE
     msr     tcr_el1, x9
-    adrp    x9, a64_page_table
+    adrp    x9, a64_page_l0
     msr     ttbr0_el1, x9
     isb
     tlbi    vmalle1
@@ -261,9 +262,15 @@ _boot:
     str     xzr, [x0], #8
     b       1b
 2:
-    /* The map: a level-1 block a GiB, RAM's normal memory. */
+    /* The map: the level-0 table's first entry the level-1 table, the
+       rest empty (the bss) ... */
     adrp    x0, a64_page_table
     add     x0, x0, :lo12:a64_page_table
+    adrp    x1, a64_page_l0
+    add     x1, x1, :lo12:a64_page_l0
+    orr     x2, x0, #3              /* DESC_TABLE */
+    str     x2, [x1]
+    /* ... and in that a level-1 block a GiB, RAM's normal memory. */
     ldr     x1, =_board_ram_base
     lsr     x1, x1, #30             /* RAM's first GiB */
     ldr     x2, =(_board_ram_end + 0x3FFFFFFF)
@@ -507,11 +514,14 @@ a64_spin_core:
     .quad   0
     .balign 64
 
-    /* The identity map's tables: the level-1 table, 512 blocks of
-       1 GiB; the first GiB's level-2 and its first 2 MiB's level-3; the
+    /* The identity map's tables: the level-0 table, its first entry
+       the level-1 table, 512 blocks of 1 GiB; the first GiB's level-2 and its first 2 MiB's level-3; the
        kernel's GiB's level-2, and the level-3 tables of its code. */
     .section .bss.a64_page_table, "aw", %nobits
     .balign 4096
+    .global a64_page_l0
+a64_page_l0:
+    .space  4096
     .global a64_page_table
 a64_page_table:
     .space  4096
