@@ -36,6 +36,10 @@ SECTIONS
   .eh_frame : ALIGN(8)
   {
     KEEP(*(.eh_frame))
+    /* Up to .data's alignment, which a table may raise to a page -
+       ring's P-256 one is 4096: .data follows with no gap (elf2seg).
+       The zeros end the frames as their terminator would. */
+    . = ALIGN(MAX(8, ALIGNOF(.data)));
   }
 
   .data : ALIGN(16)
