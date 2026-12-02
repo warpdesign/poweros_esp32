@@ -143,8 +143,11 @@ pub fn codeAt(db: *DosBase, address: usize) ?CodePlace {
 /// on its stack.
 pub const max_segments = 16;
 /// A segment bigger than this is refused: a wrong file would otherwise take
-/// memory before it failed.
-const max_segment = 4 << 20;
+/// memory before it failed. On the 64-bit machines a program's code and
+/// data are one segment (an AArch64 ADRP reaches its data by the distance
+/// in pages it was linked at), and a port of a big program - curl on
+/// OpenSSL, a browser's libraries - is tens of megabytes of it.
+const max_segment: u32 = if (@sizeOf(usize) == 8) 1 << 30 else 4 << 20;
 
 /// Sets IoErr to `code` and answers null, the way LoadSeg fails.
 ///

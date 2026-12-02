@@ -1238,6 +1238,13 @@ pub fn addDiskImages(b: *std.Build, with: DiskImagesWith) MadeDiskImages {
         const store = run.addOutputFileArg("roots");
         disks.addDir("certificates");
         disks.addFile("certificates/roots", store);
+        // SYS:Certificates/cert.pem - the PEM file itself, which OpenSSL
+        // and the ports on it read (their OPENSSLDIR): on the disks that
+        // have C or Rust programs.
+        if (rust != null) for (disks.runs, DiskImages.chips, disks.sets) |disk, chip, sets| {
+            if (build_rust.builtFor(chip) and poweros_userland.onDisk(sets, "certificates/cert.pem"))
+                disk.addPrefixedFileArg("certificates/cert.pem=", .{ .cwd_relative = bundle });
+        };
     }
     // LOCALE:Emoji/ - the emoji in their groups and order, and their
     // names in the disk's languages, which tools/emojigen makes of what

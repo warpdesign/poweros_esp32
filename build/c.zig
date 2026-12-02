@@ -70,6 +70,24 @@ pub const ports = [_]Program{
     },
 };
 
+/// Where scripts/build-c-ports.sh installs what it builds.
+const built_dir = "toolchain/c-ports";
+
+/// A program of a port built with its own build system
+/// (scripts/build-c-ports.sh): its ELF file, made a load file here.
+pub const Built = struct {
+    name: []const u8,
+    elf: []const u8,
+    disk: []const u8,
+};
+
+/// The programs scripts/build-c-ports.sh builds, on the disks when it has
+/// built them.
+pub const built = [_]Built{
+    .{ .name = "curl", .elf = built_dir ++ "/bin/curl", .disk = "c/net/curl" },
+    .{ .name = "openssl", .elf = built_dir ++ "/bin/openssl", .disk = "c/net/openssl" },
+};
+
 /// The PowerOS layer, libpoweros.a.
 pub fn addLayer(b: *std.Build, sdk_dep: *std.Build.Dependency, optimize: std.builtin.OptimizeMode) std.Build.LazyPath {
     const module = b.createModule(.{
@@ -99,7 +117,7 @@ pub fn addCPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency, optimize: std
     copy.addCopyFileToSource(layer, "toolchain/c-poweros/lib/libpoweros.a");
     sysroot_step.dependOn(&copy.step);
 
-    const step = b.step("c", "Build the C and C++ programs (sdk/c, and the ports scripts/fetch-c-ports.sh fetched) and install their load files in zig-out/bin/c/ (needs the sysroot of scripts/build-c-toolchain.sh, and Homebrew's llvm and lld)");
+    const step = b.step("c", "Build the C and C++ programs (sdk/c, the ports scripts/fetch-c-ports.sh fetched and those scripts/build-c-ports.sh built) and install their load files in zig-out/bin/c/ (needs the sysroot of scripts/build-c-toolchain.sh, and Homebrew's llvm and lld)");
     var all: std.ArrayList(Program) = .empty;
     all.appendSlice(b.allocator, &programs) catch @panic("OOM");
     for (ports) |port| {
@@ -109,16 +127,29 @@ pub fn addCPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency, optimize: std
         };
         all.append(b.allocator, port) catch @panic("OOM");
     }
-    const entries = b.allocator.alloc(build_rust.Entry, all.items.len) catch @panic("OOM");
-    for (all.items, entries) |program, *entry| {
+    var entries: std.ArrayList(build_rust.Entry) = .empty;
+    for (all.items) |program| {
         const elf = addProgram(b, program, layer, optimize);
-        const convert = b.addRunArtifact(sdk_dep.artifact("elf2seg"));
-        convert.addFileArg(elf);
-        entry.* = .{ .disk = program.disk, .seg = convert.addOutputFileArg(b.fmt("{s}.seg", .{program.name})) };
-        const name = std.fs.path.basename(program.disk);
-        step.dependOn(&b.addInstallBinFile(entry.seg, b.fmt("c/{s}.seg", .{name})).step);
+        entries.append(b.allocator, loadFile(b, sdk_dep, step, program.name, elf, program.disk)) catch @panic("OOM");
     }
-    return .{ .entries = entries };
+    for (built) |program| {
+        std.Io.Dir.cwd().access(b.graph.io, b.pathFromRoot(program.elf), .{}) catch {
+            std.log.info("no {s} (scripts/build-c-ports.sh): the AArch64 disks have no {s}", .{ program.elf, program.disk });
+            continue;
+        };
+        entries.append(b.allocator, loadFile(b, sdk_dep, step, program.name, b.path(program.elf), program.disk)) catch @panic("OOM");
+    }
+    return .{ .entries = entries.items };
+}
+
+/// `elf` made a load file, installed in zig-out/bin/c/ by `step`, as the
+/// disk's `disk`.
+fn loadFile(b: *std.Build, sdk_dep: *std.Build.Dependency, step: *std.Build.Step, name: []const u8, elf: std.Build.LazyPath, disk: []const u8) build_rust.Entry {
+    const convert = b.addRunArtifact(sdk_dep.artifact("elf2seg"));
+    convert.addFileArg(elf);
+    const seg = convert.addOutputFileArg(b.fmt("{s}.seg", .{name}));
+    step.dependOn(&b.addInstallBinFile(seg, b.fmt("c/{s}.seg", .{std.fs.path.basename(disk)})).step);
+    return .{ .disk = disk, .seg = seg };
 }
 
 fn optimizeFlag(optimize: std.builtin.OptimizeMode) []const u8 {

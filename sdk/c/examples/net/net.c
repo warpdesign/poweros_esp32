@@ -3,7 +3,8 @@
  * CNet: sockets from C on the loopback, no network needed - TCP over
  * IPv4 and IPv6 with an echo server on a thread, poll and select, a
  * socket that does not wait, SO_RCVTIMEO, UDP with sendmsg and recvmsg,
- * socketpair, a connection refused, and names looked up. Each check says
+ * socketpair, eventfd (with a poll a thread wakes), a connection
+ * refused, and names looked up. Each check says
  * PASS or FAIL; the return code is how many failed.
  *
  *   CNet             the checks
@@ -21,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/select.h>
+#include <sys/eventfd.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
 #include <time.h>
@@ -77,6 +79,61 @@ static void *send_all(void *arg)
 
 /* A TCP round trip of `size` bytes through an echo server on `family`'s
  * loopback. */
+/* Adds 1 to the eventfd *arg a tenth of a second from now. */
+static void *wake_later(void *arg)
+{
+    struct timespec ts = { 0, 100 * 1000 * 1000 };
+    uint64_t one = 1;
+    nanosleep(&ts, NULL);
+    if (write(*(int *)arg, &one, sizeof one) != sizeof one)
+        perror("eventfd write");
+    return NULL;
+}
+
+static void eventfds(void)
+{
+    uint64_t v = 0;
+    int e = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    check(e >= 0 && read(e, &v, sizeof v) < 0 && errno == EAGAIN, "eventfd: nothing to read");
+    v = 3;
+    int wrote = write(e, &v, sizeof v) == 8;
+    v = 4;
+    wrote = wrote && write(e, &v, sizeof v) == 8;
+    struct pollfd p = { .fd = e, .events = POLLIN };
+    check(wrote && poll(&p, 1, 0) == 1 && p.revents == POLLIN, "eventfd: readable once written");
+    check(read(e, &v, sizeof v) == 8 && v == 7, "eventfd: a read takes all of it");
+    check(poll(&p, 1, 0) == 0, "eventfd: not readable once read");
+    close(e);
+
+    e = eventfd(2, EFD_SEMAPHORE | EFD_NONBLOCK);
+    uint64_t a = 0, b = 0;
+    int two = read(e, &a, 8) == 8 && read(e, &b, 8) == 8;
+    check(two && a == 1 && b == 1 && read(e, &v, 8) < 0 && errno == EAGAIN, "eventfd: EFD_SEMAPHORE, one at a time");
+    close(e);
+
+    /* A poll on a socket and an eventfd that a thread writes to. */
+    e = eventfd(0, 0);
+    int l = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in sa = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+    bind(l, (struct sockaddr *)&sa, sizeof sa);
+    listen(l, 1);
+    pthread_t t;
+    pthread_create(&t, NULL, wake_later, &e);
+    struct pollfd ps[2] = { { .fd = l, .events = POLLIN }, { .fd = e, .events = POLLIN } };
+    long t0 = now_ms();
+    int r = poll(ps, 2, 5000);
+    long took = now_ms() - t0;
+    pthread_join(t, NULL);
+    check(r == 1 && ps[1].revents == POLLIN && ps[0].revents == 0 && took < 2000, "eventfd: a thread's write ends a poll on sockets");
+    check(read(e, &v, 8) == 8 && v == 1, "eventfd: and is read");
+    /* A read that waits for the thread's write. */
+    pthread_create(&t, NULL, wake_later, &e);
+    check(read(e, &v, 8) == 8 && v == 1, "eventfd: a read waits for a write");
+    pthread_join(t, NULL);
+    close(l);
+    close(e);
+}
+
 static int round_trip(int family, size_t size)
 {
     int listener = socket(family, SOCK_STREAM, 0);
@@ -229,6 +286,8 @@ int main(int argc, char **argv)
     check(r == 0 && write(sv[1], "pong", 4) == 4 && read(sv[0], pbuf, sizeof pbuf) == 4 && strncmp(pbuf, "pong", 4) == 0, "socketpair, the other");
     close(sv[0]);
     close(sv[1]);
+
+    eventfds();
 
     /* Names. */
     struct addrinfo hints = { .ai_family = AF_INET, .ai_socktype = SOCK_STREAM }, *res;

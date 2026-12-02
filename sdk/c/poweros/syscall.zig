@@ -31,6 +31,7 @@ const futex = @import("futex.zig");
 const thread = @import("thread.zig");
 const process = @import("process.zig");
 const sockets = @import("sockets.zig");
+const eventfd = @import("events.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const S = std.os.linux.syscalls.Arm64;
@@ -157,6 +158,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.waitid) => -E.NOSYS,
         nr(.execve) => process.execve(@ptrFromInt(a), @ptrFromInt(b), @ptrFromInt(c)),
         nr(.pipe2) => files.pipe2(@ptrFromInt(a), b),
+        nr(.eventfd2) => eventfd.eventfd2(a, b),
         nr(.clone), nr(.clone3) => -E.NOSYS,
 
         // Signals.
@@ -432,9 +434,12 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
     var items: [max_sockets]sockets.PollItem = undefined;
     var where: [max_sockets]usize = undefined;
     while (true) {
+        // Before the counters are looked at: a change after it is seen.
+        const gen = @atomicLoad(u32, &eventfd.gen, .acquire);
         var ready: isize = 0;
         var waiter: ?*dos.FileHandle = null;
         var n_sockets: usize = 0;
+        var n_events: usize = 0;
         for (fds[0..count], 0..) |*p, i| {
             p.revents = 0;
             if (p.fd < 0) continue;
@@ -448,6 +453,12 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
                 items[n_sockets] = .{ .sock = o.sock, .events = p.events & (POLLIN | POLLOUT | POLLPRI) };
                 where[n_sockets] = i;
                 n_sockets += 1;
+                continue;
+            }
+            if (o.kind == .event) {
+                p.revents = eventfd.ready(o, p.events);
+                if (p.revents != 0) ready += 1;
+                n_events += 1;
                 continue;
             }
             if (p.events & POLLOUT != 0) p.revents |= POLLOUT;
@@ -464,7 +475,7 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
         if (n_sockets > 0) {
             const slice: ?u64 = if (ready > 0) 0 else if (waiter != null) @min(left orelse 20_000_000, 20_000_000) else left;
-            const got = sockets.poll(items[0..n_sockets], slice);
+            const got = sockets.poll(items[0..n_sockets], slice, gen);
             if (got < 0) return got;
             for (items[0..n_sockets], where[0..n_sockets]) |it, i| {
                 fds[i].revents = it.revents;
@@ -476,6 +487,13 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         if (n_sockets > 0 and waiter == null) {
             if (left == null) continue;
             if (nowNanos() >= deadline.?) return 0;
+            continue;
+        }
+        // eventfds alone: until a counter changes, or the time is up.
+        if (n_events > 0 and waiter == null) {
+            const r = futex.wait(&eventfd.gen, gen, left);
+            if (r == -E.TIMEDOUT) return 0;
+            if (r < 0 and r != -E.AGAIN) return r;
             continue;
         }
         // Wait for a key - a fiftieth of a second at most, then look again.

@@ -13,8 +13,10 @@ system calls is a call into the **PowerOS layer** (`poweros/`, in Zig),
 which does what Linux would with exec's and dos's calls. Programs share
 the machine's one address space, as every PowerOS program does.
 
-What is ported so far, as its releases are: Lua 5.5 (`C:Lua`) and
-SQLite 3.54 (`C:SQLite3`), both unchanged.
+What is ported so far, as its releases are: Lua 5.5 (`C:Lua`),
+SQLite 3.54 (`C:SQLite3`), OpenSSL 3.6 (`C:net/openssl`) and curl 8.23 on
+it (`C:net/curl`: HTTP, HTTPS, WebSockets and the rest), all unchanged.
+OpenSSL and curl are the releases Ladybird builds with.
 
 The layer is the PowerOS side of each call: files and drawers through
 dos, memory from the program's pool, threads as dos processes, commands
@@ -25,7 +27,10 @@ the shell runs, pipes of PIPE:, sockets of bsdsocket.library.
 ```sh
 brew install llvm lld cmake ninja
 scripts/build-c-toolchain.sh        # once, and after a change to musl/ or llvm/
-scripts/fetch-c-ports.sh            # the ports' sources, for Lua and SQLite
+scripts/fetch-c-ports.sh            # the ports' sources: Lua, SQLite, OpenSSL, curl
+./zig build c-sysroot               # the layer into the sysroot
+scripts/build-c-ports.sh            # OpenSSL and curl, by their own builds
+scripts/fetch-certs.sh              # the roots TLS trusts (SYS:Certificates)
 ```
 
 `build-c-toolchain.sh` builds the sysroot, `toolchain/c-poweros`, with
@@ -34,6 +39,19 @@ builtins at the clang's version, and libunwind, libc++abi and libc++ from
 the same LLVM release (`llvm/poweros.patch` has libc++ take PowerOS for
 Linux where musl is what it asks about). It takes a minute. `musl.patch`
 is laid on musl's sources too: names looked up by bsdsocket.library.
+
+`build-c-ports.sh` builds the ports that come with build systems of their
+own as their releases are built anywhere - OpenSSL's `Configure`, curl's
+`configure` - with `poweros-cc` as the compiler (OpenSSL's linux-aarch64,
+its C code; curl as `aarch64-unknown-linux-musl`), into the prefix
+`toolchain/c-ports`, where a port finds the libraries of those before
+it. The zig build makes load files of the programs in its `bin/` (`built`
+in `build/c.zig`). Run it again after a change to the layer, with
+`c-sysroot` first: their programs are linked with the sysroot's. Both
+trust Mozilla's roots, the PEM file of `fetch-certs.sh`, which the disk
+has as `SYS:Certificates/cert.pem` beside the system's own store of them
+(OPENSSLDIR is `/SYS/Certificates`); the clock has to be right for a
+certificate to be, which `C:net/timesync` sees to.
 
 ## Building
 
@@ -61,7 +79,9 @@ and link the way elf2seg wants a program: the static relocation model and
 the small code model, laid out from 0 by `program_c.ld`, its relocations
 kept. The target is `aarch64-unknown-none-elf` with `__poweros__` and
 `__unix__` defined (and `_GNU_SOURCE` for C++, as on Linux): LLVM has no
-PowerOS target, and the none target gives the right code.
+PowerOS target, and the none target gives the right code. `-fPIC`,
+`-fPIE`, `-pie` and `-shared` are dropped: nothing is a shared object
+here, and builds ask for them anyway (OpenSSL's libraries, libtool's).
 
 ## A program
 
@@ -159,6 +179,11 @@ as musl does (`musl.patch`). socketpair is two TCP sockets over the
 loopback, AF_UNIX being not had; no SIGPIPE is raised, the write fails
 with EPIPE.
 
+**eventfd** is a counter of the layer's, which poll sees with the rest: a
+write from another thread ends a poll that waits on sockets too (the net
+task answers it, and poll looks again) - the way curl's multi handle
+wakes itself.
+
 **Tracing.** `Set CTRACE 1` before a program has the layer write every
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.
@@ -167,8 +192,8 @@ log; a call the layer does not have is logged in any case, once.
 
 `C:test/CTest` (files, directories, the environment, memory, signals,
 time), `CThreads`, `CSpawn` (commands and pipes; needs C:Lua) and `CNet`
-(sockets on the loopback; `CNet example.com` also looks the name up and
-fetches its page's head over QEMU's user network) each say PASS or FAIL
+(sockets on the loopback, and eventfd; `CNet example.com` also looks the
+name up and fetches its page's head over QEMU's user network) each say PASS or FAIL
 for every check and return how many failed.
 
 ## What it has, and what not yet

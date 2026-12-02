@@ -80,6 +80,10 @@ for arg in "$@"; do
     if [ $first = 1 ]; then set --; first=0; fi
     case "$arg" in
         --poweros-layer=*) layer=${arg#--poweros-layer=} ;;
+        # Nothing here is a shared object, and code made for one would
+        # reach every address through the GOT: a build that asks for it
+        # (OpenSSL's libraries, libtool's) gets the static model's.
+        -fPIC|-fpic|-fPIE|-fpie|-pie|-shared) ;;
         *) set -- "$@" "$arg" ;;
     esac
 done

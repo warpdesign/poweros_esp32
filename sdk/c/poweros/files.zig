@@ -22,6 +22,7 @@ const dos = sdk.dos;
 const E = errno.E;
 const randomBytes = @import("syscall.zig").getrandom;
 const sockets = @import("sockets.zig");
+const events = @import("events.zig");
 
 pub const max_fds = 256;
 
@@ -43,7 +44,7 @@ pub const AT_FDCWD: isize = -100;
 
 /// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
 /// directory's lock; or one of /dev's devices the layer is itself.
-pub const Kind = enum { stream, file, dir, random, zero, socket };
+pub const Kind = enum { stream, file, dir, random, zero, socket, event };
 
 /// An open file, which one descriptor or more stand for.
 pub const Open = struct {
@@ -76,7 +77,16 @@ pub const Open = struct {
     rcvtimeo: u64 = 0,
     sndtimeo: u64 = 0,
     listening: bool = false,
+    /// An eventfd's counter, and whether a read takes one of it
+    /// (EFD_SEMAPHORE) rather than all (events.zig).
+    count: u64 = 0,
+    semaphore: bool = false,
 };
+
+/// An eventfd's open file (events.zig).
+pub fn newEvent(count: u64, semaphore: bool, flags: u32) ?*Open {
+    return newOpen(.{ .kind = .event, .count = count, .semaphore = semaphore, .flags = O_RDWR | flags });
+}
 
 /// An open file for library socket `s`.
 pub fn newSocket(s: i32, domain: i32, sock_type: i32, flags: u32) ?*Open {
@@ -382,6 +392,7 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
             return @intCast(len);
         },
         .socket => return sockets.recvfrom(fd, buf, len, 0, null, null),
+        .event => return events.read(o, buf, len),
         .stream, .file => {},
     }
     const fh = o.fh orelse return 0;
@@ -398,6 +409,7 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
         .dir => return -E.ISDIR,
         .random, .zero => return @intCast(len),
         .socket => return sockets.sendto(fd, buf, len, 0, null, 0),
+        .event => return events.write(o, buf, len),
         .stream, .file => {},
     }
     const fh = o.fh orelse return @intCast(len);
@@ -479,7 +491,7 @@ fn sizeOf(fh: *dos.FileHandle) i64 {
 pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
     const o = get(fd) orelse return -E.BADF;
     switch (o.kind) {
-        .stream, .socket => return -E.SPIPE,
+        .stream, .socket, .event => return -E.SPIPE,
         .random, .zero => return 0,
         .dir => {
             // rewinddir: the walk starts again.
@@ -629,7 +641,7 @@ pub fn fstat(fd: isize, st: *Kstat) isize {
             st.* = .{ .mode = S_IFSOCK | 0o777, .blksize = 4096 };
             return 0;
         },
-        .stream, .random, .zero => {},
+        .stream, .random, .zero, .event => {},
     }
     // A console, a pipe, NIL:, a device of /dev's - or a handle its handler
     // cannot say more of.
