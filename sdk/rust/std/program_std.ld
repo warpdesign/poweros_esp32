@@ -44,7 +44,10 @@ SECTIONS
        linker collects it, and `Version <file>` would find nothing. */
     KEEP(*(.version))
     *(.rodata .rodata.* .data .data.* .data.rel.ro .data.rel.ro.* .gcc_except_table .gcc_except_table.*)
-    . = ALIGN(16);
+    /* Up to .bss's own alignment, which a static may raise past 16 -
+       crossbeam's CachePadded is 128 on AArch64: the load file's .bss
+       follows its data with no gap (elf2seg). */
+    . = ALIGN(MAX(16, ALIGNOF(.bss)));
   }
 
   .bss (NOLOAD) : ALIGN(16)
