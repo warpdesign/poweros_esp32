@@ -154,6 +154,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
             @memset(@as([*]u8, @ptrFromInt(b))[0..144], 0);
             break :blk 0;
         },
+        nr(.sysinfo) => sysinfo(@ptrFromInt(a)),
         nr(.getpriority) => 20,
         nr(.setpriority), nr(.prctl) => 0,
         nr(.sched_getaffinity) => affinity(b, @ptrFromInt(c)),
@@ -734,6 +735,40 @@ fn clockGettime(clock: usize, ts: *[2]i64) isize {
         else => return -E.INVAL,
     };
     ts.* = .{ @divFloor(ns, 1_000_000_000), @mod(ns, 1_000_000_000) };
+    return 0;
+}
+
+/// Linux's struct sysinfo on a 64-bit machine.
+const Sysinfo = extern struct {
+    uptime: i64,
+    loads: [3]u64,
+    totalram: u64,
+    freeram: u64,
+    sharedram: u64,
+    bufferram: u64,
+    totalswap: u64,
+    freeswap: u64,
+    procs: u16,
+    pad: u16,
+    totalhigh: u64 align(8),
+    freehigh: u64,
+    mem_unit: u32,
+};
+
+comptime {
+    std.debug.assert(@sizeOf(Sysinfo) == 112);
+}
+
+/// sysinfo - musl's sysconf(_SC_PHYS_PAGES) and _SC_AVPHYS_PAGES too:
+/// exec's memory, all of it and what is free, the time since the boot by
+/// the counter. No swap, no loads.
+fn sysinfo(info: *Sysinfo) isize {
+    info.* = std.mem.zeroes(Sysinfo);
+    info.uptime = @intCast(nowNanos() / 1_000_000_000);
+    info.totalram = rt.sys.AvailMem(sdk.exec.MEMF_TOTAL);
+    info.freeram = rt.sys.AvailMem(sdk.exec.MEMF_ANY);
+    info.procs = 1;
+    info.mem_unit = 1;
     return 0;
 }
 

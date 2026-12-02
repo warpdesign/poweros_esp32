@@ -20,16 +20,20 @@
 //!
 //! **Reservations** are address space with no memory behind it, exec's
 //! (ReserveAddress, SINCE exec 1.50) where the machine has a window for
-//! them: an anonymous mmap of 2 MiB or more that is PROT_NONE or
-//! MAP_NORESERVE - a garbage collector's heap region, a WebAssembly memory
-//! and its guard. Its pages have the access PROT_* gives them, and memory
-//! only once each is touched; MAP_FIXED and mprotect inside it set their
-//! access, madvise's MADV_DONTNEED and MADV_FREE take their memory back
-//! (the next touch finds them zeroed), and munmap gives back the 2 MiB
-//! granules it covers - all of a reservation or its head or tail - and
-//! takes the rest's access away. A touch where there is no access is a
-//! fault. Where the machine has no window, they are the pool's as any
-//! mapping.
+//! them: an anonymous mmap of 2 MiB or more with MAP_NORESERVE - a
+//! garbage collector's heap region, a WebAssembly memory and its guard.
+//! Its pages have the access PROT_* gives them, and memory only once each
+//! is touched; MAP_FIXED and mprotect inside it set their access,
+//! madvise's MADV_DONTNEED and MADV_FREE take their memory back (the next
+//! touch finds them zeroed), and munmap gives back the 2 MiB granules it
+//! covers - all of a reservation or its head or tail - and takes the
+//! rest's access away. A touch where there is no access is a fault. Where
+//! the machine has no window, they are the pool's as any mapping.
+//!
+//! PROT_NONE alone is no reservation, nor is MAP_STACK: musl maps a
+//! thread's stack PROT_NONE for its guard page, and a stack has to be
+//! RAM - an exception's frame goes on it, and the kernel takes no
+//! exception on a stack outside RAM.
 
 const std = @import("std");
 const rt = @import("poweros.zig");
@@ -46,6 +50,7 @@ const MAP_SHARED = 0x01;
 const MAP_FIXED = 0x10;
 const MAP_ANONYMOUS = 0x20;
 const MAP_NORESERVE = 0x4000;
+const MAP_STACK = 0x20000;
 const PROT_WRITE = 0x2;
 const MADV_FREE = 8;
 const granule = sdk.exec.VM_GRANULE;
@@ -258,7 +263,7 @@ fn releaseReservations() void {
 pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offset: i64) isize {
     if (len == 0 or offset < 0 or @as(u64, @bitCast(offset)) % page != 0) return -E.INVAL;
     const anonymous = flags & MAP_ANONYMOUS != 0;
-    if (anonymous and flags & MAP_FIXED == 0 and len >= granule and (prot == 0 or flags & MAP_NORESERVE != 0)) {
+    if (anonymous and flags & (MAP_FIXED | MAP_STACK) == 0 and len >= granule and flags & MAP_NORESERVE != 0) {
         if (reserve(len, prot)) |at| return @intCast(at);
     }
     if (flags & MAP_FIXED != 0) if (findReservation(addr, len)) |_| {

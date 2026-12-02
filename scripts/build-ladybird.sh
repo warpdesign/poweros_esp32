@@ -1,0 +1,78 @@
+#!/bin/sh
+# SPDX-License-Identifier: MPL-2.0
+# Ladybird for PowerOS on AArch64: its C++ through poweros-c++ against
+# the dependencies scripts/build-ladybird-deps.sh built
+# (toolchain/c-vcpkg), its Rust for aarch64-poweros-linux-musl
+# (sdk/c/rust), both on musl and the PowerOS layer.
+#
+#   scripts/build-ladybird.sh [ninja's targets...]     # default: js
+#
+# Ladybird is the checkout of the PowerOS port, ~/Documents/Dev/ladybird-
+# poweros (LADYBIRD=<dir> to name another); the build is its
+# Build/poweros, and the programs `./zig build c -Dc` puts on the disks
+# are copied to toolchain/c-ladybird/bin. Without GUI targets (Ladybird's
+# Qt UI is not PowerOS's) and without the JavaScript JIT.
+#
+# A change to the layer (`./zig build c-sysroot`) is linked in only by a
+# program linked again: ninja does not see libpoweros.a, which
+# poweros-cc adds.
+#
+# Rust: the toolchain is the one Ladybird pins (rust-toolchain.toml), with
+# its rust-src: std is built from source for the target (-Zbuild-std),
+# with thread-locals emulated as C's are and the static relocation model,
+# since PowerOS has no thread pointer and elf2seg no GOT. That takes
+# nightly's switches, which RUSTC_BOOTSTRAP lets a release have.
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+ladybird=${LADYBIRD:-$HOME/Documents/Dev/ladybird-poweros}
+toolchain="$(cd "$root/toolchain" && pwd -P)"
+build="$ladybird/Build/poweros"
+
+if [ ! -d "$toolchain/c-vcpkg/arm64-poweros" ]; then
+    echo "build-ladybird: no dependencies (scripts/build-ladybird-deps.sh)" >&2
+    exit 1
+fi
+
+# poweros-cc is the Rust target's linker (its spec names it), and what
+# the crates' build scripts compile C with.
+PATH="$root/sdk/c/bin:$PATH"
+RUSTC_BOOTSTRAP=1
+RUST_TARGET_PATH="$root/sdk/c/rust"
+CARGO_UNSTABLE_BUILD_STD=std,panic_unwind,panic_abort
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+export PATH RUSTC_BOOTSTRAP RUST_TARGET_PATH CARGO_UNSTABLE_BUILD_STD CARGO_UNSTABLE_JSON_TARGET_SPEC
+toolchain_version=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$ladybird/rust-toolchain.toml")
+rustup component add rust-src --toolchain "$toolchain_version" >/dev/null 2>&1 || true
+
+if [ ! -f "$build/build.ninja" ]; then
+    cmake -S "$ladybird" -B "$build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_TOOLCHAIN_FILE="$toolchain/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+        -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$root/sdk/c/cmake/PowerOS.cmake" \
+        -DVCPKG_TARGET_TRIPLET=arm64-poweros \
+        -DVCPKG_HOST_TRIPLET=arm64-osx \
+        -DVCPKG_INSTALLED_DIR="$toolchain/c-vcpkg" \
+        -DVCPKG_MANIFEST_INSTALL=OFF \
+        -DBUILD_SHARED_LIBS=OFF \
+        -DENABLE_GUI_TARGETS=OFF \
+        -DENABLE_JS_JIT=OFF \
+        -DENABLE_VAAPI=OFF \
+        -DENABLE_INSTALL_HEADERS=OFF \
+        -DENABLE_INSTALL_FREEDESKTOP_FILES=OFF \
+        -DLADYBIRD_ENABLE_UPDATE_CHECK=OFF \
+        -DLADYBIRD_ENABLE_CCACHE=OFF \
+        -DRUST_TARGET_TRIPLE=aarch64-poweros-linux-musl \
+        -DRUSTC_TARGET_CPU_FLAGS=-Zunstable-options
+fi
+
+if [ $# = 0 ]; then set -- js; fi
+ninja -C "$build" "$@"
+
+# What `./zig build c` puts on the disks (build/c.zig's `built`).
+mkdir -p "$toolchain/c-ladybird/bin"
+for program in js; do
+    if [ -f "$build/bin/$program" ]; then
+        cp -p "$build/bin/$program" "$toolchain/c-ladybird/bin/$program"
+    fi
+done

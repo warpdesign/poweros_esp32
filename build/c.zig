@@ -83,13 +83,18 @@ pub const Built = struct {
     disk: []const u8,
 };
 
-/// The programs scripts/build-c-ports.sh builds, on the disks when it has
-/// built them.
+/// The programs scripts/build-c-ports.sh builds, and those of
+/// sdk/c/rust/build.sh and scripts/build-ladybird.sh, on the disks when
+/// they have been built.
 pub const built = [_]Built{
     .{ .name = "curl", .elf = built_dir ++ "/bin/curl", .disk = "c/net/curl" },
     .{ .name = "openssl", .elf = built_dir ++ "/bin/openssl", .disk = "c/net/openssl" },
     .{ .name = "brotli", .elf = built_dir ++ "/bin/brotli", .disk = "c/brotli" },
     .{ .name = "zstd", .elf = built_dir ++ "/bin/zstd", .disk = "c/zstd" },
+    // Rust's std on musl and the layer (sdk/c/rust/build.sh crust).
+    .{ .name = "crust", .elf = "sdk/c/rust/crust/target/aarch64-poweros-linux-musl/release/crust", .disk = "c/test/CRust" },
+    // Ladybird's (scripts/build-ladybird.sh).
+    .{ .name = "js", .elf = "toolchain/c-ladybird/bin/js", .disk = "c/js" },
 };
 
 /// The PowerOS layer, libpoweros.a.
