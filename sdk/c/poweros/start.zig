@@ -171,6 +171,9 @@ export fn __poweros_run_main() callconv(.c) i32 {
 export fn __poweros_main_ended(code: i32) callconv(.c) i32 {
     @import("process.zig").endAll();
     @import("sockets.zig").end();
+    // Before the threads are ended: none of them may stay a waiter of
+    // the AF_UNIX sockets', which other programs signal.
+    @import("unix.zig").endProgram();
     @import("thread.zig").endAll();
     files.closeAll();
     paths.restoreCurrentDir();

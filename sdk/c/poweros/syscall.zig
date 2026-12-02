@@ -32,6 +32,7 @@ const thread = @import("thread.zig");
 const process = @import("process.zig");
 const sockets = @import("sockets.zig");
 const eventfd = @import("events.zig");
+const unix = @import("unix.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const S = std.os.linux.syscalls.Arm64;
@@ -98,22 +99,22 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.pselect6) => pselect(@intCast(@min(a, files.max_fds)), @ptrFromInt(b), @ptrFromInt(c), @ptrFromInt(d), @ptrFromInt(e)),
 
         // Sockets.
-        nr(.socket) => sockets.socket(a, b, c),
-        nr(.socketpair) => sockets.socketpair(a, b, @ptrFromInt(d)),
-        nr(.bind) => sockets.bind(fd(a), @ptrFromInt(b), c),
-        nr(.connect) => sockets.connect(fd(a), @ptrFromInt(b), c),
-        nr(.listen) => sockets.listen(fd(a), b),
-        nr(.accept) => sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), 0),
-        nr(.accept4) => sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), d),
-        nr(.sendto) => sockets.sendto(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), f),
-        nr(.recvfrom) => sockets.recvfrom(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), @ptrFromInt(f)),
-        nr(.sendmsg) => sockets.sendmsg(fd(a), @ptrFromInt(b), c),
-        nr(.recvmsg) => sockets.recvmsg(fd(a), @ptrFromInt(b), c),
-        nr(.shutdown) => sockets.shutdown(fd(a), b),
-        nr(.getsockname) => sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), false),
-        nr(.getpeername) => sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), true),
-        nr(.setsockopt) => sockets.setsockopt(fd(a), b, c, @ptrFromInt(d), e),
-        nr(.getsockopt) => sockets.getsockopt(fd(a), b, c, @ptrFromInt(d), @ptrFromInt(e)),
+        nr(.socket) => if (a == unix.AF_UNIX) unix.socket(b) else sockets.socket(a, b, c),
+        nr(.socketpair) => if (a == unix.AF_UNIX) unix.socketpair(b, @ptrFromInt(d)) else sockets.socketpair(a, b, @ptrFromInt(d)),
+        nr(.bind) => if (unixOf(a)) |_| unix.bind(fd(a), @ptrFromInt(b), c) else sockets.bind(fd(a), @ptrFromInt(b), c),
+        nr(.connect) => if (unixOf(a)) |_| unix.connect(fd(a), @ptrFromInt(b), c) else sockets.connect(fd(a), @ptrFromInt(b), c),
+        nr(.listen) => if (unixOf(a)) |_| unix.listen(fd(a), b) else sockets.listen(fd(a), b),
+        nr(.accept) => if (unixOf(a)) |_| unix.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), 0) else sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), 0),
+        nr(.accept4) => if (unixOf(a)) |_| unix.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), d) else sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), d),
+        nr(.sendto) => if (unixOf(a)) |o| unix.sendto(o, @ptrFromInt(b), c, d) else sockets.sendto(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), f),
+        nr(.recvfrom) => if (unixOf(a)) |o| unix.recvfrom(o, @ptrFromInt(b), c, d, @ptrFromInt(f)) else sockets.recvfrom(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), @ptrFromInt(f)),
+        nr(.sendmsg) => if (unixOf(a)) |o| unix.sendmsg(o, @ptrFromInt(b), c) else sockets.sendmsg(fd(a), @ptrFromInt(b), c),
+        nr(.recvmsg) => if (unixOf(a)) |o| unix.recvmsg(o, @ptrFromInt(b), c) else sockets.recvmsg(fd(a), @ptrFromInt(b), c),
+        nr(.shutdown) => if (unixOf(a)) |_| unix.shutdown(fd(a), b) else sockets.shutdown(fd(a), b),
+        nr(.getsockname) => if (unixOf(a)) |_| unix.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), false) else sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), false),
+        nr(.getpeername) => if (unixOf(a)) |_| unix.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), true) else sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), true),
+        nr(.setsockopt) => if (unixOf(a)) |o| unix.setsockopt(o, b, c, @ptrFromInt(d), e) else sockets.setsockopt(fd(a), b, c, @ptrFromInt(d), e),
+        nr(.getsockopt) => if (unixOf(a)) |o| unix.getsockopt(o, b, c, @ptrFromInt(d), @ptrFromInt(e)) else sockets.getsockopt(fd(a), b, c, @ptrFromInt(d), @ptrFromInt(e)),
 
         // Memory.
         nr(.brk) => 0,
@@ -188,6 +189,12 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
 fn kill(pid: isize, sig: usize) isize {
     if (pid == 0 or pid == rt.main_task.id) return signals.raise(sig);
     return if (process.kill(pid, sig)) 0 else -E.SRCH;
+}
+
+/// `x`'s open file when it is an AF_UNIX socket's.
+fn unixOf(x: usize) ?*files.Open {
+    const o = files.get(fd(x)) orelse return null;
+    return if (o.kind == .unix) o else null;
 }
 
 fn fd(x: usize) isize {
@@ -287,6 +294,10 @@ fn ioctl(desc: isize, request: usize, arg: usize) isize {
         TCSETS, TCSETSW, TCSETSF => return if (tty) 0 else -E.NOTTY,
         FIONREAD => {
             if (o.kind == .socket) return sockets.pending(o, @ptrFromInt(arg));
+            if (o.kind == .unix) {
+                @as(*c_int, @ptrFromInt(arg)).* = @intCast(@min(unix.pending(o), std.math.maxInt(c_int)));
+                return 0;
+            }
             @as(*c_int, @ptrFromInt(arg)).* = 0;
             return 0;
         },
@@ -436,10 +447,12 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
     while (true) {
         // Before the counters are looked at: a change after it is seen.
         const gen = @atomicLoad(u32, &eventfd.gen, .acquire);
+        const ugen = unix.gen();
         var ready: isize = 0;
         var waiter: ?*dos.FileHandle = null;
         var n_sockets: usize = 0;
         var n_events: usize = 0;
+        var n_unix: usize = 0;
         for (fds[0..count], 0..) |*p, i| {
             p.revents = 0;
             if (p.fd < 0) continue;
@@ -461,6 +474,12 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
                 n_events += 1;
                 continue;
             }
+            if (o.kind == .unix) {
+                p.revents = unix.ready(o, p.events);
+                if (p.revents != 0) ready += 1;
+                n_unix += 1;
+                continue;
+            }
             if (p.events & POLLOUT != 0) p.revents |= POLLOUT;
             if (p.events & POLLIN != 0) {
                 if (o.kind == .stream and o.fh != null and rt.dos.IsInteractive(o.fh)) {
@@ -475,7 +494,7 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
         if (n_sockets > 0) {
             const slice: ?u64 = if (ready > 0) 0 else if (waiter != null) @min(left orelse 20_000_000, 20_000_000) else left;
-            const got = sockets.poll(items[0..n_sockets], slice, gen);
+            const got = sockets.poll(items[0..n_sockets], slice, gen, if (n_unix > 0) ugen else null);
             if (got < 0) return got;
             for (items[0..n_sockets], where[0..n_sockets]) |it, i| {
                 fds[i].revents = it.revents;
@@ -487,6 +506,25 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         if (n_sockets > 0 and waiter == null) {
             if (left == null) continue;
             if (nowNanos() >= deadline.?) return 0;
+            continue;
+        }
+        // AF_UNIX sockets, the eventfds beside them looked at again every
+        // fiftieth of a second: until a socket of any program changes.
+        if (n_unix > 0 and waiter == null) {
+            var wa: sdk.exec.Waitable = .{};
+            var node: unix.Waiter = .{ .waitable = &wa };
+            if (unix.arm(&node, ugen)) {
+                const slice: ?u64 = if (n_events > 0) @min(left orelse 20_000_000, 20_000_000) else left;
+                const on_main = rt.me() == rt.main_task;
+                const waitables = [2]*sdk.exec.Waitable{ &wa, &futex.exit_waitable };
+                const us: u64 = if (slice) |sl| @max(sl / 1000, 1) else sdk.exec.WAIT_FOREVER;
+                const got = rt.sys.WaitForAny(&waitables, if (on_main) 2 else 1, us);
+                unix.disarm(&node);
+                if (got == 1) {
+                    @import("thread.zig").leaveIfAsked();
+                    return -E.INTR;
+                }
+            }
             continue;
         }
         // eventfds alone: until a counter changes, or the time is up.

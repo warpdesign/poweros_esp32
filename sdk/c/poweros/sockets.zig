@@ -37,6 +37,7 @@ const std = @import("std");
 const sdk = @import("sdk");
 const rt = @import("poweros.zig");
 const files = @import("files.zig");
+const unix = @import("unix.zig");
 const events = @import("events.zig");
 const futex = @import("futex.zig");
 const errno = @import("errno.zig");
@@ -237,8 +238,10 @@ const Call = struct {
     poll: []PollItem = &.{},
     /// A poll's events.gen as its caller saw it: once it moves on, an
     /// eventfd among the caller's descriptors may be ready, and the poll
-    /// is answered for the caller to look again.
+    /// is answered for the caller to look again. The same of unix.gen,
+    /// when the caller's descriptors have AF_UNIX sockets among them.
     gen: u32 = 0,
+    ugen: ?u32 = null,
     result: isize = 0,
     /// 1 once answered: the futex the caller waits on.
     done: u32 = 0,
@@ -448,7 +451,8 @@ fn step(c: *Call) Step {
         .ioctl => return finish(c, if (base.IoctlSocket(c.sock, @intCast(c.a[0]), @ptrFromInt(c.a[1])) < 0) lastError() else 0),
         .poll => {
             const ready = pollNow(c.poll);
-            const stale = @atomicLoad(u32, &events.gen, .acquire) != c.gen;
+            const stale = @atomicLoad(u32, &events.gen, .acquire) != c.gen or
+                (if (c.ugen) |u| unix.gen() != u else false);
             if (ready > 0 or stale or c.deadline == null and c.a[0] == 0) return finish(c, ready);
             if (c.deadline) |d| if (rt.nowNanos() >= d) return finish(c, 0);
             return .wait;
@@ -739,7 +743,7 @@ pub fn recvfrom(fd: isize, buf: [*]u8, len: usize, flags: usize, addr: ?[*]u8, a
 }
 
 /// Linux's struct msghdr, as musl's AArch64 lays it out.
-const LinuxMsg = extern struct {
+pub const LinuxMsg = extern struct {
     name: ?[*]u8,
     namelen: u32,
     pad1: u32,
@@ -914,9 +918,22 @@ pub fn pending(o: *files.Open, out: *c_int) isize {
 
 /// The sockets of a poll waited on for up to `timeout_ns` (null: for
 /// ever, 0: only a look). How many are ready; their revents set.
-pub fn poll(items: []PollItem, timeout_ns: ?u64, gen: u32) isize {
-    var c: Call = .{ .op = .poll, .poll = items, .gen = gen, .a = .{ @intFromBool(timeout_ns == null), 0, 0, 0 } };
+pub fn poll(items: []PollItem, timeout_ns: ?u64, gen: u32, ugen: ?u32) isize {
+    var c: Call = .{ .op = .poll, .poll = items, .gen = gen, .ugen = ugen, .a = .{ @intFromBool(timeout_ns == null), 0, 0, 0 } };
     c.deadline = if (timeout_ns) |t| rt.nowNanos() +| t else null;
+    // AF_UNIX sockets beside: a change to any of them signals the net
+    // task, which then answers the poll (its ugen is old).
+    if (ugen) |seen| {
+        if (!ensure()) return -E.NOSYS;
+        var w: unix.Waiter = .{ .task = net_task.?, .mask = wake_mask };
+        if (!unix.arm(&w, seen)) {
+            c.deadline = rt.nowNanos();
+            c.ugen = null;
+            return submit(&c);
+        }
+        defer unix.disarm(&w);
+        return submit(&c);
+    }
     return submit(&c);
 }
 

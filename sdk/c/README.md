@@ -208,6 +208,16 @@ its shell Ctrl-C. execve runs the command in the program's place: started,
 waited for, the program ended with its status. The program's end waits
 for the commands it started that still run. fork is not had.
 
+A command is given the program's descriptors past 2 as Linux's child
+would have them after its exec: those not closed on exec, then
+posix_spawn's file actions played on them (a `dup2` onto 5 is the
+command's 5). They are handed through the AF_UNIX registry (below), and
+the command's layer takes them before `main`, each on its number
+(`__POWEROS_FDS` names the handing; the command's environment does not
+show it); what a command that is no C program never takes is let go of
+when it ends. What may not leave the program is not handed: the net
+task's sockets, eventfds, and 0, 1 and 2 as the program was given them.
+
 **Pipes** are dos's PIPE: channels, one of their own each
 (`PIPE:c-<pid>-<n>`): a read waits while the writer holds its end.
 
@@ -220,9 +230,23 @@ SO_SNDTIMEO). poll and select take sockets, files and consoles together.
 Linux's numbers - addresses, options, flags, errors - are made BSD's and
 back. Names are looked up by the library (getaddrinfo, gethostbyname),
 with the name servers the machine has; /etc/hosts and the numbers first,
-as musl does (`musl.patch`). socketpair is two TCP sockets over the
-loopback, AF_UNIX being not had; no SIGPIPE is raised, the write fails
-with EPIPE.
+as musl does (`musl.patch`). No SIGPIPE is raised: the write fails with
+EPIPE.
+
+**AF_UNIX** stream sockets are the layer's (`poweros/unix.zig`), between
+the threads of a program and between programs: socketpair, a listener
+bound to a path or an abstract name and its connections, and descriptors
+sent in a message (SCM_RIGHTS), which come with the bytes they were sent
+with - a read stops before them, and after. A program's layer is its
+own, so what they share is the system's: one registry, in the system's
+memory, found by the name of an exec semaphore - its names, its
+connections and their bytes, the descriptors on their way - and the open
+files a descriptor stands for are the system's memory too, so that
+another program can hold them once this one has ended. A wait for one is
+a waiter on the registry's list, signalled at each change (a poll with
+the net task's sockets beside them waits in the net task). A name is
+the registry's, not a file's: it is let go when its socket closes, and
+stat and unlink do not see it. SO_PEERCRED's pid is the peer's program's.
 
 **eventfd** is a counter of the layer's, which poll sees with the rest: a
 write from another thread ends a poll that waits on sockets too (the net
@@ -236,15 +260,18 @@ log; a call the layer does not have is logged in any case, once.
 ## The checks
 
 `C:test/CTest` (files, directories, the environment, memory, signals,
-time), `CThreads`, `CSpawn` (commands and pipes; needs C:Lua) and `CNet`
+time), `CThreads`, `CSpawn` (commands and pipes; needs C:Lua), `CNet`
 (sockets on the loopback, and eventfd; `CNet example.com` also looks the
-name up and fetches its page's head over QEMU's user network) each say PASS or FAIL
-for every check and return how many failed.
+name up and fetches its page's head over QEMU's user network) and
+`CUnix` (AF_UNIX in one program, and between it and commands it starts:
+a socket handed on descriptor 5, a file and a socket sent back, a
+connection by name) each say PASS or FAIL for every check and return how
+many failed.
 
 ## What it has, and what not yet
 
-Not yet: `fork`, AF_UNIX sockets and descriptors passed in messages,
-signals from outside the program (Ctrl-C as SIGINT), the CPU's exceptions
+Not yet: `fork`, AF_UNIX datagrams, descriptors of the net task's
+sockets and of eventfds sent or handed on, signals from outside the program (Ctrl-C as SIGINT), the CPU's exceptions
 as SIGSEGV, `dlopen`, the time zone database, memory protections and
 reservations larger than the RAM - which is what a browser engine's heaps
 and WebAssembly ask for.

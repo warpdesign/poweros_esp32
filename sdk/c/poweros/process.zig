@@ -42,6 +42,7 @@
 const std = @import("std");
 const sdk = @import("sdk");
 const rt = @import("poweros.zig");
+const unix = @import("unix.zig");
 const files = @import("files.zig");
 const paths = @import("paths.zig");
 const futex = @import("futex.zig");
@@ -73,6 +74,9 @@ const Child = struct {
     end_msg: exec.Message = .{},
     next: ?*Child = null,
     relay: ?*Relay = null,
+    /// The descriptors past 2 it was handed (unix.handOff): what it did
+    /// not take is let go of when it ends.
+    handoff: u32 = 0,
 };
 
 /// What carries a command's errors to the program's 2 when that is not
@@ -184,6 +188,7 @@ fn waiter(sys: *ExecBase) callconv(.c) void {
     }
     c.rc = rc;
     if (c.relay) |r| @atomicStore(u32, &r.command_done, 1, .release);
+    if (c.handoff != 0) unix.drop(c.handoff);
     for (c.held) |h| if (h) |o| files.release(o);
     for (c.nil) |n| if (n) |fh| {
         _ = rt.dos.Close(fh);
@@ -247,11 +252,17 @@ const Line = struct {
 
 /// The lines for `path` and `argv`: the environment's changes, the
 /// command, where its errors go.
-fn makeLine(l: *Line, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, errors: []const u8) void {
+fn makeLine(l: *Line, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, errors: []const u8, handoff: u32) void {
     // No line's return code stops the lines after it, nor makes the shell
     // say it failed: the program reads the code.
     l.put("FailAt 2147483647\n");
     if (envp) |env| environment(l, env);
+    if (handoff != 0) {
+        var buf: [16]u8 = undefined;
+        l.put("Set " ++ files.handoff_var ++ " ");
+        l.put(std.fmt.bufPrint(&buf, "{d}", .{handoff}) catch unreachable);
+        l.put("\n");
+    }
     const p = std.mem.span(path);
     const base = if (std.mem.lastIndexOfScalar(u8, p, '/')) |s| p[s + 1 ..] else p;
     const arg1: ?[*:0]const u8 = if (argv[0] != null) argv[1] else null;
@@ -327,20 +338,46 @@ fn environment(l: *Line, env: [*:null]const ?[*:0]const u8) void {
 /// (sdk/c/musl/src/process/posix_spawn.c): what the command's 0, 1 and 2
 /// are (the program's descriptors, or -1), and its drawer. 0, or an
 /// errno.
-export fn __poweros_spawn(pid: ?*i32, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, fds: *const [3]c_int, cwd: ?[*:0]const u8, cwd_fd: c_int) callconv(.c) c_int {
-    const r = spawn(path, argv, envp, fds, cwd, cwd_fd);
+export fn __poweros_spawn(pid: ?*i32, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, fds: [*]const c_int, nfds: c_int, cwd: ?[*:0]const u8, cwd_fd: c_int) callconv(.c) c_int {
+    const n: usize = @intCast(@max(nfds, 3));
+    const r = spawn(path, argv, envp, fds[0..3], fds[3..n], cwd, cwd_fd);
     if (r < 0) return @intCast(-r);
     if (pid) |p| p.* = @intCast(r);
     return 0;
 }
 
-/// The command started: its pid, or an errno below 0.
-pub fn spawn(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, fds: *const [3]c_int, cwd: ?[*:0]const u8, cwd_fd: c_int) isize {
+/// The command started: its pid, or an errno below 0. `fds` are its 0,
+/// 1 and 2; `beyond` its 3 and on, each the program's descriptor it is to
+/// have there, or -1.
+pub fn spawn(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, fds: *const [3]c_int, beyond: []const c_int, cwd: ?[*:0]const u8, cwd_fd: c_int) isize {
     var held: [3]?*files.Open = .{ null, null, null };
     for (fds, &held) |fd, *h| {
         if (fd < 0) continue;
         h.* = files.get(fd) orelse return -E.BADF;
     }
+    // Past 2: handed over through the registry, for its layer to take.
+    // What may not leave the program is not handed (trace says which).
+    var hand_fds: [unix.max_handoff]i32 = undefined;
+    var hand_opens: [unix.max_handoff]*files.Open = undefined;
+    var hand_count: usize = 0;
+    for (beyond, 3..) |from, to| {
+        if (from < 0) continue;
+        const o = files.get(from) orelse continue;
+        if (!files.transferable(o) or hand_count == unix.max_handoff) {
+            rt.log("descriptor {d} is not handed to a command (kind {s})", .{ from, @tagName(o.kind) });
+            continue;
+        }
+        files.retain(o);
+        hand_fds[hand_count] = @intCast(to);
+        hand_opens[hand_count] = o;
+        hand_count += 1;
+    }
+    const handed = unix.handOff(hand_fds[0..hand_count], hand_opens[0..hand_count]);
+    if (handed < 0) {
+        for (hand_opens[0..hand_count]) |o| files.release(o);
+        return handed;
+    }
+    const handoff: u32 = @intCast(handed);
     // Its errors: its output's (2 and 1 one file, or one dos handle),
     // NIL:'s, or a relay's channel.
     var channel_buf: [40]u8 = undefined;
@@ -359,17 +396,19 @@ pub fn spawn(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:
         }
     }
     var l: Line = .{};
-    makeLine(&l, path, argv, envp, errors);
+    makeLine(&l, path, argv, envp, errors, handoff);
     if (l.failed) {
         l.free();
+        if (handoff != 0) unix.drop(handoff);
         return -E.NOMEM;
     }
     const block = rt.alloc(@sizeOf(Child)) orelse {
         l.free();
+        if (handoff != 0) unix.drop(handoff);
         return -E.NOMEM;
     };
     const c: *Child = @ptrCast(@alignCast(block));
-    c.* = .{ .line = l.buf[0..l.cap] };
+    c.* = .{ .line = l.buf[0..l.cap], .handoff = handoff };
     // Its drawer: posix_spawn's chdir's, or fchdir's; the waiter's own -
     // the program's, as the waiter is started - otherwise.
     if (cwd) |dir| {
@@ -438,6 +477,7 @@ pub fn spawn(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:
 /// A command that could not start: what it was given back, and `e`.
 fn fail(c: *Child, e: isize) isize {
     if (c.relay) |r| @atomicStore(u32, &r.command_done, 1, .release);
+    if (c.handoff != 0) unix.drop(c.handoff);
     for (c.held) |h| if (h) |o| files.release(o);
     for (c.nil) |n| if (n) |fh| {
         _ = rt.dos.Close(fh);
@@ -518,8 +558,11 @@ pub fn kill(pid: isize, sig: usize) bool {
 /// execve: the command run in the program's place, as far as PowerOS
 /// can - started, waited for, and the program ended with its status.
 pub fn execve(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8) isize {
+    // Every descriptor it does not close on exec, as Linux's has it.
     const fds = [3]c_int{ 0, 1, 2 };
-    const pid = spawn(path, argv, envp, &fds, null, -1);
+    var beyond: [files.max_fds - 3]c_int = undefined;
+    for (&beyond, 3..) |*b, fd| b.* = if (files.inheritable(@intCast(fd))) @intCast(fd) else -1;
+    const pid = spawn(path, argv, envp, &fds, &beyond, null, -1);
     if (pid < 0) return pid;
     var status: c_int = 0;
     _ = wait4(pid, &status, 0);
