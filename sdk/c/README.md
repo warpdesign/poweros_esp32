@@ -261,6 +261,13 @@ write from another thread ends a poll that waits on sockets too (the net
 task answers it, and poll looks again) - the way curl's multi handle
 wakes itself.
 
+**The main stack** is one the layer runs `main` on (NewStackRun): as big
+as the shell's `Stack`, 256 KiB at least, or what the program asks for by
+defining `const size_t __poweros_stack_size` (libc.a's is 0) - Linux
+gives 8 MiB, which a deep recursion counts on. pthread_getattr_np tells
+its bounds, as a garbage collector that scans it asks; a thread's stack
+is the one musl made for it.
+
 **Tracing.** `Set CTRACE 1` before a program has the layer write every
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.
