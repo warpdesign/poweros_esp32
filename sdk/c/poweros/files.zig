@@ -21,6 +21,7 @@ const errno = @import("errno.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const randomBytes = @import("syscall.zig").getrandom;
+const sockets = @import("sockets.zig");
 
 pub const max_fds = 256;
 
@@ -42,7 +43,7 @@ pub const AT_FDCWD: isize = -100;
 
 /// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
 /// directory's lock; or one of /dev's devices the layer is itself.
-pub const Kind = enum { stream, file, dir, random, zero };
+pub const Kind = enum { stream, file, dir, random, zero, socket };
 
 /// An open file, which one descriptor or more stand for.
 pub const Open = struct {
@@ -64,13 +65,33 @@ pub const Open = struct {
     entries: i64 = 0,
     /// A file's position when a seek put it past the end (`lseek`).
     beyond: ?i64 = null,
+    /// A pipe's dos name (`pipe2`).
+    name: ?[*:0]u8 = null,
+    /// A socket's: bsdsocket.library's descriptor on the net task
+    /// (sockets.zig), its family and type as the program gave them, and
+    /// SO_RCVTIMEO and SO_SNDTIMEO in nanoseconds (0: none).
+    sock: i32 = -1,
+    domain: i32 = 0,
+    sock_type: i32 = 0,
+    rcvtimeo: u64 = 0,
+    sndtimeo: u64 = 0,
+    listening: bool = false,
 };
+
+/// An open file for library socket `s`.
+pub fn newSocket(s: i32, domain: i32, sock_type: i32, flags: u32) ?*Open {
+    return newOpen(.{ .kind = .socket, .sock = s, .domain = domain, .sock_type = sock_type, .flags = flags });
+}
 
 var table: [max_fds]?*Open = @splat(null);
 var cloexec: [max_fds]bool = @splat(false);
 var streams: [3]Open = undefined;
+/// The table's lock: threads share it. A spinlock, held only while a
+/// slot changes - closing a handle, which may wait, is done after.
+var table_lock: sdk.exec.Lock = undefined;
 
 pub fn init() void {
+    rt.sys.InitLock(&table_lock, "C descriptors", sdk.exec.LOCKORDER_DRIVER, 0);
     const input = rt.dos.Input();
     const output = rt.dos.Output();
     const errors = rt.dos.ErrorOutput() orelse output;
@@ -89,15 +110,17 @@ pub fn init() void {
 /// The open file `fd` stands for.
 pub fn get(fd: isize) ?*Open {
     if (fd < 0 or fd >= max_fds) return null;
-    return table[@intCast(fd)];
+    return @atomicLoad(?*Open, &table[@intCast(fd)], .acquire);
 }
 
 /// The lowest free descriptor from `from` on, standing for `open`.
 pub fn install(open: *Open, from: usize, close_on_exec: bool) isize {
+    rt.sys.AcquireLock(&table_lock);
+    defer rt.sys.ReleaseLock(&table_lock);
     var fd = from;
     while (fd < max_fds) : (fd += 1) {
         if (table[fd] == null) {
-            table[fd] = open;
+            @atomicStore(?*Open, &table[fd], open, .release);
             cloexec[fd] = close_on_exec;
             return @intCast(fd);
         }
@@ -112,18 +135,34 @@ fn newOpen(o: Open) ?*Open {
     return open;
 }
 
-fn release(open: *Open) void {
-    open.refs -= 1;
-    if (open.refs != 0) return;
+/// One more holder of `open`: a descriptor, or a command it is lent to.
+pub fn retain(open: *Open) void {
+    _ = @atomicRmw(u32, &open.refs, .Add, 1, .monotonic);
+}
+
+/// A holder gone: the last closes the file.
+pub fn release(open: *Open) void {
+    if (@atomicRmw(u32, &open.refs, .Sub, 1, .acq_rel) != 1) return;
     if (open.fh) |fh| _ = rt.dos.Close(fh);
+    if (open.kind == .socket) sockets.closeSocket(open.sock);
     if (open.lock) |lock| rt.dos.UnLock(lock);
     if (open.fib) |fib| rt.free(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
+    if (open.name) |name| rt.free(@ptrCast(name), std.mem.len(name) + 1);
     rt.free(@ptrCast(open), @sizeOf(Open));
 }
 
+/// The slot of `fd` emptied: what it held, or null.
+fn takeSlot(fd: isize) ?*Open {
+    if (fd < 0 or fd >= max_fds) return null;
+    rt.sys.AcquireLock(&table_lock);
+    defer rt.sys.ReleaseLock(&table_lock);
+    const open = table[@intCast(fd)];
+    @atomicStore(?*Open, &table[@intCast(fd)], null, .release);
+    return open;
+}
+
 pub fn close(fd: isize) isize {
-    const open = get(fd) orelse return -E.BADF;
-    table[@intCast(fd)] = null;
+    const open = takeSlot(fd) orelse return -E.BADF;
     release(open);
     return 0;
 }
@@ -134,19 +173,72 @@ pub fn closeAll() void {
 
 pub fn dup(fd: isize, from: usize, close_on_exec: bool) isize {
     const open = get(fd) orelse return -E.BADF;
+    retain(open);
     const new = install(open, from, close_on_exec);
-    if (new >= 0) open.refs += 1;
+    if (new < 0) release(open);
     return new;
 }
 
 pub fn dup3(fd: isize, to: isize, flags: usize) isize {
     const open = get(fd) orelse return -E.BADF;
     if (fd == to or to < 0 or to >= max_fds) return -E.INVAL;
-    if (get(to) != null) _ = close(to);
-    table[@intCast(to)] = open;
+    retain(open);
+    rt.sys.AcquireLock(&table_lock);
+    const old = table[@intCast(to)];
+    @atomicStore(?*Open, &table[@intCast(to)], open, .release);
     cloexec[@intCast(to)] = flags & O_CLOEXEC != 0;
-    open.refs += 1;
+    rt.sys.ReleaseLock(&table_lock);
+    if (old) |o| release(o);
     return to;
+}
+
+var pipe_count: u32 = 0;
+
+/// pipe2: a channel of dos's PIPE: handler of its own, by a name no other
+/// has (`PIPE:c-<pid>-<n>`), its writing end opened first, then its
+/// reading end. A read waits while the writer holds its end and finds
+/// the end once it has closed it. The name is kept, for a command's
+/// errors sent there (`*>`, process.zig).
+pub fn pipe2(fds: *[2]i32, flags: usize) isize {
+    var name_buf: [48]u8 = undefined;
+    const n = @atomicRmw(u32, &pipe_count, .Add, 1, .monotonic);
+    const name = std.fmt.bufPrintZ(&name_buf, "PIPE:c-{d}-{d}", .{ rt.main_task.id, n }) catch return -E.NAMETOOLONG;
+    const writer = rt.dos.Open(name, dos.MODE_NEWFILE) orelse return -errno.fromDos(rt.dos.IoErr());
+    const reader = rt.dos.Open(name, dos.MODE_OLDFILE) orelse {
+        const code = rt.dos.IoErr();
+        _ = rt.dos.Close(writer);
+        return -errno.fromDos(code);
+    };
+    const status: u32 = @truncate(flags & O_NONBLOCK);
+    const r = newOpen(.{ .kind = .stream, .fh = reader, .flags = O_RDONLY | status, .name = copyName(name) });
+    const w = newOpen(.{ .kind = .stream, .fh = writer, .flags = O_WRONLY | status, .name = copyName(name) });
+    if (r == null or w == null) {
+        if (r) |o| release(o) else _ = rt.dos.Close(reader);
+        if (w) |o| release(o) else _ = rt.dos.Close(writer);
+        return -E.NOMEM;
+    }
+    const close_on_exec = flags & O_CLOEXEC != 0;
+    const rfd = install(r.?, 0, close_on_exec);
+    if (rfd < 0) {
+        release(r.?);
+        release(w.?);
+        return rfd;
+    }
+    const wfd = install(w.?, 0, close_on_exec);
+    if (wfd < 0) {
+        _ = close(rfd);
+        release(w.?);
+        return wfd;
+    }
+    fds.* = .{ @intCast(rfd), @intCast(wfd) };
+    return 0;
+}
+
+fn copyName(name: []const u8) ?[*:0]u8 {
+    const block = rt.alloc(name.len + 1) orelse return null;
+    @memcpy(block[0..name.len], name);
+    block[name.len] = 0;
+    return @ptrCast(block);
 }
 
 pub fn fcntl(fd: isize, cmd: usize, arg: usize) isize {
@@ -187,6 +279,8 @@ fn there(name: [*:0]const u8) union(enum) { yes, no, err: isize } {
     const code = rt.dos.IoErr();
     return switch (code) {
         dos.ERROR_OBJECT_NOT_FOUND, dos.ERROR_DIR_NOT_FOUND, dos.ERROR_DEVICE_NOT_MOUNTED => .no,
+        // NIL:, a console, PIPE: - a handler with no locks, which is there.
+        dos.ERROR_ACTION_NOT_KNOWN, dos.ERROR_NOT_IMPLEMENTED, dos.ERROR_OBJECT_WRONG_TYPE => .yes,
         else => .{ .err = -errno.fromDos(code) },
     };
 }
@@ -287,6 +381,7 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
             @memset(buf[0..len], 0);
             return @intCast(len);
         },
+        .socket => return sockets.recvfrom(fd, buf, len, 0, null, null),
         .stream, .file => {},
     }
     const fh = o.fh orelse return 0;
@@ -302,6 +397,7 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
     switch (o.kind) {
         .dir => return -E.ISDIR,
         .random, .zero => return @intCast(len),
+        .socket => return sockets.sendto(fd, buf, len, 0, null, 0),
         .stream, .file => {},
     }
     const fh = o.fh orelse return @intCast(len);
@@ -383,7 +479,7 @@ fn sizeOf(fh: *dos.FileHandle) i64 {
 pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
     const o = get(fd) orelse return -E.BADF;
     switch (o.kind) {
-        .stream => return -E.SPIPE,
+        .stream, .socket => return -E.SPIPE,
         .random, .zero => return 0,
         .dir => {
             // rewinddir: the walk starts again.
@@ -480,6 +576,7 @@ pub const Kstat = extern struct {
 };
 
 const S_IFIFO = 0o010000;
+const S_IFSOCK = 0o140000;
 const S_IFCHR = 0o020000;
 const S_IFDIR = 0o040000;
 const S_IFREG = 0o100000;
@@ -526,6 +623,10 @@ pub fn fstat(fd: isize, st: *Kstat) isize {
         },
         .file => if (rt.dos.ExamineFH(o.fh, &fib)) {
             statOf(&fib, st);
+            return 0;
+        },
+        .socket => {
+            st.* = .{ .mode = S_IFSOCK | 0o777, .blksize = 4096 };
             return 0;
         },
         .stream, .random, .zero => {},

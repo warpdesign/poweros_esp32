@@ -36,6 +36,8 @@ pub const Program = struct {
 pub const programs = [_]Program{
     .{ .name = "hello", .sources = &.{"sdk/c/examples/hello/hello.c"}, .disk = "c/test/CHello" },
     .{ .name = "ctest", .sources = &.{"sdk/c/examples/ctest/ctest.c"}, .disk = "c/test/CTest" },
+    .{ .name = "spawn", .sources = &.{"sdk/c/examples/spawn/spawn.c"}, .disk = "c/test/CSpawn" },
+    .{ .name = "net", .sources = &.{"sdk/c/examples/net/net.c"}, .disk = "c/test/CNet" },
     .{ .name = "cxxhello", .sources = &.{"sdk/c/examples/cxxhello/cxxhello.cpp"}, .disk = "c/test/CXXHello", .cxx = true, .flags = &.{"-std=c++23"} },
     .{ .name = "threads", .sources = &.{"sdk/c/examples/threads/threads.cpp"}, .disk = "c/test/CThreads", .cxx = true, .flags = &.{"-std=c++23"} },
 };

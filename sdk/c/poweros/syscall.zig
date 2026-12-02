@@ -29,6 +29,8 @@ const start = @import("start.zig");
 const errno = @import("errno.zig");
 const futex = @import("futex.zig");
 const thread = @import("thread.zig");
+const process = @import("process.zig");
+const sockets = @import("sockets.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const S = std.os.linux.syscalls.Arm64;
@@ -92,6 +94,25 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.fchmod), nr(.fchmodat), nr(.fchownat), nr(.fchown), nr(.utimensat) => 0,
         nr(.umask) => umask(a),
         nr(.ppoll) => ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
+        nr(.pselect6) => pselect(@intCast(@min(a, files.max_fds)), @ptrFromInt(b), @ptrFromInt(c), @ptrFromInt(d), @ptrFromInt(e)),
+
+        // Sockets.
+        nr(.socket) => sockets.socket(a, b, c),
+        nr(.socketpair) => sockets.socketpair(a, b, @ptrFromInt(d)),
+        nr(.bind) => sockets.bind(fd(a), @ptrFromInt(b), c),
+        nr(.connect) => sockets.connect(fd(a), @ptrFromInt(b), c),
+        nr(.listen) => sockets.listen(fd(a), b),
+        nr(.accept) => sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), 0),
+        nr(.accept4) => sockets.accept(fd(a), @ptrFromInt(b), @ptrFromInt(c), d),
+        nr(.sendto) => sockets.sendto(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), f),
+        nr(.recvfrom) => sockets.recvfrom(fd(a), @ptrFromInt(b), c, d, @ptrFromInt(e), @ptrFromInt(f)),
+        nr(.sendmsg) => sockets.sendmsg(fd(a), @ptrFromInt(b), c),
+        nr(.recvmsg) => sockets.recvmsg(fd(a), @ptrFromInt(b), c),
+        nr(.shutdown) => sockets.shutdown(fd(a), b),
+        nr(.getsockname) => sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), false),
+        nr(.getpeername) => sockets.sockName(fd(a), @ptrFromInt(b), @ptrFromInt(c), true),
+        nr(.setsockopt) => sockets.setsockopt(fd(a), b, c, @ptrFromInt(d), e),
+        nr(.getsockopt) => sockets.getsockopt(fd(a), b, c, @ptrFromInt(d), @ptrFromInt(e)),
 
         // Memory.
         nr(.brk) => 0,
@@ -132,8 +153,11 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.sched_getaffinity) => affinity(b, @ptrFromInt(c)),
         nr(.sched_yield) => 0,
         nr(.getrandom) => getrandom(@ptrFromInt(a), b),
-        nr(.wait4), nr(.waitid) => -E.CHILD,
-        nr(.execve), nr(.clone), nr(.clone3) => -E.NOSYS,
+        nr(.wait4) => process.wait4(@as(i32, @truncate(@as(isize, @bitCast(a)))), @ptrFromInt(b), c),
+        nr(.waitid) => -E.NOSYS,
+        nr(.execve) => process.execve(@ptrFromInt(a), @ptrFromInt(b), @ptrFromInt(c)),
+        nr(.pipe2) => files.pipe2(@ptrFromInt(a), b),
+        nr(.clone), nr(.clone3) => -E.NOSYS,
 
         // Signals.
         nr(.rt_sigaction) => signals.sigaction(a, @ptrFromInt(b), @ptrFromInt(c)),
@@ -141,7 +165,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.rt_sigpending) => signals.pendingSet(@ptrFromInt(a)),
         nr(.tkill) => if (a == rt.me().id) signals.raise(b) else -E.SRCH,
         nr(.tgkill) => if (b == rt.me().id) signals.raise(c) else -E.SRCH,
-        nr(.kill) => if (a == 0 or a == rt.main_task.id) signals.raise(b) else -E.SRCH,
+        nr(.kill) => kill(@as(i32, @truncate(@as(isize, @bitCast(a)))), b),
         nr(.sigaltstack), nr(.set_robust_list) => 0,
         nr(.rt_sigsuspend) => -E.INTR,
         nr(.rt_sigtimedwait) => -E.AGAIN,
@@ -156,6 +180,12 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
 
         else => notHad(n),
     };
+}
+
+/// kill: the program itself, or a command it started (process.zig).
+fn kill(pid: isize, sig: usize) isize {
+    if (pid == 0 or pid == rt.main_task.id) return signals.raise(sig);
+    return if (process.kill(pid, sig)) 0 else -E.SRCH;
 }
 
 fn fd(x: usize) isize {
@@ -254,10 +284,14 @@ fn ioctl(desc: isize, request: usize, arg: usize) isize {
         },
         TCSETS, TCSETSW, TCSETSF => return if (tty) 0 else -E.NOTTY,
         FIONREAD => {
+            if (o.kind == .socket) return sockets.pending(o, @ptrFromInt(arg));
             @as(*c_int, @ptrFromInt(arg)).* = 0;
             return 0;
         },
-        FIONBIO => return 0,
+        FIONBIO => {
+            if (@as(*const c_int, @ptrFromInt(arg)).* != 0) o.flags |= files.O_NONBLOCK else o.flags &= ~@as(u32, files.O_NONBLOCK);
+            return 0;
+        },
         else => return -E.NOTTY,
     }
 }
@@ -383,17 +417,25 @@ fn umask(new: usize) isize {
 
 const Pollfd = extern struct { fd: i32, events: i16, revents: i16 };
 const POLLIN = 0x001;
+const POLLPRI = 0x002;
 const POLLOUT = 0x004;
 const POLLNVAL = 0x020;
 
 /// poll: files are always ready; a console's input when a key waits
-/// (WaitForChar), for as long as the timeout says.
+/// (WaitForChar); sockets as the net task finds them (sockets.zig). With
+/// sockets and nothing else, the net task waits for the whole timeout;
+/// with a console as well, the two are looked at in turn, a fiftieth of a
+/// second at a time.
 fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
     const deadline: ?u64 = if (timeout) |t| nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
+    const max_sockets = 64;
+    var items: [max_sockets]sockets.PollItem = undefined;
+    var where: [max_sockets]usize = undefined;
     while (true) {
         var ready: isize = 0;
         var waiter: ?*dos.FileHandle = null;
-        for (fds[0..count]) |*p| {
+        var n_sockets: usize = 0;
+        for (fds[0..count], 0..) |*p, i| {
             p.revents = 0;
             if (p.fd < 0) continue;
             const o = files.get(p.fd) orelse {
@@ -401,6 +443,13 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
                 ready += 1;
                 continue;
             };
+            if (o.kind == .socket) {
+                if (n_sockets == max_sockets) return -E.INVAL;
+                items[n_sockets] = .{ .sock = o.sock, .events = p.events & (POLLIN | POLLOUT | POLLPRI) };
+                where[n_sockets] = i;
+                n_sockets += 1;
+                continue;
+            }
             if (p.events & POLLOUT != 0) p.revents |= POLLOUT;
             if (p.events & POLLIN != 0) {
                 if (o.kind == .stream and o.fh != null and rt.dos.IsInteractive(o.fh)) {
@@ -411,17 +460,80 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             }
             if (p.revents != 0) ready += 1;
         }
-        if (ready > 0) return ready;
         const now = nowNanos();
-        if (deadline) |dl| if (now >= dl) return 0;
+        const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
+        if (n_sockets > 0) {
+            const slice: ?u64 = if (ready > 0) 0 else if (waiter != null) @min(left orelse 20_000_000, 20_000_000) else left;
+            const got = sockets.poll(items[0..n_sockets], slice);
+            if (got < 0) return got;
+            for (items[0..n_sockets], where[0..n_sockets]) |it, i| {
+                fds[i].revents = it.revents;
+                if (it.revents != 0) ready += 1;
+            }
+        }
+        if (ready > 0) return ready;
+        if (left) |l| if (l == 0) return 0;
+        if (n_sockets > 0 and waiter == null) {
+            if (left == null) continue;
+            if (nowNanos() >= deadline.?) return 0;
+            continue;
+        }
         // Wait for a key - a fiftieth of a second at most, then look again.
         if (waiter) |w| {
-            const left_us: u64 = if (deadline) |dl| (dl - now) / 1000 else 20_000;
-            _ = rt.dos.WaitForChar(w, @intCast(@min(left_us, 20_000)));
+            if (n_sockets == 0) {
+                const left_us: u64 = if (left) |l| l / 1000 else 20_000;
+                _ = rt.dos.WaitForChar(w, @intCast(@min(left_us, 20_000)));
+            }
         } else {
             rt.dos.Delay(1);
         }
     }
+}
+
+/// pselect6: select's descriptor sets made a poll, and the answer made
+/// sets again.
+fn pselect(n: usize, read: ?*[16]u64, write: ?*[16]u64, except: ?*[16]u64, timeout: ?*const [2]i64) isize {
+    var fds: [files.max_fds]Pollfd = undefined;
+    var count: usize = 0;
+    const has = struct {
+        fn bit(set: ?*[16]u64, i: usize) bool {
+            const s = set orelse return false;
+            return s[i / 64] & (@as(u64, 1) << @intCast(i % 64)) != 0;
+        }
+    }.bit;
+    for (0..n) |i| {
+        var events: i16 = 0;
+        if (has(read, i)) events |= POLLIN;
+        if (has(write, i)) events |= POLLOUT;
+        if (has(except, i)) events |= POLLPRI;
+        if (events == 0) continue;
+        fds[count] = .{ .fd = @intCast(i), .events = events, .revents = 0 };
+        count += 1;
+    }
+    const r = ppoll(&fds, count, timeout);
+    if (r < 0) return r;
+    for ([_]?*[16]u64{ read, write, except }) |set| if (set) |s| {
+        for (0..(n + 63) / 64) |w| s[w] = 0;
+    };
+    var bits: isize = 0;
+    for (fds[0..count]) |p| {
+        if (p.revents & POLLNVAL != 0) return -E.BADF;
+        const i: usize = @intCast(p.fd);
+        const one = @as(u64, 1) << @intCast(i % 64);
+        if (p.revents & POLLIN != 0) if (read) |s| {
+            s[i / 64] |= one;
+            bits += 1;
+        };
+        if (p.revents & POLLOUT != 0) if (write) |s| {
+            s[i / 64] |= one;
+            bits += 1;
+        };
+        if (p.revents & POLLPRI != 0) if (except) |s| {
+            s[i / 64] |= one;
+            bits += 1;
+        };
+    }
+    return bits;
 }
 
 const Utsname = extern struct {
@@ -442,7 +554,8 @@ fn uname(u: *Utsname) isize {
         }
     }.put;
     put(&u.sysname, sdk.release.NAME);
-    put(&u.nodename, "poweros");
+    var host: [64]u8 = @splat(0);
+    put(&u.nodename, if (sockets.hostname(&host)) std.mem.sliceTo(&host, 0) else "poweros");
     put(&u.release, sdk.release.SDK_VERSION_STRING);
     put(&u.version, sdk.release.SDK_VERSION_STRING);
     put(&u.machine, "aarch64");

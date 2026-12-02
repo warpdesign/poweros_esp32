@@ -144,6 +144,8 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     @import("memory.zig").init();
     @import("futex.zig").init();
     if (!@import("thread.zig").init()) return RETURN_FAIL;
+    if (!@import("process.zig").init()) return RETURN_FAIL;
+    @import("sockets.zig").init();
     files.init();
     const line: []const u8 = if (args) |a| a[0..len] else &.{};
     takeArgumentLine(line);
@@ -166,6 +168,8 @@ export fn __poweros_run_main() callconv(.c) i32 {
 /// The end of `main`, in the main frame, whether it returned or `exit`
 /// came back here.
 export fn __poweros_main_ended(code: i32) callconv(.c) i32 {
+    @import("process.zig").endAll();
+    @import("sockets.zig").end();
     @import("thread.zig").endAll();
     files.closeAll();
     paths.restoreCurrentDir();
