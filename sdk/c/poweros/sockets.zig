@@ -37,6 +37,7 @@ const std = @import("std");
 const sdk = @import("sdk");
 const rt = @import("poweros.zig");
 const files = @import("files.zig");
+const events = @import("events.zig");
 const futex = @import("futex.zig");
 const errno = @import("errno.zig");
 const exec = sdk.exec;
@@ -234,6 +235,10 @@ const Call = struct {
     /// is under way.
     progress: usize = 0,
     poll: []PollItem = &.{},
+    /// A poll's events.gen as its caller saw it: once it moves on, an
+    /// eventfd among the caller's descriptors may be ready, and the poll
+    /// is answered for the caller to look again.
+    gen: u32 = 0,
     result: isize = 0,
     /// 1 once answered: the futex the caller waits on.
     done: u32 = 0,
@@ -443,7 +448,8 @@ fn step(c: *Call) Step {
         .ioctl => return finish(c, if (base.IoctlSocket(c.sock, @intCast(c.a[0]), @ptrFromInt(c.a[1])) < 0) lastError() else 0),
         .poll => {
             const ready = pollNow(c.poll);
-            if (ready > 0 or c.deadline == null and c.a[0] == 0) return finish(c, ready);
+            const stale = @atomicLoad(u32, &events.gen, .acquire) != c.gen;
+            if (ready > 0 or stale or c.deadline == null and c.a[0] == 0) return finish(c, ready);
             if (c.deadline) |d| if (rt.nowNanos() >= d) return finish(c, 0);
             return .wait;
         },
@@ -578,6 +584,13 @@ fn netEntry(sys: *ExecBase) callconv(.c) void {
     rt.sys.CloseLibrary(@ptrCast(@alignCast(base)));
     rt.sys.FreeSignal(sig);
     @atomicStore(u32, &state, @intFromEnum(State.ended), .release);
+}
+
+/// An eventfd changed (events.zig): the net task looks at its polls
+/// again, and answers those handed an older events.gen.
+pub fn kick() void {
+    if (@atomicLoad(u32, &state, .acquire) != @intFromEnum(State.running)) return;
+    rt.sys.Signal(net_task.?, wake_mask);
 }
 
 /// The program's end: the net task ended, the calls still waiting failed.
@@ -901,8 +914,8 @@ pub fn pending(o: *files.Open, out: *c_int) isize {
 
 /// The sockets of a poll waited on for up to `timeout_ns` (null: for
 /// ever, 0: only a look). How many are ready; their revents set.
-pub fn poll(items: []PollItem, timeout_ns: ?u64) isize {
-    var c: Call = .{ .op = .poll, .poll = items, .a = .{ @intFromBool(timeout_ns == null), 0, 0, 0 } };
+pub fn poll(items: []PollItem, timeout_ns: ?u64, gen: u32) isize {
+    var c: Call = .{ .op = .poll, .poll = items, .gen = gen, .a = .{ @intFromBool(timeout_ns == null), 0, 0, 0 } };
     c.deadline = if (timeout_ns) |t| rt.nowNanos() +| t else null;
     return submit(&c);
 }
