@@ -23,4 +23,8 @@ rustflags = [
     "-C", "link-arg=-Tprogram_std.ld",
     "-C", "link-arg=--eh-frame-hdr",
     "-C", "link-arg=--emit-relocs",
+    # getrandom (rand's, and many another crate's random numbers) has no
+    # backend for PowerOS of its own: its custom one calls a function std
+    # defines, with crypto.library's bytes (library/std/src/sys/random/).
+    "--cfg", 'getrandom_backend="custom"',
 ]
