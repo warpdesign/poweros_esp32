@@ -125,7 +125,8 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.munmap) => memory.munmap(a, b),
         nr(.mremap) => memory.mremap(a, b, c, d),
         nr(.madvise) => memory.madvise(a, b, c),
-        nr(.mprotect), nr(.msync), nr(.mlock), nr(.munlock), nr(.membarrier) => 0,
+        nr(.mprotect) => memory.mprotect(a, b, c),
+        nr(.msync), nr(.mlock), nr(.munlock), nr(.membarrier) => 0,
 
         // The process.
         nr(.exit) => exit(false, @truncate(@as(isize, @bitCast(a)))),

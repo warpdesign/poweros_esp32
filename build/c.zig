@@ -39,6 +39,7 @@ pub const programs = [_]Program{
     .{ .name = "spawn", .sources = &.{"sdk/c/examples/spawn/spawn.c"}, .disk = "c/test/CSpawn" },
     .{ .name = "net", .sources = &.{"sdk/c/examples/net/net.c"}, .disk = "c/test/CNet" },
     .{ .name = "unix", .sources = &.{"sdk/c/examples/unix/unix.c"}, .disk = "c/test/CUnix" },
+    .{ .name = "vm", .sources = &.{"sdk/c/examples/vm/vm.c"}, .disk = "c/test/CVm" },
     .{ .name = "cxxhello", .sources = &.{"sdk/c/examples/cxxhello/cxxhello.cpp"}, .disk = "c/test/CXXHello", .cxx = true, .flags = &.{"-std=c++23"} },
     .{ .name = "threads", .sources = &.{"sdk/c/examples/threads/threads.cpp"}, .disk = "c/test/CThreads", .cxx = true, .flags = &.{"-std=c++23"} },
 };
