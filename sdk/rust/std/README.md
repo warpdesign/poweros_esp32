@@ -114,6 +114,17 @@ http://10.0.2.2:8000/` fetches a page with ureq from the host of QEMU's
 user network (`python3 -m http.server 8000` there). A check a crate
 cannot make on PowerOS yet prints `n/a`.
 
+`examples/https` is `C:test/RustHttps`: HTTPS with rustls, ring's
+cryptography under it, and ureq over it. ring's digests, HMAC, AES-GCM,
+ChaCha20-Poly1305, X25519, Ed25519 and ECDSA P-256 against their
+standards' test vectors, offline; then the clock, a TLS 1.3 and a TLS
+1.2 handshake with example.com over a `TcpStream` and a request over
+each, pages with ureq, and badssl.com's expired, wrong-name and
+self-signed certificates each refused for that reason. With no network,
+or the clock not set (`C:net/TimeSync`), those print `n/a`.
+`RustHttps crypto` runs one check; `RustHttps --get <url>` fetches a
+page.
+
 `examples/stress` is `C:test/RustStress`: one kind of that work over and
 over, a line before and after each round - `RustStress mutex 1000`, or
 `RustStress all` for each kind in turn until it is stopped - to tell
@@ -359,8 +370,7 @@ PowerOS until it is taught it:
 - **libc's systems only:** `socket2` and `mio` - so `tokio::net`,
   `hyper` and `reqwest`, though tokio's runtimes, timers and channels run
   - `ctrlc`, `crossterm`, `console` and `indicatif`, `dirs`. They do not
-  build. `ureq` (with `default-features = false`: no TLS) makes HTTP
-  requests on std's sockets instead.
+  build. `ureq` makes HTTP and HTTPS requests on std's sockets instead.
 - **A stub for other systems:** `tempfile`'s named files
   (`NamedTempFile`, `tempfile()`, `persist`) answer "operation not
   supported on this platform"; `tempdir` works. With a backend of
@@ -369,6 +379,16 @@ PowerOS until it is taught it:
   `persist` while the file is open, `persist_noclobber` (no hard links),
   `tempfile()` and `reopen` are refused - `RustCrates` checks each once
   the crate has it.
+- **C, and a list of systems:** `ring`, rustls's cryptography (so
+  ureq's `rustls` feature), compiles C and assembly for the systems it
+  names, and draws its random numbers from getrandom on those alone.
+  The workspace takes it with PowerOS among them (`[patch.crates-io]`
+  in `Cargo.toml`: ring 0.17.14 and that, a pull request to the crate)
+  and builds its C with clang and zig's archiver (`.cargo/config.toml`,
+  `tools/ar`). Its getrandom is 0.2, whose `custom` feature a program
+  turns on itself (`examples/https/Cargo.toml`). `aws-lc-rs`, rustls's
+  default provider, needs CMake and a C library: rustls is taken with
+  `default-features = false` and `ring`.
 - **A generic fallback:** `parking_lot` parks a thread by spinning on its
   core until it is woken: its locks work, but a thread waiting on one of
   them keeps a core busy - beside six waiting threads, `RustCrates
@@ -388,11 +408,12 @@ The patch is made against one nightly's sources. A newer one is a new
 | | |
 |---|---|
 | `aarch64-unknown-poweros.json` | the target: panics unwind, frame pointers kept |
-| `program_std.ld` | the link: the SDK's layout, with the unwind tables kept, the code's bounds named, and `.bss` as aligned as its statics ask |
+| `program_std.ld` | the link: the SDK's layout, with the unwind tables kept, the code's bounds named, and `.data` and `.bss` as aligned as what is in them asks, with no gap before either |
 | `std.patch` | the poweros arm in each of std's choices of platform, and in the unwinder's, `panic_unwind`'s and the personality's, and `std::os`, and dos's paths in `Path`, `std::net`'s (34 files) |
 | `library/std/src/sys/` | the platform: `pal/poweros` (entry, end, calls, threads, futexes, `exit` from a thread, unwind tables), `alloc`, `stdio`, `args`, `time`, `random`, `thread`, `thread_local/key`, `fs`, `io/error`, `path`, `paths`, `pipe`, `process`, `env`, `net/connection` (with the net task, `server.rs`), `net/hostname`; `pal/poweros/open.rs` keeps what is open of dos's |
 | `library/std/src/os/poweros/` | `std::os::poweros`: exec's and dos's bases, `ffi`'s `OsStrExt` and `OsStringExt` |
-| `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link |
+| `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml` | the workspace: the toolchain, the target, `-Zbuild-std` with `panic_unwind`, the link, ring with PowerOS, the C compiler for crates' C |
+| `tools/ar` | the archiver of crates' C: zig's (LLVM's) |
 | `examples/hello/` | `C:test/RustStd` |
 | `examples/threads/` | `C:test/RustThreads` |
 | `examples/stress/` | `C:test/RustStress` |
@@ -401,3 +422,4 @@ The patch is made against one nightly's sources. A newer one is a new
 | `examples/env/` | `C:test/RustEnv` |
 | `examples/net/` | `C:test/RustNet` |
 | `examples/crates/` | `C:test/RustCrates` |
+| `examples/https/` | `C:test/RustHttps` |

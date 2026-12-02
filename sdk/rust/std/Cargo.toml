@@ -9,7 +9,7 @@
 
 [workspace]
 resolver = "3"
-members = ["examples/hello", "examples/threads", "examples/stress", "examples/files", "examples/command", "examples/env", "examples/net", "examples/crates"]
+members = ["examples/hello", "examples/threads", "examples/stress", "examples/files", "examples/command", "examples/env", "examples/net", "examples/crates", "examples/https"]
 
 [workspace.package]
 version = "0.1.0"
@@ -26,3 +26,9 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 debug = "line-tables-only"
+
+# ring with PowerOS among its systems: its C and assembly built for it,
+# and its random numbers from getrandom (README.md, Crates). 0.17.14 and
+# that alone, until ring has it.
+[patch.crates-io]
+ring = { git = "https://github.com/warpdesign/ring", branch = "poweros-0.17.14" }
