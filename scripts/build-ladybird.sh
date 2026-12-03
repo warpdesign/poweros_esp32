@@ -11,7 +11,9 @@
 # poweros (LADYBIRD=<dir> to name another); the build is its
 # Build/poweros, and the programs `./zig build c -Dc` puts on the disks
 # are copied to toolchain/c-ladybird/bin. Without GUI targets (Ladybird's
-# Qt UI is not PowerOS's) and without the JavaScript JIT.
+# Qt UI is not PowerOS's) and without the JavaScript JIT. POWEROS tells
+# Ladybird's CMake PowerOS from Linux (set here, not in PowerOS.cmake: a
+# change to that file is a change to every package vcpkg built with it).
 #
 # A change to the layer (`./zig build c-sysroot`) is linked in only by a
 # program linked again: ninja does not see libpoweros.a, which
@@ -41,9 +43,19 @@ RUSTC_BOOTSTRAP=1
 RUST_TARGET_PATH="$root/sdk/c/rust"
 CARGO_UNSTABLE_BUILD_STD=std,panic_unwind,panic_abort
 CARGO_UNSTABLE_JSON_TARGET_SPEC=true
-export PATH RUSTC_BOOTSTRAP RUST_TARGET_PATH CARGO_UNSTABLE_BUILD_STD CARGO_UNSTABLE_JSON_TARGET_SPEC
+# A target named by its spec is unstable to rustc as well: every cargo
+# asks it with -Zunstable-options - the crates' builds (through
+# RUSTC_TARGET_CPU_FLAGS below, which they set this to) and the rest, the
+# `cargo metadata` of Meta/generate-licenses.py.
+CARGO_TARGET_AARCH64_POWEROS_LINUX_MUSL_RUSTFLAGS=-Zunstable-options
+export PATH RUSTC_BOOTSTRAP RUST_TARGET_PATH CARGO_UNSTABLE_BUILD_STD CARGO_UNSTABLE_JSON_TARGET_SPEC CARGO_TARGET_AARCH64_POWEROS_LINUX_MUSL_RUSTFLAGS
 toolchain_version=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$ladybird/rust-toolchain.toml")
 rustup component add rust-src --toolchain "$toolchain_version" >/dev/null 2>&1 || true
+
+# The licenses are compressed by a brotli that runs here: the one vcpkg
+# built for arm64-poweros is PowerOS's (and without one they are kept as
+# they are).
+brotli=$(command -v brotli || echo BROTLI_EXECUTABLE-NOTFOUND)
 
 if [ ! -f "$build/build.ninja" ]; then
     cmake -S "$ladybird" -B "$build" -G Ninja \
@@ -54,8 +66,10 @@ if [ ! -f "$build/build.ninja" ]; then
         -DVCPKG_HOST_TRIPLET=arm64-osx \
         -DVCPKG_INSTALLED_DIR="$toolchain/c-vcpkg" \
         -DVCPKG_MANIFEST_INSTALL=OFF \
+        -DPOWEROS=ON \
         -DBUILD_SHARED_LIBS=OFF \
-        -DENABLE_GUI_TARGETS=OFF \
+        -DBUILD_TESTING=OFF \
+        -DENABLE_GUI_TARGETS=ON \
         -DENABLE_JS_JIT=OFF \
         -DENABLE_VAAPI=OFF \
         -DENABLE_INSTALL_HEADERS=OFF \
@@ -63,7 +77,8 @@ if [ ! -f "$build/build.ninja" ]; then
         -DLADYBIRD_ENABLE_UPDATE_CHECK=OFF \
         -DLADYBIRD_ENABLE_CCACHE=OFF \
         -DRUST_TARGET_TRIPLE=aarch64-poweros-linux-musl \
-        -DRUSTC_TARGET_CPU_FLAGS=-Zunstable-options
+        -DRUSTC_TARGET_CPU_FLAGS=-Zunstable-options \
+        -DBROTLI_EXECUTABLE="$brotli"
 fi
 
 if [ $# = 0 ]; then set -- js; fi

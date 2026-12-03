@@ -17,9 +17,10 @@
 # does not stop the rest (--keep-going): the summary at the end names
 # those that did.
 #
-# Left out of Ladybird's list, as PowerOS has nothing they would draw on
-# or talk to: ANGLE, Vulkan, D-Bus and Qt (Ladybird's Qt UI is not the one
-# PowerOS will have); Skia without Vulkan, ffmpeg without VA-API and
+# Left out of Ladybird's list, as PowerOS has nothing they would draw on:
+# ANGLE, Vulkan and Qt (Ladybird's Qt UI is not the one PowerOS will
+# have). D-Bus is kept, as Linux has it: Ladybird's Linux code is
+# PowerOS's, and finds no bus to talk to; Skia without Vulkan, ffmpeg without VA-API and
 # Vulkan, curl without HTTP/3, SDL3 without its X11, Wayland and IBus.
 # Added: ncurses, which libedit takes from a Linux system.
 #
@@ -66,7 +67,7 @@ source, target = sys.argv[1:3]
 manifest = json.load(open(source))
 
 left_out = {
-    "angle", "dbus", "vulkan", "vulkan-headers", "vulkan-memory-allocator",
+    "angle", "vulkan", "vulkan-headers", "vulkan-memory-allocator",
     "qtbase", "qtpositioning",
 }
 features_left_out = {
