@@ -570,6 +570,9 @@ fn netEntry(sys: *ExecBase) callconv(.c) void {
         const now = rt.nowNanos();
         var link = &waiting;
         while (link.*) |c| {
+            // Taken first: an answered call is its caller's again, which may
+            // be gone with it, its stack and all, as soon as it is woken.
+            const next = c.next;
             const timed_out = if (c.deadline) |d| now >= d else false;
             const ready = if (c.op == .poll) true else if (c.wait_write) w.isSet(c.wait_sock) else r.isSet(c.wait_sock);
             var answered = false;
@@ -582,7 +585,7 @@ fn netEntry(sys: *ExecBase) callconv(.c) void {
                 answer(c, if (c.op == .poll) 0 else -E.AGAIN);
                 answered = true;
             }
-            if (answered) link.* = c.next else link = &c.next;
+            if (answered) link.* = next else link = &c.next;
         }
     }
     // The program's end: every call left given up, the library closed with
