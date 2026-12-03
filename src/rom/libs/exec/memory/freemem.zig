@@ -11,6 +11,7 @@ const exec = @import("../exec.zig");
 const _memory = @import("_memory.zig");
 const _index = @import("_index.zig");
 const _spares = @import("_spares.zig");
+const _waitable = @import("../waitable/_waitable.zig");
 
 const ExecBase = exec.ExecBase;
 const MemBlock = sdk.exec.MemBlock;
@@ -98,6 +99,7 @@ pub fn FreeMem(base: *ExecBase, memory_block: ?*anyopaque, byte_size: usize) voi
     const caller = @returnAddress();
     const sys = base.iface();
     const header = MemBlock.of(block);
+    if (byte_size >= _waitable.freed_check_min) _waitable.checkFreed(base, @intFromPtr(block), byte_size, caller);
     // A small block kept by the core, without the lock: one whose MemBlock
     // says what it should. Anything else goes the long way, which tells.
     if (_spares.usable(base, 0) and header.inUse() and header.owner != sdk.exec.MEMOWNER_SPARE and
