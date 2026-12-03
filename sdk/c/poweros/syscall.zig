@@ -98,6 +98,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.dup) => files.dup(fd(a), 0, false),
         nr(.dup3) => files.dup3(fd(a), fd(b), c),
         nr(.fcntl) => files.fcntl(fd(a), b, c),
+        nr(.flock) => @import("flock.zig").flock(fd(a), b),
         nr(.ioctl) => ioctl(fd(a), b, c),
         nr(.ftruncate) => files.ftruncate(fd(a), @bitCast(b)),
         nr(.fsync), nr(.fdatasync) => files.fsync(fd(a)),
@@ -218,10 +219,28 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
     };
 }
 
-/// kill: the program itself, or a command it started (process.zig).
+/// kill: the program itself, or a command it started (process.zig). Of
+/// any other program's - a pid is its main task's number - only whether
+/// it is there (signal 0, as a process that watches its parent asks); a
+/// signal it is not sent (EPERM).
 fn kill(pid: isize, sig: usize) isize {
     if (pid == 0 or pid == rt.main_task.id) return signals.raise(sig);
-    return if (process.kill(pid, sig)) 0 else -E.SRCH;
+    if (process.kill(pid, sig)) return 0;
+    if (pid <= 0 or pid > std.math.maxInt(u32)) return -E.SRCH;
+    if (!taskExists(@intCast(pid))) return -E.SRCH;
+    return if (sig == 0) 0 else -E.PERM;
+}
+
+/// Whether a task has the number `id`. FindTaskById looks at the cores'
+/// lists one after another, and may miss a task that moves between them
+/// just then: asked again before the task is taken for gone - a watcher
+/// that misses its parent once would end.
+fn taskExists(id: u32) bool {
+    for (0..4) |try_number| {
+        if (rt.sys.FindTaskById(id) != null) return true;
+        if (try_number < 3) futex.sleep(200);
+    }
+    return false;
 }
 
 /// preadv, pwritev and their 2s (whose flags - RWF_NOAPPEND, RWF_HIPRI

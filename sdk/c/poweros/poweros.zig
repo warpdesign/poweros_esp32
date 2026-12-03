@@ -24,6 +24,7 @@
 //!   task of the layer's; poll and select over them; names looked up.
 //! - `signals.zig`: signal handlers, run when the program raises one.
 //! - `window.zig`: windows to paint pixels in, <poweros/window.h>.
+//! - `flock.zig`: whole-file locks between programs.
 //!
 //! Everything a program takes - memory, files, locks - is given back
 //! when it ends, however it ends, as the pool and the descriptor table

@@ -92,6 +92,8 @@ pub const Open = struct {
     pos: u64 = 0,
     /// An epoll's list of descriptors (epoll.zig).
     epoll: ?*epoll.Set = null,
+    /// Whether it holds a lock of flock's (flock.zig).
+    flocked: bool = false,
 };
 
 // An open file, and what it keeps beside it, is the system's memory, not
@@ -243,6 +245,7 @@ pub fn retain(open: *Open) void {
 /// A holder gone: the last closes the file.
 pub fn release(open: *Open) void {
     if (@atomicRmw(u32, &open.refs, .Sub, 1, .acq_rel) != 1) return;
+    @import("flock.zig").releaseOpen(open);
     if (open.fh) |fh| _ = rt.dos.Close(fh);
     if (open.kind == .socket) sockets.closeSocket(open.sock);
     if (open.ep) |ep| unix.closeEndpoint(ep);

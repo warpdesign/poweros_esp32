@@ -38,6 +38,7 @@ pub const E = struct {
     pub const PIPE = 32;
     pub const RANGE = 34;
     pub const NAMETOOLONG = 36;
+    pub const NOLCK = 37;
     pub const NOSYS = 38;
     pub const NOTEMPTY = 39;
     pub const LOOP = 40;
