@@ -212,6 +212,15 @@ fn handle(frame: *Frame, kind: Kind) void {
         frame.x[0] = handleSyscall(@enumFromInt(@as(u32, @truncate(frame.x[0]))), frame.x[1]);
         return;
     }
+    // A `brk` in a task with trap code: the trap code's first (a C
+    // program's SIGTRAP), the ROM debugger's when it does not take it.
+    if (class == @intFromEnum(Class.brk) and exec.initialized) {
+        var info: exec.TrapInfo = .{ .number = class, .pc = frame.elr, .address = frame.far, .frame = frame };
+        if (exec.offerTrap(exec.SysBase, &info)) {
+            frame.elr = info.pc;
+            return;
+        }
+    }
     // A breakpoint, a watchpoint, the step or a `brk`: the ROM debugger's.
     switch (@as(Class, @enumFromInt(class))) {
         .breakpoint, .step, .watchpoint, .brk => return @import("debugexc.zig").onDebug(frame, @enumFromInt(class)),
