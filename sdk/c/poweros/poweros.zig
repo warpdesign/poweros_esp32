@@ -108,6 +108,13 @@ pub fn counter() struct { count: u64, rate: u64 } {
 /// A line in the system log, for the layer's own debugging.
 pub fn log(comptime format: []const u8, args: anytype) void {
     var line: [200]u8 = undefined;
-    const text = @import("std").fmt.bufPrint(&line, "\x013poweros-c: " ++ format ++ "\n", args) catch return;
-    for (text) |ch| sys.RawPutChar(ch);
+    const text = @import("std").fmt.bufPrintZ(&line, "\x013poweros-c: " ++ format ++ "\n", args) catch return;
+    putLine(text);
+}
+
+/// A line to the raw port and the system log, whole: RawPutFmt's, which
+/// another core's line does not cut into (RawPutChar's does, a character
+/// at a time).
+pub fn putLine(text: [:0]const u8) void {
+    sdk.exec.kprintf(sys, "%s", .{text.ptr});
 }

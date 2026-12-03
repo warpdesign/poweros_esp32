@@ -264,6 +264,11 @@ var queue: ?*Call = null;
 var queue_lock: exec.Lock = undefined;
 var stop: bool = false;
 var end_msg: exec.Message = .{};
+/// Where the net task's end comes (NP_EndMsg): a port that signals no
+/// one - the first socket call, on any thread, starts the net task, and
+/// its port would be that thread's, signalling it (or, gone by then, a
+/// task no more) while the main task waits for the end (`end`).
+var reaper_port: exec.MsgPort = .{ .flags = exec.PA_IGNORE };
 var reaper: ?*exec.MsgPort = null;
 
 pub fn init() void {
@@ -281,7 +286,8 @@ fn ensure() bool {
             .starting => _ = futex.wait(&state, @intFromEnum(State.starting), null),
             .idle => {
                 if (@cmpxchgStrong(u32, &state, @intFromEnum(State.idle), @intFromEnum(State.starting), .acq_rel, .acquire) != null) continue;
-                reaper = rt.sys.CreateMsgPort();
+                reaper_port.msg_list.init(.message);
+                reaper = &reaper_port;
                 end_msg.reply_port = reaper;
                 end_msg.length = @sizeOf(exec.Message);
                 const tags = [_]Tag{
@@ -604,9 +610,10 @@ pub fn end() void {
     stop = true;
     rt.sys.ReleaseLock(&queue_lock);
     rt.sys.Signal(net_task.?, wake_mask);
-    _ = rt.sys.WaitPort(reaper.?);
-    _ = rt.sys.GetMsg(reaper.?);
-    rt.sys.DeleteMsgPort(reaper);
+    // Its process gone, code and all: the end message, looked for every
+    // fiftieth of a second (the port signals no one). Delay, on the main
+    // task, which is not ended under it.
+    while (rt.sys.GetMsg(reaper.?) == null) rt.dos.Delay(1);
 }
 
 // --- The calls, as the layer's syscalls make them -----------------------------

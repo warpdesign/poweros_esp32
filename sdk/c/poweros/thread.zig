@@ -101,6 +101,17 @@ var live_count: usize = 0;
 var live_lock: exec.Lock = undefined;
 var reaper: ?*exec.MsgPort = null;
 var program_ending = false;
+/// Set as the main task begins the program's end (`beginEnd`): from then
+/// on a thread's exit does not send it back to the start of it.
+var main_ending = false;
+
+/// The program's end begun, on the main task.
+pub fn beginEnd() void {
+    main_ending = true;
+}
+/// How long the program's end waits for its threads to leave, in
+/// fiftieths of a second: 2 s.
+const grace_ticks = 100;
 
 /// The process stack a thread starts on: the layer's own code runs there
 /// - the start, the end - and the thread's on musl's stack.
@@ -133,6 +144,11 @@ fn link(t: *Thread) void {
 fn unlinkThread(t: *Thread) void {
     if (t.prev) |p| p.next = t.next else live = t.next;
     if (t.next) |n| n.prev = t.prev;
+}
+
+/// Whether `task` is one of the program's threads.
+pub fn isThread(task: *exec.Task) bool {
+    return threadOf(task) != null;
 }
 
 /// The thread whose process `task` is.
@@ -296,11 +312,16 @@ fn threadEntry(sys: *ExecBase) callconv(.c) void {
     while (@atomicLoad(u32, &t.ready, .acquire) == 0) _ = futex.wait(&t.ready, 0, null);
     if (@cmpxchgStrong(u32, &t.state, starting, running, .acq_rel, .acquire) != null) return;
     me.user_data = @ptrFromInt(t.tls);
+    // Its faults kept here, on the process's own stack, which lasts as
+    // long as the thread does.
+    var fault_slot: @import("signals.zig").FaultSlot = undefined;
+    @import("signals.zig").takeTraps(&fault_slot);
     // musl's stack, as far down as its mapping goes (its guard page,
     // where StackRun writes its own guard); a stack the program gave
     // pthread_attr_setstack is taken to be `foreign_stack` deep.
     const lower = @import("memory.zig").mappingBase(t.stack - 1) orelse t.stack -| foreign_stack;
     _ = rt.sys.StackRun(&__poweros_thread_run, t, @ptrFromInt(lower), @intCast(t.stack - lower));
+    t.home_sp = 0; // nothing to leave to any more
     // Off musl's stack: what __unmapself gave back may go, and the
     // thread's end is told - its tid word cleared and woken, which
     // musl's thread list lock is.
@@ -321,6 +342,10 @@ fn threadEntry(sys: *ExecBase) callconv(.c) void {
 /// Null for any other task.
 pub fn exitThread() void {
     const t = threadOf(rt.me()) orelse return;
+    // Not on musl's stack yet - still waiting to start, where there is no
+    // frame to leave to: it does not start (the program's end has it
+    // `killed`).
+    if (t.home_sp == 0) return;
     __poweros_thread_leave(t);
 }
 
@@ -354,18 +379,41 @@ pub fn exitElsewhere(code: i32) void {
     exitThread();
 }
 
-/// On the main task: the program's end, if a thread asked for it.
+/// The program's end, if it is asked for: on the main task, the end
+/// itself, which a thread's exit asked for; on a thread, its own end, when
+/// an exit was asked for or the program is ending - at a point of the
+/// layer's, where no call of dos's is in flight (`endAll`).
 pub fn leaveIfAsked() void {
-    if (@atomicLoad(u32, &exit_asked, .acquire) != 0 and rt.me() == rt.main_task)
-        @import("start.zig").__poweros_exit(exit_code);
+    const asked = @atomicLoad(u32, &exit_asked, .acquire) != 0;
+    if (rt.me() == rt.main_task) {
+        // Ending already: its waits go on to their ends.
+        if (asked and !main_ending) @import("start.zig").__poweros_exit(exit_code);
+        return;
+    }
+    if (asked or @atomicLoad(bool, &program_ending, .acquire)) exitThread();
 }
 
 /// The program's end, on the main task: every thread's process gone once
-/// this returns. One still running is ended with KillTask, as a process's
-/// end ends its threads elsewhere.
+/// this returns. Each is asked to leave first: every wait of the layer's
+/// wakes on `exit_waitable`, and a thread that sees the program ending
+/// leaves at its next call into the layer (`leaveIfAsked`) - where no
+/// packet of dos's is in flight. KillTask, which starts a task again from
+/// its entry and reuses its stack, would leave a handler to answer a
+/// packet on it, and write over what the stack holds by then. One still
+/// running after `grace_ticks` is ended with it all the same, and said.
 pub fn endAll() void {
     const port = reaper orelse return;
     @atomicStore(bool, &program_ending, true, .seq_cst);
+    rt.sys.SignalWaitable(&futex.exit_waitable);
+    var waited: u32 = 0;
+    while (waited < grace_ticks) : (waited += 1) {
+        reap();
+        rt.sys.AcquireLock(&live_lock);
+        const left = live_count;
+        rt.sys.ReleaseLock(&live_lock);
+        if (left == 0) break;
+        rt.dos.Delay(1);
+    }
     while (true) {
         var victim: ?*exec.Task = null;
         rt.sys.AcquireLock(&live_lock);
@@ -380,6 +428,7 @@ pub fn endAll() void {
         }
         rt.sys.ReleaseLock(&live_lock);
         const task = victim orelse break;
+        rt.log("a thread did not leave as the program ended: \"{s}\" ({d}) ended with KillTask", .{ task.name(), task.id });
         _ = rt.sys.KillTask(task);
     }
     while (true) {

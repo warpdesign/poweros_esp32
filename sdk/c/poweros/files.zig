@@ -18,6 +18,7 @@ const sdk = @import("sdk");
 const rt = @import("poweros.zig");
 const paths = @import("paths.zig");
 const errno = @import("errno.zig");
+const futex = @import("futex.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const randomBytes = @import("syscall.zig").getrandom;
@@ -500,6 +501,18 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
     if (len == 0 or o.beyond != null) return 0;
     // An empty pipe, O_NONBLOCK: EAGAIN, not a READ that waits.
     if (o.flags & O_NONBLOCK != 0 and isPipe(o) and !rt.dos.WaitForChar(fh, 0)) return -E.AGAIN;
+    // One to wait for: waited for here, as poll does, and read once PIPE:
+    // answers at once. A READ it held would be answered into this stack
+    // and this buffer whenever bytes came - after the thread's end, if it
+    // was ended (KillTask, at the program's end), when they are no longer
+    // its.
+    if (isPipe(o)) {
+        var us: u64 = 1000;
+        while (!rt.dos.WaitForChar(fh, 0)) {
+            futex.sleep(us);
+            us = @min(us * 2, 20_000);
+        }
+    }
     const got = rt.dos.Read(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
     if (got < 0) return -errno.fromDos(rt.dos.IoErr());
     return got;

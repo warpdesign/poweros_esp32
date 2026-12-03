@@ -231,13 +231,12 @@ fn wait(r: *Registry, deadline: ?u64) Woken {
     var node: Waiter = .{ .waitable = &w };
     if (!link(r, &node)) return .exit;
     rt.sys.ReleaseLock(&r.lock);
-    const on_main = rt.me() == rt.main_task;
     const waitables = [2]*exec.Waitable{ &w, &futex.exit_waitable };
     const left_us: u64 = if (deadline) |d| blk: {
         const now = rt.nowNanos();
         break :blk if (now >= d) 0 else (d - now + 999) / 1000;
     } else exec.WAIT_FOREVER;
-    const got = if (left_us == 0) exec.WAIT_TIMEOUT else rt.sys.WaitForAny(&waitables, if (on_main) 2 else 1, left_us);
+    const got = if (left_us == 0) exec.WAIT_TIMEOUT else rt.sys.WaitForAny(&waitables, futex.watched(), left_us);
     rt.sys.AcquireLock(&r.lock);
     if (node.owner != 0) unlink(r, &node) else return .exit;
     if (got == 1) return .exit;

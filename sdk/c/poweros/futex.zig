@@ -44,8 +44,28 @@ const Bucket = struct {
 
 var table: [64]Bucket = @splat(.{});
 
-/// Signalled when a thread's exit asks the main task to end the program.
+/// Signalled when a thread's exit asks the main task to end the program,
+/// and when the program's end asks the threads to leave.
 pub var exit_waitable: exec.Waitable = .{};
+
+/// How many of a wait's two waitables - its own, then `exit_waitable` -
+/// the calling task watches: the main task and the program's threads the
+/// program's end too, any other task of the layer's (a command's waiter)
+/// its own alone.
+pub fn watched() u32 {
+    const me = rt.me();
+    return if (me == rt.main_task or @import("thread.zig").isThread(me)) 2 else 1;
+}
+
+/// A sleep of `us` microseconds that the program's end cuts short. No
+/// request is left at a device - dos's Delay leaves timer.device one on
+/// the stack - so a thread asked to leave goes at once, and one ended
+/// with KillTask leaves nothing to be answered into its stack.
+pub fn sleep(us: u64) void {
+    var never: exec.Waitable = .{};
+    const waitables = [2]*exec.Waitable{ &never, &exit_waitable };
+    if (rt.sys.WaitForAny(&waitables, watched(), @max(us, 1)) == 1) @import("thread.zig").leaveIfAsked();
+}
 
 pub fn init() void {
     for (&table) |*b| rt.sys.InitLock(&b.lock, "C futexes", exec.LOCKORDER_DRIVER, 0);
@@ -79,9 +99,10 @@ pub fn wait(futex: *const u32, expected: u32, timeout_ns: ?u64) isize {
     b.tail = &w;
     rt.sys.ReleaseLock(&b.lock);
 
-    const on_main = rt.me() == rt.main_task;
+    // Every task waits for the program's end as well: the main task to
+    // end it, a thread to leave (thread.zig's leaveIfAsked).
     const waitables = [2]*exec.Waitable{ &w.waitable, &exit_waitable };
-    const count: u32 = if (on_main) 2 else 1;
+    const count = watched();
     const deadline: ?u64 = if (timeout_ns) |t| rt.nowNanos() +| t else null;
     while (true) {
         const left_us: u64 = if (deadline) |d| blk: {
@@ -122,10 +143,9 @@ pub fn waitStay(futex: *const u32, expected: u32) enum { woken, exit_asked } {
     if (b.tail) |t| t.next = &w else b.head = &w;
     b.tail = &w;
     rt.sys.ReleaseLock(&b.lock);
-    const on_main = rt.me() == rt.main_task;
     const waitables = [2]*exec.Waitable{ &w.waitable, &exit_waitable };
     while (true) {
-        const got = rt.sys.WaitForAny(&waitables, if (on_main) 2 else 1, exec.WAIT_FOREVER);
+        const got = rt.sys.WaitForAny(&waitables, watched(), exec.WAIT_FOREVER);
         rt.sys.AcquireLock(&b.lock);
         if (w.woken) {
             rt.sys.ReleaseLock(&b.lock);
