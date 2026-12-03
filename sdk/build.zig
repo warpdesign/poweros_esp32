@@ -216,6 +216,27 @@ pub fn build(b: *std.Build) void {
     rustgen_check.addArg(b.pathFromRoot("rust/poweros/src"));
     rustgen_check.has_side_effects = true;
 
+    // The C header (c/include/poweros/sys.h) from the same.
+    const cgen = b.addExecutable(.{
+        .name = "cgen",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/cgen/cgen.zig"),
+            .target = b.graph.host,
+            .optimize = .Debug,
+        }),
+    });
+    cgen.root_module.addImport("sdk", sdk);
+    const cgen_run = b.addRunArtifact(cgen);
+    cgen_run.addArg(b.pathFromRoot("."));
+    cgen_run.addArg(b.pathFromRoot("c/include/poweros/sys.h"));
+    cgen_run.has_side_effects = true;
+    b.step("c-sys", "Generate the C header (c/include/poweros/sys.h) from the SDK's types and interfaces").dependOn(&cgen_run.step);
+    const cgen_check = b.addRunArtifact(cgen);
+    cgen_check.addArg("--check");
+    cgen_check.addArg(b.pathFromRoot("."));
+    cgen_check.addArg(b.pathFromRoot("c/include/poweros/sys.h"));
+    cgen_check.has_side_effects = true;
+
     const fd_step = b.step("fd", "Generate the interfaces (interface/) from fd/");
     const test_step = b.step("test", "Check that every interface is up to date with its .fd file and the Rust bindings with the SDK, and test the tools");
     test_step.dependOn(&b.addRunArtifact(addends_tests).step);
@@ -223,6 +244,8 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(catcomp_tests).step);
     // The Rust bindings are what the SDK's types and interfaces say.
     test_step.dependOn(&rustgen_check.step);
+    // And the C header.
+    test_step.dependOn(&cgen_check.step);
 
     // elf2seg refuses what a loaded RISC-V, AArch64 or x86-64 program
     // could not survive: absolute addresses in its code, and a direct call

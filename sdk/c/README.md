@@ -280,6 +280,20 @@ The layer answers it over intuition.library and graphics.library
 `C:test/CWindow` paints a moving gradient in one; Ladybird's
 `--headless=window` shows its page in one.
 
+**The system's own calls.** `<poweros/sys.h>` is the SDK in C: every
+type a library takes, its constants and each library's calls as inline
+functions through the base's jump table, the base first -
+`OpenWindowTagList(ib, tags)`, `OpenLibrary(SysBase, INTUITIONNAME, 0)`;
+`SysBase` and `DOSBase` are the program's exec and dos, which the layer
+opened. It is generated from the SDK's Zig (`zig build c-sys` in sdk/,
+sdk/tools/cgen) and checks every layout as it is compiled. The names are
+the SDK's; one that more than one library has, or that the C library's
+headers have too (sdk/tools/cgen/libc-names.txt), carries its library's
+prefix - `graphics_Rect`, `bsdsocket_sockaddr`, `intuition_SendMessage`.
+In C++ it is all in `namespace poweros`, its macros aside.
+`C:test/CToolbar` is a window of buttons, a text field and a canvas made
+with it.
+
 **Tracing.** `Set CTRACE 1` before a program has the layer write every
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.
