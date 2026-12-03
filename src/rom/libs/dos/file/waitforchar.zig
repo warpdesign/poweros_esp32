@@ -5,7 +5,7 @@ const sdk = @import("sdk");
 const dos = sdk.dos;
 const DosBase = @import("../dos_base.zig").DosBase;
 const _file = @import("_file.zig");
-const consoleAction = _file.consoleAction;
+const consoleActionOf = _file.consoleActionOf;
 const failWith = _file.failWith;
 const FileHandle = dos.FileHandle;
 
@@ -43,8 +43,9 @@ const FileHandle = dos.FileHandle;
 /// Nothing is allocated.
 ///
 /// NOTES:
-/// The packet names the time only, not the handle: a console handler
-/// answers for the window or port it serves.
+/// The packet's first argument is the time, its second the handle: a
+/// console handler answers for the window or port it serves, PIPE: for
+/// the channel the handle is on (at once - it waits for no time).
 ///
 /// BUGS:
 /// None known.
@@ -62,5 +63,7 @@ const FileHandle = dos.FileHandle;
 pub fn WaitForChar(db: *DosBase, file: ?*FileHandle, timeout: isize) bool {
     const fh = file orelse return failWith(db, dos.ERROR_INVALID_LOCK, 0) != 0;
     if (fh.state == .read and (fh.pos < fh.end or fh.unget_count > 0)) return true;
-    return consoleAction(db, fh, .wait_char, timeout);
+    // The handle second, which a console's handler has no need of (it
+    // serves one window) and a pipe's tells its channel by.
+    return consoleActionOf(db, fh, .wait_char, timeout, @bitCast(@intFromPtr(fh)));
 }

@@ -252,10 +252,15 @@ pub fn positionAction(db: *DosBase, fh: *FileHandle, action: ActionCode, positio
 /// Whether dp_Res1 is nonzero. A false with a dp_Res2 sets `IoErr()`; a
 /// plain false (WAIT_CHAR's time running out) leaves it.
 pub fn consoleAction(db: *DosBase, fh: *FileHandle, action: ActionCode, arg: isize) bool {
+    return consoleActionOf(db, fh, action, arg, 0);
+}
+
+/// `consoleAction` with a second argument: WAIT_CHAR's handle.
+pub fn consoleActionOf(db: *DosBase, fh: *FileHandle, action: ActionCode, arg: isize, arg2: isize) bool {
     const dos_lib = db.iface();
     const port = fh.task orelse return failWith(db, dos.ERROR_INVALID_LOCK, 0) != 0;
     _request.settle(db, fh);
-    const answer = packets.exchange(db.sys_base, port, @intFromEnum(action), .{ arg, 0, 0, 0, 0 }) orelse
+    const answer = packets.exchange(db.sys_base, port, @intFromEnum(action), .{ arg, arg2, 0, 0, 0 }) orelse
         return failWith(db, dos.ERROR_NO_FREE_STORE, 0) != 0;
     if (answer.res1 == 0 and answer.res2 != 0) _ = dos_lib.SetIoErr(answer.res2);
     return answer.res1 != 0;
