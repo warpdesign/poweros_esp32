@@ -51,6 +51,11 @@ comptime {
 pub var sys: *ExecBase = undefined;
 /// dos.library, opened by the entry.
 pub var dos: *DosBase = undefined;
+/// The same two for C: <poweros/sys.h>'s `SysBase` and `DOSBase`, which a
+/// program calls exec and dos with as the SDK's interfaces have them.
+pub export var SysBase: ?*ExecBase = null;
+pub export var DOSBase: ?*DosBase = null;
+
 /// The task the program was started on, which runs `main`.
 pub var main_task: *exec.Task = undefined;
 

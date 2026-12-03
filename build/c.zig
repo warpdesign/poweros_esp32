@@ -42,6 +42,7 @@ pub const programs = [_]Program{
     .{ .name = "vm", .sources = &.{"sdk/c/examples/vm/vm.c"}, .disk = "c/test/CVm" },
     .{ .name = "sig", .sources = &.{"sdk/c/examples/sig/sig.c"}, .disk = "c/test/CSig" },
     .{ .name = "window", .sources = &.{"sdk/c/examples/window/window.c"}, .disk = "c/test/CWindow" },
+    .{ .name = "toolbar", .sources = &.{"sdk/c/examples/toolbar/toolbar.c"}, .disk = "c/test/CToolbar" },
     .{ .name = "cxxhello", .sources = &.{"sdk/c/examples/cxxhello/cxxhello.cpp"}, .disk = "c/test/CXXHello", .cxx = true, .flags = &.{"-std=c++23"} },
     .{ .name = "threads", .sources = &.{"sdk/c/examples/threads/threads.cpp"}, .disk = "c/test/CThreads", .cxx = true, .flags = &.{"-std=c++23"} },
 };

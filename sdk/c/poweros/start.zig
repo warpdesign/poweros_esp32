@@ -144,6 +144,8 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     @import("syscall.zig").noteStart();
     const lib = sys.OpenLibrary(dos.DOSNAME, 0) orelse return RETURN_FAIL;
     rt.dos = @ptrCast(lib);
+    rt.SysBase = sys;
+    rt.DOSBase = rt.dos;
     @import("syscall.zig").initTrace();
     if (!rt.initPool()) return RETURN_FAIL;
     @import("memory.zig").init();
