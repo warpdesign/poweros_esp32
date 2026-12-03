@@ -66,6 +66,7 @@ pub const Alert = @import("interrupt/alert.zig").Alert;
 pub const AlertAt = @import("interrupt/alertat.zig").AlertAt;
 pub const SetTrapCode = @import("interrupt/settrapcode.zig").SetTrapCode;
 pub const dispatchTrap = _interrupt.dispatchTrap;
+pub const offerTrap = _interrupt.offerTrap;
 pub const AT_DeadEnd = sdk.exec.AT_DeadEnd;
 pub const AT_Recovery = sdk.exec.AT_Recovery;
 pub const ACPU_Base = sdk.exec.ACPU_Base;

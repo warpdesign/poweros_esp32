@@ -422,6 +422,21 @@ pub fn dispatchTrap(base: *ExecBase, info: *TrapInfo) void {
     alert_hook(sdk.exec.ACPU_Base | info.number, info.pc, info, null);
 }
 
+/// A CPU exception the kernel has its own use for - a `brk`, which is the
+/// ROM debugger's - offered to the running task's trap code first: a C
+/// program's `__builtin_trap()` is its SIGTRAP, as on Linux, and not a stop
+/// of the whole machine. Whether the trap code took it; `info.pc` is where
+/// execution goes on when it did.
+///
+/// INPUTS:
+/// - `base` - exec: the running task.
+/// - `info` - the exception.
+pub fn offerTrap(base: *ExecBase, info: *TrapInfo) bool {
+    const task = base.cpu().this_task;
+    const code = task.trap_code orelse return false;
+    return code(info, task.trap_data) != 0;
+}
+
 /// How an alert is shown. `alert_num` is what went wrong, `where` the
 /// guru's second number - the address that raised it - `info` is set
 /// for a CPU exception and null otherwise, and `text` is a line saying
