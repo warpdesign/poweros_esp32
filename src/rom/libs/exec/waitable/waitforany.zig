@@ -79,6 +79,7 @@ pub fn WaitForAny(base: *ExecBase, waitables: [*]const *Waitable, count: u32, ti
         .waitables = waitables,
         .count = count,
         .deadline = if (timeout_us == WAIT_FOREVER) WAIT_FOREVER else _time.clock.uptimeUs() +| timeout_us,
+        .caller = callerOutside(),
     };
     // Cleared before the record is seen, so a wake that comes after it
     // is kept for the Wait below.
@@ -100,4 +101,15 @@ pub fn WaitForAny(base: *ExecBase, waitables: [*]const *Waitable, count: u32, ti
     sys.Enable();
     _ = sys.SetSignal(0, SIGF_SINGLE);
     return answer;
+}
+
+/// The code that called WaitForAny through the jump table: past the
+/// stub, a frame further up (frame pointers are kept). 0 when a frame
+/// does not look like one.
+inline fn callerOutside() usize {
+    const fp = @frameAddress();
+    if (fp == 0 or fp & 15 != 0) return @returnAddress();
+    const up: usize = @as(*const usize, @ptrFromInt(fp)).*;
+    if (up == 0 or up & 15 != 0 or up < fp) return @returnAddress();
+    return @as(*const usize, @ptrFromInt(up + @sizeOf(usize))).*;
 }

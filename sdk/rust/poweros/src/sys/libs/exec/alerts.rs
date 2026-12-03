@@ -14,4 +14,5 @@ pub const AN_LockRule: u32 = 16777474;
 pub const AN_LockDeadlock: u32 = 2164261123;
 pub const AN_BadFreeSize: u32 = 16777476;
 pub const AN_MemWall: u32 = 16777477;
+pub const AN_FreedWaiter: u32 = 16777478;
 pub const AG_MakeLib: u32 = 131072;

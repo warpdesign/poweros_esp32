@@ -25,7 +25,7 @@ impl ::core::default::Default for TagItem {
 #[derive(Clone, Copy)]
 pub struct FixedTagItem {
     pub tag: u32,
-    pub data: crate::sys::libs::utility::tagitem::FixedTagItem__union_57859,
+    pub data: crate::sys::libs::utility::tagitem::FixedTagItem__union_57874,
 }
 const _: () = assert!(::core::mem::size_of::<FixedTagItem>() == 16);
 const _: () = assert!(::core::mem::align_of::<FixedTagItem>() == 8);
@@ -37,15 +37,15 @@ impl ::core::default::Default for FixedTagItem {
     }
 }
 
-/// `libs.utility.tagitem.FixedTagItem__union_57859`.
+/// `libs.utility.tagitem.FixedTagItem__union_57874`.
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub union FixedTagItem__union_57859 {
+pub union FixedTagItem__union_57874 {
     pub value: usize,
     pub pointer: *const ::core::ffi::c_void,
 }
-const _: () = assert!(::core::mem::size_of::<FixedTagItem__union_57859>() == 8);
-const _: () = assert!(::core::mem::align_of::<FixedTagItem__union_57859>() == 8);
+const _: () = assert!(::core::mem::size_of::<FixedTagItem__union_57874>() == 8);
+const _: () = assert!(::core::mem::align_of::<FixedTagItem__union_57874>() == 8);
 pub type Tag = u32;
 pub const TAG_DONE: u32 = 0;
 pub const TAG_END: u32 = 0;

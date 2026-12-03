@@ -36,5 +36,9 @@ pub const AN_BadFreeSize: u32 = 0x0100_0104;
 /// past its end (memory debugging, `MemDebug`). The block is freed all
 /// the same: its MemBlock is whole.
 pub const AN_MemWall: u32 = 0x0100_0105;
+/// FreeMem given memory a task waits on: the record of its WaitForAny, or
+/// the waitables it waits for, which the tick or a SignalWaitable would
+/// read after the memory has gone. The text names the task.
+pub const AN_FreedWaiter: u32 = 0x0100_0106;
 /// General alert: a library could not be made.
 pub const AG_MakeLib: u32 = 0x0002_0000;
