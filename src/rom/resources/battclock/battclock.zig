@@ -10,7 +10,9 @@
 //! (`source/rpirtc.zig`), which its firmware keeps for the ARM, counting
 //! through a reset and - on a cell - a power cut; or the clock an x86-64
 //! machine has in its I/O port space (`source/cmos.zig`), which a cell
-//! keeps while the machine is off. Otherwise it is the
+//! keeps while the machine is off; or ARM's PL031 (`source/pl031.zig`),
+//! QEMU's AArch64 virt machine's, which starts at the host's time.
+//! Otherwise it is the
 //! ESP32s' RTC timer (`source/rtctimer.zig`), which counts through a
 //! reset but not through a power cut. At its start the resource sets the
 //! system time from the clock; `C:SetClock` loads, saves and resets it.

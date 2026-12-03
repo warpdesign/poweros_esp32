@@ -124,6 +124,18 @@ const usb = [_]Tag{
     .done,
 };
 
+/// ARM's PL031 real-time clock at 0x09010000, which QEMU starts at the
+/// host's time (UTC): battclock.resource sets the system time from it.
+const rtc = [_]Tag{
+    .value(st.PART_Kind, st.PARTKIND_RTC),
+    .value(st.PART_Chip, st.CHIP_PL031),
+    .pointer(st.PART_ChipName, "pl031"),
+    .value(st.PART_Bus, st.BUS_MEMORY),
+    .value(st.PART_Address, 0x0901_0000),
+    .pointer(st.PART_Label, "RTC"),
+    .done,
+};
+
 /// The root list: the board's own facts and a SYSTAG_Part per part.
 /// `boards.fact` reads it at compile time for the kernel.
 pub const root = [_]Tag{
@@ -150,6 +162,7 @@ pub const root = [_]Tag{
     .pointer(st.SYSTAG_Part, &display),
     .pointer(st.SYSTAG_Part, &pci_host),
     .pointer(st.SYSTAG_Part, &usb),
+    .pointer(st.SYSTAG_Part, &rtc),
     .done,
 };
 

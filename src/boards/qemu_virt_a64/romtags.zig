@@ -5,6 +5,10 @@
 //! audio.device - so a program that plays runs as it would on a board, and
 //! the file sink, which plays into a WAV file.
 //!
+//! battclock.resource, for the PL031 clock QEMU starts at the host's
+//! time, so the system knows the date - which TLS needs to trust a
+//! certificate.
+//!
 //! And what starting from an NVMe SSD takes, as on the RISC-V 64 virt
 //! machine: pci.library, nvme.device and posfs-handler, the disk's own,
 //! built in as they are.
@@ -23,4 +27,5 @@ pub const modules = rom.core ++ rom.screen ++ rom.pipe ++ rom.motion ++ .{
     @import("../../disk/libs/pci/pci.zig"),
     @import("../../disk/devs/nvme/nvme.zig"),
     @import("../../disk/devs/handlers/posfs/posfs.zig"),
+    @import("../../rom/resources/battclock/battclock.zig"),
 };

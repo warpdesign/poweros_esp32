@@ -13,6 +13,7 @@ const pcf8563 = @import("../source/pcf8563.zig");
 const jh7110rtc = @import("../source/jh7110rtc.zig");
 const rpirtc = @import("../source/rpirtc.zig");
 const cmos = @import("../source/cmos.zig");
+const pl031 = @import("../source/pl031.zig");
 
 /// The ESP32s' RTC timer, the JH7110's RTC, the Raspberry Pi's and the
 /// one an x86-64 machine has in its port space, each on its own chip.
@@ -20,6 +21,7 @@ const has_rtc_timer = sdk.hardware.chip == .esp32s3 or sdk.hardware.chip == .esp
 const has_jh7110_rtc = sdk.hardware.chip == .rv64sbi;
 const has_rpi_rtc = sdk.hardware.chip == .a64psci;
 const has_cmos = sdk.hardware.chip == .x64uefi;
+const has_pl031 = sdk.hardware.chip == .a64psci;
 
 fn rpiBuffer(cb: *BattClockBase) *align(rpirtc.buffer_bytes) rpirtc.Buffer {
     return @ptrFromInt(cb.rtc_buffer);
@@ -64,6 +66,9 @@ pub fn secondsNow(cb: *BattClockBase) ?u32 {
             const ub = cb.utility_base orelse return null;
             return ub.Date2Amiga(&date);
         } else return null,
+        _base.CLOCK_PL031 => if (comptime has_pl031) {
+            return pl031.secondsNow(cb.rtc_address);
+        } else return null,
         else => return null,
     }
 }
@@ -105,6 +110,7 @@ pub fn setSeconds(cb: *BattClockBase, seconds: u32) void {
             }
             cmos.write(date, @intCast(cb.rtc_settings), @intCast(cb.rtc_century));
         },
+        _base.CLOCK_PL031 => if (comptime has_pl031) pl031.setSeconds(cb.rtc_address, seconds),
         else => {},
     }
 }

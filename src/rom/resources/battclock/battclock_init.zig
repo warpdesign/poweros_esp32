@@ -18,6 +18,7 @@ const pcf8563 = @import("source/pcf8563.zig");
 const jh7110rtc = @import("source/jh7110rtc.zig");
 const rpirtc = @import("source/rpirtc.zig");
 const cmos = @import("source/cmos.zig");
+const pl031 = @import("source/pl031.zig");
 
 /// The ESP32s have an RTC timer that counts through a reset; the JH7110
 /// has an RTC of its own, which the board lists; so does a Raspberry Pi,
@@ -27,6 +28,8 @@ const has_rtc_timer = sdk.hardware.chip == .esp32s3 or sdk.hardware.chip == .esp
 const has_jh7110_rtc = sdk.hardware.chip == .rv64sbi;
 const has_rpi_rtc = sdk.hardware.chip == .a64psci;
 const has_cmos = sdk.hardware.chip == .x64uefi;
+/// QEMU's AArch64 virt machine has ARM's PL031.
+const has_pl031 = sdk.hardware.chip == .a64psci;
 
 /// The name it is opened by. The SDK's.
 pub const RESOURCE_NAME = sdk.resources.battclock.BATTCLOCKNAME;
@@ -60,7 +63,7 @@ fn findChip(cb: *BattClockBase) u32 {
             cb.i2c_unit = @truncate(ub.GetTagData(st.PART_BusUnit, 0, part.tags));
             cb.i2c_address = @truncate(ub.GetTagData(st.PART_Address, pcf8563.default_address, part.tags));
         },
-        st.CHIP_JH7110_RTC, st.CHIP_RPI_RTC => {
+        st.CHIP_JH7110_RTC, st.CHIP_RPI_RTC, st.CHIP_PL031 => {
             cb.rtc_address = @intCast(ub.GetTagData(st.PART_Address, 0, part.tags));
             if (cb.rtc_address == 0) return st.CHIP_NONE;
         },
@@ -146,6 +149,13 @@ fn init(lib: *exec.Library, seg_list: ?*anyopaque, sys_base: *ExecBase) callconv
         },
         st.CHIP_RPI_RTC => if (comptime has_rpi_rtc) startRpi(cb),
         st.CHIP_MC146818 => if (comptime has_cmos) startCmos(cb),
+        st.CHIP_PL031 => if (comptime has_pl031) {
+            if (pl031.start(cb.rtc_address)) {
+                cb.clock = _base.CLOCK_PL031;
+            } else {
+                exec.kprintf(sys_base, "%s: the pl031 at 0x%zx does not count\n", .{ RESOURCE_NAME, cb.rtc_address });
+            }
+        },
         else => {},
     }
     if (comptime has_rtc_timer) {

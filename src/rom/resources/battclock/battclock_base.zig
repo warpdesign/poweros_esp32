@@ -22,6 +22,8 @@ pub const CLOCK_RPI_RTC: u32 = 4;
 /// The battery-backed clock of an x86-64 machine, in the I/O port space
 /// (source/cmos.zig).
 pub const CLOCK_CMOS: u32 = 5;
+/// ARM's PL031, QEMU's AArch64 virt machine's (source/pl031.zig).
+pub const CLOCK_PL031: u32 = 6;
 
 pub const BattClockBase = extern struct {
     lib: exec.Library,
