@@ -17,8 +17,10 @@
 //! it. A fault - an exception, where exec's memory lock may not be taken -
 //! takes its page from what the pool has (`takePage(true)`), under a lock
 //! an exception may take; when that runs low a task of exec's ("exec VM
-//! refill") is signalled to grow it again. A call from a task grows it
-//! itself when it is empty. Pages given back go to the pool, zeroed, and
+//! refill") is signalled to grow it again. A fault that finds it empty has
+//! its instruction run again until the task has grown it - unless the
+//! task found no memory, when the fault is the task's trap code's
+//! (`mayRefill`). A call from a task grows it itself when it is empty. Pages given back go to the pool, zeroed, and
 //! stay there: the pool keeps what it has had.
 
 const std = @import("std");
@@ -174,6 +176,10 @@ var free_count: usize = 0;
 var pool_lock: exec.Lock = undefined;
 var refill_task: ?*exec.Task = null;
 var refill_mask: u32 = 0;
+/// Set when the refill task found no memory to grow the pool with, cleared
+/// when it grew it again: a fault that found the pool empty has its
+/// instruction run again while this is clear (`mayRefill`).
+var refill_failed = false;
 
 var sys_base: ?*ExecBase = null;
 
@@ -212,7 +218,11 @@ fn refillEntry(sys: *Sys) callconv(.c) void {
     while (true) {
         _ = sys.Wait(@atomicLoad(u32, &refill_mask, .acquire));
         while (@atomicLoad(usize, &free_count, .acquire) < high_water) {
-            if (!grow(sys)) break;
+            if (!grow(sys)) {
+                @atomicStore(bool, &refill_failed, true, .release);
+                break;
+            }
+            @atomicStore(bool, &refill_failed, false, .release);
         }
     }
 }
@@ -258,6 +268,13 @@ pub fn takePage(base: *ExecBase, in_exception: bool) usize {
         sysUnlock(&pool_lock);
         if (in_exception or !grow(base.iface())) return 0;
     }
+}
+
+/// Whether a fault that found the pool empty may wait for the refill task:
+/// it has not run out of memory to grow the pool with. The fault then has
+/// its instruction run again, and finds the pool grown.
+pub fn mayRefill() bool {
+    return refill_task != null and !@atomicLoad(bool, &refill_failed, .acquire);
 }
 
 /// The refill task told when the pool runs low: after a fault took its
