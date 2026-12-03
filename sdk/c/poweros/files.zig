@@ -610,6 +610,20 @@ fn sizeOf(fh: *dos.FileHandle) i64 {
     return size;
 }
 
+const SEEK_DATA = 3;
+const SEEK_HOLE = 4;
+
+/// SEEK_DATA and SEEK_HOLE of a file `size` bytes long, as Linux answers
+/// for a file with no holes - which every file here is, dos's and memfd's:
+/// the data is all of it, and the one hole is its end. An offset at the
+/// end or past it, or before the start, has neither (ENXIO). A receiver of
+/// Ladybird's IPC asks where the first hole of a message's file is before
+/// it maps it.
+fn dataOrHole(offset: i64, whence: usize, size: i64) isize {
+    if (offset < 0 or offset >= size) return -E.NXIO;
+    return @intCast(if (whence == SEEK_DATA) offset else size);
+}
+
 /// lseek. POSIX's file may be put past its end, where a write puts zeros
 /// in between and a read finds the end; dos's seek fails there. So a
 /// position past the end is kept (`Open.beyond`) and the handle left at
@@ -630,10 +644,16 @@ pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
             return 0;
         },
         .memfd => {
+            const size: i64 = @intCast(memfd.sizeOf(o.shm.?));
+            if (whence == SEEK_DATA or whence == SEEK_HOLE) {
+                const at = dataOrHole(offset, whence, size);
+                if (at >= 0) o.pos = @intCast(at);
+                return at;
+            }
             const base: i64 = switch (whence) {
                 0 => 0,
                 1 => @intCast(o.pos),
-                2 => @intCast(memfd.sizeOf(o.shm.?)),
+                2 => size,
                 else => return -E.INVAL,
             };
             const target = std.math.add(i64, base, offset) catch return -E.OVERFLOW;
@@ -644,6 +664,15 @@ pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
         .file => {},
     }
     const fh = o.fh.?;
+    if (whence == SEEK_DATA or whence == SEEK_HOLE) {
+        const size = sizeOf(fh);
+        if (size < 0) return -errno.fromDos(rt.dos.IoErr());
+        const at = dataOrHole(offset, whence, size);
+        if (at < 0) return at;
+        o.beyond = null;
+        if (rt.dos.Seek(fh, at, dos.OFFSET_BEGINNING) < 0) return -errno.fromDos(rt.dos.IoErr());
+        return at;
+    }
     const base: i64 = switch (whence) {
         0 => 0,
         1 => o.beyond orelse blk: {
