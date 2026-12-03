@@ -33,6 +33,7 @@ const process = @import("process.zig");
 const sockets = @import("sockets.zig");
 const eventfd = @import("events.zig");
 const unix = @import("unix.zig");
+const epoll = @import("epoll.zig");
 const dos = sdk.dos;
 const E = errno.E;
 const S = std.os.linux.syscalls.Arm64;
@@ -56,10 +57,24 @@ export fn __poweros_syscall(n: usize, a: usize, b: usize, c: usize, d: usize, e:
     thread.leaveIfAsked();
     if (!tracing) return dispatch(n, a, b, c, d, e, f);
     const r = dispatch(n, a, b, c, d, e, f);
-    var line: [160]u8 = undefined;
-    const text = std.fmt.bufPrint(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}\n", .{ rt.me().id, n, a, b, c, d, r }) catch return r;
+    var line: [320]u8 = undefined;
+    const text = std.fmt.bufPrint(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}{s}{s}\n", .{ rt.me().id, n, a, b, c, d, r, if (tracedPath(n, a, b) != null) " " else "", tracedPath(n, a, b) orelse "" }) catch return r;
     for (text) |ch| rt.sys.RawPutChar(ch);
     return r;
+}
+
+/// The name a call is about, for the trace: what it opened, looked at or
+/// could not find. The `*at` calls name it second, after the directory.
+fn tracedPath(n: usize, a: usize, b: usize) ?[]const u8 {
+    const at: usize = switch (n) {
+        nr(.openat), nr(.fstatat64), nr(.faccessat), nr(.faccessat2), nr(.readlinkat), nr(.mkdirat), nr(.unlinkat), nr(.statx) => b,
+        nr(.chdir) => a,
+        else => return null,
+    };
+    if (at == 0) return null;
+    const name: [*:0]const u8 = @ptrFromInt(at);
+    const all = std.mem.span(name);
+    return all[0..@min(all.len, 160)];
 }
 
 fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) isize {
@@ -95,7 +110,7 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.renameat) => renameat(fd(a), @ptrFromInt(b), fd(c), @ptrFromInt(d)),
         nr(.renameat2) => if (e != 0) -E.INVAL else renameat(fd(a), @ptrFromInt(b), fd(c), @ptrFromInt(d)),
         nr(.faccessat), nr(.faccessat2) => faccessat(fd(a), @ptrFromInt(b), c),
-        nr(.readlinkat) => -E.INVAL,
+        nr(.readlinkat) => readlinkat(@ptrFromInt(b), @ptrFromInt(c), d),
         nr(.fchmod), nr(.fchmodat), nr(.fchownat), nr(.fchown), nr(.utimensat) => 0,
         nr(.umask) => umask(a),
         nr(.ppoll) => ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
@@ -165,6 +180,10 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.execve) => process.execve(@ptrFromInt(a), @ptrFromInt(b), @ptrFromInt(c)),
         nr(.pipe2) => files.pipe2(@ptrFromInt(a), b),
         nr(.eventfd2) => eventfd.eventfd2(a, b),
+        nr(.epoll_create1) => epoll.create1(a),
+        nr(.epoll_ctl) => epoll.ctl(fd(a), b, fd(c), @ptrFromInt(d)),
+        nr(.epoll_pwait) => epoll.pwait(fd(a), @ptrFromInt(b), c, @as(i32, @truncate(@as(isize, @bitCast(d)))), ppoll),
+        nr(.epoll_pwait2) => epoll.pwait2(fd(a), @ptrFromInt(b), c, @ptrFromInt(d), ppoll),
         nr(.memfd_create) => @import("memfd.zig").create(@ptrFromInt(a), b),
         nr(.clone), nr(.clone3) => -E.NOSYS,
 
@@ -274,7 +293,30 @@ fn openat(dirfd: isize, path: [*:0]const u8, flags: usize) isize {
     if (std.mem.eql(u8, name, "/dev/stdin")) return files.dup(0, 0, flags & files.O_CLOEXEC != 0);
     if (std.mem.eql(u8, name, "/dev/stdout")) return files.dup(1, 0, flags & files.O_CLOEXEC != 0);
     if (std.mem.eql(u8, name, "/dev/stderr")) return files.dup(2, 0, flags & files.O_CLOEXEC != 0);
+    if (std.mem.eql(u8, name, "/proc/self/status")) return procStatus(flags);
     return inDir(dirfd, path, files.openName, .{flags});
+}
+
+/// /proc/self/status, Linux's account of the process, as a file of its
+/// own to read (a memfd written once): what a program reads in it - its
+/// name, pid, user, whether it is traced (TracerPid, which LibCore's
+/// is_being_debugged reads), how many threads it runs - as Linux would
+/// write it. No one traces a program here, and every one is root's.
+fn procStatus(flags: usize) isize {
+    var program: [256]u8 = undefined;
+    const name = if (rt.dos.GetProgramName(&program, program.len)) std.mem.span(rt.dos.FilePart(@ptrCast(&program))) else "";
+    var text: [512]u8 = undefined;
+    const pid = rt.main_task.id;
+    const status = std.fmt.bufPrint(&text, "Name:\t{s}\nUmask:\t0022\nState:\tR (running)\nTgid:\t{d}\nPid:\t{d}\nPPid:\t1\nTracerPid:\t0\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nThreads:\t{d}\n", .{ name, pid, pid, thread.threadCount() }) catch return -E.NOMEM;
+    const memfd = @import("memfd.zig");
+    const desc = memfd.create(null, if (flags & files.O_CLOEXEC != 0) memfd.MFD_CLOEXEC else 0);
+    if (desc < 0) return desc;
+    const written = memfd.pwrite(files.get(desc).?.shm.?, status.ptr, status.len, 0);
+    if (written < 0) {
+        _ = files.close(desc);
+        return written;
+    }
+    return desc;
 }
 
 const AT_EMPTY_PATH = 0x1000;
@@ -343,6 +385,24 @@ fn getcwd(buf: [*]u8, size: usize) isize {
     return @intCast(len + 1);
 }
 
+/// readlink: dos has no symbolic links, so every name is none (EINVAL) -
+/// but /proc/self/exe, Linux's link to the program's own file, which a
+/// program reads to find what was installed beside it: where it was
+/// loaded from, as POSIX writes it (`/Work/c/ladybird/bin/ladybird-hub`).
+fn readlinkat(path: [*:0]const u8, buf: [*]u8, size: usize) isize {
+    if (!std.mem.eql(u8, std.mem.span(path), "/proc/self/exe")) return -E.INVAL;
+    var name: [paths.max + 1]u8 = undefined;
+    var program: [256]u8 = undefined;
+    const dir = rt.dos.GetProgramDir() orelse return -E.NOENT;
+    if (!rt.dos.NameFromLock(dir, &name, name.len) or !rt.dos.GetProgramName(&program, program.len)) return -E.NOENT;
+    if (!rt.dos.AddPart(@ptrCast(&name), rt.dos.FilePart(@ptrCast(&program)), name.len)) return -E.NAMETOOLONG;
+    var posix: [paths.max + 1]u8 = undefined;
+    const len = paths.toPosix(std.mem.sliceTo(&name, 0), &posix) orelse return -E.NAMETOOLONG;
+    const n = @min(len, size);
+    @memcpy(buf[0..n], posix[0..n]);
+    return @intCast(n);
+}
+
 fn chdirName(name: [*:0]const u8) isize {
     const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
     var fib: dos.FileInfoBlock = .{};
@@ -371,8 +431,19 @@ fn fchdir(desc: isize) isize {
     }
 }
 
+/// mkdir: EEXIST for what is there already, as POSIX has it - dos's
+/// CreateDir says otherwise of a volume or an assign (`/tmp` is `T:`,
+/// which has no name of its own to make), and a program making the
+/// directories of a path takes EEXIST for what it finds made.
 fn mkdirName(name: [*:0]const u8) isize {
-    const lock = rt.dos.CreateDir(name) orelse return -errno.fromDos(rt.dos.IoErr());
+    const lock = rt.dos.CreateDir(name) orelse {
+        const err = rt.dos.IoErr();
+        if (rt.dos.Lock(name, dos.SHARED_LOCK)) |there| {
+            rt.dos.UnLock(there);
+            return -E.EXIST;
+        }
+        return -errno.fromDos(err);
+    };
     rt.dos.UnLock(lock);
     return 0;
 }
@@ -459,10 +530,12 @@ const POLLOUT = 0x004;
 const POLLNVAL = 0x020;
 
 /// poll: files are always ready; a console's input when a key waits
-/// (WaitForChar); sockets as the net task finds them (sockets.zig). With
-/// sockets and nothing else, the net task waits for the whole timeout;
-/// with a console as well, the two are looked at in turn, a fiftieth of a
-/// second at a time.
+/// (WaitForChar); a pipe's reading end when its channel holds bytes or
+/// its writer is gone (WaitForChar too, which PIPE: answers at once);
+/// sockets as the net task finds them (sockets.zig). With sockets and
+/// nothing else, the net task waits for the whole timeout; with a console
+/// or a pipe not ready as well, they are looked at in turn, a fiftieth
+/// of a second at a time.
 fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
     const deadline: ?u64 = if (timeout) |t| nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
     const max_sockets = 64;
@@ -474,6 +547,8 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         const ugen = unix.gen();
         var ready: isize = 0;
         var waiter: ?*dos.FileHandle = null;
+        // A pipe's reading end with nothing to read: looked at again.
+        var pipe_waiting = false;
         var n_sockets: usize = 0;
         var n_events: usize = 0;
         var n_unix: usize = 0;
@@ -508,6 +583,8 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             if (p.events & POLLIN != 0) {
                 if (o.kind == .stream and o.fh != null and rt.dos.IsInteractive(o.fh)) {
                     if (rt.dos.WaitForChar(o.fh, 0)) p.revents |= POLLIN else waiter = o.fh;
+                } else if (files.isPipe(o)) {
+                    if (rt.dos.WaitForChar(o.fh, 0)) p.revents |= POLLIN else pipe_waiting = true;
                 } else {
                     p.revents |= POLLIN;
                 }
@@ -517,7 +594,7 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         const now = nowNanos();
         const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
         if (n_sockets > 0) {
-            const slice: ?u64 = if (ready > 0) 0 else if (waiter != null) @min(left orelse 20_000_000, 20_000_000) else left;
+            const slice: ?u64 = if (ready > 0) 0 else if (waiter != null or pipe_waiting) @min(left orelse 20_000_000, 20_000_000) else left;
             const got = sockets.poll(items[0..n_sockets], slice, gen, if (n_unix > 0) ugen else null);
             if (got < 0) return got;
             for (items[0..n_sockets], where[0..n_sockets]) |it, i| {
@@ -538,7 +615,7 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             var wa: sdk.exec.Waitable = .{};
             var node: unix.Waiter = .{ .waitable = &wa };
             if (unix.arm(&node, ugen)) {
-                const slice: ?u64 = if (n_events > 0) @min(left orelse 20_000_000, 20_000_000) else left;
+                const slice: ?u64 = if (n_events > 0 or pipe_waiting) @min(left orelse 20_000_000, 20_000_000) else left;
                 const on_main = rt.me() == rt.main_task;
                 const waitables = [2]*sdk.exec.Waitable{ &wa, &futex.exit_waitable };
                 const us: u64 = if (slice) |sl| @max(sl / 1000, 1) else sdk.exec.WAIT_FOREVER;
@@ -553,8 +630,11 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
         }
         // eventfds alone: until a counter changes, or the time is up.
         if (n_events > 0 and waiter == null) {
-            const r = futex.wait(&eventfd.gen, gen, left);
-            if (r == -E.TIMEDOUT) return 0;
+            const r = futex.wait(&eventfd.gen, gen, if (pipe_waiting) @min(left orelse 20_000_000, 20_000_000) else left);
+            if (r == -E.TIMEDOUT) {
+                if (pipe_waiting) continue;
+                return 0;
+            }
             if (r < 0 and r != -E.AGAIN) return r;
             continue;
         }

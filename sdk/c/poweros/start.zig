@@ -307,6 +307,21 @@ fn hwcap() usize {
     return bits;
 }
 
+/// The AArch64 ABI's `__arm_sme_state`: whether the thread has SME (bit 63
+/// of x0) and its TPIDR2 (x1). compiler-rt's builtins, built for bare
+/// metal, leave it to the C runtime, and ask it as a program starts which
+/// versions of a function built for many (target_clones) to take. No: no
+/// core PowerOS runs on has SME, and its kernel keeps no SME state - so
+/// both are nought, and the default versions are taken. Its convention
+/// keeps every register but x0, x1, x16 and x17.
+export fn __arm_sme_state() callconv(.naked) void {
+    asm volatile (
+        \\mov x0, xzr
+        \\mov x1, xzr
+        \\ret
+    );
+}
+
 /// Where `split` puts the words: their pointers, and their bytes.
 const Out = struct { vec: [*]?[*:0]u8, text: [*]u8 };
 

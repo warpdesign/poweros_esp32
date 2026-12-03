@@ -25,6 +25,7 @@ const sockets = @import("sockets.zig");
 const events = @import("events.zig");
 const unix = @import("unix.zig");
 const memfd = @import("memfd.zig");
+const epoll = @import("epoll.zig");
 
 pub const max_fds = 256;
 
@@ -46,7 +47,7 @@ pub const AT_FDCWD: isize = -100;
 
 /// A dos handle that is a console, a pipe or NIL: (`stream`) or a file; a
 /// directory's lock; or one of /dev's devices the layer is itself.
-pub const Kind = enum { stream, file, dir, random, zero, socket, event, unix, memfd };
+pub const Kind = enum { stream, file, dir, random, zero, socket, event, unix, memfd, epoll };
 
 /// An open file, which one descriptor or more stand for.
 pub const Open = struct {
@@ -88,6 +89,8 @@ pub const Open = struct {
     /// A memfd's memory (memfd.zig), and the position in it.
     shm: ?*memfd.Shared = null,
     pos: u64 = 0,
+    /// An epoll's list of descriptors (epoll.zig).
+    epoll: ?*epoll.Set = null,
 };
 
 // An open file, and what it keeps beside it, is the system's memory, not
@@ -106,6 +109,11 @@ pub fn newMemfd(shm: *memfd.Shared) ?*Open {
     return newOpen(.{ .kind = .memfd, .shm = shm, .flags = O_RDWR });
 }
 
+/// An epoll's open file (epoll.zig).
+pub fn newEpoll(set: *epoll.Set) ?*Open {
+    return newOpen(.{ .kind = .epoll, .epoll = set, .flags = O_RDWR });
+}
+
 /// An AF_UNIX socket's open file (unix.zig).
 pub fn newUnix(ep: *unix.Endpoint, flags: u32) ?*Open {
     return newOpen(.{ .kind = .unix, .ep = ep, .flags = O_RDWR | flags });
@@ -119,7 +127,7 @@ pub fn transferable(open: *Open) bool {
     for (&streams) |*s| if (open == s) return false;
     return switch (open.kind) {
         .stream, .file, .dir, .random, .zero, .unix, .memfd => true,
-        .socket, .event => false,
+        .socket, .event, .epoll => false,
     };
 }
 
@@ -162,6 +170,12 @@ pub fn init() void {
 /// are named by: the number of what the program that started it handed
 /// it (unix.handOff, process.zig).
 pub const handoff_var = "__POWEROS_FDS";
+
+/// Whether `open` is an end of a pipe of pipe2's (a PIPE: channel, which
+/// WaitForChar asks whether a READ would wait).
+pub fn isPipe(open: *const Open) bool {
+    return open.kind == .stream and open.fh != null and open.name != null;
+}
 
 /// The descriptors the program that started this one handed it, each on
 /// its number; the variable taken away, so that neither the environment
@@ -232,6 +246,7 @@ pub fn release(open: *Open) void {
     if (open.kind == .socket) sockets.closeSocket(open.sock);
     if (open.ep) |ep| unix.closeEndpoint(ep);
     if (open.shm) |shm| memfd.release(shm);
+    if (open.epoll) |set| epoll.freeSet(set);
     if (open.lock) |lock| rt.dos.UnLock(lock);
     if (open.fib) |fib| sysFree(@ptrCast(fib), @sizeOf(dos.FileInfoBlock));
     if (open.name) |name| sysFree(@ptrCast(name), std.mem.len(name) + 1);
@@ -472,6 +487,7 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
         },
         .socket => return sockets.recvfrom(fd, buf, len, 0, null, null),
         .event => return events.read(o, buf, len),
+        .epoll => return -E.INVAL,
         .unix => return unix.read(o, buf, len),
         .memfd => {
             const n = memfd.pread(o.shm.?, buf, len, o.pos);
@@ -482,6 +498,8 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
     }
     const fh = o.fh orelse return 0;
     if (len == 0 or o.beyond != null) return 0;
+    // An empty pipe, O_NONBLOCK: EAGAIN, not a READ that waits.
+    if (o.flags & O_NONBLOCK != 0 and isPipe(o) and !rt.dos.WaitForChar(fh, 0)) return -E.AGAIN;
     const got = rt.dos.Read(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
     if (got < 0) return -errno.fromDos(rt.dos.IoErr());
     return got;
@@ -495,6 +513,7 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
         .random, .zero => return @intCast(len),
         .socket => return sockets.sendto(fd, buf, len, 0, null, 0),
         .event => return events.write(o, buf, len),
+        .epoll => return -E.INVAL,
         .unix => return unix.write(o, buf, len),
         .memfd => {
             const n = memfd.pwrite(o.shm.?, buf, len, o.pos);
@@ -583,7 +602,7 @@ fn sizeOf(fh: *dos.FileHandle) i64 {
 pub fn lseek(fd: isize, offset: i64, whence: usize) isize {
     const o = get(fd) orelse return -E.BADF;
     switch (o.kind) {
-        .stream, .socket, .event, .unix => return -E.SPIPE,
+        .stream, .socket, .event, .unix, .epoll => return -E.SPIPE,
         .random, .zero => return 0,
         .dir => {
             // rewinddir: the walk starts again.
@@ -750,7 +769,7 @@ pub fn fstat(fd: isize, st: *Kstat) isize {
             st.* = .{ .mode = S_IFSOCK | 0o777, .blksize = 4096 };
             return 0;
         },
-        .stream, .random, .zero, .event => {},
+        .stream, .random, .zero, .event, .epoll => {},
     }
     // A console, a pipe, NIL:, a device of /dev's - or a handle its handler
     // cannot say more of.

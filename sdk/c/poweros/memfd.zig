@@ -22,7 +22,7 @@ const errno = @import("errno.zig");
 const E = errno.E;
 
 const page = 4096;
-const MFD_CLOEXEC = 1;
+pub const MFD_CLOEXEC = 1;
 const MFD_ALLOW_SEALING = 2;
 
 pub const F_ADD_SEALS = 1033;

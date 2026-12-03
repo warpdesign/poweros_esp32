@@ -252,6 +252,14 @@ const Line = struct {
 
 /// The lines for `path` and `argv`: the environment's changes, the
 /// command, where its errors go.
+/// `/bin/sh -c line`: a line for dos's shell, which system and popen run.
+fn isShellLine(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8) bool {
+    const p = std.mem.span(path);
+    const base = if (std.mem.lastIndexOfScalar(u8, p, '/')) |at| p[at + 1 ..] else p;
+    if (!std.mem.eql(u8, base, "sh") or argv[0] == null or argv[1] == null) return false;
+    return std.mem.eql(u8, std.mem.span(argv[1].?), "-c") and argv[2] != null;
+}
+
 fn makeLine(l: *Line, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, errors: []const u8, handoff: u32) void {
     // No line's return code stops the lines after it, nor makes the shell
     // say it failed: the program reads the code.
@@ -264,9 +272,7 @@ fn makeLine(l: *Line, path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, e
         l.put("\n");
     }
     const p = std.mem.span(path);
-    const base = if (std.mem.lastIndexOfScalar(u8, p, '/')) |s| p[s + 1 ..] else p;
-    const arg1: ?[*:0]const u8 = if (argv[0] != null) argv[1] else null;
-    if (std.mem.eql(u8, base, "sh") and arg1 != null and std.mem.eql(u8, std.mem.span(arg1.?), "-c") and argv[2] != null) {
+    if (isShellLine(path, argv)) {
         // /bin/sh -c line: the line, for dos's shell.
         l.put(std.mem.span(argv[2].?));
     } else {
@@ -350,6 +356,21 @@ export fn __poweros_spawn(pid: ?*i32, path: [*:0]const u8, argv: [*:null]const ?
 /// 1 and 2; `beyond` its 3 and on, each the program's descriptor it is to
 /// have there, or -1.
 pub fn spawn(path: [*:0]const u8, argv: [*:null]const ?[*:0]const u8, envp: ?[*:null]const ?[*:0]const u8, fds: *const [3]c_int, beyond: []const c_int, cwd: ?[*:0]const u8, cwd_fd: c_int) isize {
+    // A program named by its path is there, or posix_spawn fails as
+    // Linux's does (ENOENT, EACCES for a drawer) - the shell would only
+    // say so once the command had run, and a caller that tries one place
+    // after another would take the first for started.
+    if (!isShellLine(path, argv)) {
+        const p = std.mem.span(path);
+        if (std.mem.indexOfAny(u8, p, "/:") != null) {
+            var name_buf: paths.Buffer = undefined;
+            const name = paths.toDos(path, &name_buf) orelse return -E.NAMETOOLONG;
+            const lock = rt.dos.Lock(name, dos.SHARED_LOCK) orelse return -errno.fromDos(rt.dos.IoErr());
+            defer rt.dos.UnLock(lock);
+            var fib: dos.FileInfoBlock = .{};
+            if (rt.dos.Examine(lock, &fib) and dos.isDirectory(fib.dir_entry_type)) return -E.ACCES;
+        }
+    }
     var held: [3]?*files.Open = .{ null, null, null };
     for (fds, &held) |fd, *h| {
         if (fd < 0) continue;

@@ -115,6 +115,14 @@ pub fn initThreads() bool {
     return reaper != null;
 }
 
+/// How many threads the program runs: the main one, and those started
+/// and not yet reaped.
+pub fn threadCount() usize {
+    rt.sys.AcquireLock(&live_lock);
+    defer rt.sys.ReleaseLock(&live_lock);
+    return 1 + live_count;
+}
+
 fn link(t: *Thread) void {
     t.next = live;
     t.prev = null;
