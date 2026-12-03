@@ -26,8 +26,9 @@
 //! is touched; MAP_FIXED and mprotect inside it set their access,
 //! madvise's MADV_DONTNEED and MADV_FREE take their memory back (the next
 //! touch finds them zeroed), and munmap gives back the 2 MiB granules it
-//! covers - all of a reservation or its head or tail - and takes the
-//! rest's access away. A touch where there is no access is a fault. Where
+//! covers - anywhere in a reservation, the last one with it when it
+//! reaches where the mmap ended - and takes the rest's access away. A
+//! touch where there is no access is a fault. Where
 //! the machine has no window, they are the pool's as any mapping.
 //!
 //! PROT_NONE alone is no reservation, nor is MAP_STACK: musl maps a
@@ -161,10 +162,18 @@ pub fn mappingBase(addr: usize) ?usize {
 
 // --- Reservations ------------------------------------------------------------------
 
+/// The granules of a reservation the program holds, `[base, base + len)`.
+/// munmap of a part of one gives its granules back, and the record is cut
+/// to what is left - two records when the middle went: a granule given
+/// back is exec's again, another program's next, and the program's end
+/// gives back only what its records still hold.
 const Reservation = struct {
     next: ?*Reservation,
     base: usize,
     len: usize,
+    /// Where what mmap was asked for ends: the rest of the last granule
+    /// was never the program's, and goes with a munmap that reaches here.
+    mapped_end: usize,
 };
 
 var reservations: ?*Reservation = null;
@@ -197,7 +206,7 @@ fn reserve(len: usize, prot: usize) ?usize {
         _ = rt.sys.ReleaseAddress(at, size);
         return null;
     }));
-    record.* = .{ .next = null, .base = @intFromPtr(at), .len = size };
+    record.* = .{ .next = null, .base = @intFromPtr(at), .len = size, .mapped_end = @intFromPtr(at) + std.mem.alignForward(usize, len, page) };
     obtain();
     record.next = reservations;
     reservations = record;
@@ -209,18 +218,26 @@ fn reserve(len: usize, prot: usize) ?usize {
 /// rest of its pages' access taken away.
 fn unmapReserved(r: *Reservation, addr: usize, len: usize) isize {
     const end = addr + std.mem.alignForward(usize, len, page);
+    const r_end = r.base + r.len;
     const first = std.mem.alignForward(usize, addr, granule);
-    const last = std.mem.alignBackward(usize, end, granule);
-    if (last > first) {
-        if (!rt.sys.ReleaseAddress(@ptrFromInt(first), last - first)) return -E.INVAL;
-        if (first > addr) _ = rt.sys.SetAddressAccess(@ptrFromInt(addr), first - addr, sdk.exec.VMA_NONE);
-        if (end > last) _ = rt.sys.SetAddressAccess(@ptrFromInt(last), end - last, sdk.exec.VMA_NONE);
-    } else {
+    // Up to where mmap's length ended: the granule's rest goes with it.
+    const last = if (end >= r.mapped_end) r_end else std.mem.alignBackward(usize, end, granule);
+    if (last <= first) {
         _ = rt.sys.SetAddressAccess(@ptrFromInt(addr), end - addr, sdk.exec.VMA_NONE);
+        return 0;
     }
+    // A middle cut leaves two parts: the second's record made first, so
+    // nothing is given back that the records would still claim.
+    const tail: ?*Reservation = if (first > r.base and last < r_end) @ptrCast(@alignCast(rt.alloc(@sizeOf(Reservation)) orelse return -E.NOMEM)) else null;
     obtain();
     defer release();
-    if (last > first and first == r.base and last == r.base + r.len) {
+    if (!rt.sys.ReleaseAddress(@ptrFromInt(first), last - first)) {
+        if (tail) |t| rt.free(@ptrCast(t), @sizeOf(Reservation));
+        return -E.INVAL;
+    }
+    if (first > addr) _ = rt.sys.SetAddressAccess(@ptrFromInt(addr), first - addr, sdk.exec.VMA_NONE);
+    if (end > last and last < r_end) _ = rt.sys.SetAddressAccess(@ptrFromInt(last), end - last, sdk.exec.VMA_NONE);
+    if (first == r.base and last == r_end) {
         // All of it: the record goes.
         var link = &reservations;
         while (link.*) |x| : (link = &x.next) {
@@ -230,14 +247,33 @@ fn unmapReserved(r: *Reservation, addr: usize, len: usize) isize {
             }
         }
         rt.free(@ptrCast(r), @sizeOf(Reservation));
-    } else if (last > first and first == r.base) {
-        r.len -= last - r.base;
+    } else if (first == r.base) {
+        r.len = r_end - last;
         r.base = last;
-    } else if (last > first and last == r.base + r.len) {
+    } else if (last == r_end) {
         r.len = first - r.base;
+        r.mapped_end = @min(r.mapped_end, first);
+    } else {
+        const t = tail.?;
+        t.* = .{ .next = r.next, .base = last, .len = r_end - last, .mapped_end = r.mapped_end };
+        r.next = t;
+        r.len = first - r.base;
+        r.mapped_end = first;
     }
     return 0;
 }
+
+/// Whether `[addr, addr + len)` can be read: below the reservations'
+/// window, memory the machine maps as it is; in it, a reservation of the
+/// program's (whose pages may still be without access - not told apart).
+pub fn readable(addr: usize, len: usize) bool {
+    if (addr == 0 or addr +% len < addr) return false;
+    if (addr + len <= window_base) return true;
+    return findReservation(addr, len) != null;
+}
+
+/// Where exec's reservations are made (a64psci's vm.zig): from 512 GiB.
+const window_base: usize = 512 << 30;
 
 pub fn mprotect(addr: usize, len: usize, prot: usize) isize {
     if (addr % page != 0) return -E.INVAL;

@@ -3,7 +3,7 @@
  * CVm: address space reserved with no memory behind it, as a garbage
  * collector's heap and a WebAssembly memory use it - mmap with
  * MAP_NORESERVE, mprotect, memory as pages are first touched, madvise
- * taking it back, MAP_FIXED inside, munmap of a head, a tail and the
+ * taking it back, MAP_FIXED inside, munmap of a head, a tail, a middle and the
  * whole - threads faulting on the same pages at once, and what is not a
  * reservation: PROT_NONE alone, and a thread's stack of 2 MiB. Each check says
  * PASS or FAIL; the return code is how many failed.
@@ -101,6 +101,19 @@ int main(void)
         big[i] = 1;
     check(big[128 * MiB] == 1 && big[128 * MiB + 4096] == 0, "pages far apart");
     munmap(big, 256 * MiB);
+
+    /* A length that is no whole number of granules (mimalloc's huge
+     * segments): munmap of all of it gives back the granule it ends in,
+     * and a middle cut leaves both sides the program's. */
+    unsigned char *odd = mmap(NULL, 5 * MiB, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    check(odd != MAP_FAILED && munmap(odd, 5 * MiB) == 0, "5 MiB mapped and given back");
+    unsigned char *six = mmap(NULL, 6 * MiB, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    check(six != MAP_FAILED && six <= odd, "its granules free again: 6 MiB where it was");
+    check(munmap(six + 2 * MiB, 2 * MiB) == 0, "the middle granule given back");
+    six[0] = 1;
+    six[4 * MiB] = 2;
+    check(six[0] == 1 && six[4 * MiB] == 2, "both sides still mapped");
+    check(munmap(six, 2 * MiB) == 0 && munmap(six + 4 * MiB, 2 * MiB) == 0, "both sides given back");
 
     /* A heap region as LibGC makes it: twice its size, trimmed to one on
      * a boundary of it. */
