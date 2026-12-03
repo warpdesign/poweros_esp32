@@ -268,6 +268,18 @@ gives 8 MiB, which a deep recursion counts on. pthread_getattr_np tells
 its bounds, as a garbage collector that scans it asks; a thread's stack
 is the one musl made for it.
 
+**Windows.** `<poweros/window.h>` (`include/`, which poweros-cc puts on
+the include path) is PowerOS's own, not Linux's: a window of the default
+screen for a program that paints its own pixels, with no toolkit in
+between - `poweros_window_open`, `poweros_window_blit` of 32-bit pixels
+(RGBA or BGRA, converted to the screen's), and
+`poweros_window_next_event` for the close gadget, its size, the pointer,
+the buttons, the wheel and the keys, waiting as long as it is told to.
+The layer answers it over intuition.library and graphics.library
+(`poweros/window.zig`), and closes the windows a program leaves open.
+`C:test/CWindow` paints a moving gradient in one; Ladybird's
+`--headless=window` shows its page in one.
+
 **Tracing.** `Set CTRACE 1` before a program has the layer write every
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.

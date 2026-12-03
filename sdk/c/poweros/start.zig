@@ -202,6 +202,7 @@ export fn __poweros_main_ended(code: i32) callconv(.c) i32 {
     // the AF_UNIX sockets', which other programs signal.
     @import("unix.zig").endProgram();
     @import("thread.zig").endAll();
+    @import("window.zig").endAll();
     files.closeAll();
     @import("memory.zig").endAll();
     paths.restoreCurrentDir();
