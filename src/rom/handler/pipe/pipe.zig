@@ -14,9 +14,15 @@
 //! second of either is ERROR_OBJECT_IN_USE.
 //!
 //! Packets: FINDINPUT, FINDOUTPUT, FINDUPDATE, READ, WRITE, END,
-//! IS_FILESYSTEM (DOSFALSE), anything else ERROR_ACTION_NOT_KNOWN.
+//! WAIT_CHAR, IS_FILESYSTEM (DOSFALSE), anything else
+//! ERROR_ACTION_NOT_KNOWN.
 //!
 //! What the two sides see:
+//! - WAIT_CHAR (WaitForChar, the handle its second argument) asks whether a
+//!   READ would be answered now: DOSTRUE when the channel holds bytes or no
+//!   writer can come any more (the READ answers 0, the end), DOSFALSE
+//!   otherwise - at once, whatever time it names: a poll asks it again
+//!   (the C layer's, which a program's poll and select are).
 //! - A READ on an empty channel waits while a writer holds it: 0 bytes means
 //!   the end, so it must not be answered early. When the writer closes, the
 //!   pending READs are answered (what is left, then 0).
@@ -50,8 +56,9 @@ pub const HANDLER_NAME = "pipe-handler";
 const HANDLER_VERSION = 1;
 /// 1: the handler's file is a load file as well, `HANDLERS:pipe-handler`
 /// on a board whose ROM leaves it out.
-const HANDLER_REVISION = 1;
-const BUILD_DATE = "14.11.2026";
+/// 2: WAIT_CHAR, a READ's readiness (the C layer's poll); 128 channels.
+const HANDLER_REVISION = 2;
+const BUILD_DATE = "03.12.2026";
 const HANDLER_VERSION_STRING =
     "\x00$VER: " ++ HANDLER_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ HANDLER_VERSION, HANDLER_REVISION }) ++
@@ -59,8 +66,10 @@ const HANDLER_VERSION_STRING =
 
 /// A channel's name, without "PIPE:".
 const max_name = 64;
-/// Channels at once, and the packets waiting on one.
-const max_channels = 8;
+/// Channels at once, and the packets waiting on one. A C program makes a
+/// channel for each pipe - an event loop's wake-up is one - so a
+/// browser's processes take dozens.
+const max_channels = 128;
 const max_waiting = 8;
 /// Bytes per block, and blocks per channel, when the name says nothing.
 const default_bufsize = 1024;
@@ -139,6 +148,7 @@ pub fn Handler(comptime Io: type) type {
                 .read => h.read(pkt),
                 .write => h.write(pkt),
                 .end => h.end(pkt),
+                .wait_char => h.waitChar(pkt),
                 .is_filesystem => h.io.reply(pkt, dos.DOSFALSE, 0),
                 else => h.io.reply(pkt, dos.DOSFALSE, dos.ERROR_ACTION_NOT_KNOWN),
             }
@@ -200,6 +210,14 @@ pub fn Handler(comptime Io: type) type {
                 return;
             }
             h.io.reply(pkt, -1, dos.ERROR_NO_FREE_STORE);
+        }
+
+        /// WAIT_CHAR: whether a READ on the handle would be answered now.
+        fn waitChar(h: *Self, pkt: *DosPacket) void {
+            const fh: ?*dos.FileHandle = @ptrFromInt(@as(usize, @bitCast(pkt.args.raw[1])));
+            const c = channelOf(fh) orelse return h.io.reply(pkt, dos.DOSFALSE, dos.ERROR_INVALID_LOCK);
+            const ready = c.bytesReady() > 0 or (c.writer == null and c.ever_writer);
+            h.io.reply(pkt, if (ready) dos.DOSTRUE else dos.DOSFALSE, 0);
         }
 
         /// Every waiting READ that can be answered now: what the channel

@@ -9842,8 +9842,9 @@ Nothing is allocated.
 
 **NOTES**
 
-The packet names the time only, not the handle: a console handler
-answers for the window or port it serves.
+The packet's first argument is the time, its second the handle: a
+console handler answers for the window or port it serves, PIPE: for
+the channel the handle is on (at once - it waits for no time).
 
 **BUGS**
 
