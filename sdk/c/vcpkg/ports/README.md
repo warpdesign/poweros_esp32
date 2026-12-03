@@ -15,3 +15,6 @@ takes these before Ladybird's overlay ports and vcpkg's.
 - `openssl` - the CPU's features from getauxval's AT_HWCAP on musl as
   on glibc (`musl-getauxval.patch`), not from instructions tried under
   a SIGILL handler, which PowerOS does not deliver yet.
+- `mimalloc` - Ladybird's overlay port, with `MI_LIBC_MUSL` on, so a
+  thread's id is a thread-local's address and not TPIDR_EL0, which on
+  PowerOS is the exception vectors' scratch and no thread's own.
