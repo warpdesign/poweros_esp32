@@ -1054,6 +1054,10 @@ pub const CHIP_BCM2711_PCIE: u32 = 60;
 /// where the processor reads above its die. The processor names its
 /// family, and the kernel puts it here.
 pub const CHIP_AMD_TCTL: u32 = 63;
+/// ARM's PrimeCell PL031 real-time clock (PARTKIND_RTC on BUS_MEMORY,
+/// PART_Address its registers): a count of seconds since 1970, which QEMU's
+/// AArch64 virt machine starts at the host's time.
+pub const CHIP_PL031: u32 = 64;
 
 // How a part is reached.
 pub const BUS_NONE: u32 = 0;

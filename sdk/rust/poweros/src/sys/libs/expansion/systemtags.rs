@@ -394,6 +394,7 @@ pub const CHIP_BCM2711_VCHIQ: u32 = 58;
 pub const CHIP_BCM2711_RNG200: u32 = 59;
 pub const CHIP_BCM2711_PCIE: u32 = 60;
 pub const CHIP_AMD_TCTL: u32 = 63;
+pub const CHIP_PL031: u32 = 64;
 pub const BUS_NONE: u32 = 0;
 pub const BUS_I2C: u32 = 1;
 pub const BUS_SPI: u32 = 2;
