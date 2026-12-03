@@ -58,8 +58,8 @@ export fn __poweros_syscall(n: usize, a: usize, b: usize, c: usize, d: usize, e:
     if (!tracing) return dispatch(n, a, b, c, d, e, f);
     const r = dispatch(n, a, b, c, d, e, f);
     var line: [320]u8 = undefined;
-    const text = std.fmt.bufPrint(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}{s}{s}\n", .{ rt.me().id, n, a, b, c, d, r, if (tracedPath(n, a, b) != null) " " else "", tracedPath(n, a, b) orelse "" }) catch return r;
-    for (text) |ch| rt.sys.RawPutChar(ch);
+    const text = std.fmt.bufPrintZ(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}{s}{s}\n", .{ rt.me().id, n, a, b, c, d, r, if (tracedPath(n, a, b) != null) " " else "", tracedPath(n, a, b) orelse "" }) catch return r;
+    rt.putLine(text);
     return r;
 }
 
@@ -114,11 +114,14 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         // dos has no hard links: EPERM, as a Linux file system without them answers (fontconfig then locks
         // with mkdir).
         nr(.linkat) => -E.PERM,
+        // Advice on how a file will be read: dos has nothing it would tune.
+        nr(.fadvise64) => if (files.get(fd(a)) == null) -E.BADF else 0,
         nr(.statfs) => statfs(@ptrFromInt(b)),
         nr(.fstatfs) => if (files.get(fd(a)) == null) -E.BADF else statfs(@ptrFromInt(b)),
         nr(.fchmod), nr(.fchmodat), nr(.fchownat), nr(.fchown), nr(.utimensat) => 0,
         nr(.umask) => umask(a),
-        nr(.ppoll) => ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
+        // No descriptors may come with no array (poll(NULL, 0, ms): a sleep).
+        nr(.ppoll) => if (a == 0) (if (b == 0) ppoll(@ptrCast(&no_pollfds), 0, @ptrFromInt(c)) else -E.FAULT) else ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
         nr(.pselect6) => pselect(@intCast(@min(a, files.max_fds)), @ptrFromInt(b), @ptrFromInt(c), @ptrFromInt(d), @ptrFromInt(e)),
 
         // Sockets.
@@ -187,14 +190,14 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.eventfd2) => eventfd.eventfd2(a, b),
         nr(.epoll_create1) => epoll.create1(a),
         nr(.epoll_ctl) => epoll.ctl(fd(a), b, fd(c), @ptrFromInt(d)),
-        nr(.epoll_pwait) => epoll.pwait(fd(a), @ptrFromInt(b), c, @as(i32, @truncate(@as(isize, @bitCast(d)))), ppoll),
-        nr(.epoll_pwait2) => epoll.pwait2(fd(a), @ptrFromInt(b), c, @ptrFromInt(d), ppoll),
+        nr(.epoll_pwait) => epoll.pwait(fd(a), @ptrFromInt(b), c, @as(i32, @truncate(@as(isize, @bitCast(d)))), pollWith),
+        nr(.epoll_pwait2) => epoll.pwait2(fd(a), @ptrFromInt(b), c, @ptrFromInt(d), pollWith),
         nr(.memfd_create) => @import("memfd.zig").create(@ptrFromInt(a), b),
         nr(.clone), nr(.clone3) => -E.NOSYS,
 
         // Signals.
         nr(.rt_sigaction) => signals.sigaction(a, @ptrFromInt(b), @ptrFromInt(c)),
-        nr(.rt_sigprocmask) => signals.sigprocmask(a, @ptrFromInt(b), @ptrFromInt(c)),
+        nr(.rt_sigprocmask) => signals.sigprocmask(a, b, c),
         nr(.rt_sigpending) => signals.pendingSet(@ptrFromInt(a)),
         nr(.tkill) => if (a == rt.me().id) signals.raise(b) else -E.SRCH,
         nr(.tgkill) => if (b == rt.me().id) signals.raise(c) else -E.SRCH,
@@ -554,6 +557,7 @@ fn umask(new: usize) isize {
 }
 
 const Pollfd = extern struct { fd: i32, events: i16, revents: i16 };
+var no_pollfds: [1]Pollfd = undefined;
 const POLLIN = 0x001;
 const POLLPRI = 0x002;
 const POLLOUT = 0x004;
@@ -567,11 +571,19 @@ const POLLNVAL = 0x020;
 /// or a pipe not ready as well, they are looked at in turn, a fiftieth
 /// of a second at a time.
 fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
+    return pollWith(fds, count, timeout, null);
+}
+
+/// ppoll, with `wake` an eventfd's open file of the layer's own besides
+/// the descriptors: EINTR as soon as it is above nought - epoll's, which
+/// epoll_ctl bumps, so that a wait looks at its list anew.
+pub fn pollWith(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64, wake: ?*files.Open) isize {
     const deadline: ?u64 = if (timeout) |t| nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
     const max_sockets = 64;
     var items: [max_sockets]sockets.PollItem = undefined;
     var where: [max_sockets]usize = undefined;
     while (true) {
+        @import("thread.zig").leaveIfAsked();
         // Before the counters are looked at: a change after it is seen.
         const gen = @atomicLoad(u32, &eventfd.gen, .acquire);
         const ugen = unix.gen();
@@ -621,6 +633,10 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             }
             if (p.revents != 0) ready += 1;
         }
+        if (wake) |w| {
+            if (eventfd.ready(w, POLLIN) != 0) return -E.INTR;
+            n_events += 1;
+        }
         const now = nowNanos();
         const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
         if (n_sockets > 0) {
@@ -646,10 +662,9 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             var node: unix.Waiter = .{ .waitable = &wa };
             if (unix.arm(&node, ugen)) {
                 const slice: ?u64 = if (n_events > 0 or pipe_waiting) @min(left orelse 20_000_000, 20_000_000) else left;
-                const on_main = rt.me() == rt.main_task;
                 const waitables = [2]*sdk.exec.Waitable{ &wa, &futex.exit_waitable };
                 const us: u64 = if (slice) |sl| @max(sl / 1000, 1) else sdk.exec.WAIT_FOREVER;
-                const got = rt.sys.WaitForAny(&waitables, if (on_main) 2 else 1, us);
+                const got = rt.sys.WaitForAny(&waitables, futex.watched(), us);
                 unix.disarm(&node);
                 if (got == 1) {
                     @import("thread.zig").leaveIfAsked();
@@ -668,14 +683,12 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
             if (r < 0 and r != -E.AGAIN) return r;
             continue;
         }
-        // Wait for a key - a fiftieth of a second at most, then look again.
-        if (waiter) |w| {
-            if (n_sockets == 0) {
-                const left_us: u64 = if (left) |l| l / 1000 else 20_000;
-                _ = rt.dos.WaitForChar(w, @intCast(@min(left_us, 20_000)));
-            }
-        } else {
-            rt.dos.Delay(1);
+        // A key or a pipe looked at again in a fiftieth of a second. Not
+        // WaitForChar with a time nor Delay: the console would hold a
+        // WAIT_CHAR, timer.device a request, on the stack until then.
+        if (waiter == null or n_sockets == 0) {
+            const left_us: u64 = if (left) |l| l / 1000 else 20_000;
+            futex.sleep(@min(left_us, 20_000));
         }
     }
 }
@@ -887,7 +900,8 @@ fn clockGetres(ts: ?*[2]i64) isize {
     return 0;
 }
 
-/// nanosleep and clock_nanosleep: dos's Delay, to the tick above.
+/// nanosleep and clock_nanosleep: a wait with nothing to wake it but the
+/// program's end, to the microsecond above.
 fn sleep(clock: usize, flags: usize, req: *const [2]i64) isize {
     if (req[1] < 0 or req[1] >= 1_000_000_000 or req[0] < 0) return -E.INVAL;
     var ns: i64 = req[0] * 1_000_000_000 + req[1];
@@ -896,8 +910,6 @@ fn sleep(clock: usize, flags: usize, req: *const [2]i64) isize {
         ns -= now;
         if (ns <= 0) return 0;
     }
-    const tick = 20_000_000;
-    const ticks = @divFloor(ns + tick - 1, tick);
-    if (ticks > 0) rt.dos.Delay(@intCast(@min(ticks, std.math.maxInt(u32))));
+    if (ns > 0) futex.sleep(@intCast(@divFloor(ns + 999, 1000)));
     return 0;
 }

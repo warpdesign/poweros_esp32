@@ -133,6 +133,7 @@ pub extern fn __poweros_exit(code: i32) callconv(.c) noreturn;
 
 export fn _program_entry(sys: *ExecBase, args: ?[*]const u8, len: usize) callconv(.c) i32 {
     const code = start(sys, args, len);
+    @import("signals.zig").endTraps();
     finish();
     return code;
 }
@@ -151,6 +152,7 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     if (!@import("process.zig").init()) return RETURN_FAIL;
     @import("sockets.zig").init();
     files.init();
+    @import("signals.zig").initTraps();
     const line: []const u8 = if (args) |a| a[0..len] else &.{};
     takeArgumentLine(line);
     if (!makeVector(line)) return RETURN_FAIL;
@@ -193,6 +195,7 @@ export fn __poweros_main_stack(lower: *usize, upper: *usize) callconv(.c) void {
 /// The end of `main`, in the main frame, whether it returned or `exit`
 /// came back here.
 export fn __poweros_main_ended(code: i32) callconv(.c) i32 {
+    @import("thread.zig").beginEnd();
     @import("process.zig").endAll();
     @import("sockets.zig").end();
     // Before the threads are ended: none of them may stay a waiter of

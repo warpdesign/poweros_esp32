@@ -17,13 +17,18 @@
 //!   and EPOLLHUP are always waited for.
 //!
 //! The list is the Open's (`files.Open.epoll`), under its lock; a wait
-//! copies it and polls without the lock held, so another thread changes
-//! it meanwhile - the change is seen by the next wait.
+//! copies it and polls without the lock held. Another thread may change it
+//! meanwhile - add the descriptor the wait is for, as an IPC transport's
+//! IO thread waits while its main thread adds its socket - so epoll_ctl
+//! bumps a counter of the set's own (`wake`, an eventfd's open file the
+//! poll looks at with the descriptors), and the wait copies the list anew,
+//! as Linux's epoll sees a descriptor added while it waits.
 
 const std = @import("std");
 const sdk = @import("sdk");
 const rt = @import("poweros.zig");
 const files = @import("files.zig");
+const events = @import("events.zig");
 const errno = @import("errno.zig");
 const E = errno.E;
 
@@ -55,6 +60,8 @@ pub const max_entries = 64;
 
 pub const Set = struct {
     lock: sdk.exec.Lock = undefined,
+    /// Bumped by epoll_ctl: the waits' cue to look at the list anew.
+    wake: ?*files.Open = null,
     entries: [max_entries]Entry = undefined,
     count: usize = 0,
 
@@ -75,11 +82,23 @@ pub fn newSet() ?*Set {
     const s: *Set = @ptrCast(@alignCast(rt.sys.AllocMem(@sizeOf(Set), sdk.exec.MEMF_SYSTEM) orelse return null));
     s.* = .{};
     rt.sys.InitLock(&s.lock, "C epoll", sdk.exec.LOCKORDER_DRIVER, 0);
+    s.wake = files.newEvent(0, false, files.O_NONBLOCK) orelse {
+        rt.sys.FreeMem(@ptrCast(s), @sizeOf(Set));
+        return null;
+    };
     return s;
 }
 
 pub fn freeSet(s: *Set) void {
+    if (s.wake) |w| files.release(w);
     rt.sys.FreeMem(@ptrCast(s), @sizeOf(Set));
+}
+
+/// The waits told the list changed.
+fn bump(s: *Set) void {
+    const w = s.wake orelse return;
+    var one: u64 = 1;
+    _ = events.write(w, @ptrCast(&one), 8);
 }
 
 fn setOf(epfd: isize) ?*Set {
@@ -106,7 +125,16 @@ pub fn ctl(epfd: isize, op: usize, fd: isize, event: ?*const Event) isize {
     if (fd == epfd or target.epoll != null) return -E.INVAL; // no lists of lists
     if (op != EPOLL_CTL_DEL and event == null) return -E.FAULT;
     rt.sys.AcquireLock(&s.lock);
-    defer rt.sys.ReleaseLock(&s.lock);
+    const r = change(s, op, fd, event);
+    rt.sys.ReleaseLock(&s.lock);
+    // With the lock let go: the bump wakes waiters, which take locks of
+    // their own.
+    if (r == 0) bump(s);
+    return r;
+}
+
+/// Under the set's lock: the change epoll_ctl asks for.
+fn change(s: *Set, op: usize, fd: isize, event: ?*const Event) isize {
     const at = s.find(@intCast(fd));
     switch (op) {
         EPOLL_CTL_ADD => {
@@ -144,6 +172,23 @@ fn wait(epfd: isize, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
     if (files.get(epfd) == null) return -E.BADF;
     const s = setOf(epfd) orelse return -E.INVAL;
     if (max_events == 0 or max_events > std.math.maxInt(i32)) return -E.INVAL;
+    const deadline: ?u64 = if (timeout) |t| rt.nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
+    while (true) {
+        // The cue taken before the list is copied: a change after it is seen.
+        if (s.wake) |w| @atomicStore(u64, &w.count, 0, .release);
+        const left: ?[2]i64 = if (deadline) |d| blk: {
+            const now = rt.nowNanos();
+            const ns: u64 = if (d > now) d - now else 0;
+            break :blk .{ @intCast(ns / 1_000_000_000), @intCast(ns % 1_000_000_000) };
+        } else null;
+        const got = waitOnce(s, out, max_events, left, poll);
+        // The list changed while it was polled: polled again, as it is now.
+        if (got == -E.INTR) if (s.wake) |w| if (@atomicLoad(u64, &w.count, .acquire) != 0) continue;
+        return got;
+    }
+}
+
+fn waitOnce(s: *Set, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: anytype) isize {
     var fds: [max_entries]Pollfd = undefined;
     var copy: [max_entries]Entry = undefined;
     rt.sys.AcquireLock(&s.lock);
@@ -157,7 +202,7 @@ fn wait(epfd: isize, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
     }
     rt.sys.ReleaseLock(&s.lock);
     // The same struct as syscall.zig's, which ppoll takes.
-    const got = poll(@ptrCast(&fds), n, if (timeout) |*t| t else null);
+    const got = poll(@ptrCast(&fds), n, if (timeout) |*t| t else null, s.wake);
     if (got <= 0) return got;
     var handed: usize = 0;
     var gone: [max_entries]i32 = undefined;
@@ -191,6 +236,6 @@ fn wait(epfd: isize, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
     }
     // Only descriptors that were closed answered: wait again, for what is
     // left of the time (taken whole here: the next poll waits it anew).
-    if (handed == 0) return wait(epfd, out, max_events, timeout, poll);
+    if (handed == 0) return waitOnce(s, out, max_events, timeout, poll);
     return @intCast(handed);
 }
