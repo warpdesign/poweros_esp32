@@ -111,6 +111,11 @@ fn dispatch(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize
         nr(.renameat2) => if (e != 0) -E.INVAL else renameat(fd(a), @ptrFromInt(b), fd(c), @ptrFromInt(d)),
         nr(.faccessat), nr(.faccessat2) => faccessat(fd(a), @ptrFromInt(b), c),
         nr(.readlinkat) => readlinkat(@ptrFromInt(b), @ptrFromInt(c), d),
+        // dos has no hard links: EPERM, as a Linux file system without them answers (fontconfig then locks
+        // with mkdir).
+        nr(.linkat) => -E.PERM,
+        nr(.statfs) => statfs(@ptrFromInt(b)),
+        nr(.fstatfs) => if (files.get(fd(a)) == null) -E.BADF else statfs(@ptrFromInt(b)),
         nr(.fchmod), nr(.fchmodat), nr(.fchownat), nr(.fchown), nr(.utimensat) => 0,
         nr(.umask) => umask(a),
         nr(.ppoll) => ppoll(@ptrFromInt(a), b, @ptrFromInt(c)),
@@ -401,6 +406,31 @@ fn readlinkat(path: [*:0]const u8, buf: [*]u8, size: usize) isize {
     const n = @min(len, size);
     @memcpy(buf[0..n], posix[0..n]);
     return @intCast(n);
+}
+
+/// struct statfs as AArch64's Linux has it.
+const Statfs = extern struct {
+    type: u64,
+    bsize: u64,
+    blocks: u64 = 0,
+    bfree: u64 = 0,
+    bavail: u64 = 0,
+    files: u64 = 0,
+    ffree: u64 = 0,
+    fsid: u64 = 0,
+    namelen: u64,
+    frsize: u64,
+    flags: u64 = 0,
+    spare: [4]u64 = @splat(0),
+};
+
+/// statfs and fstatfs: a local file system of its own type ("POSF"),
+/// blocks of 4 KiB, names of up to 107 bytes - what a program asks it
+/// for (fontconfig: whether its cache is on a remote one). How much room
+/// is left is not told.
+fn statfs(out: *Statfs) isize {
+    out.* = .{ .type = 0x504F_5346, .bsize = 4096, .namelen = 107, .frsize = 4096 };
+    return 0;
 }
 
 fn chdirName(name: [*:0]const u8) isize {
