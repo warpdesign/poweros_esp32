@@ -13,7 +13,8 @@
 #
 # The sysroot is toolchain/c-poweros (scripts/build-c-toolchain.sh):
 # musl's headers and libc.a, the PowerOS layer (libpoweros.a), compiler-rt's
-# builtins and, for C++, libc++, libc++abi and libunwind. The compiler is
+# builtins and, for C++, libc++, libc++abi and libunwind - and PowerOS's own
+# headers, sdk/c/include (<poweros/window.h>). The compiler is
 # Homebrew's LLVM, or the one $POWEROS_LLVM names (its bin/ folder).
 #
 # What is set, and why:
@@ -113,7 +114,7 @@ if [ $cxx = 1 ]; then
     # musl's extensions from the C headers.
     flags="$flags -D_GNU_SOURCE -isystem $sysroot/include/c++/v1"
 fi
-flags="$flags -isystem $sysroot/include -isystem $resource/include"
+flags="$flags -isystem $sysroot/include -isystem $sdk_c/include -isystem $resource/include"
 # As clang has it on Linux where the sysroot has one: the C library's
 # <stdc-predef.h> before every file, for what it says of the C library - wchar_t holds ISO 10646
 # (__STDC_ISO_10646__), the floating point is IEC 559's.

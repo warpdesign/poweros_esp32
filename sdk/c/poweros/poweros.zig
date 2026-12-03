@@ -23,6 +23,7 @@
 //! - `sockets.zig`: sockets on bsdsocket.library, its calls made on a
 //!   task of the layer's; poll and select over them; names looked up.
 //! - `signals.zig`: signal handlers, run when the program raises one.
+//! - `window.zig`: windows to paint pixels in, <poweros/window.h>.
 //!
 //! Everything a program takes - memory, files, locks - is given back
 //! when it ends, however it ends, as the pool and the descriptor table
@@ -43,6 +44,7 @@ comptime {
     _ = @import("signals.zig");
     _ = @import("process.zig");
     _ = @import("sockets.zig");
+    _ = @import("window.zig");
 }
 
 /// exec, as the entry was handed it.
