@@ -434,24 +434,32 @@ pub fn fault(address: usize, esr: u64) bool {
     const want: u32 = if (class == 0x20 or class == 0x21) VMA_EXEC else if (esr & (1 << 6) != 0) VMA_WRITE else VMA_READ;
     const handled = faultLocked(address, want);
     exec.vm.poke(sys_base);
-    return handled;
+    return switch (handled) {
+        .mapped => true,
+        .refused => false,
+        // The pool empty for now: the instruction runs again, and faults
+        // again until the refill task (signalled by `poke`) has grown it.
+        .no_page => exec.vm.mayRefill(),
+    };
 }
 
-fn faultLocked(address: usize, want: u32) bool {
+const Faulted = enum { mapped, refused, no_page };
+
+fn faultLocked(address: usize, want: u32) Faulted {
     lock_acquire();
     defer lock_release();
     const e0 = a64_page_l0[l0Index(address)];
-    if (!isTable(e0)) return false;
+    if (!isTable(e0)) return .refused;
     const e1 = tableOf(e0)[l1Index(address)];
-    if (!isTable(e1)) return false;
+    if (!isTable(e1)) return .refused;
     const e2 = &tableOf(e1)[l2Index(address)];
     var t3: *[512]u64 = undefined;
     if (isTable(e2.*)) {
         t3 = tableOf(e2.*);
     } else {
-        if (e2.* & SW_RESERVED == 0 or accessOfInvalid(e2.*) & want != want) return false;
+        if (e2.* & SW_RESERVED == 0 or accessOfInvalid(e2.*) & want != want) return .refused;
         const t = exec.vm.takePage(sys_base, true);
-        if (t == 0) return false;
+        if (t == 0) return .no_page;
         t3 = @ptrFromInt(t);
         for (t3) |*x| x.* = e2.*;
         published();
@@ -459,13 +467,13 @@ fn faultLocked(address: usize, want: u32) bool {
     }
     const x = &t3[l3Index(address)];
     // Another core's fault on the same page mapped it meanwhile.
-    if (x.* & DESC_VALID != 0) return accessOfPage(x.*) & want == want;
-    if (x.* & SW_RESERVED == 0) return false;
+    if (x.* & DESC_VALID != 0) return if (accessOfPage(x.*) & want == want) .mapped else .refused;
+    if (x.* & SW_RESERVED == 0) return .refused;
     const access = accessOfInvalid(x.*);
-    if (access & want != want) return false;
+    if (access & want != want) return .refused;
     const p = exec.vm.takePage(sys_base, true);
-    if (p == 0) return false;
+    if (p == 0) return .no_page;
     x.* = pageEntry(p, access);
     published();
-    return true;
+    return .mapped;
 }
