@@ -10,8 +10,10 @@
 # Ladybird is the checkout of the PowerOS port, ~/Documents/Dev/ladybird-
 # poweros (LADYBIRD=<dir> to name another); the build is its
 # Build/poweros, and the programs `./zig build c -Dc` puts on the disks
-# are copied to toolchain/c-ladybird/bin. Without GUI targets (Ladybird's
-# Qt UI is not PowerOS's) and without the JavaScript JIT. POWEROS tells
+# are copied to toolchain/c-ladybird/bin. With the JavaScript JIT, which
+# generates AArch64 code there as on Linux (JS_JIT=OFF for the interpreter
+# alone: an existing build is configured again when it was told
+# otherwise). POWEROS tells
 # Ladybird's CMake PowerOS from Linux (set here, not in PowerOS.cmake: a
 # change to that file is a change to every package vcpkg built with it).
 #
@@ -57,6 +59,11 @@ rustup component add rust-src --toolchain "$toolchain_version" >/dev/null 2>&1 |
 # they are).
 brotli=$(command -v brotli || echo BROTLI_EXECUTABLE-NOTFOUND)
 
+js_jit=${JS_JIT:-ON}
+if [ -f "$build/CMakeCache.txt" ] && ! grep -q "^ENABLE_JS_JIT:BOOL=$js_jit\$" "$build/CMakeCache.txt"; then
+    cmake "$build" -DENABLE_JS_JIT="$js_jit"
+fi
+
 if [ ! -f "$build/build.ninja" ]; then
     cmake -S "$ladybird" -B "$build" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
@@ -70,7 +77,7 @@ if [ ! -f "$build/build.ninja" ]; then
         -DBUILD_SHARED_LIBS=OFF \
         -DBUILD_TESTING=OFF \
         -DENABLE_GUI_TARGETS=ON \
-        -DENABLE_JS_JIT=OFF \
+        -DENABLE_JS_JIT="$js_jit" \
         -DENABLE_VAAPI=OFF \
         -DENABLE_INSTALL_HEADERS=OFF \
         -DENABLE_INSTALL_FREEDESKTOP_FILES=OFF \
