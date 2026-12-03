@@ -330,7 +330,11 @@ pub fn main(init: std.process.Init) !void {
             seg.addr = s.addr;
         } else if (s.addr != seg.addr + seg.size) {
             const pad = s.addr -% (seg.addr + seg.size);
-            if (s.addr < seg.addr + seg.size or pad > 64)
+            // A gap of a few bytes, or the one the section's alignment
+            // makes (a page-aligned buffer's .data): padding. Any other
+            // is a stray section.
+            const aligned = std.mem.alignForward(@TypeOf(s.addr), seg.addr + seg.size, @max(s.addralign, 1));
+            if (s.addr < seg.addr + seg.size or (pad > 64 and s.addr != aligned))
                 fatal("section {s} at 0x{x} does not follow its segment (0x{x}..0x{x})", .{ s.name, s.addr, seg.addr, seg.addr + seg.size });
             if (s.type != SHT_NOBITS) try seg.bytes.appendNTimes(arena, 0, pad);
             seg.size += pad;
