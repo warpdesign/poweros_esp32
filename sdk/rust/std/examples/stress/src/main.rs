@@ -32,7 +32,7 @@ use std::time::{Duration, Instant};
 
 #[used]
 #[unsafe(link_section = ".version")]
-static VERSION: [u8; 37] = *b"\0$VER: RustStress 1.0 (01.12.2026)\r\n\0";
+static VERSION: [u8; 37] = *b"\0$VER: RustStress 1.1 (07.12.2026)\r\n\0";
 
 const KINDS: [&str; 10] = ["spawn", "tasks", "mutex", "condvar", "sleep", "park", "print", "alloc", "panic", "spin"];
 
@@ -52,6 +52,13 @@ fn main() {
     let started = Instant::now();
     let mut round = 0u64;
     while rounds == 0 || round < rounds {
+        // Ctrl-C, typed in its console or sent by Break: asked for
+        // between two rounds, so a round is never cut short.
+        // SAFETY: dos.library open, CheckSignal of this task's own.
+        if unsafe { dos.sys().CheckSignal(poweros::sys::libs::exec::SIGBREAKF_CTRL_C) } != 0 {
+            println!("***Break");
+            break;
+        }
         let this = if kind == "all" { KINDS[(round % KINDS.len() as u64) as usize] } else { kind.as_str() };
         // Said before the round, so that a round that never ends is named.
         print!("{this} {round} at {:.1} s ... ", started.elapsed().as_secs_f64());
