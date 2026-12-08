@@ -4,7 +4,9 @@
  * listener and its connections on threads, poll, descriptors sent along)
  * and between two: a socket handed to a command it starts (posix_spawn's
  * dup2, as Ladybird hands its children their IPC socket), a file and a
- * socket sent back over it, a memfd both map, and a connection by name. Each check says
+ * socket sent back over it, a memfd both map, and a connection by name;
+ * and an epoll list of more sockets than one poll of the layer's stack
+ * held (a page's many body pipes in ladybird-net's). Each check says
  * PASS or FAIL; the return code is how many failed.
  *
  *   CUnix               the checks
@@ -21,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/epoll.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -32,7 +35,7 @@
 #include <unistd.h>
 
 static const char version[] __attribute__((section(".version"), used)) =
-    "\0$VER: CUnix 1.0 (02.12.2026)\r\n";
+    "\0$VER: CUnix 1.1 (08.12.2026)\r\n";
 
 extern char **environ;
 
@@ -387,6 +390,36 @@ static void between_programs(void)
     close(l);
 }
 
+/* An epoll list of 200 socket pairs' reading ends, one of them readable:
+ * every one is taken, and the wait hands back that one alone. */
+static void many_in_epoll(void)
+{
+    enum { pairs = 200 };
+    int sv[pairs][2];
+    int ep = epoll_create1(EPOLL_CLOEXEC);
+    int made = 0, added = 0;
+    for (int i = 0; i < pairs; i++) {
+        if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0, sv[i]) != 0)
+            break;
+        made++;
+        struct epoll_event e = { .events = EPOLLIN, .data.u64 = (uint64_t)i };
+        if (epoll_ctl(ep, EPOLL_CTL_ADD, sv[i][0], &e) == 0)
+            added++;
+        else if (added == i)
+            printf("  epoll_ctl %d: errno %d\n", i, errno);
+    }
+    check(made == pairs && added == pairs, "200 sockets in one epoll list");
+    check(write(sv[pairs - 3][1], "z", 1) == 1, "one of them written to");
+    struct epoll_event out[16];
+    int n = epoll_wait(ep, out, 16, 1000);
+    check(n == 1 && out[0].data.u64 == pairs - 3, "epoll_wait: that one, ready");
+    for (int i = 0; i < made; i++) {
+        close(sv[i][0]);
+        close(sv[i][1]);
+    }
+    close(ep);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 2 && strcmp(argv[1], "child") == 0)
@@ -395,6 +428,7 @@ int main(int argc, char **argv)
         return connect_side();
     in_one_program();
     memfds();
+    many_in_epoll();
     between_programs();
     printf("%d failed\n", failed);
     return failed;
