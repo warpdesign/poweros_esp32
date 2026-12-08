@@ -166,6 +166,19 @@ fn changed(r: *Registry) void {
     }
 }
 
+/// A pipe written to, or one of its ends closed (files.zig): every waiter
+/// told, as a socket's change tells them, so that a poll waiting on the
+/// pipe's other end - in this program or another, since the registry is
+/// the system's - looks again at once instead of a fiftieth of a second
+/// later. An event loop's wake pipe (Ladybird's) is written each time
+/// another thread hands its loop work.
+pub fn pipeChanged() void {
+    const r = registry() orelse return;
+    rt.sys.AcquireLock(&r.lock);
+    defer rt.sys.ReleaseLock(&r.lock);
+    changed(r);
+}
+
 /// False, and not on the list, once the program is ending.
 fn link(r: *Registry, w: *Waiter) bool {
     if (ending) return false;

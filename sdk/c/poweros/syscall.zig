@@ -48,14 +48,96 @@ fn nr(comptime s: S) usize {
 var tracing = false;
 
 pub fn initTrace() void {
-    var value: [4]u8 = undefined;
+    var value: [12]u8 = @splat(0);
     tracing = rt.dos.GetVar("CTRACE", &value, value.len, 0) >= 0;
+    @memset(&value, 0);
+    if (rt.dos.GetVar("CSLOW", &value, value.len, 0) >= 0) {
+        const text = std.mem.sliceTo(&value, 0);
+        const ms = std.fmt.parseInt(u64, text, 10) catch 500;
+        slow_ns = @max(ms, 1) * 1_000_000;
+    }
+}
+
+/// What the program waits for and what it calls most: the variable CSLOW
+/// set when the program starts (`SetEnv CSLOW 500`, in milliseconds). A
+/// call that takes that long is written to the system log when it comes
+/// back - which thread, the call, its arguments, how long, and for a poll
+/// the descriptors it waited on - and every `count_window_ns` the calls
+/// made most often in the program since are.
+var slow_ns: u64 = 0;
+const count_window_ns: u64 = 10_000_000_000;
+var call_counts: [512]u32 = @splat(0);
+var window_start: u64 = 0;
+
+fn slowCall(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) isize {
+    if (n < call_counts.len) _ = @atomicRmw(u32, &call_counts[n], .Add, 1, .monotonic);
+    const began = rt.nowNanos();
+    const r = dispatch(n, a, b, c, d, e, f);
+    const now = rt.nowNanos();
+    if (now - began >= slow_ns) saySlow(n, a, b, c, d, r, (now - began) / 1_000_000);
+    countWindow(now);
+    return r;
+}
+
+fn saySlow(n: usize, a: usize, b: usize, c: usize, d: usize, r: isize, ms: u64) void {
+    var waited: [120]u8 = undefined;
+    var at: usize = 0;
+    if (n == nr(.ppoll) and a != 0) {
+        const fds: [*]const Pollfd = @ptrFromInt(a);
+        for (fds[0..@min(b, 6)]) |p| {
+            const kind: []const u8 = if (files.get(p.fd)) |o| (if (files.isPipe(o)) "pipe" else @tagName(o.kind)) else "none";
+            const piece = std.fmt.bufPrint(waited[at..], " {d}:{s}:{x}/{x}", .{ p.fd, kind, @as(u16, @bitCast(p.events)), @as(u16, @bitCast(p.revents)) }) catch break;
+            at += piece.len;
+        }
+    } else if (n == nr(.read) or n == nr(.recvfrom) or n == nr(.recvmsg) or n == nr(.accept) or n == nr(.accept4)) {
+        const kind: []const u8 = if (files.get(fd(a))) |o| (if (files.isPipe(o)) "pipe" else @tagName(o.kind)) else "none";
+        const piece = std.fmt.bufPrint(waited[at..], " {d}:{s}", .{ a, kind }) catch "";
+        at += piece.len;
+    }
+    const task = rt.me();
+    var line: [320]u8 = undefined;
+    const text = std.fmt.bufPrintZ(&line, "\x013poweros-c: slow: {s} ({d}): {d}({x}, {x}, {x}, {x}) = {d} after {d} ms{s}\n", .{ task.name(), task.id, n, a, b, c, d, r, ms, waited[0..at] }) catch return;
+    rt.putLine(text);
+}
+
+fn countWindow(now: u64) void {
+    const since = @atomicLoad(u64, &window_start, .monotonic);
+    if (since == 0) {
+        _ = @cmpxchgStrong(u64, &window_start, 0, now, .monotonic, .monotonic);
+        return;
+    }
+    if (now -% since < count_window_ns) return;
+    if (@cmpxchgStrong(u64, &window_start, since, now, .monotonic, .monotonic) != null) return;
+    var taken: [call_counts.len]u32 = undefined;
+    var total: u64 = 0;
+    for (&call_counts, &taken) |*count, *into| {
+        into.* = @atomicRmw(u32, count, .Xchg, 0, .monotonic);
+        total += into.*;
+    }
+    var most: [160]u8 = undefined;
+    var at: usize = 0;
+    for (0..6) |_| {
+        var best: usize = 0;
+        for (taken, 0..) |count, i| if (count > taken[best]) {
+            best = i;
+        };
+        if (taken[best] == 0) break;
+        const piece = std.fmt.bufPrint(most[at..], " {d}x{d}", .{ best, taken[best] }) catch break;
+        at += piece.len;
+        taken[best] = 0;
+    }
+    const task = rt.me();
+    var line: [320]u8 = undefined;
+    const text = std.fmt.bufPrintZ(&line, "\x013poweros-c: calls: {s} ({d}): {d} in {d} ms:{s}\n", .{ task.name(), task.id, total, (now -% since) / 1_000_000, most[0..at] }) catch return;
+    rt.putLine(text);
 }
 
 export fn __poweros_syscall(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) callconv(.c) isize {
     // A thread's exit asked the program to end: the main task leaves.
     thread.leaveIfAsked();
-    if (!tracing) return dispatch(n, a, b, c, d, e, f);
+    // A signal another program sent, which has a handler.
+    signals.deliverFromElsewhere();
+    if (!tracing) return if (slow_ns != 0) slowCall(n, a, b, c, d, e, f) else dispatch(n, a, b, c, d, e, f);
     const r = dispatch(n, a, b, c, d, e, f);
     var line: [320]u8 = undefined;
     const text = std.fmt.bufPrintZ(&line, "\x013poweros-c: {d}: {d}({x}, {x}, {x}, {x}) = {d}{s}{s}\n", .{ rt.me().id, n, a, b, c, d, r, if (tracedPath(n, a, b) != null) " " else "", tracedPath(n, a, b) orelse "" }) catch return r;
@@ -587,8 +669,10 @@ const POLLNVAL = 0x020;
 /// its writer is gone (WaitForChar too, which PIPE: answers at once);
 /// sockets as the net task finds them (sockets.zig). With sockets and
 /// nothing else, the net task waits for the whole timeout; with a console
-/// or a pipe not ready as well, they are looked at in turn, a fiftieth
-/// of a second at a time.
+/// not ready as well, they are looked at in turn, a fiftieth of a second
+/// at a time. A pipe not ready wakes the poll as soon as a C program
+/// writes to it or closes an end (files.zig's pipeChanged), and is looked
+/// at a fiftieth of a second at a time for any other writer.
 fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
     return pollWith(fds, count, timeout, null);
 }
@@ -660,7 +744,9 @@ pub fn pollWith(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64, wake: ?*f
         const left: ?u64 = if (deadline) |dl| (if (dl > now) dl - now else 0) else null;
         if (n_sockets > 0) {
             const slice: ?u64 = if (ready > 0) 0 else if (waiter != null or pipe_waiting) @min(left orelse 20_000_000, 20_000_000) else left;
-            const got = sockets.poll(items[0..n_sockets], slice, gen, if (n_unix > 0) ugen else null);
+            // A pipe waited on is told through the AF_UNIX registry, as
+            // the sockets there are (files.zig's pipeChanged).
+            const got = sockets.poll(items[0..n_sockets], slice, gen, if (n_unix > 0 or pipe_waiting) ugen else null);
             if (got < 0) return got;
             for (items[0..n_sockets], where[0..n_sockets]) |it, i| {
                 fds[i].revents = it.revents;
@@ -675,8 +761,12 @@ pub fn pollWith(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64, wake: ?*f
             continue;
         }
         // AF_UNIX sockets, the eventfds beside them looked at again every
-        // fiftieth of a second: until a socket of any program changes.
-        if (n_unix > 0 and waiter == null) {
+        // fiftieth of a second: until a socket of any program changes. A
+        // pipe waits here too - its writer tells the registry - with the
+        // fiftieth of a second kept for a writer that is no C program's.
+        // Beside eventfds it waits below, on theirs: a write of this
+        // program's tells both.
+        if ((n_unix > 0 or (pipe_waiting and n_events == 0)) and waiter == null) {
             var wa: sdk.exec.Waitable = .{};
             var node: unix.Waiter = .{ .waitable = &wa };
             if (unix.arm(&node, ugen)) {

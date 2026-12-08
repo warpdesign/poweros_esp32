@@ -169,6 +169,14 @@ pub fn init() void {
     claimHandoff();
 }
 
+/// A pipe written to or an end of it closed: the polls that wait on it
+/// told, in every program (unix.zig's registry) and in this one beside
+/// its eventfds and sockets (events.zig).
+fn pipeChanged() void {
+    unix.pipeChanged();
+    events.changed();
+}
+
 /// The name of the variable a command's descriptors beside 0, 1 and 2
 /// are named by: the number of what the program that started it handed
 /// it (unix.handOff, process.zig).
@@ -246,7 +254,11 @@ pub fn retain(open: *Open) void {
 pub fn release(open: *Open) void {
     if (@atomicRmw(u32, &open.refs, .Sub, 1, .acq_rel) != 1) return;
     @import("flock.zig").releaseOpen(open);
+    const was_pipe = isPipe(open);
     if (open.fh) |fh| _ = rt.dos.Close(fh);
+    // A pipe's end gone: the other end's poll sees it (its writer gone is
+    // its end of file) at once.
+    if (was_pipe) pipeChanged();
     if (open.kind == .socket) sockets.closeSocket(open.sock);
     if (open.ep) |ep| unix.closeEndpoint(ep);
     if (open.shm) |shm| memfd.release(shm);
@@ -549,6 +561,8 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
     }
     const wrote = rt.dos.Write(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
     if (wrote < 0) return -errno.fromDos(rt.dos.IoErr());
+    // A poll waiting on the reading end looks again at once.
+    if (wrote > 0 and isPipe(o)) pipeChanged();
     return wrote;
 }
 
