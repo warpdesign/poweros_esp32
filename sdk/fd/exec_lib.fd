@@ -363,4 +363,12 @@ bool SetAddressAccess(*anyopaque address, usize byte_size, u32 access)
 /// (SINCE 1.53): touched again, a page is zeroed memory. False for a range
 /// not reserved.
 bool DiscardAddress(*anyopaque address, usize byte_size)
+/// Pages of a reservation given memory the caller has (SINCE 1.54): the
+/// same bytes seen at a second address, with `access` (VMA_*). `memory`
+/// is a block of the caller's, on a page boundary, which the pages show
+/// from its start; it stays the caller's, and must stay until no
+/// reservation maps it. Released, discarded or set to VMA_NONE, the pages
+/// let go of it without giving it to anyone. False for a range not
+/// reserved, a block not on a page boundary, or a machine that maps none.
+bool MapAddress(*anyopaque address, usize byte_size, *anyopaque memory, u32 access)
 ##end

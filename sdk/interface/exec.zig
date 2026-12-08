@@ -170,6 +170,7 @@ pub const LVO = struct {
     pub const ReleaseAddress = libraries.lvo(158);
     pub const SetAddressAccess = libraries.lvo(159);
     pub const DiscardAddress = libraries.lvo(160);
+    pub const MapAddress = libraries.lvo(161);
 };
 
 /// Each function's type, by its name in LVO. The first argument is the
@@ -330,6 +331,7 @@ pub const Fn = struct {
     pub const ReleaseAddress = *const fn (*ExecBase, *anyopaque, usize) callconv(.c) bool;
     pub const SetAddressAccess = *const fn (*ExecBase, *anyopaque, usize, u32) callconv(.c) bool;
     pub const DiscardAddress = *const fn (*ExecBase, *anyopaque, usize) callconv(.c) bool;
+    pub const MapAddress = *const fn (*ExecBase, *anyopaque, usize, *anyopaque, u32) callconv(.c) bool;
 };
 
 /// The library's base. Its methods are the library's functions, and
@@ -1135,5 +1137,16 @@ pub const ExecBase = opaque {
     /// not reserved.
     pub fn DiscardAddress(self: *ExecBase, address: *anyopaque, byte_size: usize) bool {
         return libraries.call(self, LVO.DiscardAddress, Fn.DiscardAddress, .{ address, byte_size });
+    }
+
+    /// Pages of a reservation given memory the caller has (SINCE 1.54): the
+    /// same bytes seen at a second address, with `access` (VMA_*). `memory`
+    /// is a block of the caller's, on a page boundary, which the pages show
+    /// from its start; it stays the caller's, and must stay until no
+    /// reservation maps it. Released, discarded or set to VMA_NONE, the pages
+    /// let go of it without giving it to anyone. False for a range not
+    /// reserved, a block not on a page boundary, or a machine that maps none.
+    pub fn MapAddress(self: *ExecBase, address: *anyopaque, byte_size: usize, memory: *anyopaque, access: u32) bool {
+        return libraries.call(self, LVO.MapAddress, Fn.MapAddress, .{ address, byte_size, memory, access });
     }
 };

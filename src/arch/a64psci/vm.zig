@@ -20,6 +20,10 @@
 //! access, a write to a page that may only be read - goes on to the task's
 //! trap code.
 //!
+//! **A page MapAddress gave a caller's memory** is valid with SW_FOREIGN
+//! set: released, discarded or given VMA_NONE it is let go of like any
+//! other, but its memory is not the pool's and does not go there.
+//!
 //! **One lock** keeps the tables (LOCKF_INTERRUPT: a fault takes it). A
 //! table or a page is put where nothing was: no TLB holds an invalid
 //! entry, so it needs only to be seen (DSB ISHST). An entry that was valid
@@ -60,6 +64,10 @@ const ATTR_READONLY: u64 = 1 << 7;
 const ATTR_NOEXEC: u64 = (1 << 53) | (1 << 54);
 const SW_RESERVED: u64 = 1 << 2;
 const SW_ACCESS_SHIFT = 3;
+/// A valid page's bit the MMU leaves to software: its memory is a
+/// caller's (MapAddress), never the pool's, so letting go of the page
+/// gives it to no one.
+const SW_FOREIGN: u64 = 1 << 55;
 
 var lock: sdk.exec.Lock = undefined;
 var sys_base: *ExecBase = undefined;
@@ -140,6 +148,7 @@ pub fn init(base: *ExecBase) void {
         .release = &release,
         .set_access = &setAccess,
         .discard = &discard,
+        .map = &map,
     };
 }
 
@@ -305,7 +314,9 @@ fn release(base: *ExecBase, address: usize, size: usize) void {
                     if (x.* & DESC_VALID != 0) {
                         forget(at + i * page);
                         const pa: usize = @intCast(x.* & ADDRESS);
+                        const foreign = x.* & SW_FOREIGN != 0;
                         x.* = 0;
+                        if (foreign) continue;
                         if (spare.full()) {
                             lock_release();
                             spare.flush();
@@ -352,15 +363,17 @@ fn setInGranule(address: usize, size: usize, access: u32, populate: bool) bool {
                 if (access == sdk.exec.VMA_NONE) {
                     if (spare.full()) break;
                     const pa: usize = @intCast(x.* & ADDRESS);
+                    const foreign = x.* & SW_FOREIGN != 0;
                     x.* = 0;
                     forget(at);
                     x.* = reservedEntry(access);
-                    spare.free(pa);
+                    if (!foreign) spare.free(pa);
                 } else if (accessOfPage(x.*) != access) {
                     const pa: usize = @intCast(x.* & ADDRESS);
+                    const foreign = x.* & SW_FOREIGN;
                     x.* = 0;
                     forget(at);
-                    x.* = pageEntry(pa, access);
+                    x.* = pageEntry(pa, access) | foreign;
                 }
             } else if (populate) {
                 if (spare.pages[0] == 0 and spare.pages[1] == 0) break;
@@ -411,14 +424,50 @@ fn discard(base: *ExecBase, address: usize, size: usize) void {
             if (spare.full()) break;
             const access = accessOfPage(x.*);
             const pa: usize = @intCast(x.* & ADDRESS);
+            const foreign = x.* & SW_FOREIGN != 0;
             x.* = 0;
             forget(at);
             x.* = reservedEntry(access);
-            spare.free(pa);
+            if (!foreign) spare.free(pa);
         }
         lock_release();
         spare.done();
     }
+}
+
+/// The pages of `[address, address + size)` showing the caller's memory
+/// from `memory`, with `access`: each entry made anew, what memory of the
+/// pool's a page had given back.
+fn map(base: *ExecBase, address: usize, size: usize, memory: usize, access: u32) bool {
+    _ = base;
+    var at = address;
+    const end = address + size;
+    while (at < end) {
+        var spare: Spare = .{};
+        if (!spare.fill()) {
+            spare.done();
+            return false;
+        }
+        lock_acquire();
+        const t3 = l3(at, &spare).?;
+        const next = @min(std.mem.alignForward(usize, at + 1, granule), end);
+        while (at < next) : (at += page) {
+            const x = &t3[l3Index(at)];
+            if (x.* & DESC_VALID != 0) {
+                if (x.* & SW_FOREIGN == 0) {
+                    if (spare.full()) break;
+                    spare.free(@intCast(x.* & ADDRESS));
+                }
+                x.* = 0;
+                forget(at);
+            }
+            x.* = pageEntry(memory + (at - address), access) | SW_FOREIGN;
+        }
+        published();
+        lock_release();
+        spare.done();
+    }
+    return true;
 }
 
 /// A data or instruction abort at `address`: its page given memory when

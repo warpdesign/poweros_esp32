@@ -157,3 +157,4 @@ pub type ReserveAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec:
 pub type ReleaseAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool;
 pub type SetAddressAccess = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize, u32) -> bool;
 pub type DiscardAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool;
+pub type MapAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize, *mut ::core::ffi::c_void, u32) -> bool;

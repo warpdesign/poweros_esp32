@@ -47,7 +47,16 @@ pub const VmHardware = struct {
     set_access: *const fn (base: *ExecBase, address: usize, size: usize, access: u32, populate: bool) bool = noAccess,
     /// The pages' memory back in the pool, their access kept.
     discard: *const fn (base: *ExecBase, address: usize, size: usize) void = noRange,
+    /// The pages (on VM_PAGE) showing the caller's memory from `memory`,
+    /// with `access`; their own memory back in the pool. Pages that show
+    /// a caller's memory never give it to the pool. False when there was
+    /// no memory for the tables, or the machine maps none.
+    map: *const fn (base: *ExecBase, address: usize, size: usize, memory: usize, access: u32) bool = noMap,
 };
+
+fn noMap(_: *ExecBase, _: usize, _: usize, _: usize, _: u32) bool {
+    return false;
+}
 
 fn noReserve(_: *ExecBase, _: usize, _: usize) bool {
     return false;
@@ -347,6 +356,16 @@ pub fn setAccess(base: *ExecBase, address: usize, size: usize, access: u32) bool
     var a = access & (exec.VMA_READ | exec.VMA_WRITE | exec.VMA_EXEC);
     if (a & (exec.VMA_WRITE | exec.VMA_EXEC) != 0) a |= exec.VMA_READ;
     return vm_hardware.set_access(base, address, size, a, access & exec.VMF_POPULATE != 0 and a != exec.VMA_NONE);
+}
+
+pub fn map(base: *ExecBase, address: usize, size: usize, memory: usize, access: u32) bool {
+    if (!ready(base) or address % page != 0 or size % page != 0 or memory % page != 0) return false;
+    if (access & ~@as(u32, exec.VMA_READ | exec.VMA_WRITE | exec.VMA_EXEC) != 0 or access == exec.VMA_NONE) return false;
+    // The block is memory of exec's lists: nothing in the window, where it
+    // would be pages of a reservation.
+    if (memory +% size < memory or (memory + size > vm_hardware.window_base and memory < windowEnd())) return false;
+    if (!isReserved(address, size)) return false;
+    return vm_hardware.map(base, address, size, memory, access | exec.VMA_READ);
 }
 
 pub fn discard(base: *ExecBase, address: usize, size: usize) bool {

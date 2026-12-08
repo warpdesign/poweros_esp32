@@ -193,6 +193,7 @@ pub const ReserveAddress = @import("vm/reserveaddress.zig").ReserveAddress;
 pub const ReleaseAddress = @import("vm/releaseaddress.zig").ReleaseAddress;
 pub const SetAddressAccess = @import("vm/setaddressaccess.zig").SetAddressAccess;
 pub const DiscardAddress = @import("vm/discardaddress.zig").DiscardAddress;
+pub const MapAddress = @import("vm/mapaddress.zig").MapAddress;
 /// The machine's page tables for the reservations, which the kernel fills
 /// in, and the pool their memory comes from (vm/_vm.zig).
 pub const vm = @import("vm/_vm.zig");
