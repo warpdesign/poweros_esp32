@@ -117,6 +117,8 @@ pub fn build(b: *std.Build) void {
     const audio_backend = b.option([]const u8, "audio", "The sound of the virt, virt64 and q35 steps on this QEMU audio backend - an -audiodev's driver and options: pa, pipewire, alsa, sdl, none, wav,path=out.wav (default: QEMU's own choice among the backends it has)");
     const virt_speaker = virtSpeaker(b, audio_backend);
     const q35_speaker = q35Speaker(b, audio_backend);
+    const virt_mem = b.option([]const u8, "virt-mem", "The virt64 steps' memory, as QEMU's -m takes it (default: 512M; Ladybird wants 3G)") orelse "512M";
+    const virt_drive = b.option([]const u8, "virt-drive", "A disk image the virt64 steps attach as a third NVMe SSD, which the machine writes to: Ladybird's, scripts/ladybird-tree.sh --disk");
     const virt_ui = b.option([]const u8, "virt-ui", "QEMU's -display for the virt, virt64 and q35 display steps (default: gtk,show-cursor=off,zoom-to-fit=off - GTK's window at the picture's size, 1:1; default,show-cursor=off takes SDL, or VNC, where there is no GTK)") orelse "gtk,show-cursor=off,zoom-to-fit=off";
     const virt_monitor = virtMonitor(b, b.option([]const u8, "virt-qmp", "Open a QMP monitor on this Unix socket in the virt, virt64 and q35 display steps, which scripts/qemu-shot.py takes the running machine's picture through (such as /tmp/poweros.qmp)"));
     const usb_disk = b.option([]const u8, "usb-disk", "Plug a USB stick into the qemu steps' USB port whose blocks are this raw image file (-snapshot runs keep it unchanged)");
@@ -350,6 +352,8 @@ pub fn build(b: *std.Build) void {
         .virt_network = virt_network,
         .virt_speaker = virt_speaker,
         .virt_ui = virt_ui,
+        .virt_mem = virt_mem,
+        .virt_drive = virt_drive,
         .x64_medium_bin = x64_medium_bin,
         .x64_system_disk = x64_system_disk,
         .x64_target = x64_target,

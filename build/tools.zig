@@ -185,6 +185,9 @@ pub fn addHostTools(b: *std.Build, with: HostToolsWith) MadeHostTools {
     posfs_mod.addImport("sdk", sdk);
     // mkfs writes posfs with the same code, on a disk with a GPT.
     mkfs.root_module.addImport("posfs", posfs_mod);
+    // `zig build mkfs`: zig-out/bin/mkfs, for a disk made outside the
+    // build (scripts/ladybird-tree.sh's).
+    b.step("mkfs", "Install the host's mkfs as zig-out/bin/mkfs").dependOn(&b.addInstallArtifact(mkfs, .{}).step);
     const posfsck = b.addExecutable(.{
         .name = "posfsck",
         .root_module = b.createModule(.{

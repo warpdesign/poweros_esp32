@@ -42,6 +42,8 @@ const VirtDisks = struct {
     system: std.Build.LazyPath,
     /// The work disk's path, and the step that puts it there.
     work: WorkDisk,
+    /// -Dvirt-drive's image, a third SSD, as it is: written to.
+    extra: ?[]const u8 = null,
 
     fn addTo(disks: VirtDisks, run: *std.Build.Step.Run) void {
         const b = run.step.owner;
@@ -53,6 +55,10 @@ const VirtDisks = struct {
             "-device", "nvme,serial=work,drive=work",
         });
         run.step.dependOn(disks.work.step);
+        if (disks.extra) |path| run.addArgs(&.{
+            "-drive",  b.fmt("if=none,id=extra,format=raw,file={s}", .{path}),
+            "-device", "nvme,serial=extra,drive=extra",
+        });
     }
 };
 
@@ -370,6 +376,8 @@ pub const RunStepsWith = struct {
     virt_network: []const []const u8,
     virt_speaker: []const []const u8,
     virt_ui: []const u8,
+    virt_mem: []const u8,
+    virt_drive: ?[]const u8,
     x64_medium_bin: std.Build.LazyPath,
     x64_system_disk: std.Build.LazyPath,
     x64_target: std.Build.ResolvedTarget,
@@ -651,6 +659,8 @@ pub fn addRunSteps(b: *std.Build, with: RunStepsWith) MadeRunSteps {
     const virt_network = with.virt_network;
     const virt_speaker = with.virt_speaker;
     const virt_ui = with.virt_ui;
+    const virt_mem = with.virt_mem;
+    const virt_drive = with.virt_drive;
     const x64_medium_bin = with.x64_medium_bin;
     const x64_system_disk = with.x64_system_disk;
     const x64_target = with.x64_target;
@@ -767,9 +777,9 @@ pub fn addRunSteps(b: *std.Build, with: RunStepsWith) MadeRunSteps {
     const virt64_machine = [_][]const u8{
         "qemu-system-aarch64", "-M",         "virt,gic-version=2,highmem=off",
         "-cpu",                "cortex-a76", "-m",
-        "512M",                "-smp",       "4",
+        virt_mem,              "-smp",       "4",
     };
-    const virt64_disks: VirtDisks = .{ .system = a64_system_disk, .work = keepWorkDisk(b, blank_work_disk, "virt64.bin") };
+    const virt64_disks: VirtDisks = .{ .system = a64_system_disk, .work = keepWorkDisk(b, blank_work_disk, "virt64.bin"), .extra = virt_drive };
     const run_virt64 = b.addSystemCommand(&virt64_machine);
     run_virt64.addArgs(&.{ "-nographic", "-device", "qemu-xhci" });
     run_virt64.addArgs(virt_speaker);
