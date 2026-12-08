@@ -13,6 +13,7 @@ pub const ports = @import("ports.zig");
 pub const semaphores = @import("semaphores.zig");
 pub const locks = @import("locks.zig");
 pub const waitables = @import("waitables.zig");
+pub const vm = @import("vm.zig");
 pub const work = @import("work.zig");
 pub const devices = @import("devices.zig");
 pub const resident = @import("resident.zig");
@@ -210,6 +211,14 @@ pub const Waitable = waitables.Waitable;
 pub const WAIT_FOREVER = waitables.WAIT_FOREVER;
 pub const WAIT_TIMEOUT = waitables.WAIT_TIMEOUT;
 pub const WAIT_MAX = waitables.WAIT_MAX;
+
+pub const VMA_NONE = vm.VMA_NONE;
+pub const VMA_READ = vm.VMA_READ;
+pub const VMA_WRITE = vm.VMA_WRITE;
+pub const VMA_EXEC = vm.VMA_EXEC;
+pub const VMF_POPULATE = vm.VMF_POPULATE;
+pub const VM_GRANULE = vm.VM_GRANULE;
+pub const VM_PAGE = vm.VM_PAGE;
 
 pub const WorkFn = work.WorkFn;
 pub const JobFn = work.JobFn;

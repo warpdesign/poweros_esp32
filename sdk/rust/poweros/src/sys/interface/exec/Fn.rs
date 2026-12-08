@@ -153,3 +153,7 @@ pub type KillTask = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecB
 pub type FindTaskById = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, u32) -> *mut crate::sys::libs::exec::tasks::Task;
 pub type RawPutFmt = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *const u8, *const ::core::ffi::c_void);
 pub type StackRun = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, unsafe extern "C" fn(*mut ::core::ffi::c_void) -> i32, *mut ::core::ffi::c_void, *mut ::core::ffi::c_void, u32) -> i32;
+pub type ReserveAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, usize, u32) -> *mut ::core::ffi::c_void;
+pub type ReleaseAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool;
+pub type SetAddressAccess = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize, u32) -> bool;
+pub type DiscardAddress = unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool;

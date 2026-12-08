@@ -209,6 +209,10 @@ const contract_files = [_][]const u8{
     @embedFile("cache/cachepostdma.zig"),
     @embedFile("task/newstackrun.zig"),
     @embedFile("task/stackrun.zig"),
+    @embedFile("vm/reserveaddress.zig"),
+    @embedFile("vm/releaseaddress.zig"),
+    @embedFile("vm/setaddressaccess.zig"),
+    @embedFile("vm/discardaddress.zig"),
     @embedFile("cache/codeaddress.zig"),
     @embedFile("memory/createpool.zig"),
     @embedFile("memory/deletepool.zig"),
@@ -385,6 +389,10 @@ pub const exec_vectors = [_]*const anyopaque{
     vec(lvoFindTaskById),
     vec(lvoRawPutFmt),
     vec(lvoStackRun),
+    vec(lvoReserveAddress),
+    vec(lvoReleaseAddress),
+    vec(lvoSetAddressAccess),
+    vec(lvoDiscardAddress),
 };
 
 // --- libraries --------------------------------------------------------------
@@ -803,6 +811,18 @@ fn lvoCachePostDMA(base: *ExecBase, address: *anyopaque, length: *u32, flags: u3
 }
 fn lvoNewStackRun(base: *ExecBase, code: sdk.exec.StackFn, arg: ?*anyopaque, stack_size: u32) callconv(.c) i32 {
     return exec.NewStackRun(base, code, arg, stack_size);
+}
+fn lvoReserveAddress(base: *ExecBase, byte_size: usize, flags: u32) callconv(.c) ?*anyopaque {
+    return exec.ReserveAddress(base, byte_size, flags);
+}
+fn lvoReleaseAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) callconv(.c) bool {
+    return exec.ReleaseAddress(base, address, byte_size);
+}
+fn lvoSetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, access: u32) callconv(.c) bool {
+    return exec.SetAddressAccess(base, address, byte_size, access);
+}
+fn lvoDiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) callconv(.c) bool {
+    return exec.DiscardAddress(base, address, byte_size);
 }
 fn lvoStackRun(base: *ExecBase, code: sdk.exec.StackFn, arg: ?*anyopaque, stack: *anyopaque, stack_size: u32) callconv(.c) i32 {
     return exec.StackRun(base, code, arg, stack, stack_size);

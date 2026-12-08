@@ -152,8 +152,12 @@ pub const LIBRARY_VERSION = 1;
 /// it comes before the next tick - a limit was met by the tick alone, so
 /// a wait of 200 us took up to 10 ms, and a hardware job waited for in
 /// slices of 200 us was held to 200 a second.
-pub const LIBRARY_REVISION = 54;
-const BUILD_DATE = "11.12.2026";
+/// 55: ReserveAddress, ReleaseAddress, SetAddressAccess, DiscardAddress -
+/// address space with no memory behind it, which pages get as they are
+/// first touched: a garbage collector's heap region, a WebAssembly memory
+/// with its guard, a JIT's code. The AArch64 boards have the window.
+pub const LIBRARY_REVISION = 55;
+const BUILD_DATE = "15.12.2026";
 const LIBRARY_VERSION_STRING =
     "\x00$VER: " ++ LIBRARY_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ LIBRARY_VERSION, LIBRARY_REVISION }) ++
