@@ -260,7 +260,7 @@ pub fn readSegment(db: *DosBase, fh: *dos.FileHandle, note: *Loaded, name: ?[*:0
         seg.run_address = @ptrCast(run);
         note.base = @intFromPtr(run);
     }
-    if (head.file_size != 0 and !readAll(db, fh, bytes[0..head.file_size])) {
+    if (!readPieces(db, fh, bytes[0..head.file_size])) {
         sys.FreeMem(block, block_size);
         return fail(db, dos.ERROR_BAD_HUNK);
     }
@@ -273,10 +273,34 @@ pub fn readSegment(db: *DosBase, fh: *dos.FileHandle, note: *Loaded, name: ?[*:0
     return seg;
 }
 
+/// How much of a segment's bytes one Read asks for: a file system serves
+/// a Read whole before the next packet, and a program's code of a hundred
+/// megabytes read at once kept every other task's Open, Lock and Examine
+/// waiting the five seconds it took.
+pub const segment_piece = 1024 * 1024;
+
+/// `buf` filled from the file `segment_piece` at a time; false when the
+/// file ends first.
+pub fn readPieces(db: *DosBase, fh: *dos.FileHandle, buf: []u8) bool {
+    var at: usize = 0;
+    while (at < buf.len) {
+        const n = @min(buf.len - at, segment_piece);
+        if (!readAll(db, fh, buf[at..][0..n])) return false;
+        at += n;
+    }
+    return true;
+}
+
 /// Applies every segment's relocation groups, in the order the file has
 /// them: the word at each offset gets the target segment's base added.
 /// False with ERROR_BAD_HUNK for a group that names no segment, an offset
 /// outside its segment, or a file that ends early.
+///
+/// The offsets are read many at a time, into a block of `reloc_chunk`
+/// of them - a Read of a handle with nothing buffered is a packet to the
+/// file system, and a large C++ program has hundreds of thousands of
+/// them, one packet each a minute's wait. Where that block can't be had,
+/// a few at a time on the stack, which a small task's stack can spare.
 ///
 /// INPUTS:
 /// - `db` - the library's base.
@@ -285,6 +309,12 @@ pub fn readSegment(db: *DosBase, fh: *dos.FileHandle, note: *Loaded, name: ?[*:0
 /// - `loaded` - each segment's base and relocation count.
 ///
 pub fn relocate(db: *DosBase, fh: *dos.FileHandle, first: ?*SegList, loaded: *const [max_segments]Loaded) bool {
+    const sys = db.sys_base;
+    var few: [reloc_stack_chunk]u32 = undefined;
+    const block_size = reloc_chunk * @sizeOf(u32);
+    const block: ?*anyopaque = sys.AllocMem(block_size, exec.MEMF_ANY);
+    defer if (block) |b| sys.FreeMem(b, block_size);
+    const offsets: []u32 = if (block) |b| @as([*]u32, @ptrCast(@alignCast(b)))[0..reloc_chunk] else &few;
     var seg = first;
     var index: usize = 0;
     while (seg) |s| : ({
@@ -298,20 +328,31 @@ pub fn relocate(db: *DosBase, fh: *dos.FileHandle, first: ?*SegList, loaded: *co
             const base = loaded[group.target_segment].base;
             if (base == 0) return failBool(db, dos.ERROR_BAD_HUNK); // no such segment
             var n: u32 = 0;
-            while (n < group.count) : (n += 1) {
-                const offset = readValue(db, fh, u32) orelse return failBool(db, dos.ERROR_BAD_HUNK);
-                // An address word, as wide as LoadSeg checked the header
-                // says: it must fit whole, and a segment smaller than one
-                // has room for none.
-                const Word = if (loadfile.native_word_size == 8) u64 else u32;
-                if (s.mem_size < @sizeOf(Word) or offset > s.mem_size - @sizeOf(Word)) return failBool(db, dos.ERROR_BAD_HUNK);
-                const word: *align(1) Word = @ptrCast(s.data.? + offset);
-                word.* +%= @truncate(base);
+            while (n < group.count) {
+                const take: u32 = @intCast(@min(group.count - n, offsets.len));
+                const bytes: [*]u8 = @ptrCast(offsets.ptr);
+                if (!readAll(db, fh, bytes[0 .. take * @sizeOf(u32)])) return failBool(db, dos.ERROR_BAD_HUNK);
+                for (offsets[0..take]) |offset| {
+                    // An address word, as wide as LoadSeg checked the header
+                    // says: it must fit whole, and a segment smaller than one
+                    // has room for none.
+                    const Word = if (loadfile.native_word_size == 8) u64 else u32;
+                    if (s.mem_size < @sizeOf(Word) or offset > s.mem_size - @sizeOf(Word)) return failBool(db, dos.ERROR_BAD_HUNK);
+                    const word: *align(1) Word = @ptrCast(s.data.? + offset);
+                    word.* +%= @truncate(base);
+                }
+                n += take;
             }
         }
     }
     return true;
 }
+
+/// How many relocation offsets `relocate` reads at once: 16 KiB of them.
+pub const reloc_chunk = 4096;
+
+/// How many it reads at once where that block could not be had.
+const reloc_stack_chunk = 32;
 
 /// What NewStackRun hands callCommand: the command and what it is
 /// called with.
