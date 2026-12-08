@@ -546,9 +546,12 @@ pub fn wait4(pid: isize, status: ?*c_int, options: usize) isize {
     }
 }
 
-/// kill of a command: Ctrl-C to the shell that runs it, as `Break` sends
-/// it, which a command takes where it looks for it. Signal 0 only asks
-/// whether it is there. False when `pid` is no command of the program's.
+/// kill of a command: a break signal to the shell that runs it, as `Break`
+/// sends one - Ctrl-C for SIGINT, Ctrl-F for SIGKILL, and Ctrl-D for
+/// SIGTERM and every other, which a C program takes as those signals
+/// (signals.zig) and any other command where it looks for them. Signal 0
+/// only asks whether it is there. False when `pid` is no command of the
+/// program's.
 pub fn kill(pid: isize, sig: usize) bool {
     var name: [40]u8 = undefined;
     rt.sys.AcquireLock(&children_lock);
@@ -569,7 +572,13 @@ pub fn kill(pid: isize, sig: usize) bool {
         const shell = rt.dos.FindCliProc(num) orelse continue;
         const shell_name = std.mem.span(shell.task.node.name orelse continue);
         if (std.mem.startsWith(u8, shell_name, wanted) and std.mem.startsWith(u8, shell_name[wanted.len..], " [")) {
-            rt.sys.Signal(&shell.task, exec.SIGBREAKF_CTRL_C);
+            const signals = @import("signals.zig");
+            const which: u32 = switch (sig) {
+                2 => signals.BREAK_SIGINT,
+                9 => signals.BREAK_SIGKILL,
+                else => signals.BREAK_SIGTERM,
+            };
+            rt.sys.Signal(&shell.task, which);
             break;
         }
     }

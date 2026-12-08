@@ -26,8 +26,19 @@
 //! system's code - exec's, a library's - or on a stack with no room left
 //! is the Guru it was.
 //!
-//! Not yet had: a signal from elsewhere (Ctrl-C, another program's kill),
-//! signals to other threads, and sigaltstack's stacks.
+//! **A signal from elsewhere** - another program's kill, Ctrl-C typed at
+//! the shell - comes as one of the main task's break signals: Ctrl-C is
+//! SIGINT, Ctrl-D SIGTERM and Ctrl-F SIGKILL (process.zig's kill sends
+//! them so). The main task's exception code takes them wherever it is
+//! (`onBreak`): SIGKILL, or a signal whose action is the default, ends
+//! the program as a thread's exit would - at the main task's next call
+//! into the layer, or at once if it waits there - with 128 and the
+//! signal's number; one that is ignored is; one with a handler is
+//! delivered at the main task's next call into the layer
+//! (`deliverFromElsewhere`), or when it is unblocked. A program busy in
+//! its own code that makes no call at all does not end until it does.
+//!
+//! Not yet had: signals to other threads, and sigaltstack's stacks.
 
 const std = @import("std");
 const rt = @import("poweros.zig");
@@ -113,6 +124,73 @@ pub fn raise(sig: usize) isize {
     pending |= bit(sig);
     deliverPending();
     return 0;
+}
+
+// --- Signals from elsewhere --------------------------------------------------
+
+const SIGINT = 2;
+const SIGTERM = 15;
+
+/// The break signals each signal from elsewhere comes as.
+pub const BREAK_SIGINT = exec.SIGBREAKF_CTRL_C;
+pub const BREAK_SIGTERM = exec.SIGBREAKF_CTRL_D;
+pub const BREAK_SIGKILL = exec.SIGBREAKF_CTRL_F;
+const breaks = BREAK_SIGINT | BREAK_SIGTERM | BREAK_SIGKILL;
+
+/// The signals with handlers that came from elsewhere and are still to be
+/// delivered, set by `onBreak`.
+var from_elsewhere: u64 = 0;
+
+var old_except: ?exec.ExceptFn = null;
+var old_except_data: ?*anyopaque = null;
+var old_except_set: u32 = 0;
+var breaks_taken = false;
+
+/// The program's start: the main task's break signals its exception's,
+/// any already there dropped - they were sent to whatever ran before.
+pub fn initBreaks() void {
+    const me = rt.me();
+    _ = rt.sys.SetSignal(0, breaks);
+    old_except = me.except_code;
+    old_except_data = me.except_data;
+    me.except_data = null;
+    me.except_code = &onBreak;
+    old_except_set = rt.sys.SetExcept(breaks, breaks);
+    breaks_taken = true;
+}
+
+/// The program's end: the task's exception as it was, before the code
+/// `onBreak` is in goes.
+pub fn endBreaks() void {
+    if (!breaks_taken) return;
+    breaks_taken = false;
+    const me = rt.me();
+    _ = rt.sys.SetExcept(old_except_set & breaks, breaks);
+    me.except_code = old_except;
+    me.except_data = old_except_data;
+}
+
+/// The main task's exception code: a signal from elsewhere arrived. It
+/// runs wherever the task was, so it only marks what is to happen.
+fn onBreak(signals: u32, data: ?*anyopaque) callconv(.c) u32 {
+    _ = data;
+    if (signals & BREAK_SIGKILL != 0) @import("thread.zig").askExit(128 + 9);
+    inline for (.{ .{ BREAK_SIGINT, SIGINT }, .{ BREAK_SIGTERM, SIGTERM } }) |pair| {
+        if (signals & pair[0] != 0) switch (actions[pair[1]].handler) {
+            SIG_IGN => {},
+            SIG_DFL => @import("thread.zig").askExit(128 + pair[1]),
+            else => _ = @atomicRmw(u64, &from_elsewhere, .Or, bit(pair[1]), .acq_rel),
+        };
+    }
+    return breaks;
+}
+
+/// The signals with handlers that came from elsewhere, delivered on the
+/// main task at its call into the layer.
+pub fn deliverFromElsewhere() void {
+    if (@atomicLoad(u64, &from_elsewhere, .acquire) == 0 or rt.me() != rt.main_task) return;
+    pending |= @atomicRmw(u64, &from_elsewhere, .Xchg, 0, .acq_rel);
+    deliverPending();
 }
 
 fn deliverPending() void {

@@ -372,11 +372,20 @@ var exit_asked: u32 = 0;
 /// at its next call into the layer, or at once if it waits on a futex -
 /// and the thread itself ends.
 pub fn exitElsewhere(code: i32) void {
+    askExit(code);
+    exitThread();
+}
+
+/// The program asked to end with `code`, as a thread's exit asks it, by
+/// whatever task: the main task leaves at its next call into the layer,
+/// or at once if it waits on a futex. The first ask's code is the one.
+/// It neither waits nor allocates, so a task's exception code may call it
+/// (signals.zig's, for a signal another program sent).
+pub fn askExit(code: i32) void {
     if (@cmpxchgStrong(u32, &exit_asked, 0, 1, .acq_rel, .acquire) == null) {
         exit_code = code;
         rt.sys.SignalWaitable(&futex.exit_waitable);
     }
-    exitThread();
 }
 
 /// The program's end, if it is asked for: on the main task, the end

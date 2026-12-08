@@ -34,7 +34,10 @@ pub fn eventfd2(initval: usize, flags: usize) isize {
 }
 
 /// That the counters changed: the waiters woken, the polls looking again.
-fn changed() void {
+/// A pipe's write and its end tell it too (files.zig), so that a poll of
+/// this program's that waits on eventfds or sockets beside the pipe looks
+/// again at once.
+pub fn changed() void {
     _ = @atomicRmw(u32, &gen, .Add, 1, .release);
     _ = futex.wake(&gen, std.math.maxInt(u32));
     sockets.kick();

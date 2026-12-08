@@ -133,6 +133,7 @@ pub extern fn __poweros_exit(code: i32) callconv(.c) noreturn;
 
 export fn _program_entry(sys: *ExecBase, args: ?[*]const u8, len: usize) callconv(.c) i32 {
     const code = start(sys, args, len);
+    @import("signals.zig").endBreaks();
     @import("signals.zig").endTraps();
     finish();
     return code;
@@ -155,6 +156,7 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     @import("sockets.zig").init();
     files.init();
     @import("signals.zig").initTraps();
+    @import("signals.zig").initBreaks();
     const line: []const u8 = if (args) |a| a[0..len] else &.{};
     takeArgumentLine(line);
     if (!makeVector(line)) return RETURN_FAIL;
