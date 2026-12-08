@@ -38,6 +38,8 @@ scripts/build-ladybird-deps.sh      # Ladybird's dependencies, by vcpkg
 scripts/fetch-certs.sh              # the roots TLS trusts (SYS:Certificates)
 ```
 
+Building and running Ladybird, on the Pi 4B and in QEMU: [LADYBIRD.md](LADYBIRD.md).
+
 `build-c-toolchain.sh` builds the sysroot, `toolchain/c-poweros`, with
 Homebrew's clang: musl 1.2.6 with `musl/` laid over it, compiler-rt's
 builtins at the clang's version, and libunwind, libc++abi and libc++ from
