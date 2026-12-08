@@ -376,10 +376,17 @@ fn endpointOf(fd: isize) union(enum) { ok: *files.Open, err: isize } {
     return .{ .ok = o };
 }
 
-/// An open file for `e`, on the lowest free descriptor.
+/// An open file for `e`, on the lowest free descriptor. When there is
+/// none (no memory, or every descriptor taken), `e` is closed as its open
+/// file would have closed it: its open file's hold let go, and its peer's
+/// connection to it ended - the caller has no more of it to free.
 fn install(e: *Endpoint, flags: usize) isize {
-    const o = files.newUnix(e, @truncate(flags & SOCK_NONBLOCK)) orelse return -E.NOMEM;
+    const o = files.newUnix(e, @truncate(flags & SOCK_NONBLOCK)) orelse {
+        closeEndpoint(e);
+        return -E.NOMEM;
+    };
     const fd = files.install(o, 0, flags & SOCK_CLOEXEC != 0);
+    // The open file's release closes `e`.
     if (fd < 0) files.release(o);
     return fd;
 }
@@ -388,14 +395,12 @@ pub fn socket(kind: usize) isize {
     if (kind & 0xf != SOCK_STREAM) return -EPROTONOSUPPORT;
     _ = registry() orelse return -E.NOMEM;
     const e = newEndpoint() orelse return -E.NOMEM;
-    const fd = install(e, kind);
-    if (fd < 0) destroy(e);
-    return fd;
+    return install(e, kind);
 }
 
 pub fn socketpair(kind: usize, fds: *[2]i32) isize {
     if (kind & 0xf != SOCK_STREAM) return -EPROTONOSUPPORT;
-    const r = registry() orelse return -E.NOMEM;
+    _ = registry() orelse return -E.NOMEM;
     const a = newEndpoint() orelse return -E.NOMEM;
     const b = newEndpoint() orelse {
         destroy(a);
@@ -405,19 +410,15 @@ pub fn socketpair(kind: usize, fds: *[2]i32) isize {
     b.* = .{ .refs = 2, .state = .connected, .peer = a, .owner = b.owner };
     const fa = install(a, kind);
     if (fa < 0) {
-        destroy(a);
-        destroy(b);
+        // a closed has let go of b as its peer: b's own hold is left, the
+        // open file it was to have.
+        closeEndpoint(b);
         return fa;
     }
     const fb = install(b, kind);
     if (fb < 0) {
+        // b is closed, and a's peer with it: a goes with its descriptor.
         _ = files.close(fa);
-        // a's close has let go of b's peer: what is left of b is its own.
-        rt.sys.AcquireLock(&r.lock);
-        var d: Dropped = .{};
-        d.unref(b);
-        rt.sys.ReleaseLock(&r.lock);
-        d.free();
         return fb;
     }
     fds.* = .{ @intCast(fa), @intCast(fb) };
@@ -635,12 +636,10 @@ pub fn accept(fd: isize, addr: ?[*]u8, len: ?*u32, flags: usize) isize {
     var peer_name: Name = .{};
     if (s.peer) |p| peer_name = p.name;
     rt.sys.ReleaseLock(&r.lock);
-    // The listener's hold on it is its open file's now.
+    // The listener's hold on it is its open file's now; with no descriptor
+    // for it, install has closed it.
     const new = install(s, flags);
-    if (new < 0) {
-        closeEndpoint(s);
-        return new;
-    }
+    if (new < 0) return new;
     putName(&peer_name, addr, len);
     return new;
 }

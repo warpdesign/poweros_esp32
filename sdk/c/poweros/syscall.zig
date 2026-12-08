@@ -682,7 +682,9 @@ fn ppoll(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64) isize {
 /// epoll_ctl bumps, so that a wait looks at its list anew.
 pub fn pollWith(fds: [*]Pollfd, count: usize, timeout: ?*const [2]i64, wake: ?*files.Open) isize {
     const deadline: ?u64 = if (timeout) |t| nowNanos() + @as(u64, @intCast(t[0])) * 1_000_000_000 + @as(u64, @intCast(t[1])) else null;
-    const max_sockets = 64;
+    // Every socket the net task may hold (sockets.zig sets its table to
+    // a select's size).
+    const max_sockets = sdk.bsdsocket.FD_SETSIZE;
     var items: [max_sockets]sockets.PollItem = undefined;
     var where: [max_sockets]usize = undefined;
     while (true) {

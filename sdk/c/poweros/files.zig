@@ -28,7 +28,9 @@ const unix = @import("unix.zig");
 const memfd = @import("memfd.zig");
 const epoll = @import("epoll.zig");
 
-pub const max_fds = 256;
+/// Linux's own soft limit: a browser's network process holds a socket and
+/// a pipe or two for every request in flight, and a busy page has hundreds.
+pub const max_fds = 1024;
 
 // open's flags, as musl's AArch64 has them.
 pub const O_ACCMODE = 0o3;
