@@ -153,3 +153,7 @@ pub const KillTask: isize = -1232;
 pub const FindTaskById: isize = -1240;
 pub const RawPutFmt: isize = -1248;
 pub const StackRun: isize = -1256;
+pub const ReserveAddress: isize = -1264;
+pub const ReleaseAddress: isize = -1272;
+pub const SetAddressAccess: isize = -1280;
+pub const DiscardAddress: isize = -1288;

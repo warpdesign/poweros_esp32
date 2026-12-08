@@ -344,4 +344,23 @@ void RawPutFmt([*:0]const u8 format_string, ?*const anyopaque data_stream)
 /// answer, or -1 when the block is too small for a stack. On that stack
 /// already, `code` runs where it is.
 i32 StackRun(exec.StackFn code, ?*anyopaque arg, *anyopaque stack, u32 stack_size)
+/// `byte_size` bytes of address space with no memory behind it (SINCE
+/// 1.53), a multiple of VM_GRANULE, on a boundary of its size when that is
+/// a power of two: its address, or null where there is no room or the
+/// machine reserves none. No page of it may be used until
+/// SetAddressAccess gives it access.
+?*anyopaque ReserveAddress(usize byte_size, u32 flags)
+/// Address space ReserveAddress gave, given back (SINCE 1.53): all of a
+/// reservation or a part of it, on VM_GRANULE, with whatever memory its
+/// pages had. False for a range that is not reserved.
+bool ReleaseAddress(*anyopaque address, usize byte_size)
+/// What pages of a reservation may be used for (SINCE 1.53), VMA_* - and
+/// with VMF_POPULATE their memory at once, not as each is first touched.
+/// VMA_NONE takes their memory back. False for a range not reserved, or no
+/// memory for VMF_POPULATE.
+bool SetAddressAccess(*anyopaque address, usize byte_size, u32 access)
+/// The memory of pages of a reservation taken back, their access kept
+/// (SINCE 1.53): touched again, a page is zeroed memory. False for a range
+/// not reserved.
+bool DiscardAddress(*anyopaque address, usize byte_size)
 ##end

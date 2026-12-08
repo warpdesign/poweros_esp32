@@ -219,6 +219,9 @@ fn handle(frame: *Frame, kind: Kind) void {
     }
     // Before exec is up there is nobody to ask.
     if (!exec.initialized) fatal(frame, "an exception before exec");
+    // A page of a reservation touched for the first time: given memory,
+    // and the instruction run again (vm.zig).
+    if ((class == @intFromEnum(Class.data_abort) or class == @intFromEnum(Class.instruction_abort)) and @import("vm.zig").fault(frame.far, frame.esr)) return;
     var info: exec.TrapInfo = .{
         .number = class,
         .pc = frame.elr,

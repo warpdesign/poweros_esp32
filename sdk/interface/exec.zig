@@ -166,6 +166,10 @@ pub const LVO = struct {
     pub const FindTaskById = libraries.lvo(154);
     pub const RawPutFmt = libraries.lvo(155);
     pub const StackRun = libraries.lvo(156);
+    pub const ReserveAddress = libraries.lvo(157);
+    pub const ReleaseAddress = libraries.lvo(158);
+    pub const SetAddressAccess = libraries.lvo(159);
+    pub const DiscardAddress = libraries.lvo(160);
 };
 
 /// Each function's type, by its name in LVO. The first argument is the
@@ -322,6 +326,10 @@ pub const Fn = struct {
     pub const FindTaskById = *const fn (*ExecBase, u32) callconv(.c) ?*exec.Task;
     pub const RawPutFmt = *const fn (*ExecBase, [*:0]const u8, ?*const anyopaque) callconv(.c) void;
     pub const StackRun = *const fn (*ExecBase, exec.StackFn, ?*anyopaque, *anyopaque, u32) callconv(.c) i32;
+    pub const ReserveAddress = *const fn (*ExecBase, usize, u32) callconv(.c) ?*anyopaque;
+    pub const ReleaseAddress = *const fn (*ExecBase, *anyopaque, usize) callconv(.c) bool;
+    pub const SetAddressAccess = *const fn (*ExecBase, *anyopaque, usize, u32) callconv(.c) bool;
+    pub const DiscardAddress = *const fn (*ExecBase, *anyopaque, usize) callconv(.c) bool;
 };
 
 /// The library's base. Its methods are the library's functions, and
@@ -1096,5 +1104,36 @@ pub const ExecBase = opaque {
     /// already, `code` runs where it is.
     pub fn StackRun(self: *ExecBase, code: exec.StackFn, arg: ?*anyopaque, stack: *anyopaque, stack_size: u32) i32 {
         return libraries.call(self, LVO.StackRun, Fn.StackRun, .{ code, arg, stack, stack_size });
+    }
+
+    /// `byte_size` bytes of address space with no memory behind it (SINCE
+    /// 1.53), a multiple of VM_GRANULE, on a boundary of its size when that is
+    /// a power of two: its address, or null where there is no room or the
+    /// machine reserves none. No page of it may be used until
+    /// SetAddressAccess gives it access.
+    pub fn ReserveAddress(self: *ExecBase, byte_size: usize, flags: u32) ?*anyopaque {
+        return libraries.call(self, LVO.ReserveAddress, Fn.ReserveAddress, .{ byte_size, flags });
+    }
+
+    /// Address space ReserveAddress gave, given back (SINCE 1.53): all of a
+    /// reservation or a part of it, on VM_GRANULE, with whatever memory its
+    /// pages had. False for a range that is not reserved.
+    pub fn ReleaseAddress(self: *ExecBase, address: *anyopaque, byte_size: usize) bool {
+        return libraries.call(self, LVO.ReleaseAddress, Fn.ReleaseAddress, .{ address, byte_size });
+    }
+
+    /// What pages of a reservation may be used for (SINCE 1.53), VMA_* - and
+    /// with VMF_POPULATE their memory at once, not as each is first touched.
+    /// VMA_NONE takes their memory back. False for a range not reserved, or no
+    /// memory for VMF_POPULATE.
+    pub fn SetAddressAccess(self: *ExecBase, address: *anyopaque, byte_size: usize, access: u32) bool {
+        return libraries.call(self, LVO.SetAddressAccess, Fn.SetAddressAccess, .{ address, byte_size, access });
+    }
+
+    /// The memory of pages of a reservation taken back, their access kept
+    /// (SINCE 1.53): touched again, a page is zeroed memory. False for a range
+    /// not reserved.
+    pub fn DiscardAddress(self: *ExecBase, address: *anyopaque, byte_size: usize) bool {
+        return libraries.call(self, LVO.DiscardAddress, Fn.DiscardAddress, .{ address, byte_size });
     }
 };

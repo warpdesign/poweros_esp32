@@ -188,6 +188,14 @@ pub const UnlockCoreTasks = @import("task/unlockcoretasks.zig").UnlockCoreTasks;
 pub const CreateTask = @import("task/createtask.zig").CreateTask;
 pub const NewStackRun = @import("task/newstackrun.zig").NewStackRun;
 pub const StackRun = @import("task/stackrun.zig").StackRun;
+pub const ReserveAddress = @import("vm/reserveaddress.zig").ReserveAddress;
+pub const ReleaseAddress = @import("vm/releaseaddress.zig").ReleaseAddress;
+pub const SetAddressAccess = @import("vm/setaddressaccess.zig").SetAddressAccess;
+pub const DiscardAddress = @import("vm/discardaddress.zig").DiscardAddress;
+/// The machine's page tables for the reservations, which the kernel fills
+/// in, and the pool their memory comes from (vm/_vm.zig).
+pub const vm = @import("vm/_vm.zig");
+pub const vm_hardware = &vm.vm_hardware;
 pub const startMultitasking = _task.startMultitasking;
 pub const interruptEnter = _task.interruptEnter;
 pub const interruptExit = _task.interruptExit;
@@ -687,6 +695,7 @@ test {
     _ = @import("task/settaskpri.zig");
     _ = @import("task/newstackrun.zig");
     _ = @import("task/stackrun.zig");
+    _ = @import("vm/_vm.zig");
     _ = @import("task/signal.zig");
     _ = @import("task/wait.zig");
     _ = @import("task/setsignal.zig");

@@ -1589,4 +1589,59 @@ impl crate::sys::interface::exec::ExecBase {
             f(self as *const Self as *mut Self, code, arg, stack, stack_size)
         }
     }
+    /// `byte_size` bytes of address space with no memory behind it (SINCE
+    /// 1.53), a multiple of VM_GRANULE, on a boundary of its size when that is
+    /// a power of two: its address, or null where there is no room or the
+    /// machine reserves none. No page of it may be used until
+    /// SetAddressAccess gives it access.
+    ///
+    /// Vector 157 (LVO -1264).
+    #[inline(always)]
+    pub unsafe fn ReserveAddress(&self, byte_size: usize, flags: u32) -> *mut ::core::ffi::c_void {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, usize, u32) -> *mut ::core::ffi::c_void = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1264);
+            f(self as *const Self as *mut Self, byte_size, flags)
+        }
+    }
+    /// Address space ReserveAddress gave, given back (SINCE 1.53): all of a
+    /// reservation or a part of it, on VM_GRANULE, with whatever memory its
+    /// pages had. False for a range that is not reserved.
+    ///
+    /// Vector 158 (LVO -1272).
+    #[inline(always)]
+    pub unsafe fn ReleaseAddress(&self, address: *mut ::core::ffi::c_void, byte_size: usize) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1272);
+            f(self as *const Self as *mut Self, address, byte_size)
+        }
+    }
+    /// What pages of a reservation may be used for (SINCE 1.53), VMA_* - and
+    /// with VMF_POPULATE their memory at once, not as each is first touched.
+    /// VMA_NONE takes their memory back. False for a range not reserved, or no
+    /// memory for VMF_POPULATE.
+    ///
+    /// Vector 159 (LVO -1280).
+    #[inline(always)]
+    pub unsafe fn SetAddressAccess(&self, address: *mut ::core::ffi::c_void, byte_size: usize, access: u32) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize, u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1280);
+            f(self as *const Self as *mut Self, address, byte_size, access)
+        }
+    }
+    /// The memory of pages of a reservation taken back, their access kept
+    /// (SINCE 1.53): touched again, a page is zeroed memory. False for a range
+    /// not reserved.
+    ///
+    /// Vector 160 (LVO -1288).
+    #[inline(always)]
+    pub unsafe fn DiscardAddress(&self, address: *mut ::core::ffi::c_void, byte_size: usize) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1288);
+            f(self as *const Self as *mut Self, address, byte_size)
+        }
+    }
 }

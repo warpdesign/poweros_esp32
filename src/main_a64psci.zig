@@ -28,6 +28,7 @@ const exec = @import("rom/libs/exec/exec.zig");
 const gic = @import("arch/a64psci/gic.zig");
 const layout = @import("arch/a64psci/layout.zig");
 const mmu = @import("arch/a64psci/mmu.zig");
+const vm = @import("arch/a64psci/vm.zig");
 const ram = @import("arch/a64psci/ram.zig");
 const screentext = @import("arch/screentext.zig");
 const timer = @import("arch/a64psci/timer.zig");
@@ -319,6 +320,10 @@ export fn kmain(mpidr: u64, fdt: usize) callconv(.c) noreturn {
     if (exec.SysBase.mem_debug.on) note("memory debugging on since exec started (-Dmemdebug)", .{});
     // Who asks about a task that failed, so the machine need not stop.
     exec.failure.startHelper(exec.SysBase);
+    // The reservations' window (ReserveAddress), emptied of the identity
+    // map's blocks of nothing.
+    vm.init(exec.SysBase);
+    note("address space to reserve: 0x%lx-0x%lx", .{ @as(u64, vm.window_base), @as(u64, vm.window_base + vm.window_size) });
     // The cores' clock the board wants, before it is measured: where the
     // board's firmware sets it, it is asked (`boards.cpu_clock`).
     const cpu_speed = comptime boards.fact(st.SYSTAG_CpuSpeed, 0);

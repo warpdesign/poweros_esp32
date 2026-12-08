@@ -62,6 +62,7 @@ Generated from the source by `./zig build autodoc`.
 - [DeletePool](#deletepool) - Frees everything a pool holds, and the pool with it.
 - [DetachLibrary](#detachlibrary) - Takes a library or device off exec's list.
 - [Disable](#disable) - Masks every interrupt until the matching `Enable`.
+- [DiscardAddress](#discardaddress) - Takes back the memory of pages of a reservation, keeping their access.
 - [DoIO](#doio) - Does one I/O request and waits for it to finish.
 - [Enable](#enable) - Unmasks interrupts again, and takes any task switch that came due.
 - [EndSystemMemory](#endsystemmemory) - Ends a `BeginSystemMemory`.
@@ -112,6 +113,7 @@ Generated from the source by `./zig build autodoc`.
 - [RawPutFmt](#rawputfmt) - Formats text as RawDoFmt does and writes it to exec's own console and the system log, each line whole.
 - [ReadCoreTimes](#readcoretimes) - Reads how a core has spent its time since it started.
 - [ReadLog](#readlog) - Reads the system log from a byte's running number on.
+- [ReleaseAddress](#releaseaddress) - Gives back a range ReserveAddress gave, and its pages' memory.
 - [ReleaseLock](#releaselock) - Gives a spinlock back.
 - [ReleaseOtherCores](#releaseothercores) - Lets go of the cores `HoldOtherCores` held.
 - [ReleaseSemaphore](#releasesemaphore) - Gives back one obtain, and hands the semaphore on when it was the last.
@@ -132,9 +134,11 @@ Generated from the source by `./zig build autodoc`.
 - [ReplyIO](#replyio) - For a device: finishes a request and sends it back.
 - [ReplyMsg](#replymsg) - Sends a message back to whoever sent it.
 - [ResModules](#resmodules) - Hands back the table of resident modules.
+- [ReserveAddress](#reserveaddress) - Reserves a range of the address space, with no memory behind it.
 - [ResetWaitable](#resetwaitable) - Makes a waitable unsignalled again, for the next time it is waited on.
 - [SafePutToPort](#safeputtoport) - Puts a message to the public port of a name, if there is one.
 - [SendIO](#sendio) - Starts an I/O request and returns at once.
+- [SetAddressAccess](#setaddressaccess) - Sets what pages of a reservation may be used for.
 - [SetExcept](#setexcept) - Chooses which of the calling task's signals raise its exception code.
 - [SetFunction](#setfunction) - Replaces one entry of a library's jump table and answers the old one.
 - [SetIntVector](#setintvector) - Installs the one handler of an interrupt number.
@@ -3773,6 +3777,65 @@ sys.Disable();
 defer sys.Enable();
 ```
 
+## DiscardAddress
+
+Takes back the memory of pages of a reservation, keeping their access.
+
+**SYNOPSIS**
+
+```zig
+fn DiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
+```
+
+**SINCE**
+
+1.53. LVO -644.
+
+**INPUTS**
+
+- `address` - the first page: on VM_PAGE.
+- `byte_size` - how much: a multiple of VM_PAGE.
+
+**RESULT**
+
+True; false for a range not all reserved.
+
+**BEHAVIOR**
+
+Every page of the range that has memory gives it back to exec's pool;
+its access stays what it was, so the next touch of it gets a zeroed
+page again. What was in them is gone.
+
+**CONTEXT**
+
+- Waits: no.
+- Interrupts: no.
+- Locks: takes the reservations' lock, and the page tables'.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+Nothing may be kept in the pages: they are zeroed when next touched.
+
+**NOTES**
+
+The C layer's madvise of MADV_DONTNEED and MADV_FREE inside a
+reservation: a garbage collector giving back the blocks it emptied.
+
+**BUGS**
+
+The pool keeps the memory; it is not given back to exec's lists.
+
+**SEE ALSO**
+
+`SetAddressAccess`, `ReserveAddress`
+
+**EXAMPLES**
+
+```zig
+_ = sys.DiscardAddress(block, 16 * 1024);
+```
+
 ## DoIO
 
 Does one I/O request and waits for it to finish.
@@ -7374,6 +7437,65 @@ while (true) {
 }
 ```
 
+## ReleaseAddress
+
+Gives back a range ReserveAddress gave, and its pages' memory.
+
+**SYNOPSIS**
+
+```zig
+fn ReleaseAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
+```
+
+**SINCE**
+
+1.53. LVO -636.
+
+**INPUTS**
+
+- `address` - where the range begins: on VM_GRANULE.
+- `byte_size` - how much: a multiple of VM_GRANULE.
+
+**RESULT**
+
+True; false for a range not all reserved, or not on VM_GRANULE.
+
+**BEHAVIOR**
+
+All of a reservation, or any part of it - the head or the tail a heap
+region that aligned itself does not want - is no longer reserved: its
+pages' memory goes back to exec's pool, and the range may be given to
+the next ReserveAddress. A page of it touched after is a fault.
+
+**CONTEXT**
+
+- Waits: no.
+- Interrupts: no.
+- Locks: takes the reservations' lock, and the page tables'.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+What was in the range is gone; nothing may be kept in it.
+
+**NOTES**
+
+The C layer's munmap of a reserved range.
+
+**BUGS**
+
+None known.
+
+**SEE ALSO**
+
+`ReserveAddress`, `DiscardAddress`
+
+**EXAMPLES**
+
+```zig
+_ = sys.ReleaseAddress(region, 32 << 30);
+```
+
 ## ReleaseLock
 
 Gives a spinlock back.
@@ -8607,6 +8729,79 @@ var i: usize = 0;
 while (table[i]) |tag| : (i += 1) { ... }
 ```
 
+## ReserveAddress
+
+Reserves a range of the address space, with no memory behind it.
+
+**SYNOPSIS**
+
+```zig
+fn ReserveAddress(base: *ExecBase, byte_size: usize, flags: u32) ?*anyopaque
+```
+
+**SINCE**
+
+1.53. LVO -632.
+
+**INPUTS**
+
+- `byte_size` - how much: a multiple of VM_GRANULE (2 MiB).
+- `flags` - none yet: 0.
+
+**RESULT**
+
+The range's address, or null: no room in the window, a size that is no
+multiple of VM_GRANULE, or a machine that reserves none.
+
+**BEHAVIOR**
+
+The range is the caller's: no other reservation is given any of it.
+Every page of it has no access - a read, a write or an instruction
+fetched there is a fault the task's trap code sees - until
+SetAddressAccess gives some, and has memory only once it has access
+and is touched (or at once, VMF_POPULATE). A size that is a power of
+two is on a boundary of itself, so that a heap region that finds a
+cell by its offset in it needs no more than its size.
+
+The reservations are a window of the address space the machine sets
+apart: on the AArch64 boards the upper half of the 39-bit space, 256
+GiB from 256 GiB up. The address space is the whole system's, so a
+reserved range is seen by every task as it is by its holder.
+
+**CONTEXT**
+
+- Waits: no.
+- Interrupts: no.
+- Locks: takes the reservations' lock, and the page tables'.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+The range is the caller's until ReleaseAddress gives it back; nothing
+gives it back when the caller ends.
+
+**NOTES**
+
+What a garbage collector's heap region, a WebAssembly memory with the
+guard past it and a JIT's code are made of: the C layer's mmap of
+PROT_NONE or MAP_NORESERVE.
+
+**BUGS**
+
+The window is 256 GiB on the AArch64 boards; the other machines have
+none yet.
+
+**SEE ALSO**
+
+`SetAddressAccess`, `DiscardAddress`, `ReleaseAddress`
+
+**EXAMPLES**
+
+```zig
+const region = sys.ReserveAddress(32 << 30, 0) orelse return error.OutOfMemory;
+_ = sys.SetAddressAccess(region, 2 << 20, exec.VMA_WRITE);
+```
+
 ## ResetWaitable
 
 Makes a waitable unsignalled again, for the next time it is waited on.
@@ -8811,6 +9006,74 @@ sys.SendIO(@ptrCast(io));
 const got = sys.Wait(port_mask | exec.SIGBREAKF_CTRL_C);
 if (got & exec.SIGBREAKF_CTRL_C != 0) _ = sys.AbortIO(@ptrCast(io));
 _ = sys.WaitIO(@ptrCast(io));
+```
+
+## SetAddressAccess
+
+Sets what pages of a reservation may be used for.
+
+**SYNOPSIS**
+
+```zig
+fn SetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, access: u32) bool
+```
+
+**SINCE**
+
+1.53. LVO -640.
+
+**INPUTS**
+
+- `address` - the first page: on VM_PAGE (4 KiB).
+- `byte_size` - how much: a multiple of VM_PAGE.
+- `access` - VMA_NONE, or VMA_READ, VMA_WRITE and VMA_EXEC combined
+  (a write or an instruction fetched means a read too); with
+  VMF_POPULATE the pages' memory at once.
+
+**RESULT**
+
+True; false for a range not all reserved, bits that name nothing, or
+no memory for VMF_POPULATE.
+
+**BEHAVIOR**
+
+A page with access and no memory gets a zeroed page of exec's pool the
+first time it is touched - a fault the machine takes care of, which
+the task never sees - or at once with VMF_POPULATE. A page whose access
+is taken away (VMA_NONE) gives its memory back: what was in it is
+gone. Changing a page's access keeps its memory and what is in it.
+A write to a page without VMA_WRITE, or an instruction fetched from one
+without VMA_EXEC, is a fault the task's trap code sees.
+
+**CONTEXT**
+
+- Waits: no.
+- Interrupts: no.
+- Locks: takes the reservations' lock, and the page tables'.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+The memory is the reservation's; ReleaseAddress gives it back with it.
+
+**NOTES**
+
+The C layer's mmap with MAP_FIXED, and mprotect, inside a reservation.
+Code written to a page and then run from it needs the caches told
+(CacheClearU), as any code written does.
+
+**BUGS**
+
+None known.
+
+**SEE ALSO**
+
+`ReserveAddress`, `DiscardAddress`, `ReleaseAddress`
+
+**EXAMPLES**
+
+```zig
+_ = sys.SetAddressAccess(region, 64 * 1024, exec.VMA_READ | exec.VMA_WRITE);
 ```
 
 ## SetExcept
