@@ -55,8 +55,19 @@ pub const Event = extern struct { events: u32, data: u64 };
 
 const Entry = struct { fd: i32, events: u32, data: u64 };
 
-/// The most descriptors one list holds: the most poll takes at once.
-pub const max_entries = 64;
+/// The most descriptors one list holds: as many as a program has. A page
+/// that fetches many things at once has a socket pair for each of them
+/// in ladybird-net's list (its body pipes), and more than 64 of them.
+pub const max_entries = files.max_fds;
+
+/// The most entries a wait copies on its stack: past them, the copy is
+/// in memory of its own, which the wait lets go of when it returns.
+const stack_entries = 64;
+
+/// A wait's copy of the list, and what it found closed and spent.
+fn Scratch(comptime n: usize) type {
+    return struct { fds: [n]Pollfd, copy: [n]Entry, gone: [n]i32, spent: [n]i32 };
+}
 
 pub const Set = struct {
     lock: sdk.exec.Lock = undefined,
@@ -189,11 +200,24 @@ fn wait(epfd: isize, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
 }
 
 fn waitOnce(s: *Set, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: anytype) isize {
-    var fds: [max_entries]Pollfd = undefined;
-    var copy: [max_entries]Entry = undefined;
+    // Read without the lock: a list grown past the stack's copy since is
+    // polled as it was, and epoll_ctl's bump has the wait look again.
+    if (@atomicLoad(usize, &s.count, .monotonic) <= stack_entries) {
+        var small: Scratch(stack_entries) = undefined;
+        return waitWith(s, &small, out, max_events, timeout, poll);
+    }
+    const Big = Scratch(max_entries);
+    const big: *Big = @ptrCast(@alignCast(rt.sys.AllocMem(@sizeOf(Big), sdk.exec.MEMF_SYSTEM) orelse return -E.NOMEM));
+    defer rt.sys.FreeMem(@ptrCast(big), @sizeOf(Big));
+    return waitWith(s, big, out, max_events, timeout, poll);
+}
+
+fn waitWith(s: *Set, scratch: anytype, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: anytype) isize {
+    const fds = &scratch.fds;
+    const copy = &scratch.copy;
     rt.sys.AcquireLock(&s.lock);
     var n: usize = 0;
-    for (s.entries[0..s.count]) |e| {
+    for (s.entries[0..@min(s.count, fds.len)]) |e| {
         // ONESHOT's, handed back already: nothing waited for.
         if (e.events & pollable == 0 and e.events & EPOLLONESHOT != 0) continue;
         copy[n] = e;
@@ -202,12 +226,12 @@ fn waitOnce(s: *Set, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
     }
     rt.sys.ReleaseLock(&s.lock);
     // The same struct as syscall.zig's, which ppoll takes.
-    const got = poll(@ptrCast(&fds), n, if (timeout) |*t| t else null, s.wake);
+    const got = poll(@ptrCast(fds), n, if (timeout) |*t| t else null, s.wake);
     if (got <= 0) return got;
     var handed: usize = 0;
-    var gone: [max_entries]i32 = undefined;
+    const gone = &scratch.gone;
     var n_gone: usize = 0;
-    var spent: [max_entries]i32 = undefined;
+    const spent = &scratch.spent;
     var n_spent: usize = 0;
     for (fds[0..n], copy[0..n]) |p, e| {
         const revents: u32 = @as(u16, @bitCast(p.revents));
@@ -236,6 +260,6 @@ fn waitOnce(s: *Set, out: [*]Event, max_events: usize, timeout: ?[2]i64, poll: a
     }
     // Only descriptors that were closed answered: wait again, for what is
     // left of the time (taken whole here: the next poll waits it anew).
-    if (handed == 0) return waitOnce(s, out, max_events, timeout, poll);
+    if (handed == 0) return waitWith(s, scratch, out, max_events, timeout, poll);
     return @intCast(handed);
 }
