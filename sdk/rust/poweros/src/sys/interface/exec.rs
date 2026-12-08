@@ -1644,4 +1644,21 @@ impl crate::sys::interface::exec::ExecBase {
             f(self as *const Self as *mut Self, address, byte_size)
         }
     }
+    /// Pages of a reservation given memory the caller has (SINCE 1.54): the
+    /// same bytes seen at a second address, with `access` (VMA_*). `memory`
+    /// is a block of the caller's, on a page boundary, which the pages show
+    /// from its start; it stays the caller's, and must stay until no
+    /// reservation maps it. Released, discarded or set to VMA_NONE, the pages
+    /// let go of it without giving it to anyone. False for a range not
+    /// reserved, a block not on a page boundary, or a machine that maps none.
+    ///
+    /// Vector 161 (LVO -1296).
+    #[inline(always)]
+    pub unsafe fn MapAddress(&self, address: *mut ::core::ffi::c_void, byte_size: usize, memory: *mut ::core::ffi::c_void, access: u32) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::exec::ExecBase, *mut ::core::ffi::c_void, usize, *mut ::core::ffi::c_void, u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1296);
+            f(self as *const Self as *mut Self, address, byte_size, memory, access)
+        }
+    }
 }

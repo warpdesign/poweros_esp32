@@ -1112,7 +1112,7 @@ struct UndeleteArgs;
 struct OriginArgs;
 struct CheckArgs;
 struct LibraryInit;
-union FixedTagItem__union_57956;
+union FixedTagItem__union_57961;
 
 /* --- Enums and packed structs: their integers. --- */
 /* `libs.exec.nodes.NodeType`: an enum, its tag; the values Zig names are its macros. */
@@ -3966,77 +3966,77 @@ typedef uint32_t Record;
 #define Record_rename ((Record)5)
 #define Record_set_attr ((Record)6)
 #define Record_commit ((Record)7)
-/* `libs.css.css.FontSizeAdjust__enum_112373`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t FontSizeAdjust__enum_112373;
-#define FontSizeAdjust__enum_112373_none ((FontSizeAdjust__enum_112373)0)
-#define FontSizeAdjust__enum_112373_number ((FontSizeAdjust__enum_112373)1)
-#define FontSizeAdjust__enum_112373_from_font ((FontSizeAdjust__enum_112373)2)
-/* `libs.css.css.Quotes__enum_113904`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Quotes__enum_113904;
-#define Quotes__enum_113904_auto_ ((Quotes__enum_113904)0)
-#define Quotes__enum_113904_none ((Quotes__enum_113904)1)
-#define Quotes__enum_113904_match_parent ((Quotes__enum_113904)2)
-#define Quotes__enum_113904_list ((Quotes__enum_113904)3)
-/* `libs.css.css.Text__enum_113938`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Text__enum_113938;
-#define Text__enum_113938_auto_ ((Text__enum_113938)0)
-#define Text__enum_113938_none ((Text__enum_113938)1)
-#define Text__enum_113938_all ((Text__enum_113938)2)
-/* `libs.css.css.DecorationThickness__enum_114653`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t DecorationThickness__enum_114653;
-#define DecorationThickness__enum_114653_auto_ ((DecorationThickness__enum_114653)0)
-#define DecorationThickness__enum_114653_from_font ((DecorationThickness__enum_114653)1)
-#define DecorationThickness__enum_114653_length ((DecorationThickness__enum_114653)2)
-/* `libs.css.css.Box__enum_114895`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Box__enum_114895;
-#define Box__enum_114895_luminance ((Box__enum_114895)0)
-#define Box__enum_114895_alpha ((Box__enum_114895)1)
-/* `libs.css.css.Paint__enum_115709`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Paint__enum_115709;
-#define Paint__enum_115709_not_given ((Paint__enum_115709)0)
-#define Paint__enum_115709_none ((Paint__enum_115709)1)
-#define Paint__enum_115709_colour ((Paint__enum_115709)2)
-/* `libs.css.css.Shape__enum_116301`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Shape__enum_116301;
-#define Shape__enum_116301_none ((Shape__enum_116301)0)
-#define Shape__enum_116301_non_scaling_stroke ((Shape__enum_116301)1)
-/* `libs.css.css.ListStyleType__enum_116384`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ListStyleType__enum_116384;
-#define ListStyleType__enum_116384_none ((ListStyleType__enum_116384)0)
-#define ListStyleType__enum_116384_counter_style ((ListStyleType__enum_116384)1)
-#define ListStyleType__enum_116384_string ((ListStyleType__enum_116384)2)
-/* `libs.css.css.List__enum_116412`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t List__enum_116412;
-#define List__enum_116412_outside ((List__enum_116412)0)
-#define List__enum_116412_inside ((List__enum_116412)1)
-/* `libs.css.css.Generated__enum_116581`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Generated__enum_116581;
-#define Generated__enum_116581_normal ((Generated__enum_116581)0)
-#define Generated__enum_116581_none ((Generated__enum_116581)1)
-#define Generated__enum_116581_list ((Generated__enum_116581)2)
-/* `libs.css.css.BorderImageWidth__enum_118626`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t BorderImageWidth__enum_118626;
-#define BorderImageWidth__enum_118626_number ((BorderImageWidth__enum_118626)0)
-#define BorderImageWidth__enum_118626_length_percentage ((BorderImageWidth__enum_118626)1)
-#define BorderImageWidth__enum_118626_auto_ ((BorderImageWidth__enum_118626)2)
-/* `libs.css.css.ClipPath__enum_118829`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ClipPath__enum_118829;
-#define ClipPath__enum_118829_none ((ClipPath__enum_118829)0)
-#define ClipPath__enum_118829_url ((ClipPath__enum_118829)1)
-#define ClipPath__enum_118829_shape ((ClipPath__enum_118829)2)
-#define ClipPath__enum_118829_box ((ClipPath__enum_118829)3)
-/* `libs.css.css.OffsetPath__enum_119118`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPath__enum_119118;
-#define OffsetPath__enum_119118_none ((OffsetPath__enum_119118)0)
-#define OffsetPath__enum_119118_ray ((OffsetPath__enum_119118)1)
-#define OffsetPath__enum_119118_url ((OffsetPath__enum_119118)2)
-#define OffsetPath__enum_119118_shape ((OffsetPath__enum_119118)3)
-#define OffsetPath__enum_119118_box ((OffsetPath__enum_119118)4)
-/* `libs.css.css.OffsetPlace__enum_119176`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPlace__enum_119176;
-#define OffsetPlace__enum_119176_normal ((OffsetPlace__enum_119176)0)
-#define OffsetPlace__enum_119176_auto_ ((OffsetPlace__enum_119176)1)
-#define OffsetPlace__enum_119176_position ((OffsetPlace__enum_119176)2)
+/* `libs.css.css.FontSizeAdjust__enum_112378`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t FontSizeAdjust__enum_112378;
+#define FontSizeAdjust__enum_112378_none ((FontSizeAdjust__enum_112378)0)
+#define FontSizeAdjust__enum_112378_number ((FontSizeAdjust__enum_112378)1)
+#define FontSizeAdjust__enum_112378_from_font ((FontSizeAdjust__enum_112378)2)
+/* `libs.css.css.Quotes__enum_113909`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Quotes__enum_113909;
+#define Quotes__enum_113909_auto_ ((Quotes__enum_113909)0)
+#define Quotes__enum_113909_none ((Quotes__enum_113909)1)
+#define Quotes__enum_113909_match_parent ((Quotes__enum_113909)2)
+#define Quotes__enum_113909_list ((Quotes__enum_113909)3)
+/* `libs.css.css.Text__enum_113943`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Text__enum_113943;
+#define Text__enum_113943_auto_ ((Text__enum_113943)0)
+#define Text__enum_113943_none ((Text__enum_113943)1)
+#define Text__enum_113943_all ((Text__enum_113943)2)
+/* `libs.css.css.DecorationThickness__enum_114658`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t DecorationThickness__enum_114658;
+#define DecorationThickness__enum_114658_auto_ ((DecorationThickness__enum_114658)0)
+#define DecorationThickness__enum_114658_from_font ((DecorationThickness__enum_114658)1)
+#define DecorationThickness__enum_114658_length ((DecorationThickness__enum_114658)2)
+/* `libs.css.css.Box__enum_114900`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Box__enum_114900;
+#define Box__enum_114900_luminance ((Box__enum_114900)0)
+#define Box__enum_114900_alpha ((Box__enum_114900)1)
+/* `libs.css.css.Paint__enum_115714`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Paint__enum_115714;
+#define Paint__enum_115714_not_given ((Paint__enum_115714)0)
+#define Paint__enum_115714_none ((Paint__enum_115714)1)
+#define Paint__enum_115714_colour ((Paint__enum_115714)2)
+/* `libs.css.css.Shape__enum_116306`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Shape__enum_116306;
+#define Shape__enum_116306_none ((Shape__enum_116306)0)
+#define Shape__enum_116306_non_scaling_stroke ((Shape__enum_116306)1)
+/* `libs.css.css.ListStyleType__enum_116389`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ListStyleType__enum_116389;
+#define ListStyleType__enum_116389_none ((ListStyleType__enum_116389)0)
+#define ListStyleType__enum_116389_counter_style ((ListStyleType__enum_116389)1)
+#define ListStyleType__enum_116389_string ((ListStyleType__enum_116389)2)
+/* `libs.css.css.List__enum_116417`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t List__enum_116417;
+#define List__enum_116417_outside ((List__enum_116417)0)
+#define List__enum_116417_inside ((List__enum_116417)1)
+/* `libs.css.css.Generated__enum_116586`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Generated__enum_116586;
+#define Generated__enum_116586_normal ((Generated__enum_116586)0)
+#define Generated__enum_116586_none ((Generated__enum_116586)1)
+#define Generated__enum_116586_list ((Generated__enum_116586)2)
+/* `libs.css.css.BorderImageWidth__enum_118631`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t BorderImageWidth__enum_118631;
+#define BorderImageWidth__enum_118631_number ((BorderImageWidth__enum_118631)0)
+#define BorderImageWidth__enum_118631_length_percentage ((BorderImageWidth__enum_118631)1)
+#define BorderImageWidth__enum_118631_auto_ ((BorderImageWidth__enum_118631)2)
+/* `libs.css.css.ClipPath__enum_118834`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ClipPath__enum_118834;
+#define ClipPath__enum_118834_none ((ClipPath__enum_118834)0)
+#define ClipPath__enum_118834_url ((ClipPath__enum_118834)1)
+#define ClipPath__enum_118834_shape ((ClipPath__enum_118834)2)
+#define ClipPath__enum_118834_box ((ClipPath__enum_118834)3)
+/* `libs.css.css.OffsetPath__enum_119123`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPath__enum_119123;
+#define OffsetPath__enum_119123_none ((OffsetPath__enum_119123)0)
+#define OffsetPath__enum_119123_ray ((OffsetPath__enum_119123)1)
+#define OffsetPath__enum_119123_url ((OffsetPath__enum_119123)2)
+#define OffsetPath__enum_119123_shape ((OffsetPath__enum_119123)3)
+#define OffsetPath__enum_119123_box ((OffsetPath__enum_119123)4)
+/* `libs.css.css.OffsetPlace__enum_119181`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPlace__enum_119181;
+#define OffsetPlace__enum_119181_normal ((OffsetPlace__enum_119181)0)
+#define OffsetPlace__enum_119181_auto_ ((OffsetPlace__enum_119181)1)
+#define OffsetPlace__enum_119181_position ((OffsetPlace__enum_119181)2)
 /* `libs.facet.texture.Swizzle.Source`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t Swizzle_Source;
 #define Swizzle_Source_red ((Swizzle_Source)0)
@@ -4615,17 +4615,17 @@ POWEROS_LAYOUT(sizeof(struct TagItem) == 16 && POWEROS_ALIGNOF(struct TagItem) =
 POWEROS_LAYOUT(offsetof(struct TagItem, tag) == 0);
 POWEROS_LAYOUT(offsetof(struct TagItem, data) == 8);
 
-/* `libs.utility.tagitem.FixedTagItem__union_57956`. */
-union FixedTagItem__union_57956 {
+/* `libs.utility.tagitem.FixedTagItem__union_57961`. */
+union FixedTagItem__union_57961 {
     uintptr_t value;
     const void *pointer;
 };
-POWEROS_LAYOUT(sizeof(union FixedTagItem__union_57956) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_57956) == 8);
+POWEROS_LAYOUT(sizeof(union FixedTagItem__union_57961) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_57961) == 8);
 
 /* `libs.utility.tagitem.FixedTagItem`. */
 struct FixedTagItem {
     uint32_t tag;
-    union FixedTagItem__union_57956 data;
+    union FixedTagItem__union_57961 data;
 };
 POWEROS_LAYOUT(sizeof(struct FixedTagItem) == 16 && POWEROS_ALIGNOF(struct FixedTagItem) == 8);
 POWEROS_LAYOUT(offsetof(struct FixedTagItem, tag) == 0);
@@ -9464,7 +9464,7 @@ POWEROS_LAYOUT(offsetof(struct LineHeight, value) == 4);
 
 /* `libs.css.css.FontSizeAdjust`. */
 struct FontSizeAdjust {
-    FontSizeAdjust__enum_112373 kind;
+    FontSizeAdjust__enum_112378 kind;
     FontMetric metric;
     float value;
 };
@@ -9648,7 +9648,7 @@ POWEROS_LAYOUT(offsetof(struct ColorScheme, names) == 8);
 
 /* `libs.css.css.Quotes`. */
 struct Quotes {
-    Quotes__enum_113904 kind;
+    Quotes__enum_113909 kind;
     uint32_t count;
     const char *const *strings;
 };
@@ -9681,7 +9681,7 @@ struct css_Text {
     TextRendering text_rendering;
     UnderlinePosition text_underline_position;
     struct OffsetOrAuto text_underline_offset;
-    Text__enum_113938 text_decoration_skip_ink;
+    Text__enum_113943 text_decoration_skip_ink;
     Visibility visibility;
     struct ColorScheme color_scheme;
     struct Quotes quotes;
@@ -9736,7 +9736,7 @@ POWEROS_LAYOUT(offsetof(struct AspectRatio, height) == 8);
 
 /* `libs.css.css.DecorationThickness`. */
 struct DecorationThickness {
-    DecorationThickness__enum_114653 kind;
+    DecorationThickness__enum_114658 kind;
     struct LengthPercentage value;
 };
 POWEROS_LAYOUT(sizeof(struct DecorationThickness) == 32 && POWEROS_ALIGNOF(struct DecorationThickness) == 8);
@@ -9815,7 +9815,7 @@ struct css_Box {
     const struct css_Filter *filters;
     const char *clip_path;
     const char *mask_image;
-    Box__enum_114895 mask_type;
+    Box__enum_114900 mask_type;
     const char *view_transition_name;
     const char *view_transition_class;
     uint32_t transform_count;
@@ -9961,7 +9961,7 @@ struct css_Paint {
     PaintKind kind;
     struct css_Colour colour;
     const char *url;
-    Paint__enum_115709 fallback;
+    Paint__enum_115714 fallback;
 };
 POWEROS_LAYOUT(sizeof(struct css_Paint) == 48 && POWEROS_ALIGNOF(struct css_Paint) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Paint, kind) == 0);
@@ -10032,7 +10032,7 @@ struct css_Shape {
     AlignmentBaseline alignment_baseline;
     BaselineShiftKind baseline_shift;
     struct LengthPercentage baseline_shift_value;
-    Shape__enum_116301 vector_effect;
+    Shape__enum_116306 vector_effect;
 };
 POWEROS_LAYOUT(sizeof(struct css_Shape) == 120 && POWEROS_ALIGNOF(struct css_Shape) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Shape, stop_color) == 0);
@@ -10047,7 +10047,7 @@ POWEROS_LAYOUT(offsetof(struct css_Shape, vector_effect) == 112);
 
 /* `libs.css.css.ListStyleType`. */
 struct ListStyleType {
-    ListStyleType__enum_116384 kind;
+    ListStyleType__enum_116389 kind;
     const char *name;
 };
 POWEROS_LAYOUT(sizeof(struct ListStyleType) == 16 && POWEROS_ALIGNOF(struct ListStyleType) == 8);
@@ -10057,7 +10057,7 @@ POWEROS_LAYOUT(offsetof(struct ListStyleType, name) == 8);
 /* `libs.css.css.List`. */
 struct css_List {
     struct ListStyleType list_style_type;
-    List__enum_116412 list_style_position;
+    List__enum_116417 list_style_position;
     const char *list_style_image;
 };
 POWEROS_LAYOUT(sizeof(struct css_List) == 32 && POWEROS_ALIGNOF(struct css_List) == 8);
@@ -10093,7 +10093,7 @@ POWEROS_LAYOUT(offsetof(struct ContentItem, style) == 24);
 
 /* `libs.css.css.Generated`. */
 struct Generated {
-    Generated__enum_116581 content;
+    Generated__enum_116586 content;
     uint32_t content_count;
     const struct ContentItem *content_items;
     const char *content_alt;
@@ -10474,7 +10474,7 @@ POWEROS_LAYOUT(offsetof(struct NumberLength, length) == 4);
 
 /* `libs.css.css.BorderImageWidth`. */
 struct BorderImageWidth {
-    BorderImageWidth__enum_118626 kind;
+    BorderImageWidth__enum_118631 kind;
     float number;
     struct LengthPercentage value;
 };
@@ -10502,7 +10502,7 @@ POWEROS_LAYOUT(offsetof(struct BorderImage, repeat) == 272);
 
 /* `libs.css.css.ClipPath`. */
 struct ClipPath {
-    ClipPath__enum_118829 kind;
+    ClipPath__enum_118834 kind;
     const char *url;
     struct ShapeOutside shape;
     GeometryBox box;
@@ -10559,7 +10559,7 @@ POWEROS_LAYOUT(offsetof(struct Scale, factors) == 4);
 
 /* `libs.css.css.OffsetPath`. */
 struct OffsetPath {
-    OffsetPath__enum_119118 kind;
+    OffsetPath__enum_119123 kind;
     const char *url;
     struct ShapeOutside shape;
     float ray_angle;
@@ -10584,7 +10584,7 @@ POWEROS_LAYOUT(offsetof(struct OffsetPath, box_given) == 489);
 
 /* `libs.css.css.OffsetPlace`. */
 struct OffsetPlace {
-    OffsetPlace__enum_119176 kind;
+    OffsetPlace__enum_119181 kind;
     struct LengthPercentage x;
     struct LengthPercentage y;
 };
@@ -31305,6 +31305,22 @@ static inline bool SetAddressAccess(struct ExecBase *_base, void *address, uintp
 static inline bool DiscardAddress(struct ExecBase *_base, void *address, uintptr_t byte_size)
 {
     return ((bool (*)(struct ExecBase *, void *, uintptr_t))POWEROS_VECTOR(_base, -1288))(_base, address, byte_size);
+}
+
+/*
+ * Pages of a reservation given memory the caller has (SINCE 1.54): the
+ * same bytes seen at a second address, with `access` (VMA_*). `memory`
+ * is a block of the caller's, on a page boundary, which the pages show
+ * from its start; it stays the caller's, and must stay until no
+ * reservation maps it. Released, discarded or set to VMA_NONE, the pages
+ * let go of it without giving it to anyone. False for a range not
+ * reserved, a block not on a page boundary, or a machine that maps none.
+ *
+ * Vector 161 (LVO -1296).
+ */
+static inline bool MapAddress(struct ExecBase *_base, void *address, uintptr_t byte_size, void *memory, uint32_t access)
+{
+    return ((bool (*)(struct ExecBase *, void *, uintptr_t, void *, uint32_t))POWEROS_VECTOR(_base, -1296))(_base, address, byte_size, memory, access);
 }
 
 /* --- utility --- */

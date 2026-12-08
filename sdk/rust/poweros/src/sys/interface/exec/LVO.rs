@@ -157,3 +157,4 @@ pub const ReserveAddress: isize = -1264;
 pub const ReleaseAddress: isize = -1272;
 pub const SetAddressAccess: isize = -1280;
 pub const DiscardAddress: isize = -1288;
+pub const MapAddress: isize = -1296;

@@ -213,6 +213,7 @@ const contract_files = [_][]const u8{
     @embedFile("vm/releaseaddress.zig"),
     @embedFile("vm/setaddressaccess.zig"),
     @embedFile("vm/discardaddress.zig"),
+    @embedFile("vm/mapaddress.zig"),
     @embedFile("cache/codeaddress.zig"),
     @embedFile("memory/createpool.zig"),
     @embedFile("memory/deletepool.zig"),
@@ -393,6 +394,7 @@ pub const exec_vectors = [_]*const anyopaque{
     vec(lvoReleaseAddress),
     vec(lvoSetAddressAccess),
     vec(lvoDiscardAddress),
+    vec(lvoMapAddress),
 };
 
 // --- libraries --------------------------------------------------------------
@@ -823,6 +825,10 @@ fn lvoSetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, a
 }
 fn lvoDiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) callconv(.c) bool {
     return exec.DiscardAddress(base, address, byte_size);
+}
+
+fn lvoMapAddress(base: *ExecBase, address: *anyopaque, byte_size: usize, memory: *anyopaque, access: u32) callconv(.c) bool {
+    return exec.MapAddress(base, address, byte_size, memory, access);
 }
 fn lvoStackRun(base: *ExecBase, code: sdk.exec.StackFn, arg: ?*anyopaque, stack: *anyopaque, stack_size: u32) callconv(.c) i32 {
     return exec.StackRun(base, code, arg, stack, stack_size);

@@ -156,7 +156,10 @@ pub const LIBRARY_VERSION = 1;
 /// address space with no memory behind it, which pages get as they are
 /// first touched: a garbage collector's heap region, a WebAssembly memory
 /// with its guard, a JIT's code. The AArch64 boards have the window.
-pub const LIBRARY_REVISION = 55;
+/// 56: MapAddress - pages of a reservation showing memory the caller has,
+/// at a second address: a program's code read once and run by every copy
+/// of it, each with its own data at the same distance from the code.
+pub const LIBRARY_REVISION = 56;
 const BUILD_DATE = "15.12.2026";
 const LIBRARY_VERSION_STRING =
     "\x00$VER: " ++ LIBRARY_NAME ++ " " ++
