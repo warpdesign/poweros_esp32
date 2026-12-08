@@ -49,8 +49,8 @@ const CywBase = _cyw.CywBase;
 
 pub const DEVICE_NAME = _cyw.DEVICE_NAME;
 const DEVICE_VERSION = 1;
-const DEVICE_REVISION = 9;
-const BUILD_DATE = "10.12.2026";
+const DEVICE_REVISION = 10;
+const BUILD_DATE = "15.12.2026";
 const DEVICE_VERSION_STRING =
     "\x00$VER: " ++ DEVICE_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ DEVICE_VERSION, DEVICE_REVISION }) ++
