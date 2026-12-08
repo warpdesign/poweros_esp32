@@ -84,6 +84,8 @@ pub const Built = struct {
     name: []const u8,
     elf: []const u8,
     disk: []const u8,
+    /// Only on the virt machines' SSD (build/rust.zig's `Entry.ssd_only`).
+    ssd_only: bool = false,
 };
 
 /// The programs scripts/build-c-ports.sh builds, and those of
@@ -97,7 +99,9 @@ pub const built = [_]Built{
     // Rust's std on musl and the layer (sdk/c/rust/build.sh crust).
     .{ .name = "crust", .elf = "sdk/c/rust/crust/target/aarch64-poweros-linux-musl/release/crust", .disk = "c/test/CRust" },
     // Ladybird's (scripts/build-ladybird.sh).
-    .{ .name = "js", .elf = "toolchain/c-ladybird/bin/js", .disk = "c/js" },
+    // Ladybird's JavaScript shell, 43 MB: on the virt machines' SSD alone,
+    // since with it the files are more than the boards' RAM disk holds.
+    .{ .name = "js", .elf = "toolchain/c-ladybird/bin/js", .disk = "c/js", .ssd_only = true },
 };
 
 /// The PowerOS layer, libpoweros.a.
@@ -149,7 +153,9 @@ pub fn addCPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency, optimize: std
             std.log.info("no {s} (scripts/build-c-ports.sh): the AArch64 disks have no {s}", .{ program.elf, program.disk });
             continue;
         };
-        entries.append(b.allocator, loadFile(b, sdk_dep, step, program.name, b.path(program.elf), program.disk)) catch @panic("OOM");
+        var entry = loadFile(b, sdk_dep, step, program.name, b.path(program.elf), program.disk);
+        entry.ssd_only = program.ssd_only;
+        entries.append(b.allocator, entry) catch @panic("OOM");
     }
     return .{ .entries = entries.items };
 }

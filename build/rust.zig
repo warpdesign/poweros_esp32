@@ -67,6 +67,10 @@ pub const std_programs = [_]Program{
 pub const Entry = struct {
     disk: []const u8,
     seg: std.Build.LazyPath,
+    /// Only on QEMU's virt machines' system disk, the SSD (mkfs's
+    /// `--gpt-file`): too large for the disk a board's loader puts in RAM
+    /// beside the system that disk shares its files with.
+    ssd_only: bool = false,
 };
 
 /// The load files of one workspace, or of both.
