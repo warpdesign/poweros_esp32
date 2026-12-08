@@ -8,8 +8,9 @@
 #
 #   scripts/build-ladybird-deps.sh [vcpkg install's options...]
 #
-# Ladybird is the checkout of the PowerOS port, ~/Documents/Dev/ladybird-
-# poweros (LADYBIRD=<dir> to name another): its vcpkg.json, made into the
+# Ladybird is the checkout of the PowerOS port: the submodule ladybird/
+# when it is checked out, else ~/Documents/Dev/ladybird-poweros
+# (LADYBIRD=<dir> to name another): its vcpkg.json, made into the
 # list PowerOS builds (below), and Meta/CMake/vcpkg/overlay-ports. vcpkg
 # itself is cloned into toolchain/vcpkg at Ladybird's builtin-baseline.
 # What is built is installed in toolchain/c-vcpkg/arm64-poweros; the
@@ -29,7 +30,9 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-ladybird=${LADYBIRD:-$HOME/Documents/Dev/ladybird-poweros}
+# The submodule (git submodule update --init ladybird), when it is there.
+if [ -f "$root/ladybird/vcpkg.json" ]; then default_ladybird=$root/ladybird; else default_ladybird=$HOME/Documents/Dev/ladybird-poweros; fi
+ladybird=${LADYBIRD:-$default_ladybird}
 # toolchain/ may be a link (a worktree's): vcpkg wants its root as it is.
 vcpkg_root="$(cd "$root/toolchain" && pwd -P)/vcpkg"
 work="$root/toolchain/c-build/ladybird-deps"

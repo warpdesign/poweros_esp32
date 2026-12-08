@@ -7,8 +7,9 @@
 #
 #   scripts/build-ladybird.sh [ninja's targets...]     # default: js
 #
-# Ladybird is the checkout of the PowerOS port, ~/Documents/Dev/ladybird-
-# poweros (LADYBIRD=<dir> to name another); the build is its
+# Ladybird is the checkout of the PowerOS port: the submodule ladybird/
+# when it is checked out, else ~/Documents/Dev/ladybird-poweros
+# (LADYBIRD=<dir> to name another); the build is its
 # Build/poweros, and the programs `./zig build c -Dc` puts on the disks
 # are copied to toolchain/c-ladybird/bin. With the JavaScript JIT, which
 # generates AArch64 code there as on Linux (JS_JIT=OFF for the interpreter
@@ -29,7 +30,9 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-ladybird=${LADYBIRD:-$HOME/Documents/Dev/ladybird-poweros}
+# The submodule (git submodule update --init ladybird), when it is there.
+if [ -f "$root/ladybird/vcpkg.json" ]; then default_ladybird=$root/ladybird; else default_ladybird=$HOME/Documents/Dev/ladybird-poweros; fi
+ladybird=${LADYBIRD:-$default_ladybird}
 toolchain="$(cd "$root/toolchain" && pwd -P)"
 build="$ladybird/Build/poweros"
 

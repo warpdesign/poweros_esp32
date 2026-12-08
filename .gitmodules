@@ -1,0 +1,4 @@
+[submodule "ladybird"]
+	path = ladybird
+	url = https://github.com/warpdesign/ladybird.git
+	branch = poweros
