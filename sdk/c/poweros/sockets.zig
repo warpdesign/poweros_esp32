@@ -511,6 +511,11 @@ fn netEntry(sys: *ExecBase) callconv(.c) void {
         return;
     }
     base = @ptrCast(lib.?);
+    // As many sockets as a select can name, not the library's 64: a
+    // browser's network process has a connection open to every host a
+    // page draws from. Set before any socket is open, as it must be.
+    const table = [_]Tag{ .{ .tag = bsd.SBTM_SETVAL(bsd.SBTC_DTABLESIZE), .data = bsd.FD_SETSIZE }, .{} };
+    _ = base.SocketBaseTagList(&table);
     wake_mask = @as(u32, 1) << @intCast(sig);
     net_task = me;
     @atomicStore(u32, &state, @intFromEnum(State.running), .release);
