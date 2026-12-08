@@ -102,7 +102,12 @@ pub const Header = extern struct {
 pub const SegmentHeader = extern struct {
     kind: SegmentKind,
     flags: u8 = 0,
-    pad: u16 = 0,
+    /// How many of the segment's first `SHARED_PAGE` pages hold what is
+    /// never written nor relocated - its code and the data only read -
+    /// which every running copy of the program may share: 0 for none,
+    /// what a file before it held. The rest of the segment is each copy's
+    /// own.
+    shared_pages: u16 = 0,
     /// Bytes in the file (0 for bss).
     file_size: u32,
     /// Bytes to allocate; the rest past file_size is cleared.
@@ -110,6 +115,10 @@ pub const SegmentHeader = extern struct {
     /// Relocation groups after the bytes.
     reloc_groups: u32,
 };
+
+/// The pages `shared_pages` counts: an AArch64 page, the one the MMU maps
+/// a copy of the shared part by.
+pub const SHARED_PAGE = 4096;
 
 /// `count` offsets into this segment follow, each holding an address of
 /// `target_segment` to which its base is added.

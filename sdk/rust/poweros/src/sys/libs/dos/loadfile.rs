@@ -43,7 +43,7 @@ const _: () = assert!(::core::mem::offset_of!(Header, pad) == 17);
 pub struct SegmentHeader {
     pub kind: crate::sys::libs::dos::loadfile::SegmentKind,
     pub flags: u8,
-    pub pad: u16,
+    pub shared_pages: u16,
     pub file_size: u32,
     pub mem_size: u32,
     pub reloc_groups: u32,
@@ -52,7 +52,7 @@ const _: () = assert!(::core::mem::size_of::<SegmentHeader>() == 16);
 const _: () = assert!(::core::mem::align_of::<SegmentHeader>() == 4);
 const _: () = assert!(::core::mem::offset_of!(SegmentHeader, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(SegmentHeader, flags) == 1);
-const _: () = assert!(::core::mem::offset_of!(SegmentHeader, pad) == 2);
+const _: () = assert!(::core::mem::offset_of!(SegmentHeader, shared_pages) == 2);
 const _: () = assert!(::core::mem::offset_of!(SegmentHeader, file_size) == 4);
 const _: () = assert!(::core::mem::offset_of!(SegmentHeader, mem_size) == 8);
 const _: () = assert!(::core::mem::offset_of!(SegmentHeader, reloc_groups) == 12);
@@ -79,6 +79,7 @@ pub const MACHINE_RISCV: u16 = 243;
 pub const native_machine: u16 = 94;
 pub const native_word_size: u8 = 4;
 pub const HEADER_V1_SIZE: u32 = 16;
+pub const SHARED_PAGE: u32 = 4096;
 pub const ALIGN: u32 = 4;
 pub const SEGMENT_ALIGN: u32 = 64;
 pub const TAG_SIZE: u32 = 28;
