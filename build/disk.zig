@@ -1078,7 +1078,10 @@ pub fn addDiskImages(b: *std.Build, with: DiskImagesWith) MadeDiskImages {
         for (built.entries) |entry| {
             for (disks.runs, DiskImages.chips, disks.sets) |run, chip, sets| {
                 if (!build_rust.builtFor(chip) or !poweros_userland.onDisk(sets, entry.disk)) continue;
-                run.addPrefixedFileArg(b.fmt("{s}=", .{entry.disk}), entry.seg);
+                // One too large for the RAM disk goes on the virt machine's
+                // SSD alone, which every AArch64 disk run writes as well.
+                const prefix = if (entry.ssd_only) b.fmt("--gpt-file={s}=", .{entry.disk}) else b.fmt("{s}=", .{entry.disk});
+                run.addPrefixedFileArg(prefix, entry.seg);
             }
         }
     }
