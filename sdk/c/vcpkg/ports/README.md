@@ -17,4 +17,6 @@ takes these before Ladybird's overlay ports and vcpkg's.
   a SIGILL handler, which PowerOS does not deliver yet.
 - `mimalloc` - Ladybird's overlay port, with `MI_LIBC_MUSL` on, so a
   thread's id is a thread-local's address and not TPIDR_EL0, which on
-  PowerOS is the exception vectors' scratch and no thread's own.
+  PowerOS is the exception vectors' scratch and no thread's own; and
+  `MI_NO_OPT_ARCH` on, so it is built for the Cortex-A72 as the rest is,
+  not for ARMv8.1, whose atomics the Raspberry Pi 4 does not have.

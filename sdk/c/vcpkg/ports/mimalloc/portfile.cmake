@@ -5,7 +5,9 @@
 # PowerOS: Ladybird's overlay port, with MI_LIBC_MUSL on. Without it mimalloc takes a thread's id from TPIDR_EL0
 # (__builtin_thread_pointer), which on PowerOS is the exception vectors' scratch and no thread's - the layer keeps
 # musl's thread pointer elsewhere - and blocks freed by one thread are taken for another's. With it, the id is the
-# address of a thread-local of mimalloc's own.
+# address of a thread-local of mimalloc's own. And with MI_NO_OPT_ARCH on: on arm64 mimalloc builds itself for
+# ARMv8.1 (-march=armv8.1-a, after the compiler's own -mcpu) for its atomics, which the Raspberry Pi 4's Cortex-A72,
+# an ARMv8.0 core, does not have - the first allocation is an illegal instruction there.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO microsoft/mimalloc
@@ -35,6 +37,7 @@ vcpkg_cmake_configure(
         -DMI_BUILD_SHARED=${MI_BUILD_SHARED}
         -DMI_INSTALL_TOPLEVEL=ON
         -DMI_LIBC_MUSL=ON
+        -DMI_NO_OPT_ARCH=ON
     OPTIONS_DEBUG
         -DMI_DEBUG_FULL=ON
     OPTIONS_RELEASE
