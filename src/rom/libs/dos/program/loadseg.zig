@@ -13,6 +13,9 @@ const max_segments = _program.max_segments;
 const fail = _program.fail;
 const loadfile = dos.loadfile;
 const readAll = _program.readAll;
+const readValue = _program.readValue;
+const readSegmentAfter = _program.readSegmentAfter;
+const shared = @import("_shared.zig");
 
 /// Loads a program or module file into memory, ready to run.
 ///
@@ -108,9 +111,23 @@ pub fn loadFrom(db: *DosBase, fh: *dos.FileHandle, name: [*:0]const u8) ?*dos.Se
     var segments: [max_segments]?*SegList = @splat(null);
     var first: ?*SegList = null;
     var last: ?*SegList = null;
+    // A program of one segment whose first pages are only read: a copy
+    // sharing them with every other running copy, where the machine can.
+    var one_head: ?loadfile.SegmentHeader = null;
+    if (header.segments == 1) {
+        const head = readValue(db, fh, loadfile.SegmentHeader) orelse return fail(db, dos.ERROR_BAD_HUNK);
+        if (head.shared_pages != 0) switch (shared.load(db, fh, name, &header, head)) {
+            .copy => |seg| return seg,
+            .failed => return null,
+            .unshared => {},
+        };
+        one_head = head;
+    }
     var i: u16 = 0;
     while (i < header.segments) : (i += 1) {
-        const seg = readSegment(db, fh, &loaded[i], if (i == 0) dos_lib.FilePart(name) else null) orelse {
+        const part = if (i == 0) dos_lib.FilePart(name) else null;
+        const read = if (one_head) |head| readSegmentAfter(db, fh, &loaded[i], part, head) else readSegment(db, fh, &loaded[i], part);
+        const seg = read orelse {
             dos_lib.UnLoadSeg(first);
             return null;
         };

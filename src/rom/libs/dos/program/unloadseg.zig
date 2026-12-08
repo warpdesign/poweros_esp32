@@ -4,6 +4,7 @@
 const sdk = @import("sdk");
 const dos = sdk.dos;
 const DosBase = @import("../dos_base.zig").DosBase;
+const shared = @import("_shared.zig");
 
 /// Frees a chain of segments LoadSeg made.
 ///
@@ -50,6 +51,7 @@ pub fn UnLoadSeg(db: *DosBase, seg_list: ?*dos.SegList) void {
         sys.Remove(&first.file);
         sys.ReleaseLock(&db.code_lock);
     };
+    if (seg_list) |first| if (shared.unload(db, first)) return;
     var seg = seg_list;
     while (seg) |s| {
         const next = s.next;

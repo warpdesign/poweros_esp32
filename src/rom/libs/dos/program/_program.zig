@@ -109,6 +109,7 @@ pub fn initSegments(db: *DosBase) void {
     db.segments = null;
     db.sys_base.InitSemaphore(&db.seg_lock);
     db.loaded.init(.unknown);
+    @import("_shared.zig").init(db);
 }
 
 /// Where an address lies in a loaded file: the file's name and the offset
@@ -218,8 +219,14 @@ pub const Loaded = struct {
 /// - `name` - for the first segment the file's name, kept in the same
 ///   block after the bytes and named by `file`; null for the others.
 pub fn readSegment(db: *DosBase, fh: *dos.FileHandle, note: *Loaded, name: ?[*:0]const u8) ?*SegList {
-    const sys = db.sys_base;
     const head = readValue(db, fh, loadfile.SegmentHeader) orelse return fail(db, dos.ERROR_BAD_HUNK);
+    return readSegmentAfter(db, fh, note, name, head);
+}
+
+/// readSegment's work once the segment's header `head` is read: the
+/// block, the bytes, the rest cleared.
+pub fn readSegmentAfter(db: *DosBase, fh: *dos.FileHandle, note: *Loaded, name: ?[*:0]const u8, head: loadfile.SegmentHeader) ?*SegList {
+    const sys = db.sys_base;
     if (head.file_size > head.mem_size or head.mem_size > max_segment or head.mem_size == 0)
         return fail(db, dos.ERROR_BAD_HUNK);
     if (head.kind == .bss and head.file_size != 0) return fail(db, dos.ERROR_BAD_HUNK);

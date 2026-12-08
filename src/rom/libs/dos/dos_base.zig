@@ -43,6 +43,12 @@ pub const DosBase = extern struct {
     /// file with the count of processes running it (`users`). A spinlock,
     /// held for a few lines - never across a load or an unload.
     code_lock: exec.Lock,
+    /// The programs whose code their running copies share, each kept while
+    /// one runs, and the copies (program/_shared.zig): under
+    /// `programs_lock`, never held across a read.
+    programs: ?*@import("program/_shared.zig").Program,
+    copies: ?*@import("program/_shared.zig").Copy,
+    programs_lock: exec.SignalSemaphore,
     /// A file system's code from a partition table being loaded
     /// (FileSysEntry): one loader at a time, across the load.
     file_sys_lock: exec.SignalSemaphore,
