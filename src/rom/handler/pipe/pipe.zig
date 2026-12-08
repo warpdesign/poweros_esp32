@@ -57,7 +57,8 @@ const HANDLER_VERSION = 1;
 /// 1: the handler's file is a load file as well, `HANDLERS:pipe-handler`
 /// on a board whose ROM leaves it out.
 /// 2: WAIT_CHAR, a READ's readiness (the C layer's poll); 128 channels.
-const HANDLER_REVISION = 2;
+/// 3: channels without a fixed number: more are made as they are wanted.
+const HANDLER_REVISION = 3;
 const BUILD_DATE = "03.12.2026";
 const HANDLER_VERSION_STRING =
     "\x00$VER: " ++ HANDLER_NAME ++ " " ++
@@ -66,10 +67,14 @@ const HANDLER_VERSION_STRING =
 
 /// A channel's name, without "PIPE:".
 const max_name = 64;
-/// Channels at once, and the packets waiting on one. A C program makes a
-/// channel for each pipe - an event loop's wake-up is one - so a
-/// browser's processes take dozens.
-const max_channels = 128;
+/// Channels are kept in chunks of this many, and the packets waiting on
+/// one. A C program makes a channel for each pipe - an event loop's
+/// wake-up is one - so a browser's processes take hundreds: the first
+/// chunk is the handler's own, and another is made each time every
+/// channel is in use, up to `max_chunks` - kept after, as the handles'
+/// keys are the channels.
+const chunk_channels = 128;
+const max_chunks = 64;
 const max_waiting = 8;
 /// Bytes per block, and blocks per channel, when the name says nothing.
 const default_bufsize = 1024;
@@ -130,15 +135,34 @@ const Channel = struct {
     }
 };
 
+/// A chunk of channels, and the next one made.
+const Chunk = struct {
+    next: ?*Chunk = null,
+    channels: [chunk_channels]Channel = @splat(.{}),
+};
+
 pub fn Handler(comptime Io: type) type {
     return struct {
         const Self = @This();
 
         io: *Io,
-        channels: [max_channels]Channel = @splat(.{}),
+        chunks: Chunk = .{},
+        chunk_count: u32 = 1,
 
         pub fn init(io: *Io) Self {
             return .{ .io = io };
+        }
+
+        /// The chunks made after the first given back - for the tests: the
+        /// handler itself lasts as long as the system.
+        pub fn deinit(h: *Self) void {
+            var chunk = h.chunks.next;
+            while (chunk) |k| {
+                chunk = k.next;
+                h.io.free(k, @sizeOf(Chunk));
+            }
+            h.chunks.next = null;
+            h.chunk_count = 1;
         }
 
         pub fn packet(h: *Self, pkt: *DosPacket) void {
@@ -180,22 +204,42 @@ pub fn Handler(comptime Io: type) type {
         /// The channel of that name, or a free slot for it.
         fn channelFor(h: *Self, spec: *const Spec) ?*Channel {
             if (spec.named) {
-                for (&h.channels) |*c| {
-                    if (c.in_use and c.named and std.mem.eql(u8, span(&c.name), span(&spec.name))) return c;
+                var chunk: ?*Chunk = &h.chunks;
+                while (chunk) |k| : (chunk = k.next) {
+                    for (&k.channels) |*c| {
+                        if (c.in_use and c.named and std.mem.eql(u8, span(&c.name), span(&spec.name))) return c;
+                    }
                 }
             }
-            for (&h.channels) |*c| {
-                if (c.in_use) continue;
-                c.* = .{
-                    .in_use = true,
-                    .named = spec.named,
-                    .bufsize = spec.bufsize,
-                    .limit = spec.limit,
-                };
-                @memcpy(c.name[0..spec.name.len], &spec.name);
-                return c;
+            const c = h.freeChannel() orelse return null;
+            c.* = .{
+                .in_use = true,
+                .named = spec.named,
+                .bufsize = spec.bufsize,
+                .limit = spec.limit,
+            };
+            @memcpy(c.name[0..spec.name.len], &spec.name);
+            return c;
+        }
+
+        /// A slot no channel is in: in a chunk there is, or in a new one
+        /// put after the last. Null with `max_chunks` full, or no memory.
+        fn freeChannel(h: *Self) ?*Channel {
+            var last = &h.chunks;
+            var chunk: ?*Chunk = &h.chunks;
+            while (chunk) |k| : (chunk = k.next) {
+                last = k;
+                for (&k.channels) |*c| {
+                    if (!c.in_use) return c;
+                }
             }
-            return null;
+            if (h.chunk_count == max_chunks) return null;
+            const block = h.io.alloc(@sizeOf(Chunk)) orelse return null;
+            const fresh: *Chunk = @ptrCast(@alignCast(block));
+            fresh.* = .{};
+            last.next = fresh;
+            h.chunk_count += 1;
+            return &fresh.channels[0];
         }
 
         // --- Reading ---
@@ -583,6 +627,38 @@ test "PIPE: a writer and a reader, what is written comes out, the end is 0" {
     var close_r = DosPacket.init(.end, .{ .file = .{ .fh = &reader } });
     h.packet(&close_r);
     try testing.expectEqual(@as(usize, 0), io.live); // every block freed
+}
+
+test "PIPE: more channels than a chunk holds are made, and their slots used again" {
+    var io: TestIo = .{};
+    var h = Handler(TestIo).init(&io);
+    defer h.deinit();
+    const count = chunk_channels * 2 + 3;
+    var handles: [count]dos.FileHandle = @splat(.{});
+    for (&handles) |*fh| {
+        var open = DosPacket.init(.findoutput, .{ .find = .{ .fh = fh, .lock = null, .name = "" } });
+        h.packet(&open);
+        try testing.expectEqual(dos.DOSTRUE, open.res1);
+    }
+    try testing.expectEqual(@as(u32, 3), h.chunk_count);
+    // Each its own channel.
+    try testing.expect(channelOf(&handles[0]).? != channelOf(&handles[count - 1]).?);
+    // One closed in the first chunk: the next open takes its slot, no chunk more.
+    const first = channelOf(&handles[1]).?;
+    var close = DosPacket.init(.end, .{ .file = .{ .fh = &handles[1] } });
+    h.packet(&close);
+    var again: dos.FileHandle = .{};
+    var open = DosPacket.init(.findoutput, .{ .find = .{ .fh = &again, .lock = null, .name = "" } });
+    h.packet(&open);
+    try testing.expectEqual(first, channelOf(&again).?);
+    try testing.expectEqual(@as(u32, 3), h.chunk_count);
+    for (&handles, 0..) |*fh, i| {
+        if (i == 1) continue;
+        var end = DosPacket.init(.end, .{ .file = .{ .fh = fh } });
+        h.packet(&end);
+    }
+    var end = DosPacket.init(.end, .{ .file = .{ .fh = &again } });
+    h.packet(&end);
 }
 
 test "PIPE: a named channel meets, a second reader is refused" {
