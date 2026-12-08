@@ -3,7 +3,13 @@
 //! --emit-relocs) into a load file for dos.library's LoadSeg
 //! (sdk/libs/dos/loadfile.zig).
 //!
-//! usage: elf2seg <in.elf> <out.seg>
+//! usage: elf2seg [--share] <in.elf> <out.seg>
+//!
+//! `--share`: an AArch64 program's segment says how many of its first
+//! pages are never written nor relocated (`shared_pages`), for LoadSeg to
+//! share them between the program's running copies. Only for a program
+//! whose data may live in exec's reservations, as a C program's heap does
+//! already - not a driver, which hands its buffers' addresses to a device.
 //!
 //! The program is already linked, so every PC-relative fixup is done: on
 //! Xtensa an l32r finds its literal at a fixed distance, and the linker
@@ -136,6 +142,7 @@ const SHT_PROGBITS = 1;
 const SHT_SYMTAB = 2;
 const SHT_NOBITS = 8;
 const SHT_RELA = 4;
+const SHF_WRITE = 1;
 const SHF_ALLOC = 2;
 const SHF_EXECINSTR = 4;
 
@@ -266,30 +273,35 @@ const Segment = struct {
     bytes: std.ArrayList(u8),
     /// One list of offsets per target segment.
     relocs: [3]std.ArrayList(u32),
+    /// Where its first section that is written starts, from its start:
+    /// what is before it is only read.
+    first_written: ?u32 = null,
 };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len != 3) fatal("usage: elf2seg <in.elf> <out.seg>", .{});
+    const share = args.len == 4 and mem.eql(u8, args[1], "--share");
+    const files = if (share) args[1..] else args;
+    if (files.len != 3) fatal("usage: elf2seg [--share] <in.elf> <out.seg>", .{});
 
     const cwd = std.Io.Dir.cwd();
-    const elf = try cwd.readFileAlloc(io, args[1], arena, .unlimited);
+    const elf = try cwd.readFileAlloc(io, files[1], arena, .unlimited);
     if (elf.len < 64 or !mem.eql(u8, elf[0..4], "\x7fELF") or (elf[4] != 1 and elf[4] != 2) or elf[5] != 1)
-        fatal("{s}: not a little-endian ELF file", .{args[1]});
+        fatal("{s}: not a little-endian ELF file", .{files[1]});
     const layout: *const Layout = if (elf[4] == 2) &elf64 else &elf32;
     const machine = u16At(elf, e_machine);
     if (machine != EM_XTENSA and machine != EM_RISCV and machine != EM_AARCH64 and machine != EM_X86_64)
-        fatal("{s}: no file of a machine this builds for (Xtensa, RISC-V, AArch64, x86-64)", .{args[1]});
-    if (machine == EM_XTENSA and layout.word != 4) fatal("{s}: a 64-bit Xtensa file", .{args[1]});
-    if (machine == EM_AARCH64 and layout.word != 8) fatal("{s}: a 32-bit Arm file", .{args[1]});
-    if (machine == EM_X86_64 and layout.word != 8) fatal("{s}: a 32-bit x86 file", .{args[1]});
+        fatal("{s}: no file of a machine this builds for (Xtensa, RISC-V, AArch64, x86-64)", .{files[1]});
+    if (machine == EM_XTENSA and layout.word != 4) fatal("{s}: a 64-bit Xtensa file", .{files[1]});
+    if (machine == EM_AARCH64 and layout.word != 8) fatal("{s}: a 32-bit Arm file", .{files[1]});
+    if (machine == EM_X86_64 and layout.word != 8) fatal("{s}: a 32-bit x86 file", .{files[1]});
     // Every machine but the Xtensa reaches its data PC-relatively: one
     // segment.
     const one_segment = machine != EM_XTENSA;
     const segment_align = loadfile.segmentAlign(loadMachine(machine));
-    if (u16At(elf, e_type) != ET_EXEC) fatal("{s}: not a linked executable", .{args[1]});
+    if (u16At(elf, e_type) != ET_EXEC) fatal("{s}: not a linked executable", .{files[1]});
 
     const sections = try readSections(layout, elf, arena);
 
@@ -339,11 +351,12 @@ pub fn main(init: std.process.Init) !void {
             if (s.type != SHT_NOBITS) try seg.bytes.appendNTimes(arena, 0, pad);
             seg.size += pad;
         }
+        if (s.flags & SHF_WRITE != 0 and seg.first_written == null) seg.first_written = seg.size;
         if (s.type != SHT_NOBITS) try seg.bytes.appendSlice(arena, elf[s.offset..][0..s.size]);
         seg.size += s.size;
         s.segment = index;
     }
-    if (segments[0].size == 0) fatal("{s}: no code", .{args[1]});
+    if (segments[0].size == 0) fatal("{s}: no code", .{files[1]});
 
     try collectRelocs(layout, elf, machine, sections, &segments, arena);
 
@@ -351,8 +364,8 @@ pub fn main(init: std.process.Init) !void {
     if (entry < segments[0].addr or entry >= segments[0].addr + segments[0].size)
         fatal("entry 0x{x} is not in the code segment", .{entry});
 
-    const out = try write(&segments, machine, @intCast(layout.word), entry - segments[0].addr, arena);
-    try cwd.writeFile(io, .{ .sub_path = args[2], .data = out });
+    const out = try write(&segments, machine, @intCast(layout.word), entry - segments[0].addr, share, arena);
+    try cwd.writeFile(io, .{ .sub_path = files[2], .data = out });
 }
 
 fn readSections(layout: *const Layout, elf: []const u8, arena: mem.Allocator) ![]Section {
@@ -619,7 +632,7 @@ fn segmentOf(segments: *const [3]Segment, address: u32) ?u16 {
     return null;
 }
 
-fn write(segments: *[3]Segment, machine: u16, word_size: u8, entry_offset: u32, arena: mem.Allocator) ![]u8 {
+fn write(segments: *[3]Segment, machine: u16, word_size: u8, entry_offset: u32, share: bool, arena: mem.Allocator) ![]u8 {
     var out: std.ArrayList(u8) = .empty;
     // Each segment's place in the file: an empty one is left out, and the
     // relocations name the segments by their place.
@@ -645,6 +658,7 @@ fn write(segments: *[3]Segment, machine: u16, word_size: u8, entry_offset: u32, 
         }
         try append(&out, arena, loadfile.SegmentHeader{
             .kind = s.kind,
+            .shared_pages = if (share and machine == EM_AARCH64) sharedPages(s) else 0,
             .file_size = file_size,
             .mem_size = s.size,
             .reloc_groups = groups,
@@ -666,6 +680,19 @@ fn write(segments: *[3]Segment, machine: u16, word_size: u8, entry_offset: u32, 
         }
     }
     return out.items;
+}
+
+/// The whole pages at the start of `s` that are never written nor
+/// relocated - ahead of its first section that is written and of its
+/// first relocation - for every running copy to share. Only the whole
+/// pages its file bytes have, and as many as a SegmentHeader can count.
+fn sharedPages(s: *const Segment) u16 {
+    var end: u32 = s.first_written orelse s.size;
+    end = @min(end, @as(u32, @intCast(s.bytes.items.len)));
+    for (s.relocs) |list| for (list.items) |site| {
+        end = @min(end, site);
+    };
+    return @intCast(@min(end / loadfile.SHARED_PAGE, std.math.maxInt(u16)));
 }
 
 fn append(out: *std.ArrayList(u8), arena: mem.Allocator, value: anytype) !void {

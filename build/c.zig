@@ -158,6 +158,9 @@ pub fn addCPrograms(b: *std.Build, sdk_dep: *std.Build.Dependency, optimize: std
 /// disk's `disk`.
 fn loadFile(b: *std.Build, sdk_dep: *std.Build.Dependency, step: *std.Build.Step, name: []const u8, elf: std.Build.LazyPath, disk: []const u8) build_rust.Entry {
     const convert = b.addRunArtifact(sdk_dep.artifact("elf2seg"));
+    // A C program's code shared by its running copies: its data is in
+    // exec's reservations then, where its heap is already.
+    convert.addArg("--share");
     convert.addFileArg(elf);
     const seg = convert.addOutputFileArg(b.fmt("{s}.seg", .{name}));
     step.dependOn(&b.addInstallBinFile(seg, b.fmt("c/{s}.seg", .{std.fs.path.basename(disk)})).step);
