@@ -180,6 +180,13 @@ const high_water = 1024;
 const low_water = high_water / 2;
 
 const FreePage = struct { next: ?*FreePage };
+
+/// How many of the pool's pages are free, for C:memowners: what the
+/// pool holds and nothing is using - the pages it was grown with and
+/// those given back, which it keeps.
+pub fn freePages() usize {
+    return @atomicLoad(usize, &free_count, .acquire);
+}
 var free_pages: ?*FreePage = null;
 var free_count: usize = 0;
 var pool_lock: exec.Lock = undefined;

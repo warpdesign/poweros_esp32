@@ -191,6 +191,7 @@ const commands = .{
     @import("cmds/sems.zig"),
     @import("cmds/locks.zig"),
     @import("cmds/kill.zig"),
+    @import("cmds/signal.zig"),
     @import("cmds/doslist.zig"),
     @import("cmds/segments.zig"),
     @import("cmds/clis.zig"),
