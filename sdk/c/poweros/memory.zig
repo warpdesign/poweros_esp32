@@ -382,7 +382,37 @@ fn unmapReserved(r: *Reservation, addr: usize, len: usize) isize {
 pub fn readable(addr: usize, len: usize) bool {
     if (addr == 0 or addr +% len < addr) return false;
     if (addr + len <= window_base) return true;
+    if (main_stack.len != 0 and addr >= main_stack.base and addr + len <= main_stack.base + main_stack.len) return true;
     return findReservation(addr, len) != null;
+}
+
+/// The main thread's stack, where the machine has a window (start.zig):
+/// a reservation as a thread's stack is, its memory what `main` touched -
+/// not the 8 MiB a program asks for. Its last `len` bytes, rounded to
+/// pages, are the stack, and the page below them a guard. It is not on
+/// the list: the program's end runs on it, and gives the reservations
+/// back; the entry gives this one back once `main` is off it
+/// (`releaseMainStack`).
+pub const MainStack = struct { base: usize = 0, len: usize = 0, lower: usize = 0 };
+var main_stack: MainStack = .{};
+
+pub fn reserveMainStack(len: usize) ?usize {
+    const usable = std.mem.alignForward(usize, len, page);
+    const size = std.mem.alignForward(usize, usable + page, granule);
+    const at = rt.sys.ReserveAddress(size, 0) orelse return null;
+    const lower = @intFromPtr(at) + size - usable;
+    if (!rt.sys.SetAddressAccess(@ptrFromInt(lower), usable, sdk.exec.VMA_READ | sdk.exec.VMA_WRITE)) {
+        _ = rt.sys.ReleaseAddress(at, size);
+        return null;
+    }
+    main_stack = .{ .base = @intFromPtr(at), .len = size, .lower = lower };
+    return lower;
+}
+
+pub fn releaseMainStack() void {
+    if (main_stack.len == 0) return;
+    _ = rt.sys.ReleaseAddress(@ptrFromInt(main_stack.base), main_stack.len);
+    main_stack = .{};
 }
 
 /// Where exec's reservations are made (a64psci's vm.zig): from 512 GiB.

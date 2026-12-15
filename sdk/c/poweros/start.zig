@@ -8,7 +8,8 @@
 //! command's name, then the line's words, split as ReadArgs splits them
 //! (`split`) - the environment, dos's variables (`env.zig`), and the auxiliary vector musl reads at its
 //! start (`AT_PAGESZ`, `AT_RANDOM`). Then `main` runs on a stack of its
-//! own (NewStackRun), as big as the shell's `Stack` gives the command, or
+//! own (NewStackRun, or StackRun on a reservation where the machine has
+//! a window: memory.zig's `reserveMainStack`), as big as the shell's `Stack` gives the command, or
 //! `main_stack` if that is less - or what the program asks for, if more,
 //! by defining `const size_t __poweros_stack_size` (Linux gives a
 //! program's main thread 8 MiB, which a deep recursion counts on) - in the
@@ -162,7 +163,15 @@ fn start(sys: *ExecBase, args: ?[*]const u8, len: usize) i32 {
     if (!makeVector(line)) return RETURN_FAIL;
     const task = rt.main_task;
     const size = @min(@max(main_stack, __poweros_stack_size, task.sp_upper - task.sp_lower), std.math.maxInt(u32));
-    const code = sys.NewStackRun(&__poweros_main_frame, null, @intCast(size));
+    // Where the machine has a window, a reservation (memory.zig): memory
+    // only for what `main` touches. Else, or if there is none to have,
+    // RAM, all of it.
+    const memory = @import("memory.zig");
+    const code = if (memory.reserveMainStack(size)) |lower| blk: {
+        const c = sys.StackRun(&__poweros_main_frame, null, @ptrFromInt(lower), @intCast(std.mem.alignForward(usize, size, memory.page)));
+        memory.releaseMainStack();
+        break :blk c;
+    } else sys.NewStackRun(&__poweros_main_frame, null, @intCast(size));
     if (main_ran) return code;
     // No memory for the stack: `main` on the command's own, then.
     return __poweros_main_frame(null);
