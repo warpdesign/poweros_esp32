@@ -863,12 +863,25 @@ fn readFd(g: *Gen, lib: []const u8) !std.StringHashMapUnmanaged(FdFunction) {
         const space = mem.lastIndexOfScalar(u8, head, ' ') orelse continue;
         const name = head[space + 1 ..];
         var params: std.ArrayList([]const u8) = .empty;
-        var args = mem.splitScalar(u8, line[open + 1 .. close], ',');
-        while (args.next()) |arg| {
-            const a = mem.trim(u8, arg, " ");
-            if (a.len == 0) continue;
-            const at = mem.lastIndexOfScalar(u8, a, ' ') orelse continue;
-            try params.append(g.gpa, a[at + 1 ..]);
+        // Split at the commas between the arguments, not those inside an
+        // argument's type - a function pointer's own parameters.
+        const list = line[open + 1 .. close];
+        var depth: usize = 0;
+        var start: usize = 0;
+        for (list, 0..) |c, i| {
+            switch (c) {
+                '(' => depth += 1,
+                ')' => depth -|= 1,
+                else => {},
+            }
+            if ((c == ',' and depth == 0) or i + 1 == list.len) {
+                const end = if (c == ',' and depth == 0) i else i + 1;
+                const a = mem.trim(u8, list[start..end], " ");
+                start = i + 1;
+                if (a.len == 0) continue;
+                const at = mem.lastIndexOfScalar(u8, a, ' ') orelse continue;
+                try params.append(g.gpa, a[at + 1 ..]);
+            }
         }
         try out.put(g.gpa, name, .{ .doc = try doc.toOwnedSlice(g.gpa), .params = params.items });
         doc = .empty;
