@@ -316,10 +316,11 @@ fn threadEntry(sys: *ExecBase) callconv(.c) void {
     // long as the thread does.
     var fault_slot: @import("signals.zig").FaultSlot = undefined;
     @import("signals.zig").takeTraps(&fault_slot);
-    // musl's stack, as far down as its mapping goes (its guard page,
-    // where StackRun writes its own guard); a stack the program gave
-    // pthread_attr_setstack is taken to be `foreign_stack` deep.
-    const lower = @import("memory.zig").mappingBase(t.stack - 1) orelse t.stack -| foreign_stack;
+    // musl's stack, as far down as its mapping goes - its guard page,
+    // where StackRun writes its own guard - or, where it is a reservation
+    // whose guard page is one, from just above that; a stack the program
+    // gave pthread_attr_setstack is taken to be `foreign_stack` deep.
+    const lower = @import("memory.zig").stackBase(t.stack - 1) orelse t.stack -| foreign_stack;
     _ = rt.sys.StackRun(&__poweros_thread_run, t, @ptrFromInt(lower), @intCast(t.stack - lower));
     t.home_sp = 0; // nothing to leave to any more
     // Off musl's stack: what __unmapself gave back may go, and the

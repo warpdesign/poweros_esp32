@@ -31,10 +31,14 @@
 //! touch where there is no access is a fault. Where
 //! the machine has no window, they are the pool's as any mapping.
 //!
-//! PROT_NONE alone is no reservation, nor is MAP_STACK: musl maps a
-//! thread's stack PROT_NONE for its guard page, and a stack has to be
-//! RAM - an exception's frame goes on it, and the kernel takes no
-//! exception on a stack outside RAM.
+//! **A thread's stack is one too**: an anonymous mmap of `stack_min` or
+//! more with PROT_NONE, as musl maps a thread's stack before mprotect
+//! lets its pages past the guard be written. Its memory is what the
+//! thread touched - not the 8 MiB Ladybird asks of each - since the
+//! kernel gives a window stack's pages memory as an exception's frame
+//! needs them (a64psci's start.S), and its guard page is one: a thread
+//! that runs into it faults rather than writing over what is below.
+//! Where the machine has no window it is the pool's, RAM, as before.
 
 const std = @import("std");
 const rt = @import("poweros.zig");
@@ -126,9 +130,80 @@ fn mapShared(shm: *memfd.Shared, len: usize, offset: u64) isize {
     return at;
 }
 
+/// With the variable CMEM set, what the program's memory was as it ends,
+/// to the system log: of its reservations, how much has memory and how
+/// much is address space only; its other mappings in its pool, and the
+/// memfds it maps. A reservation's pages are counted from the page
+/// tables, which a program can read: it runs at the kernel's level.
+pub fn report() void {
+    var value: [4]u8 = @splat(0);
+    if (rt.dos.GetVar("CMEM", &value, value.len, 0) < 0) return;
+    var reserved: usize = 0;
+    var backed: usize = 0;
+    var largest: usize = 0;
+    obtain();
+    var r = reservations;
+    while (r) |x| : (r = x.next) {
+        reserved += x.mapped_end - x.base;
+        const here = memoryIn(x.base, x.mapped_end);
+        backed += here;
+        largest = @max(largest, here);
+    }
+    var pooled: usize = 0;
+    var shared: usize = 0;
+    var m = mappings;
+    while (m) |x| : (m = x.next) {
+        if (x.shm != null) shared += x.len else pooled += x.len;
+    }
+    release();
+    var program: [64]u8 = @splat(0);
+    const name = if (rt.dos.GetProgramName(&program, program.len)) std.mem.span(rt.dos.FilePart(@ptrCast(&program))) else "?";
+    rt.log("{s}: reserved {d}K, {d}K of it used (most {d}K), mapped {d}K, memfds {d}K", .{ name, reserved >> 10, backed >> 10, largest >> 10, pooled >> 10, shared >> 10 });
+}
+
+/// How many bytes of `[start, end)` have memory: the page tables walked
+/// (TTBR0_EL1's, the window's as a64psci's vm.zig makes them), past every
+/// 512 GiB, GiB and 2 MiB with no table under it - a page process's
+/// reservations are terabytes. Read as they are, unlocked: a count.
+fn memoryIn(start: usize, end: usize) usize {
+    const ttbr = asm volatile ("mrs %[t], ttbr0_el1"
+        : [t] "=r" (-> u64),
+    );
+    const mask: u64 = 0x0000_FFFF_FFFF_F000;
+    const l0: [*]const volatile u64 = @ptrFromInt(@as(usize, @intCast(ttbr & mask)));
+    var total: usize = 0;
+    var at = start;
+    while (at < end) {
+        const e0 = l0[(at >> 39) & 511];
+        if (e0 & 3 != 3) {
+            at = std.mem.alignForward(usize, at + 1, 1 << 39);
+            continue;
+        }
+        const l1: [*]const volatile u64 = @ptrFromInt(@as(usize, @intCast(e0 & mask)));
+        const e1 = l1[(at >> 30) & 511];
+        if (e1 & 3 != 3) {
+            at = std.mem.alignForward(usize, at + 1, 1 << 30);
+            continue;
+        }
+        const l2: [*]const volatile u64 = @ptrFromInt(@as(usize, @intCast(e1 & mask)));
+        const e2 = l2[(at >> 21) & 511];
+        const next = @min(std.mem.alignForward(usize, at + 1, 1 << 21), end);
+        if (e2 & 3 != 3) {
+            at = next;
+            continue;
+        }
+        const l3: [*]const volatile u64 = @ptrFromInt(@as(usize, @intCast(e2 & mask)));
+        while (at < next) : (at += page) {
+            if (l3[(at >> 12) & 511] & 1 != 0) total += page;
+        }
+    }
+    return total;
+}
+
 /// The program's end: the memfds it has mapped let go of. (The pool its
 /// other mappings are in goes as a whole.)
 pub fn endAll() void {
+    report();
     releaseReservations();
     obtain();
     var at = mappings;
@@ -160,6 +235,14 @@ pub fn mappingBase(addr: usize) ?usize {
     return m.base;
 }
 
+/// Where the stack `addr` is in starts, its guard left out: a mapping's
+/// base, or the reservation's first page past its guard.
+pub fn stackBase(addr: usize) ?usize {
+    if (mappingBase(addr)) |b| return b;
+    const r = findReservation(addr, 1) orelse return null;
+    return r.usable;
+}
+
 // --- Reservations ------------------------------------------------------------------
 
 /// The granules of a reservation the program holds, `[base, base + len)`.
@@ -174,6 +257,9 @@ const Reservation = struct {
     /// Where what mmap was asked for ends: the rest of the last granule
     /// was never the program's, and goes with a munmap that reaches here.
     mapped_end: usize,
+    /// Where its pages up to mapped_end were last let be used, past a
+    /// guard below (a thread's stack): the stack's bottom (stackBase).
+    usable: usize,
 };
 
 var reservations: ?*Reservation = null;
@@ -206,7 +292,7 @@ fn reserve(len: usize, prot: usize) ?usize {
         _ = rt.sys.ReleaseAddress(at, size);
         return null;
     }));
-    record.* = .{ .next = null, .base = @intFromPtr(at), .len = size, .mapped_end = @intFromPtr(at) + std.mem.alignForward(usize, len, page) };
+    record.* = .{ .next = null, .base = @intFromPtr(at), .len = size, .mapped_end = @intFromPtr(at) + std.mem.alignForward(usize, len, page), .usable = @intFromPtr(at) };
     obtain();
     record.next = reservations;
     reservations = record;
@@ -250,12 +336,13 @@ fn unmapReserved(r: *Reservation, addr: usize, len: usize) isize {
     } else if (first == r.base) {
         r.len = r_end - last;
         r.base = last;
+        r.usable = @max(r.usable, last);
     } else if (last == r_end) {
         r.len = first - r.base;
         r.mapped_end = @min(r.mapped_end, first);
     } else {
         const t = tail.?;
-        t.* = .{ .next = r.next, .base = last, .len = r_end - last, .mapped_end = r.mapped_end };
+        t.* = .{ .next = r.next, .base = last, .len = r_end - last, .mapped_end = r.mapped_end, .usable = @max(r.usable, last) };
         r.next = t;
         r.len = first - r.base;
         r.mapped_end = first;
@@ -279,8 +366,11 @@ pub fn mprotect(addr: usize, len: usize, prot: usize) isize {
     if (addr % page != 0) return -E.INVAL;
     const l = std.mem.alignForward(usize, len, page);
     if (l == 0) return 0;
-    _ = findReservation(addr, l) orelse return 0;
-    return if (rt.sys.SetAddressAccess(@ptrFromInt(addr), l, vmAccess(prot))) 0 else -E.NOMEM;
+    const r = findReservation(addr, l) orelse return 0;
+    if (!rt.sys.SetAddressAccess(@ptrFromInt(addr), l, vmAccess(prot))) return -E.NOMEM;
+    // Its pages let be used from here to the top: a stack above its guard.
+    if (prot != 0 and addr + l >= r.mapped_end) r.usable = addr;
+    return 0;
 }
 
 /// The program's end: its reservations given back.
@@ -296,10 +386,15 @@ fn releaseReservations() void {
     }
 }
 
+/// The least a PROT_NONE mmap is to be a reservation: musl's own threads'
+/// stacks of 128 KiB are too small to be worth a granule of the window.
+const stack_min: usize = 256 * 1024;
+
 pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offset: i64) isize {
     if (len == 0 or offset < 0 or @as(u64, @bitCast(offset)) % page != 0) return -E.INVAL;
     const anonymous = flags & MAP_ANONYMOUS != 0;
-    if (anonymous and flags & (MAP_FIXED | MAP_STACK) == 0 and len >= granule and flags & MAP_NORESERVE != 0) {
+    const reservable = (len >= granule and flags & MAP_NORESERVE != 0) or (prot == 0 and len >= stack_min);
+    if (anonymous and flags & (MAP_FIXED | MAP_STACK) == 0 and reservable) {
         if (reserve(len, prot)) |at| return @intCast(at);
     }
     if (flags & MAP_FIXED != 0) if (findReservation(addr, len)) |_| {

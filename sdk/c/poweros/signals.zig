@@ -135,7 +135,12 @@ const SIGTERM = 15;
 pub const BREAK_SIGINT = exec.SIGBREAKF_CTRL_C;
 pub const BREAK_SIGTERM = exec.SIGBREAKF_CTRL_D;
 pub const BREAK_SIGKILL = exec.SIGBREAKF_CTRL_F;
-const breaks = BREAK_SIGINT | BREAK_SIGTERM | BREAK_SIGKILL;
+/// No signal: Ctrl-E (`Break <task> E`) has the program write what its
+/// memory is to the system log (memory.zig's report), with CMEM set.
+const BREAK_REPORT = exec.SIGBREAKF_CTRL_E;
+const breaks = BREAK_SIGINT | BREAK_SIGTERM | BREAK_SIGKILL | BREAK_REPORT;
+/// Ctrl-E came: the report written at the next call of any thread's.
+var report_wanted = false;
 
 /// The signals with handlers that came from elsewhere and are still to be
 /// delivered, set by `onBreak`.
@@ -175,6 +180,7 @@ pub fn endBreaks() void {
 fn onBreak(signals: u32, data: ?*anyopaque) callconv(.c) u32 {
     _ = data;
     if (signals & BREAK_SIGKILL != 0) @import("thread.zig").askExit(128 + 9);
+    if (signals & BREAK_REPORT != 0) @atomicStore(bool, &report_wanted, true, .release);
     inline for (.{ .{ BREAK_SIGINT, SIGINT }, .{ BREAK_SIGTERM, SIGTERM } }) |pair| {
         if (signals & pair[0] != 0) switch (actions[pair[1]].handler) {
             SIG_IGN => {},
@@ -188,6 +194,10 @@ fn onBreak(signals: u32, data: ?*anyopaque) callconv(.c) u32 {
 /// The signals with handlers that came from elsewhere, delivered on the
 /// main task at its call into the layer.
 pub fn deliverFromElsewhere() void {
+    // By whichever of its threads calls first: the main task may be
+    // waiting for a while (an event loop's poll).
+    if (@atomicLoad(bool, &report_wanted, .acquire) and @cmpxchgStrong(bool, &report_wanted, true, false, .acq_rel, .acquire) == null)
+        @import("memory.zig").report();
     if (@atomicLoad(u64, &from_elsewhere, .acquire) == 0 or rt.me() != rt.main_task) return;
     pending |= @atomicRmw(u64, &from_elsewhere, .Xchg, 0, .acq_rel);
     deliverPending();

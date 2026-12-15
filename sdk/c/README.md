@@ -300,6 +300,23 @@ with it.
 call it makes - its Linux number, arguments and answer - to the system
 log; a call the layer does not have is logged in any case, once.
 
+**Fewer cores.** `SetEnv CCPUS 2` before a program has it told it has
+two cores, when there are more (`sched_getaffinity`, and so `sysconf`'s
+counts and Rust's `available_parallelism`): what sizes its thread pools
+by them starts fewer threads. exec still runs its threads on every core.
+
+**Smaller stacks.** `SetEnv CSTACK 6M` caps what a thread made after it
+asks for its stack (`pthread_attr_setstacksize`; bytes, or K or M). On
+AArch64 a thread's stack has memory only where it is touched, and the
+cap is not needed; elsewhere it is RAM, all of it.
+
+**Memory.** `SetEnv CMEM 60` before a program has the layer write what
+its memory is to the system log every 60 seconds and as it ends - its
+reservations and how much of them has memory, its other mappings, the
+memfds it maps; `CMEM 0` only as it ends. `signal <task> E` (the exec
+shell's) asks a running program for it at once. `C:memowners` says the rest: each
+owner's largest blocks, and the VM pool's.
+
 ## The checks
 
 `C:test/CTest` (files, directories, the environment, memory, signals,

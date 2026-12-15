@@ -47,6 +47,14 @@ fn nr(comptime s: S) usize {
 /// (`Set CTRACE 1`).
 var tracing = false;
 
+/// How many cores a program is told it has (sched_getaffinity, which
+/// sysconf's counts and Rust's available_parallelism read): the variable
+/// CCPUS, set when the program starts, when it is fewer than there are -
+/// the pools a program sizes by the count (Ladybird's: style and layout,
+/// the garbage collector's, the compositor's, FFmpeg's) start fewer
+/// threads, each a stack of RAM. exec still runs them on every core.
+var cpus_told: usize = 0;
+
 pub fn initTrace() void {
     var value: [12]u8 = @splat(0);
     tracing = rt.dos.GetVar("CTRACE", &value, value.len, 0) >= 0;
@@ -56,6 +64,28 @@ pub fn initTrace() void {
         const ms = std.fmt.parseInt(u64, text, 10) catch 500;
         slow_ns = @max(ms, 1) * 1_000_000;
     }
+    @memset(&value, 0);
+    if (rt.dos.GetVar("CCPUS", &value, value.len, 0) >= 0)
+        cpus_told = std.fmt.parseInt(usize, std.mem.sliceTo(&value, 0), 10) catch 0;
+    @memset(&value, 0);
+    if (rt.dos.GetVar("CMEM", &value, value.len, 0) >= 0) {
+        const every = std.fmt.parseInt(u64, std.mem.sliceTo(&value, 0), 10) catch 0;
+        report_every_ns = every * 1_000_000_000;
+    }
+}
+
+/// CMEM's seconds, as nanoseconds: the program's memory report written
+/// that often, by whichever thread calls first once the time is up
+/// (memory.zig's report). 0: at its end and on Ctrl-E only.
+var report_every_ns: u64 = 0;
+var report_last_ns: u64 = 0;
+
+fn reportIfDue() void {
+    const now = rt.nowNanos();
+    const last = @atomicLoad(u64, &report_last_ns, .monotonic);
+    if (now -% last < report_every_ns) return;
+    if (@cmpxchgStrong(u64, &report_last_ns, last, now, .acq_rel, .monotonic) != null) return;
+    if (last != 0) @import("memory.zig").report();
 }
 
 /// What the program waits for and what it calls most: the variable CSLOW
@@ -137,6 +167,7 @@ export fn __poweros_syscall(n: usize, a: usize, b: usize, c: usize, d: usize, e:
     thread.leaveIfAsked();
     // A signal another program sent, which has a handler.
     signals.deliverFromElsewhere();
+    if (report_every_ns != 0) reportIfDue();
     if (!tracing) return if (slow_ns != 0) slowCall(n, a, b, c, d, e, f) else dispatch(n, a, b, c, d, e, f);
     const r = dispatch(n, a, b, c, d, e, f);
     var line: [320]u8 = undefined;
@@ -888,11 +919,13 @@ fn prlimit(resource: usize, new: usize, old: ?*[2]u64) isize {
     return 0;
 }
 
-/// Every core: a thread runs on whichever exec gives it.
+/// Every core - a thread runs on whichever exec gives it - or CCPUS's
+/// fewer.
 fn affinity(size: usize, set: [*]u8) isize {
     if (size < 8) return -E.INVAL;
     @memset(set[0..size], 0);
-    const cores = @min(@max(rt.sys.CoreCount(), 1), 64);
+    const all: usize = @max(rt.sys.CoreCount(), 1);
+    const cores = @min(if (cpus_told > 0) @min(cpus_told, all) else all, 64);
     for (0..cores) |i| set[i / 8] |= @as(u8, 1) << @intCast(i % 8);
     return 8;
 }
