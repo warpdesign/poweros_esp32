@@ -8,7 +8,8 @@
 //! - an anonymous mapping is that block; a file's, MAP_PRIVATE, is a
 //!   block the file's bytes are read into. A file mapped MAP_SHARED to be
 //!   written is not had (ENODEV): what was written would not reach the
-//!   file;
+//!   file. One of all of a file, to be read, is the system's copy of it,
+//!   read once and shared by every program that maps it (mapfile.zig);
 //! - protections are not had either: mprotect does nothing, and a page
 //!   mapped PROT_NONE may be read and written as any;
 //! - munmap gives a mapping back when it is given all of it; a part of
@@ -43,6 +44,7 @@
 const std = @import("std");
 const rt = @import("poweros.zig");
 const memfd = @import("memfd.zig");
+const mapfile = @import("mapfile.zig");
 const files = @import("files.zig");
 const errno = @import("errno.zig");
 const sdk = @import("sdk");
@@ -72,6 +74,13 @@ const Mapping = struct {
     /// A memfd's memory mapped with MAP_SHARED: the memfd's, held by the
     /// mapping, and no block of the pool's.
     shm: ?*memfd.Shared = null,
+    /// A file mapped to be read, shared with every program that maps it
+    /// (mapfile.zig): its memory, held by the mapping.
+    file: ?*mapfile.Entry = null,
+
+    fn shared(m: *const Mapping) bool {
+        return m.shm != null or m.file != null;
+    }
 };
 
 var mappings: ?*Mapping = null;
@@ -109,7 +118,7 @@ fn newMapping(len: usize) ?*Mapping {
 }
 
 fn freeMapping(m: *Mapping) void {
-    if (m.shm) |shm| memfd.unmap(shm) else rt.free(m.raw, m.raw_len);
+    if (m.shm) |shm| memfd.unmap(shm) else if (m.file) |e| mapfile.unmap(e) else rt.free(m.raw, m.raw_len);
     rt.free(@ptrCast(m), @sizeOf(Mapping));
 }
 
@@ -128,6 +137,21 @@ fn mapShared(shm: *memfd.Shared, len: usize, offset: u64) isize {
     mappings = record;
     release();
     return at;
+}
+
+/// A file's mapping shared with every program's (mapfile.zig), kept on
+/// the list for munmap to let go of.
+fn mapFile(e: *mapfile.Entry, len: usize) isize {
+    const record: *Mapping = @ptrCast(@alignCast(rt.alloc(@sizeOf(Mapping)) orelse {
+        mapfile.unmap(e);
+        return -E.NOMEM;
+    }));
+    record.* = .{ .next = null, .base = @intFromPtr(e.data), .len = std.mem.alignForward(usize, len, page), .raw = undefined, .raw_len = 0, .file = e };
+    obtain();
+    record.next = mappings;
+    mappings = record;
+    release();
+    return @intCast(record.base);
 }
 
 /// With the variable CMEM set, what the program's memory was as it ends,
@@ -151,14 +175,15 @@ pub fn report() void {
     }
     var pooled: usize = 0;
     var shared: usize = 0;
+    var filed: usize = 0;
     var m = mappings;
     while (m) |x| : (m = x.next) {
-        if (x.shm != null) shared += x.len else pooled += x.len;
+        if (x.shm != null) shared += x.len else if (x.file != null) filed += x.len else pooled += x.len;
     }
     release();
     var program: [64]u8 = @splat(0);
     const name = if (rt.dos.GetProgramName(&program, program.len)) std.mem.span(rt.dos.FilePart(@ptrCast(&program))) else "?";
-    rt.log("{s}: reserved {d}K, {d}K of it used (most {d}K), mapped {d}K, memfds {d}K", .{ name, reserved >> 10, backed >> 10, largest >> 10, pooled >> 10, shared >> 10 });
+    rt.log("{s}: reserved {d}K, {d}K of it used (most {d}K), mapped {d}K, memfds {d}K, shared files {d}K", .{ name, reserved >> 10, backed >> 10, largest >> 10, pooled >> 10, shared >> 10, filed >> 10 });
 }
 
 /// How many bytes of `[start, end)` have memory: the page tables walked
@@ -212,6 +237,7 @@ pub fn endAll() void {
     while (at) |m| {
         at = m.next;
         if (m.shm) |shm| memfd.unmap(shm);
+        if (m.file) |e| mapfile.unmap(e);
     }
 }
 
@@ -366,7 +392,11 @@ pub fn mprotect(addr: usize, len: usize, prot: usize) isize {
     if (addr % page != 0) return -E.INVAL;
     const l = std.mem.alignForward(usize, len, page);
     if (l == 0) return 0;
-    const r = findReservation(addr, l) orelse return 0;
+    const r = findReservation(addr, l) orelse {
+        // A file shared with other programs is theirs too.
+        if (prot & PROT_WRITE != 0) if (find(addr, false)) |m| if (m.file != null) return -E.ACCES;
+        return 0;
+    };
     if (!rt.sys.SetAddressAccess(@ptrFromInt(addr), l, vmAccess(prot))) return -E.NOMEM;
     // Its pages let be used from here to the top: a stack above its guard.
     if (prot != 0 and addr + l >= r.mapped_end) r.usable = addr;
@@ -417,6 +447,9 @@ pub fn mmap(addr: usize, len: usize, prot: usize, flags: usize, fd: isize, offse
         }
         if (prot & PROT_WRITE != 0) return -E.NODEV;
     }
+    if (!anonymous and prot & PROT_WRITE == 0 and flags & MAP_FIXED == 0) {
+        if (mapfile.map(fd, len, offset)) |e| return mapFile(e, len);
+    }
     if (flags & MAP_FIXED != 0) {
         // Only inside a mapping already made: anywhere else is no one's.
         const m = find(addr, false) orelse return -E.NOMEM;
@@ -461,7 +494,7 @@ pub fn munmap(addr: usize, len: usize) isize {
     obtain();
     var link = &mappings;
     while (link.*) |m| : (link = &m.next) {
-        if (m.base == addr and (m.shm != null or std.mem.alignForward(usize, len, page) >= m.len)) {
+        if (m.base == addr and (m.shared() or std.mem.alignForward(usize, len, page) >= m.len)) {
             link.* = m.next;
             release();
             freeMapping(m);
@@ -495,7 +528,10 @@ pub fn madvise(addr: usize, len: usize, advice: usize) isize {
         return 0;
     }
     if (advice == MADV_DONTNEED) {
-        if (find(addr, false) == null) return -E.NOMEM;
+        const m = find(addr, false) orelse return -E.NOMEM;
+        // Shared memory is as it was: Linux takes back only a process's
+        // own pages, and a shared mapping's are the file's or the memfd's.
+        if (m.shared()) return 0;
         @memset(@as([*]u8, @ptrFromInt(addr))[0..len], 0);
     }
     return 0;

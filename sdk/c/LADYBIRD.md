@@ -108,8 +108,9 @@ Assign Ladybird: Work:Ladybird
 ```
 
 (the assign in `S:User-Startup` keeps it). Later builds:
-`fetchbin.script` fetches the programs alone, after
-`Delete Work:Ladybird/bin/#?`. A system built again goes on without a new
+`fetchbin.script` fetches the programs alone, with ICU's data
+(`share/icu/icudt78l.dat`, which the programs map rather than each
+holding a copy), after `Delete Work:Ladybird/bin/#?`. A system built again goes on without a new
 card: `./zig build package -Dboard=rpi4b -Dc -Dboot=...` makes
 `release/package-rpi4b/`; served too, it is installed by
 

@@ -7,6 +7,7 @@
 #
 #   Ladybird/bin/ladybird, ladybird-hub, ladybird-net...
 #   Ladybird/share/Lagom/...  Ladybird/share/fontconfig/fonts.conf
+#   Ladybird/share/icu/icudt78l.dat (ICU's data, sdk/c/ladybird/icudata.c)
 #   Ladybird/cache/fontconfig/
 #
 # which PowerOS has as Ladybird: (a volume of that name, or an assign).
@@ -17,6 +18,7 @@
 #       <dir>/fetchall.script and <dir>/fetchbin.script too: a machine
 #       that runs them (Execute) takes the folder, or its programs alone,
 #       to Work:Ladybird (DEST=<path> for another place) with C:net/HTTPGet.
+#       The programs are fetched with ICU's data, which is built with them.
 #   scripts/ladybird-tree.sh --disk <image>
 #       a disk image of its own (GPT, a posfs volume called Ladybird) for
 #       QEMU: ./zig build virt64-display -Dc -Dvirt-mem=3G -Dvirt-drive=<image>
@@ -59,12 +61,13 @@ fi
 
 tree="$out/Ladybird"
 rm -rf "$tree"
-mkdir -p "$tree/bin" "$tree/share/fontconfig" "$tree/cache/fontconfig"
+mkdir -p "$tree/bin" "$tree/share/fontconfig" "$tree/share/icu" "$tree/cache/fontconfig"
 for elf in "$build"/bin/ladybird "$build"/bin/ladybird-*; do
     "$tools/bin/elf2seg" --share "$elf" "$tree/bin/$(basename "$elf")"
 done
 cp -R "$build/share/Lagom" "$tree/share/Lagom"
 cp "$root/sdk/c/ladybird/fonts.conf" "$tree/share/fontconfig/fonts.conf"
+cp "$build"/poweros-icu/*.dat "$tree/share/icu/"
 du -sh "$tree/bin" "$tree/share"
 
 if [ -n "$disk" ]; then
@@ -91,5 +94,5 @@ fetch() {
     } > "$2"
 }
 fetch "$(cd "$tree" && find . -type f | sed 's|^\./||' | sort)" "$out/fetchall.script"
-fetch "$(cd "$tree" && find bin -type f | sort)" "$out/fetchbin.script"
+fetch "$(cd "$tree" && find bin share/icu -type f | sort)" "$out/fetchbin.script"
 echo "ladybird-tree: $tree, $out/fetchall.script, $out/fetchbin.script"

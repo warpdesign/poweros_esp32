@@ -62,6 +62,30 @@ rustup component add rust-src --toolchain "$toolchain_version" >/dev/null 2>&1 |
 # they are).
 brotli=$(command -v brotli || echo BROTLI_EXECUTABLE-NOTFOUND)
 
+# ICU's data as a file (sdk/c/ladybird/icudata.c): vcpkg's libicudata.a
+# made into icudt78l.dat, which scripts/ladybird-tree.sh puts in
+# share/icu, and ICU's stub linked in its place - the programs map the
+# file, one copy for all of them, rather than each holding 28 MB.
+llvm=$(for dir in "${POWEROS_LLVM:-}/bin" /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
+    if [ -x "$dir/llvm-objcopy" ]; then echo "$dir"; break; fi
+done)
+icu_lib="$toolchain/c-vcpkg/arm64-poweros/lib/libicudata.a"
+icu="$build/poweros-icu"
+if [ ! -f "$icu/libicudata.a" ] || [ "$icu_lib" -nt "$icu/libicudata.a" ] || [ "$root/sdk/c/ladybird/icudata.c" -nt "$icu/libicudata.a" ]; then
+    rm -rf "$icu"
+    mkdir -p "$icu/data"
+    (cd "$icu/data" && "$llvm/llvm-ar" x "$icu_lib")
+    member=$(ls "$icu/data")
+    name=${member%_dat.o}
+    "$llvm/llvm-objcopy" -O binary --only-section=.rodata "$icu/data/$member" "$icu/$name.dat"
+    rm -rf "$icu/data"
+    poweros-cc -O2 -I"$toolchain/c-vcpkg/arm64-poweros/include" -c "$root/sdk/c/ladybird/icudata.c" -o "$icu/icudata.o"
+    "$llvm/llvm-ar" rcs "$icu/libicudata.a" "$icu/icudata.o"
+fi
+if [ -f "$build/CMakeCache.txt" ] && ! grep -q "^ICU_DATA_LIBRARY_RELEASE:FILEPATH=$icu/libicudata.a\$" "$build/CMakeCache.txt"; then
+    cmake "$build" -DICU_DATA_LIBRARY_RELEASE="$icu/libicudata.a" -Dz_vcpkg_skia_link_libs_icudata_RELEASE="$icu/libicudata.a"
+fi
+
 js_jit=${JS_JIT:-ON}
 if [ -f "$build/CMakeCache.txt" ] && ! grep -q "^ENABLE_JS_JIT:BOOL=$js_jit\$" "$build/CMakeCache.txt"; then
     cmake "$build" -DENABLE_JS_JIT="$js_jit"
@@ -88,7 +112,9 @@ if [ ! -f "$build/build.ninja" ]; then
         -DLADYBIRD_ENABLE_CCACHE=OFF \
         -DRUST_TARGET_TRIPLE=aarch64-poweros-linux-musl \
         -DRUSTC_TARGET_CPU_FLAGS=-Zunstable-options \
-        -DBROTLI_EXECUTABLE="$brotli"
+        -DBROTLI_EXECUTABLE="$brotli" \
+        -DICU_DATA_LIBRARY_RELEASE="$icu/libicudata.a" \
+        -Dz_vcpkg_skia_link_libs_icudata_RELEASE="$icu/libicudata.a"
 fi
 
 if [ $# = 0 ]; then set -- js; fi
