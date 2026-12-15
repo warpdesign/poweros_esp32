@@ -530,9 +530,61 @@ pub fn read(fd: isize, buf: [*]u8, len: usize) isize {
             us = @min(us * 2, 20_000);
         }
     }
-    const got = rt.dos.Read(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
+    const n: usize = @min(len, std.math.maxInt(isize));
+    const got = if (o.kind == .file and inWindow(@intFromPtr(buf), n)) readThrough(fh, buf, n) else rt.dos.Read(fh, buf, @intCast(n));
     if (got < 0) return -errno.fromDos(rt.dos.IoErr());
     return got;
+}
+
+// --- Memory a device cannot reach ----------------------------------------------
+
+/// Where exec's reservations' window starts (a64psci's vm.zig). Memory in
+/// it - a reservation's pages, a thread's stack, a program's segments the
+/// shared-code loader mapped there - is pages that are elsewhere in RAM,
+/// at other addresses: a device that moves bytes by DMA into the buffer
+/// it is given, as nvme.device does, cannot reach it there (an I/O error,
+/// or the bytes written somewhere else). A file's read or write from or
+/// to it goes through a block of RAM here instead, a piece at a time.
+const window_base: usize = 512 << 30;
+const through_size: usize = 64 * 1024;
+
+fn inWindow(buf: usize, len: usize) bool {
+    return buf + len > window_base;
+}
+
+/// dos's Read into `buf` through RAM: what it read, or -1 (IoErr) when
+/// the first piece failed.
+fn readThrough(fh: *dos.FileHandle, buf: [*]u8, len: usize) isize {
+    const block = sysAlloc(through_size) orelse return rt.dos.Read(fh, buf, @intCast(len));
+    defer sysFree(block, through_size);
+    var done: usize = 0;
+    while (done < len) {
+        const want = @min(len - done, through_size);
+        const got = rt.dos.Read(fh, block, @intCast(want));
+        if (got < 0) return if (done > 0) @intCast(done) else got;
+        const n: usize = @intCast(got);
+        @memcpy(buf[done..][0..n], block[0..n]);
+        done += n;
+        if (n < want) break; // the end of the file
+    }
+    return @intCast(done);
+}
+
+/// dos's Write from `buf` through RAM: what it wrote, or -1 (IoErr) when
+/// the first piece failed.
+fn writeThrough(fh: *dos.FileHandle, buf: [*]const u8, len: usize) isize {
+    const block = sysAlloc(through_size) orelse return rt.dos.Write(fh, buf, @intCast(len));
+    defer sysFree(block, through_size);
+    var done: usize = 0;
+    while (done < len) {
+        const want = @min(len - done, through_size);
+        @memcpy(block[0..want], buf[done..][0..want]);
+        const wrote = rt.dos.Write(fh, block, @intCast(want));
+        if (wrote < 0) return if (done > 0) @intCast(done) else wrote;
+        done += @intCast(wrote);
+        if (@as(usize, @intCast(wrote)) < want) break;
+    }
+    return @intCast(done);
 }
 
 pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
@@ -561,7 +613,8 @@ pub fn write(fd: isize, buf: [*]const u8, len: usize) isize {
         const filled = fillToBeyond(o);
         if (filled < 0) return filled;
     }
-    const wrote = rt.dos.Write(fh, buf, @intCast(@min(len, std.math.maxInt(isize))));
+    const n: usize = @min(len, std.math.maxInt(isize));
+    const wrote = if (o.kind == .file and inWindow(@intFromPtr(buf), n)) writeThrough(fh, buf, n) else rt.dos.Write(fh, buf, @intCast(n));
     if (wrote < 0) return -errno.fromDos(rt.dos.IoErr());
     // A poll waiting on the reading end looks again at once.
     if (wrote > 0 and isPipe(o)) pipeChanged();
