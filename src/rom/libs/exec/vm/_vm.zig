@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 //! Address space with no memory behind it: the reservations of
 //! ReserveAddress, the access SetAddressAccess gives their pages, and the
-//! memory a page gets when it is first touched (SINCE 1.53).
+//! memory a page gets when it is first touched (SINCE 1.55).
 //!
 //! **Exec's part** is what no machine changes: which ranges of the
 //! machine's window are reserved - a list of ranges of whole VM_GRANULEs

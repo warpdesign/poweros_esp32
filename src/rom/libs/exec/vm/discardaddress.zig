@@ -12,7 +12,7 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// fn DiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 /// ```
 ///
-/// SINCE: 1.53. LVO -644.
+/// SINCE: 1.55. LVO -644.
 ///
 /// INPUTS:
 /// - `address` - the first page: on VM_PAGE.

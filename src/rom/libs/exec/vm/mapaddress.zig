@@ -12,7 +12,7 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// fn MapAddress(base: *ExecBase, address: *anyopaque, byte_size: usize, memory: *anyopaque, access: u32) bool
 /// ```
 ///
-/// SINCE: 1.54. LVO -648.
+/// SINCE: 1.56. LVO -648.
 ///
 /// INPUTS:
 /// - `address` - the first page: on VM_PAGE, in a reservation.

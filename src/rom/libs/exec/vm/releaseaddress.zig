@@ -11,7 +11,7 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// fn ReleaseAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 /// ```
 ///
-/// SINCE: 1.53. LVO -636.
+/// SINCE: 1.55. LVO -636.
 ///
 /// INPUTS:
 /// - `address` - where the range begins: on VM_GRANULE.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-//! Address space reserved with no memory behind it (SINCE 1.53): what a
+//! Address space reserved with no memory behind it (SINCE 1.55): what a
 //! garbage collector's heap region, a WebAssembly memory with its guard
 //! and a JIT's code are made of - ReserveAddress, SetAddressAccess,
 //! DiscardAddress, ReleaseAddress. The address space is one for the whole

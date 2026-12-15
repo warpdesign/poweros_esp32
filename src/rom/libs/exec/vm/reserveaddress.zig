@@ -11,7 +11,7 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// fn ReserveAddress(base: *ExecBase, byte_size: usize, flags: u32) ?*anyopaque
 /// ```
 ///
-/// SINCE: 1.53. LVO -632.
+/// SINCE: 1.55. LVO -632.
 ///
 /// INPUTS:
 /// - `byte_size` - how much: a multiple of VM_GRANULE (2 MiB).

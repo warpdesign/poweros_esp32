@@ -20,7 +20,7 @@
 //! brk is not had: musl's malloc then asks mmap for all it needs.
 //!
 //! **Reservations** are address space with no memory behind it, exec's
-//! (ReserveAddress, SINCE exec 1.50) where the machine has a window for
+//! (ReserveAddress, SINCE exec 1.55) where the machine has a window for
 //! them: an anonymous mmap of 2 MiB or more with MAP_NORESERVE - a
 //! garbage collector's heap region, a WebAssembly memory and its guard.
 //! Its pages have the access PROT_* gives them, and memory only once each

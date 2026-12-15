@@ -12,7 +12,7 @@ const ExecBase = @import("../exec.zig").ExecBase;
 /// fn SetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, access: u32) bool
 /// ```
 ///
-/// SINCE: 1.53. LVO -640.
+/// SINCE: 1.55. LVO -640.
 ///
 /// INPUTS:
 /// - `address` - the first page: on VM_PAGE (4 KiB).
