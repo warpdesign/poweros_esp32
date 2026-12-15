@@ -3011,7 +3011,7 @@ exec.library/WaitPort
 	    fn DiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 
    SINCE
-	1.53. LVO -644.
+	1.55. LVO -644.
 
    INPUTS
 	- `address` - the first page: on VM_PAGE.
@@ -4713,7 +4713,7 @@ exec.library/WaitPort
 	    fn MapAddress(base: *ExecBase, address: *anyopaque, byte_size: usize, memory: *anyopaque, access: u32) bool
 
    SINCE
-	1.54. LVO -648.
+	1.56. LVO -648.
 
    INPUTS
 	- `address` - the first page: on VM_PAGE, in a reservation.
@@ -5980,7 +5980,7 @@ exec.library/WaitPort
 	    fn ReleaseAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 
    SINCE
-	1.53. LVO -636.
+	1.55. LVO -636.
 
    INPUTS
 	- `address` - where the range begins: on VM_GRANULE.
@@ -6969,7 +6969,7 @@ exec.library/WaitPort
 	    fn ReserveAddress(base: *ExecBase, byte_size: usize, flags: u32) ?*anyopaque
 
    SINCE
-	1.53. LVO -632.
+	1.55. LVO -632.
 
    INPUTS
 	- `byte_size` - how much: a multiple of VM_GRANULE (2 MiB).
@@ -7189,7 +7189,7 @@ exec.library/WaitPort
 	    fn SetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, access: u32) bool
 
    SINCE
-	1.53. LVO -640.
+	1.55. LVO -640.
 
    INPUTS
 	- `address` - the first page: on VM_PAGE (4 KiB).

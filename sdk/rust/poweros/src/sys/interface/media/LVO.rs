@@ -11,3 +11,7 @@ pub const SeekMedia: isize = -80;
 pub const IdentifyMedia: isize = -88;
 pub const MediaErrorText: isize = -96;
 pub const GetMediaAttrs: isize = -104;
+pub const OpenMediaWriter: isize = -112;
+pub const AddMediaTrack: isize = -120;
+pub const WriteMediaPacket: isize = -128;
+pub const CloseMediaWriter: isize = -136;

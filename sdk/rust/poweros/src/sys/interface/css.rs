@@ -400,4 +400,48 @@ impl crate::sys::interface::css::CSSBase {
             f(self as *const Self as *mut Self, cascade, transitions)
         }
     }
+    /// The element reached in a walk that gathers, kept with its declarations for `StyleAheadTagList` to style: a walk that begins with it after `CreateCascadeTagList`, `ResetCascade` or `RestartCascade` gathers (`LeaveElement`, `EnterShadowTree`, `LeaveShadowTree` as in any walk), makes no style and sets no mark; `element.flags.ordered` and `order` set. Its strings are copied; `style`, `hints`, `transitions` and `animation_times` must stay until the walk after `StyleAheadTagList` has passed it. On a cascade of more than one worker `MarkElement` gathers too. False without the memory, and when a walk that styles is open.
+    ///
+    /// Vector 39 (LVO -320).
+    #[inline(always)]
+    pub unsafe fn GatherElement(&self, cascade: *mut crate::sys::libs::css::Cascade, element: *const crate::sys::libs::css::Element) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::css::Element) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -320);
+            f(self as *const Self as *mut Self, cascade, element)
+        }
+    }
+    /// The elements gathered since the walk began styled on the cascade's workers (`CSSA_Workers`, fewer for this call), each with the pseudo-elements `CSSA_Pseudos` names, the same styles one task makes; then the walk begun again as `RestartCascade` begins it, and `StyleElement`, `StylePseudo` and a pseudo-element's `StyleOver` of an element with that `order` answered from them. How many were styled ahead: 0 without the memory, with one worker, or with nothing gathered. The font hook is called on the caller's task alone. Waits for the workers.
+    ///
+    /// Vector 40 (LVO -328).
+    #[inline(always)]
+    pub unsafe fn StyleAheadTagList(&self, cascade: *mut crate::sys::libs::css::Cascade, tags: *const crate::sys::libs::utility::tagitem::TagItem) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::utility::tagitem::TagItem) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -328);
+            f(self as *const Self as *mut Self, cascade, tags)
+        }
+    }
+    /// A node of a WebVTT cue of the media element entered last (`c`, `i`, `b`, `u`, `v`, `lang`, `ruby`, `rt`: its classes, the cue's identifier as `id`, `voice`, `lang`, `past`/`future` in its state) styled by the `::cue()` rules whose compound matches it and whose part before `::cue` matches the element, over `parent` - the cue's root (`StyleOver` with `CSSPE_CUE`) or the node it is in; null without the memory.
+    ///
+    /// Vector 41 (LVO -336).
+    #[inline(always)]
+    pub unsafe fn StyleCue(&self, cascade: *mut crate::sys::libs::css::Cascade, node: *const crate::sys::libs::css::Element, parent: *const crate::sys::libs::css::Style) -> *const crate::sys::libs::css::Style {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::css::Element, *const crate::sys::libs::css::Style) -> *const crate::sys::libs::css::Style = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -336);
+            f(self as *const Self as *mut Self, cascade, node, parent)
+        }
+    }
+    /// The sheets of a WebVTT track - its file's STYLE blocks - attached to the cues of the element entered last until it is left or this is called again: StyleCue, and StylePseudo and StyleOver with CSSPE_CUE, cascade their rules where a style attribute's declarations stand - over the page's of any layer and specificity, under the page's `!important` but for their own; none (`count` 0) attaches none. False without the memory, with no element entered, and in a walk that looks ahead or gathers.
+    ///
+    /// Vector 42 (LVO -344).
+    #[inline(always)]
+    pub unsafe fn AttachCueSheets(&self, cascade: *mut crate::sys::libs::css::Cascade, sheets: *const *mut crate::sys::libs::css::Sheet, count: u32) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const *mut crate::sys::libs::css::Sheet, u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -344);
+            f(self as *const Self as *mut Self, cascade, sheets, count)
+        }
+    }
 }

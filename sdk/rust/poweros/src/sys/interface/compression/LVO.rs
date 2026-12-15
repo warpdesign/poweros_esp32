@@ -13,3 +13,4 @@ pub const Compress: isize = -96;
 pub const CompressBound: isize = -104;
 pub const Crc32: isize = -112;
 pub const Adler32: isize = -120;
+pub const Crc32Ogg: isize = -128;

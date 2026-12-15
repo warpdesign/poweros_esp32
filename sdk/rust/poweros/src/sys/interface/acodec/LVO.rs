@@ -7,3 +7,6 @@ pub const OpenACodecTrack: isize = -48;
 pub const CloseACodec: isize = -56;
 pub const DecodeACodec: isize = -64;
 pub const SeekACodec: isize = -72;
+pub const OpenACodecEncoder: isize = -80;
+pub const CloseACodecEncoder: isize = -88;
+pub const EncodeACodec: isize = -96;

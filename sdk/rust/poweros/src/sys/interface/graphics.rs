@@ -1176,4 +1176,17 @@ impl crate::sys::interface::graphics::GraphicsBase {
             f(self as *const Self as *mut Self, rp, string, count, glyphs, room)
         }
     }
+    /// How far `string` moves the point in 64ths of a pixel, as TextLength
+    /// lays it out: with RPTAG_FractionalText what its advances come to
+    /// before the end is rounded, without it TextLength times 64.
+    ///
+    /// Vector 94 (LVO -760).
+    #[inline(always)]
+    pub unsafe fn TextLength64(&self, rp: *mut crate::sys::libs::graphics::RastPort, string: *const u8, count: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::graphics::GraphicsBase, *mut crate::sys::libs::graphics::RastPort, *const u8, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -760);
+            f(self as *const Self as *mut Self, rp, string, count)
+        }
+    }
 }

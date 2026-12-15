@@ -765,4 +765,71 @@ impl crate::sys::interface::rtg::RtgBase {
             f(self as *const Self as *mut Self, board, mode_id, bands, count)
         }
     }
+    /// Read back what the board's display shows, as it is seen - or one of
+    /// its buffers (RTGCA_BitMap) - with what changed since each read. Tags:
+    /// RTGCA_BitMap, RTGCA_Pointer, RTGCA_Box. Null without memory, for a
+    /// board in no mode, a box not inside the display or a buffer not the
+    /// board's.
+    ///
+    /// Vector 61 (LVO -496).
+    #[inline(always)]
+    pub unsafe fn OpenDisplayCapture(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard, tag_list: *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::rtg::capture::RtgCapture {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::boards::RtgBoard, *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::rtg::capture::RtgCapture = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -496);
+            f(self as *const Self as *mut Self, board, tag_list)
+        }
+    }
+    /// Write into `into` what changed of the picture since the last read
+    /// (all of it with RTGCRF_WHOLE) and list those rectangles in `boxes`
+    /// (room for RTG_CAPTURE_BOXES, or null). Answers how many, 0 for a still
+    /// picture, or an error below 0.
+    ///
+    /// Vector 62 (LVO -504).
+    #[inline(always)]
+    pub unsafe fn ReadDisplayCapture(&self, capture: *mut crate::sys::libs::rtg::capture::RtgCapture, into: *const crate::sys::libs::rtg::bitmaps::Surface, boxes: *mut crate::sys::libs::rtg::bitmaps::RtgRect, flags: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::capture::RtgCapture, *const crate::sys::libs::rtg::bitmaps::Surface, *mut crate::sys::libs::rtg::bitmaps::RtgRect, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -504);
+            f(self as *const Self as *mut Self, capture, into, boxes, flags)
+        }
+    }
+    /// Where the capture's top left lies on the display: a display capture's
+    /// box moved there, a buffer's place for the pointer and a video layer.
+    ///
+    /// Vector 63 (LVO -512).
+    #[inline(always)]
+    pub unsafe fn MoveDisplayCapture(&self, capture: *mut crate::sys::libs::rtg::capture::RtgCapture, left: i32, top: i32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::capture::RtgCapture, i32, i32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -512);
+            f(self as *const Self as *mut Self, capture, left, top)
+        }
+    }
+    /// Give a capture back. Null does nothing.
+    ///
+    /// Vector 64 (LVO -520).
+    #[inline(always)]
+    pub unsafe fn CloseDisplayCapture(&self, capture: *mut crate::sys::libs::rtg::capture::RtgCapture) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::capture::RtgCapture) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -520);
+            f(self as *const Self as *mut Self, capture)
+        }
+    }
+    /// Two buffers of one board and one format exchange their memory and
+    /// its shape in one step, each handle keeping the rest of what it is:
+    /// a window's buffer given new memory of a new size. Every capture of
+    /// either has all of its picture changed. RTGERR_IN_USE while the board
+    /// shows either.
+    ///
+    /// Vector 65 (LVO -528).
+    #[inline(always)]
+    pub unsafe fn SwapBitMapMemory(&self, bitmap: *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, other: *mut crate::sys::libs::rtg::bitmaps::RtgBitMap) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -528);
+            f(self as *const Self as *mut Self, bitmap, other)
+        }
+    }
 }

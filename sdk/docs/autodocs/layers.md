@@ -185,7 +185,7 @@ fn ChangeLayerPicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surfac
 
 **SINCE**
 
-0.20. LVO -156.
+0.22. LVO -156.
 
 **INPUTS**
 

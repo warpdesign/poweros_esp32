@@ -109,8 +109,47 @@ pub struct HevcSps {
     pub lt_used_sps: u32,
     pub st_rps: [crate::sys::libs::videoparse::hevc::HevcStRps; 64],
     pub scaling: crate::sys::libs::videoparse::hevc::HevcScaling,
+    pub vps_id: u8,
+    pub temporal_id_nesting: bool,
+    pub sub_layer_ordering_present: bool,
+    pub profile_space: u8,
+    pub tier: bool,
+    pub constraint_flags: [u8; 6],
+    pub scaling_data_present: bool,
+    pub vui_present: bool,
+    pub aspect_ratio_present: bool,
+    pub aspect_ratio_idc: u8,
+    pub sar_width: u16,
+    pub sar_height: u16,
+    pub overscan_present: bool,
+    pub overscan_appropriate: bool,
+    pub video_signal_present: bool,
+    pub video_format: u8,
+    pub colour_description_present: bool,
+    pub chroma_loc_present: bool,
+    pub chroma_loc_top: u8,
+    pub chroma_loc_bottom: u8,
+    pub neutral_chroma: bool,
+    pub field_seq: bool,
+    pub frame_field_info_present: bool,
+    pub default_display_window: bool,
+    pub def_disp_left: u32,
+    pub def_disp_right: u32,
+    pub def_disp_top: u32,
+    pub def_disp_bottom: u32,
+    pub poc_proportional_to_timing: bool,
+    pub num_ticks_poc_diff_one: u32,
+    pub restriction: bool,
+    pub tiles_fixed_structure: bool,
+    pub mv_over_pic_boundaries: bool,
+    pub restricted_ref_pic_lists: bool,
+    pub min_spatial_segmentation: u16,
+    pub max_bytes_per_pic_denom: u8,
+    pub max_bits_per_min_cu_denom: u8,
+    pub log2_max_mv_length_horizontal: u8,
+    pub log2_max_mv_length_vertical: u8,
 }
-const _: () = assert!(::core::mem::size_of::<HevcSps>() == 10416);
+const _: () = assert!(::core::mem::size_of::<HevcSps>() == 10484);
 const _: () = assert!(::core::mem::align_of::<HevcSps>() == 4);
 const _: () = assert!(::core::mem::offset_of!(HevcSps, valid) == 0);
 const _: () = assert!(::core::mem::offset_of!(HevcSps, sps_id) == 1);
@@ -172,9 +211,134 @@ const _: () = assert!(::core::mem::offset_of!(HevcSps, lt_poc_lsb_sps) == 96);
 const _: () = assert!(::core::mem::offset_of!(HevcSps, lt_used_sps) == 160);
 const _: () = assert!(::core::mem::offset_of!(HevcSps, st_rps) == 164);
 const _: () = assert!(::core::mem::offset_of!(HevcSps, scaling) == 8868);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, vps_id) == 10416);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, temporal_id_nesting) == 10417);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, sub_layer_ordering_present) == 10418);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, profile_space) == 10419);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, tier) == 10420);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, constraint_flags) == 10421);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, scaling_data_present) == 10427);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, vui_present) == 10428);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, aspect_ratio_present) == 10429);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, aspect_ratio_idc) == 10430);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, sar_width) == 10432);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, sar_height) == 10434);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, overscan_present) == 10436);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, overscan_appropriate) == 10437);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, video_signal_present) == 10438);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, video_format) == 10439);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, colour_description_present) == 10440);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, chroma_loc_present) == 10441);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, chroma_loc_top) == 10442);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, chroma_loc_bottom) == 10443);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, neutral_chroma) == 10444);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, field_seq) == 10445);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, frame_field_info_present) == 10446);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, default_display_window) == 10447);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, def_disp_left) == 10448);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, def_disp_right) == 10452);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, def_disp_top) == 10456);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, def_disp_bottom) == 10460);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, poc_proportional_to_timing) == 10464);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, num_ticks_poc_diff_one) == 10468);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, restriction) == 10472);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, tiles_fixed_structure) == 10473);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, mv_over_pic_boundaries) == 10474);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, restricted_ref_pic_lists) == 10475);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, min_spatial_segmentation) == 10476);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, max_bytes_per_pic_denom) == 10478);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, max_bits_per_min_cu_denom) == 10479);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, log2_max_mv_length_horizontal) == 10480);
+const _: () = assert!(::core::mem::offset_of!(HevcSps, log2_max_mv_length_vertical) == 10481);
 impl ::core::default::Default for HevcSps {
     fn default() -> Self {
-        crate::sys::libs::videoparse::hevc::HevcSps { valid: false, sps_id: 0, profile_idc: 0, level_idc: 0, profile_compat: 0, max_sub_layers: 1, chroma_format_idc: 1, separate_colour_plane: false, bit_depth_luma: 8, bit_depth_chroma: 8, log2_max_poc_lsb: 4, width: 0, height: 0, conf_left: 0, conf_right: 0, conf_top: 0, conf_bottom: 0, max_dec_pic_buffering: 1, max_num_reorder: 0, max_latency: 0, log2_min_cb: 3, log2_ctb: 4, log2_min_tb: 2, log2_max_tb: 5, max_th_depth_inter: 0, max_th_depth_intra: 0, scaling_enabled: false, amp: false, sao: false, pcm: false, pcm_depth_luma: 8, pcm_depth_chroma: 8, log2_min_pcm: 3, log2_max_pcm: 3, pcm_loop_filter_disabled: false, num_st_rps: 0, long_term_present: false, num_lt_sps: 0, temporal_mvp: false, strong_intra_smoothing: false, transform_skip_rotation: false, transform_skip_context: false, implicit_rdpcm: false, explicit_rdpcm: false, extended_precision: false, intra_smoothing_disabled: false, high_precision_offsets: false, persistent_rice: false, cabac_bypass_alignment: false, timing: false, full_range: false, matrix: 2, colour_primaries: 2, transfer: 2, num_units_in_tick: 0, time_scale: 0, lt_poc_lsb_sps: [0; 32], lt_used_sps: 0, st_rps: [crate::sys::libs::videoparse::hevc::HevcStRps { num_negative: 0, num_positive: 0, used_s0: 0, used_s1: 0, delta_s0: [0; 16], delta_s1: [0; 16], }; 64], scaling: crate::sys::libs::videoparse::hevc::HevcScaling { coef: [[[0; 64]; 6]; 4], dc: [[0; 6]; 2], }, }
+        crate::sys::libs::videoparse::hevc::HevcSps { valid: false, sps_id: 0, profile_idc: 0, level_idc: 0, profile_compat: 0, max_sub_layers: 1, chroma_format_idc: 1, separate_colour_plane: false, bit_depth_luma: 8, bit_depth_chroma: 8, log2_max_poc_lsb: 4, width: 0, height: 0, conf_left: 0, conf_right: 0, conf_top: 0, conf_bottom: 0, max_dec_pic_buffering: 1, max_num_reorder: 0, max_latency: 0, log2_min_cb: 3, log2_ctb: 4, log2_min_tb: 2, log2_max_tb: 5, max_th_depth_inter: 0, max_th_depth_intra: 0, scaling_enabled: false, amp: false, sao: false, pcm: false, pcm_depth_luma: 8, pcm_depth_chroma: 8, log2_min_pcm: 3, log2_max_pcm: 3, pcm_loop_filter_disabled: false, num_st_rps: 0, long_term_present: false, num_lt_sps: 0, temporal_mvp: false, strong_intra_smoothing: false, transform_skip_rotation: false, transform_skip_context: false, implicit_rdpcm: false, explicit_rdpcm: false, extended_precision: false, intra_smoothing_disabled: false, high_precision_offsets: false, persistent_rice: false, cabac_bypass_alignment: false, timing: false, full_range: false, matrix: 2, colour_primaries: 2, transfer: 2, num_units_in_tick: 0, time_scale: 0, lt_poc_lsb_sps: [0; 32], lt_used_sps: 0, st_rps: [crate::sys::libs::videoparse::hevc::HevcStRps { num_negative: 0, num_positive: 0, used_s0: 0, used_s1: 0, delta_s0: [0; 16], delta_s1: [0; 16], }; 64], scaling: crate::sys::libs::videoparse::hevc::HevcScaling { coef: [[[0; 64]; 6]; 4], dc: [[0; 6]; 2], }, vps_id: 0, temporal_id_nesting: true, sub_layer_ordering_present: false, profile_space: 0, tier: false, constraint_flags: [0; 6], scaling_data_present: false, vui_present: false, aspect_ratio_present: false, aspect_ratio_idc: 0, sar_width: 0, sar_height: 0, overscan_present: false, overscan_appropriate: false, video_signal_present: false, video_format: 5, colour_description_present: false, chroma_loc_present: false, chroma_loc_top: 0, chroma_loc_bottom: 0, neutral_chroma: false, field_seq: false, frame_field_info_present: false, default_display_window: false, def_disp_left: 0, def_disp_right: 0, def_disp_top: 0, def_disp_bottom: 0, poc_proportional_to_timing: false, num_ticks_poc_diff_one: 0, restriction: false, tiles_fixed_structure: false, mv_over_pic_boundaries: true, restricted_ref_pic_lists: false, min_spatial_segmentation: 0, max_bytes_per_pic_denom: 2, max_bits_per_min_cu_denom: 1, log2_max_mv_length_horizontal: 15, log2_max_mv_length_vertical: 15, }
+    }
+}
+
+/// `libs.videoparse.hevc.HevcVps`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HevcVps {
+    pub valid: bool,
+    pub vps_id: u8,
+    pub base_layer_internal: bool,
+    pub base_layer_available: bool,
+    pub max_layers: u8,
+    pub max_sub_layers: u8,
+    pub temporal_id_nesting: bool,
+    pub profile_space: u8,
+    pub tier: bool,
+    pub profile_idc: u8,
+    pub profile_compat: u32,
+    pub constraint_flags: [u8; 6],
+    pub level_idc: u8,
+    pub sub_layer_ordering_present: bool,
+    pub max_dec_pic_buffering: u32,
+    pub max_num_reorder: u32,
+    pub max_latency_increase_plus1: u32,
+    pub max_layer_id: u8,
+    pub timing: bool,
+    pub num_units_in_tick: u32,
+    pub time_scale: u32,
+    pub poc_proportional_to_timing: bool,
+    pub num_ticks_poc_diff_one: u32,
+}
+const _: () = assert!(::core::mem::size_of::<HevcVps>() == 56);
+const _: () = assert!(::core::mem::align_of::<HevcVps>() == 4);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, valid) == 0);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, vps_id) == 1);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, base_layer_internal) == 2);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, base_layer_available) == 3);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_layers) == 4);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_sub_layers) == 5);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, temporal_id_nesting) == 6);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, profile_space) == 7);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, tier) == 8);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, profile_idc) == 9);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, profile_compat) == 12);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, constraint_flags) == 16);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, level_idc) == 22);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, sub_layer_ordering_present) == 23);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_dec_pic_buffering) == 24);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_num_reorder) == 28);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_latency_increase_plus1) == 32);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, max_layer_id) == 36);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, timing) == 37);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, num_units_in_tick) == 40);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, time_scale) == 44);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, poc_proportional_to_timing) == 48);
+const _: () = assert!(::core::mem::offset_of!(HevcVps, num_ticks_poc_diff_one) == 52);
+impl ::core::default::Default for HevcVps {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::hevc::HevcVps { valid: false, vps_id: 0, base_layer_internal: true, base_layer_available: true, max_layers: 1, max_sub_layers: 1, temporal_id_nesting: true, profile_space: 0, tier: false, profile_idc: 0, profile_compat: 0, constraint_flags: [0; 6], level_idc: 0, sub_layer_ordering_present: false, max_dec_pic_buffering: 1, max_num_reorder: 0, max_latency_increase_plus1: 0, max_layer_id: 0, timing: false, num_units_in_tick: 0, time_scale: 0, poc_proportional_to_timing: false, num_ticks_poc_diff_one: 0, }
+    }
+}
+
+/// `libs.videoparse.hevc.HevcSliceMarks`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HevcSliceMarks {
+    pub first_slice_segment_in_pic_flag: crate::sys::libs::videoparse::VideoMark,
+    pub dependent_slice_segment_flag: crate::sys::libs::videoparse::VideoMark,
+    pub slice_segment_address: crate::sys::libs::videoparse::VideoMark,
+    pub slice_sao_luma_flag: crate::sys::libs::videoparse::VideoMark,
+    pub slice_sao_chroma_flag: crate::sys::libs::videoparse::VideoMark,
+    pub slice_qp_delta: crate::sys::libs::videoparse::VideoMark,
+    pub slice_loop_filter_across_slices_enabled_flag: crate::sys::libs::videoparse::VideoMark,
+}
+const _: () = assert!(::core::mem::size_of::<HevcSliceMarks>() == 56);
+const _: () = assert!(::core::mem::align_of::<HevcSliceMarks>() == 4);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, first_slice_segment_in_pic_flag) == 0);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, dependent_slice_segment_flag) == 8);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, slice_segment_address) == 16);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, slice_sao_luma_flag) == 24);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, slice_sao_chroma_flag) == 32);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, slice_qp_delta) == 40);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceMarks, slice_loop_filter_across_slices_enabled_flag) == 48);
+impl ::core::default::Default for HevcSliceMarks {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::hevc::HevcSliceMarks { first_slice_segment_in_pic_flag: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, dependent_slice_segment_flag: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_segment_address: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_sao_luma_flag: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_sao_chroma_flag: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_qp_delta: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_loop_filter_across_slices_enabled_flag: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, }
     }
 }
 
@@ -366,8 +530,9 @@ pub struct HevcSliceHeader {
     pub st_rps: crate::sys::libs::videoparse::hevc::HevcStRps,
     pub weights: crate::sys::libs::videoparse::hevc::HevcWeights,
     pub entry_points: *const u32,
+    pub nal_type: u8,
 }
-const _: () = assert!(::core::mem::size_of::<HevcSliceHeader>() == 888);
+const _: () = assert!(::core::mem::size_of::<HevcSliceHeader>() == 896);
 const _: () = assert!(::core::mem::align_of::<HevcSliceHeader>() == 8);
 const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, first_slice_in_pic) == 0);
 const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, no_output_of_prior_pics) == 1);
@@ -411,11 +576,26 @@ const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, lt_msb_cycle) == 
 const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, st_rps) == 356);
 const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, weights) == 492);
 const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, entry_points) == 880);
+const _: () = assert!(::core::mem::offset_of!(HevcSliceHeader, nal_type) == 888);
 impl ::core::default::Default for HevcSliceHeader {
     fn default() -> Self {
-        crate::sys::libs::videoparse::hevc::HevcSliceHeader { first_slice_in_pic: false, no_output_of_prior_pics: false, pps_id: 0, dependent: false, segment_address: 0, slice_addr: 0, slice_type: crate::sys::libs::videoparse::hevc::HevcSliceType(2), pic_output: true, st_rps_sps: false, st_rps_idx: 0, poc_lsb: 0, st_rps_bits: 0, num_lt: 0, temporal_mvp: false, sao_luma: false, sao_chroma: false, num_ref_idx: [0; 2], list_modified: [false; 2], list_entry: [[0; 16]; 2], mvd_l1_zero: false, cabac_init: false, collocated_from_l0: true, collocated_ref_idx: 0, weighted: false, max_num_merge_cand: 5, cb_qp_offset: 0, cr_qp_offset: 0, cu_chroma_qp_offset: false, deblocking_disabled: false, beta_offset: 0, tc_offset: 0, loop_filter_across_slices: false, qp: 26, num_entry_points: 0, data_offset: 0, lt_used: 0, lt_msb_present: 0, lt_poc_lsb: [0; 32], lt_msb_cycle: [0; 32], st_rps: crate::sys::libs::videoparse::hevc::HevcStRps { num_negative: 0, num_positive: 0, used_s0: 0, used_s1: 0, delta_s0: [0; 16], delta_s1: [0; 16], }, weights: crate::sys::libs::videoparse::hevc::HevcWeights { luma_log2_denom: 0, chroma_log2_denom: 0, luma_weight: [[0; 16]; 2], luma_offset: [[0; 16]; 2], chroma_weight: [[[0; 2]; 16]; 2], chroma_offset: [[[0; 2]; 16]; 2], }, entry_points: ::core::ptr::null(), }
+        crate::sys::libs::videoparse::hevc::HevcSliceHeader { first_slice_in_pic: false, no_output_of_prior_pics: false, pps_id: 0, dependent: false, segment_address: 0, slice_addr: 0, slice_type: crate::sys::libs::videoparse::hevc::HevcSliceType(2), pic_output: true, st_rps_sps: false, st_rps_idx: 0, poc_lsb: 0, st_rps_bits: 0, num_lt: 0, temporal_mvp: false, sao_luma: false, sao_chroma: false, num_ref_idx: [0; 2], list_modified: [false; 2], list_entry: [[0; 16]; 2], mvd_l1_zero: false, cabac_init: false, collocated_from_l0: true, collocated_ref_idx: 0, weighted: false, max_num_merge_cand: 5, cb_qp_offset: 0, cr_qp_offset: 0, cu_chroma_qp_offset: false, deblocking_disabled: false, beta_offset: 0, tc_offset: 0, loop_filter_across_slices: false, qp: 26, num_entry_points: 0, data_offset: 0, lt_used: 0, lt_msb_present: 0, lt_poc_lsb: [0; 32], lt_msb_cycle: [0; 32], st_rps: crate::sys::libs::videoparse::hevc::HevcStRps { num_negative: 0, num_positive: 0, used_s0: 0, used_s1: 0, delta_s0: [0; 16], delta_s1: [0; 16], }, weights: crate::sys::libs::videoparse::hevc::HevcWeights { luma_log2_denom: 0, chroma_log2_denom: 0, luma_weight: [[0; 16]; 2], luma_offset: [[0; 16]; 2], chroma_weight: [[[0; 2]; 16]; 2], chroma_offset: [[[0; 2]; 16]; 2], }, entry_points: ::core::ptr::null(), nal_type: 0, }
     }
 }
+pub const HEVC_NAL_TRAIL_N: u32 = 0;
+pub const HEVC_NAL_TRAIL_R: u32 = 1;
+pub const HEVC_NAL_IDR_W_RADL: u32 = 19;
+pub const HEVC_NAL_IDR_N_LP: u32 = 20;
+pub const HEVC_NAL_CRA: u32 = 21;
+pub const HEVC_NAL_VPS: u32 = 32;
+pub const HEVC_NAL_SPS: u32 = 33;
+pub const HEVC_NAL_PPS: u32 = 34;
+pub const HEVC_NAL_AUD: u32 = 35;
+pub const HEVC_NAL_EOS: u32 = 36;
+pub const HEVC_NAL_EOB: u32 = 37;
+pub const HEVC_NAL_FILLER: u32 = 38;
+pub const HEVC_NAL_PREFIX_SEI: u32 = 39;
+pub const HEVC_NAL_SUFFIX_SEI: u32 = 40;
 pub const max_rps: u32 = 16;
 pub const max_refs: u32 = 16;
 pub const max_entry_points: u32 = 4096;

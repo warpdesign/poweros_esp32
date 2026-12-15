@@ -122,6 +122,64 @@ impl ::core::default::Default for VideoDecoderInfo {
         crate::sys::libs::videocodec::VideoDecoderInfo { kind: 0, version: 0, revision: 0, name: [0; 32], }
     }
 }
+
+/// `libs.videocodec.videocodec.VideoWriter`, only ever behind a pointer.
+#[repr(C)]
+pub struct VideoWriter {
+    _opaque: [u8; 0],
+    _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
+}
+
+/// `libs.videocodec.videocodec.VideoWriterInfo`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct VideoWriterInfo {
+    pub kind: u32,
+    pub version: u32,
+    pub revision: u32,
+    pub name: [u8; 32],
+    pub codec: u32,
+    pub profile: u32,
+    pub level: u32,
+    pub frames: u32,
+    pub packets: u32,
+    pub keys: u32,
+    pub bytes: crate::sys::Align4<u64>,
+    pub sound_codec: u32,
+    pub sound_rate: u32,
+    pub sound_channels: u32,
+    pub sound_bitrate: u32,
+    pub sound_frames: crate::sys::Align4<u64>,
+    pub sound_packets: u32,
+    pub sound_bytes: crate::sys::Align4<u64>,
+    pub unconverted: u32,
+}
+const _: () = assert!(::core::mem::size_of::<VideoWriterInfo>() == 116);
+const _: () = assert!(::core::mem::align_of::<VideoWriterInfo>() == 4);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, kind) == 0);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, version) == 4);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, revision) == 8);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, name) == 12);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, codec) == 44);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, profile) == 48);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, level) == 52);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, frames) == 56);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, packets) == 60);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, keys) == 64);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, bytes) == 68);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_codec) == 76);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_rate) == 80);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_channels) == 84);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_bitrate) == 88);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_frames) == 92);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_packets) == 100);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, sound_bytes) == 104);
+const _: () = assert!(::core::mem::offset_of!(VideoWriterInfo, unconverted) == 112);
+impl ::core::default::Default for VideoWriterInfo {
+    fn default() -> Self {
+        crate::sys::libs::videocodec::VideoWriterInfo { kind: 0, version: 0, revision: 0, name: [0; 32], codec: 0, profile: 0, level: 0, frames: 0, packets: 0, keys: 0, bytes: crate::sys::Align4(0), sound_codec: 0, sound_rate: 0, sound_channels: 0, sound_bitrate: 0, sound_frames: crate::sys::Align4(0), sound_packets: 0, sound_bytes: crate::sys::Align4(0), unconverted: 0, }
+    }
+}
 pub const VIDEOCODECNAME: &::core::ffi::CStr = c"videocodec.library";
 pub const VCODEC_UNKNOWN: u32 = 0;
 pub const VCODEC_H264: u32 = 1;
@@ -142,7 +200,33 @@ pub const VCA_Sound: u32 = 2147880197;
 pub const VCA_SoundTrack: u32 = 2147880198;
 pub const VCA_Subtitles: u32 = 2147880199;
 pub const VCA_DecodeAhead: u32 = 2147880200;
+pub const VCA_Memory: u32 = 2147880201;
+pub const VCA_MemorySize: u32 = 2147880202;
 pub const VIDEO_MOST_AHEAD: u32 = 4;
+pub const VCA_Codec: u32 = 2147880224;
+pub const VCA_Width: u32 = 2147880225;
+pub const VCA_Height: u32 = 2147880226;
+pub const VCA_RateNum: u32 = 2147880227;
+pub const VCA_RateDen: u32 = 2147880228;
+pub const VCA_BitRate: u32 = 2147880229;
+pub const VCA_BufferBits: u32 = 2147880230;
+pub const VCA_Quality: u32 = 2147880231;
+pub const VCA_QP: u32 = 2147880232;
+pub const VCA_KeyInterval: u32 = 2147880233;
+pub const VCA_Preset: u32 = 2147880234;
+pub const VCA_Profile: u32 = 2147880235;
+pub const VCA_Level: u32 = 2147880236;
+pub const VCA_Cores: u32 = 2147880237;
+pub const VCA_FrameTimes: u32 = 2147880238;
+pub const VCA_Matrix: u32 = 2147880239;
+pub const VCA_Range: u32 = 2147880240;
+pub const VCA_Primaries: u32 = 2147880241;
+pub const VCA_Transfer: u32 = 2147880242;
+pub const VCA_SoundRate: u32 = 2147880243;
+pub const VCA_SoundChannels: u32 = 2147880244;
+pub const VCA_SoundCodec: u32 = 2147880245;
+pub const VCA_SoundBitRate: u32 = 2147880246;
+pub const VCA_PictureFormat: u32 = 2147880247;
 pub const VIDEO_NO_TRACK: u32 = 4294967295;
 pub type ReadFn = unsafe extern "C" fn(*mut ::core::ffi::c_void, *mut u8, u32) -> i32;
 pub const VTRK_DECODED: u32 = 1;
@@ -164,3 +248,4 @@ pub const VCERR_BUSY: i32 = -10;
 pub const VCERR_NOSOUND: i32 = -11;
 pub const VCERR_NEED_DATA: i32 = -12;
 pub const VCERR_FULL: i32 = -13;
+pub const VCERR_WRITE: i32 = -14;

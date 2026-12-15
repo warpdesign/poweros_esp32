@@ -160,3 +160,4 @@ pub const DeleteTree: isize = -1272;
 pub const ReadPassword: isize = -1280;
 pub const FindSegResident: isize = -1288;
 pub const FindLoadedCode: isize = -1296;
+pub const DropArgStr: isize = -1304;

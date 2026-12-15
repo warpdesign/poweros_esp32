@@ -67,8 +67,10 @@ impl crate::sys::interface::dos::DosBase {
             f(self as *const Self as *mut Self, packet, res1, res2)
         }
     }
-    /// Ask for a packet sent with SendPkt to be aborted. Does nothing: wait
-    /// for the packet to come back all the same.
+    /// Ask for a packet sent with SendPkt to be aborted: the handler is sent
+    /// ACTION_ABORT (SINCE 1.32), and one that can answers the packet at once
+    /// - a console's waiting READ with -1 and ERROR_BREAK. Wait for the packet
+    /// to come back all the same.
     ///
     /// Vector 8 (LVO -72).
     #[inline(always)]
@@ -1946,6 +1948,20 @@ impl crate::sys::interface::dos::DosBase {
         unsafe {
             let f: unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, usize, *mut u8, u32, *mut usize) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1296);
             f(self as *const Self as *mut Self, address, name, size, offset)
+        }
+    }
+    /// Take the argument line RunCommand lent a handle out of it (SINCE
+    /// 1.31): what is left of the line is not read, and the next read is the
+    /// file's or the console's. True when the handle held one; false, and
+    /// nothing changed, when it did not.
+    ///
+    /// Vector 162 (LVO -1304).
+    #[inline(always)]
+    pub unsafe fn DropArgStr(&self, file: *mut crate::sys::libs::dos::dosextens::FileHandle) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, *mut crate::sys::libs::dos::dosextens::FileHandle) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -1304);
+            f(self as *const Self as *mut Self, file)
         }
     }
 }

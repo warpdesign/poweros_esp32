@@ -65,8 +65,28 @@ pub struct H264Sps {
     pub max_dec_frame_buffering: u32,
     pub scaling: crate::sys::libs::videoparse::h264::H264Scaling,
     pub offset_for_ref_frame: [i32; 255],
+    pub vui_present: bool,
+    pub aspect_ratio_present: bool,
+    pub aspect_ratio_idc: u8,
+    pub sar_width: u16,
+    pub sar_height: u16,
+    pub overscan_present: bool,
+    pub overscan_appropriate: bool,
+    pub video_signal_present: bool,
+    pub video_format: u8,
+    pub colour_description_present: bool,
+    pub chroma_loc_present: bool,
+    pub chroma_loc_top: u8,
+    pub chroma_loc_bottom: u8,
+    pub fixed_frame_rate: bool,
+    pub pic_struct_present: bool,
+    pub mv_over_pic_boundaries: bool,
+    pub max_bytes_per_pic_denom: u8,
+    pub max_bits_per_mb_denom: u8,
+    pub log2_max_mv_length_horizontal: u8,
+    pub log2_max_mv_length_vertical: u8,
 }
-const _: () = assert!(::core::mem::size_of::<H264Sps>() == 1580);
+const _: () = assert!(::core::mem::size_of::<H264Sps>() == 1604);
 const _: () = assert!(::core::mem::align_of::<H264Sps>() == 4);
 const _: () = assert!(::core::mem::offset_of!(H264Sps, valid) == 0);
 const _: () = assert!(::core::mem::offset_of!(H264Sps, sps_id) == 1);
@@ -109,9 +129,29 @@ const _: () = assert!(::core::mem::offset_of!(H264Sps, num_reorder_frames) == 72
 const _: () = assert!(::core::mem::offset_of!(H264Sps, max_dec_frame_buffering) == 76);
 const _: () = assert!(::core::mem::offset_of!(H264Sps, scaling) == 80);
 const _: () = assert!(::core::mem::offset_of!(H264Sps, offset_for_ref_frame) == 560);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, vui_present) == 1580);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, aspect_ratio_present) == 1581);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, aspect_ratio_idc) == 1582);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, sar_width) == 1584);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, sar_height) == 1586);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, overscan_present) == 1588);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, overscan_appropriate) == 1589);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, video_signal_present) == 1590);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, video_format) == 1591);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, colour_description_present) == 1592);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, chroma_loc_present) == 1593);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, chroma_loc_top) == 1594);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, chroma_loc_bottom) == 1595);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, fixed_frame_rate) == 1596);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, pic_struct_present) == 1597);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, mv_over_pic_boundaries) == 1598);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, max_bytes_per_pic_denom) == 1599);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, max_bits_per_mb_denom) == 1600);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, log2_max_mv_length_horizontal) == 1601);
+const _: () = assert!(::core::mem::offset_of!(H264Sps, log2_max_mv_length_vertical) == 1602);
 impl ::core::default::Default for H264Sps {
     fn default() -> Self {
-        crate::sys::libs::videoparse::h264::H264Sps { valid: false, sps_id: 0, profile_idc: 0, constraint_flags: 0, level_idc: 0, chroma_format_idc: 1, separate_colour_plane: false, bit_depth_luma: 8, bit_depth_chroma: 8, transform_bypass: false, scaling_present: false, log2_max_frame_num: 4, poc_type: 0, log2_max_poc_lsb: 4, delta_pic_order_always_zero: false, num_ref_frames_in_poc_cycle: 0, max_num_ref_frames: 0, gaps_allowed: false, frame_mbs_only: true, mbaff: false, direct_8x8_inference: false, offset_for_non_ref_pic: 0, offset_for_top_to_bottom_field: 0, width_mbs: 0, height_map_units: 0, crop_left: 0, crop_right: 0, crop_top: 0, crop_bottom: 0, timing: false, full_range: false, matrix: 2, colour_primaries: 2, transfer: 2, restriction: false, num_units_in_tick: 0, time_scale: 0, num_reorder_frames: 0, max_dec_frame_buffering: 0, scaling: crate::sys::libs::videoparse::h264::H264Scaling { m4: [[16; 16]; 6], m8: [[16; 64]; 6], }, offset_for_ref_frame: [0; 255], }
+        crate::sys::libs::videoparse::h264::H264Sps { valid: false, sps_id: 0, profile_idc: 0, constraint_flags: 0, level_idc: 0, chroma_format_idc: 1, separate_colour_plane: false, bit_depth_luma: 8, bit_depth_chroma: 8, transform_bypass: false, scaling_present: false, log2_max_frame_num: 4, poc_type: 0, log2_max_poc_lsb: 4, delta_pic_order_always_zero: false, num_ref_frames_in_poc_cycle: 0, max_num_ref_frames: 0, gaps_allowed: false, frame_mbs_only: true, mbaff: false, direct_8x8_inference: false, offset_for_non_ref_pic: 0, offset_for_top_to_bottom_field: 0, width_mbs: 0, height_map_units: 0, crop_left: 0, crop_right: 0, crop_top: 0, crop_bottom: 0, timing: false, full_range: false, matrix: 2, colour_primaries: 2, transfer: 2, restriction: false, num_units_in_tick: 0, time_scale: 0, num_reorder_frames: 0, max_dec_frame_buffering: 0, scaling: crate::sys::libs::videoparse::h264::H264Scaling { m4: [[16; 16]; 6], m8: [[16; 64]; 6], }, offset_for_ref_frame: [0; 255], vui_present: false, aspect_ratio_present: false, aspect_ratio_idc: 0, sar_width: 0, sar_height: 0, overscan_present: false, overscan_appropriate: false, video_signal_present: false, video_format: 5, colour_description_present: false, chroma_loc_present: false, chroma_loc_top: 0, chroma_loc_bottom: 0, fixed_frame_rate: false, pic_struct_present: false, mv_over_pic_boundaries: true, max_bytes_per_pic_denom: 2, max_bits_per_mb_denom: 1, log2_max_mv_length_horizontal: 15, log2_max_mv_length_vertical: 15, }
     }
 }
 
@@ -175,6 +215,23 @@ const _: () = assert!(::core::mem::offset_of!(H264Pps, scaling) == 144);
 impl ::core::default::Default for H264Pps {
     fn default() -> Self {
         crate::sys::libs::videoparse::h264::H264Pps { valid: false, pps_id: 0, sps_id: 0, cabac: false, bottom_field_poc_present: false, num_slice_groups: 1, slice_group_map_type: 0, change_direction: false, num_ref_idx_default: [1; 2], weighted_pred: false, weighted_bipred_idc: 0, deblocking_control: false, constrained_intra_pred: false, redundant_pic_cnt_present: false, transform_8x8: false, scaling_present: false, run_length: [0; 8], top_left: [0; 8], bottom_right: [0; 8], change_rate: 1, init_qp: 26, init_qs: 26, chroma_qp_offset: [0; 2], group_ids: ::core::ptr::null(), scaling: crate::sys::libs::videoparse::h264::H264Scaling { m4: [[16; 16]; 6], m8: [[16; 64]; 6], }, }
+    }
+}
+
+/// `libs.videoparse.h264.H264SliceMarks`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct H264SliceMarks {
+    pub first_mb_in_slice: crate::sys::libs::videoparse::VideoMark,
+    pub slice_qp_delta: crate::sys::libs::videoparse::VideoMark,
+}
+const _: () = assert!(::core::mem::size_of::<H264SliceMarks>() == 16);
+const _: () = assert!(::core::mem::align_of::<H264SliceMarks>() == 4);
+const _: () = assert!(::core::mem::offset_of!(H264SliceMarks, first_mb_in_slice) == 0);
+const _: () = assert!(::core::mem::offset_of!(H264SliceMarks, slice_qp_delta) == 8);
+impl ::core::default::Default for H264SliceMarks {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::h264::H264SliceMarks { first_mb_in_slice: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, slice_qp_delta: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, }
     }
 }
 
@@ -333,5 +390,14 @@ impl ::core::default::Default for H264SliceHeader {
         crate::sys::libs::videoparse::h264::H264SliceHeader { nal_kind: 0, nal_ref_idc: 0, idr: false, kind: crate::sys::libs::videoparse::h264::H264SliceKind(2), all_same: false, pps_id: 0, colour_plane: 0, field_pic: false, bottom_field: false, direct_spatial: false, num_ref_idx: [0; 2], list_op_count: [0; 2], weighted: false, no_output_of_prior_pics: false, long_term_reference: false, adaptive_marking: false, mmco_count: 0, cabac_init_idc: 0, sp_for_switch: false, disable_deblocking: 0, alpha_offset: 0, beta_offset: 0, first_mb: 0, frame_num: 0, idr_pic_id: 0, poc_lsb: 0, delta_poc_bottom: 0, delta_poc: [0; 2], redundant_pic_cnt: 0, qp: 26, qs: 26, slice_group_change_cycle: 0, list_ops: [[crate::sys::libs::videoparse::h264::H264ListOp { idc: 0, value: 0, }; 33]; 2], weights: [crate::sys::libs::videoparse::h264::H264Weights { luma_denom: 0, chroma_denom: 0, luma_flag: [false; 32], chroma_flag: [false; 32], luma: [[1, 0]; 32], chroma: [[[1, 0]; 2]; 32], }; 2], mmco: [crate::sys::libs::videoparse::h264::H264Mmco { op: 0, a: 0, b: 0, }; 66], }
     }
 }
+pub const H264_NAL_SLICE: u32 = 1;
+pub const H264_NAL_IDR: u32 = 5;
+pub const H264_NAL_SEI: u32 = 6;
+pub const H264_NAL_SPS: u32 = 7;
+pub const H264_NAL_PPS: u32 = 8;
+pub const H264_NAL_AUD: u32 = 9;
+pub const H264_NAL_END_OF_SEQUENCE: u32 = 10;
+pub const H264_NAL_END_OF_STREAM: u32 = 11;
+pub const H264_NAL_FILLER: u32 = 12;
 pub const zigzag4: [u8; 16] = [0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15];
 pub const zigzag8: [u8; 64] = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63];

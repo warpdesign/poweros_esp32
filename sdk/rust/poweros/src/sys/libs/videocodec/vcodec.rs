@@ -12,14 +12,16 @@ pub struct ResidentVCodec {
     pub codecs: u32,
     pub kind: u32,
     pub priority: i32,
+    pub encodes: u32,
 }
-const _: () = assert!(::core::mem::size_of::<ResidentVCodec>() == 72);
+const _: () = assert!(::core::mem::size_of::<ResidentVCodec>() == 80);
 const _: () = assert!(::core::mem::align_of::<ResidentVCodec>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, resident) == 0);
 const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, magic) == 56);
 const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, codecs) == 60);
 const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, kind) == 64);
 const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, priority) == 68);
+const _: () = assert!(::core::mem::offset_of!(ResidentVCodec, encodes) == 72);
 
 /// `libs.videocodec.vcodec.VCodecDecoder`, only ever behind a pointer.
 #[repr(C)]
@@ -93,6 +95,98 @@ impl ::core::default::Default for VCodecInfo {
         crate::sys::libs::videocodec::vcodec::VCodecInfo { width: 0, height: 0, rate_num: 0, rate_den: 0, depth: 0, }
     }
 }
+
+/// `libs.videocodec.vcodec.VCodecEncoder`, only ever behind a pointer.
+#[repr(C)]
+pub struct VCodecEncoder {
+    _opaque: [u8; 0],
+    _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
+}
+
+/// `libs.videocodec.vcodec.VEncParams`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct VEncParams {
+    pub codec: u32,
+    pub width: u32,
+    pub height: u32,
+    pub rate_num: u32,
+    pub rate_den: u32,
+    pub rate_control: u32,
+    pub qp: u32,
+    pub quality: u32,
+    pub bit_rate: u32,
+    pub buffer_bits: u32,
+    pub key_interval: u32,
+    pub preset: u32,
+    pub profile: u32,
+    pub level: u32,
+    pub cores: u32,
+    pub matrix: u8,
+    pub transfer: u8,
+    pub primaries: u8,
+    pub range: u8,
+    pub flags: u32,
+    pub picture_format: u32,
+}
+const _: () = assert!(::core::mem::size_of::<VEncParams>() == 72);
+const _: () = assert!(::core::mem::align_of::<VEncParams>() == 4);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, codec) == 0);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, width) == 4);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, height) == 8);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, rate_num) == 12);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, rate_den) == 16);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, rate_control) == 20);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, qp) == 24);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, quality) == 28);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, bit_rate) == 32);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, buffer_bits) == 36);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, key_interval) == 40);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, preset) == 44);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, profile) == 48);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, level) == 52);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, cores) == 56);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, matrix) == 60);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, transfer) == 61);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, primaries) == 62);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, range) == 63);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, flags) == 64);
+const _: () = assert!(::core::mem::offset_of!(VEncParams, picture_format) == 68);
+
+/// `libs.videocodec.vcodec.VEncInfo`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct VEncInfo {
+    pub config: *const u8,
+    pub config_size: u32,
+    pub profile: u32,
+    pub level: u32,
+    pub max_packet: u32,
+    pub delay: u32,
+    pub matrix: u8,
+    pub transfer: u8,
+    pub primaries: u8,
+    pub range: u8,
+    pub pictures: u8,
+}
+const _: () = assert!(::core::mem::size_of::<VEncInfo>() == 40);
+const _: () = assert!(::core::mem::align_of::<VEncInfo>() == 8);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, config) == 0);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, config_size) == 8);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, profile) == 12);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, level) == 16);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, max_packet) == 20);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, delay) == 24);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, matrix) == 28);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, transfer) == 29);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, primaries) == 30);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, range) == 31);
+const _: () = assert!(::core::mem::offset_of!(VEncInfo, pictures) == 32);
+impl ::core::default::Default for VEncInfo {
+    fn default() -> Self {
+        crate::sys::libs::videocodec::vcodec::VEncInfo { config: ::core::ptr::null(), config_size: 0, profile: 0, level: 0, max_packet: 0, delay: 0, matrix: 2, transfer: 2, primaries: 2, range: 0, pictures: 0, }
+    }
+}
 pub const VCODEC_DIR: &::core::ffi::CStr = c"LIBS:codecs";
 pub const VCODEC_MAGIC: u32 = 1447251780;
 pub const VCMOD_CHIP: u32 = 1;
@@ -101,3 +195,12 @@ pub const VCODEC_MOST_HELD: u32 = 8;
 pub const VCPKT_KEY: u32 = 1;
 pub const VCPKT_END: u32 = 2;
 pub const VCPKT_DROP: u32 = 4;
+pub const VENC_RATE_QP: u32 = 0;
+pub const VENC_RATE_AVERAGE: u32 = 1;
+pub const VENC_RATE_QUALITY: u32 = 2;
+pub const VENC_PRESET_FASTEST: u32 = 0;
+pub const VENC_PRESET_FAST: u32 = 1;
+pub const VENC_PRESET_MEDIUM: u32 = 2;
+pub const VENC_PRESET_SLOWEST: u32 = 3;
+pub const VENCF_FRAME_TIMES: u32 = 1;
+pub const VENCF_PICTURES: u32 = 2;

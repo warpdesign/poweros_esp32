@@ -37,3 +37,7 @@ pub const StateEffects: isize = -288;
 pub const RestartCascade: isize = -296;
 pub const StartTransitions: isize = -304;
 pub const FreeTransitions: isize = -312;
+pub const GatherElement: isize = -320;
+pub const StyleAheadTagList: isize = -328;
+pub const StyleCue: isize = -336;
+pub const AttachCueSheets: isize = -344;

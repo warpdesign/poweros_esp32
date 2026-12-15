@@ -411,7 +411,7 @@ impl crate::sys::interface::html::HTMLBase {
             f(self as *const Self as *mut Self, page, damage)
         }
     }
-    /// The part `area` of a page drawn as DrawPage draws it, or only a part of it (HDPA_Layer): what scrolls with the page (HDPL_PAGE), in pieces a program may keep, or what is bound to the viewport (HDPL_VIEWPORT), over it; false and nothing drawn where the page may not be drawn in parts.
+    /// The part `area` of a page drawn as DrawPage draws it, or only a part of it (HDPA_Layer): what scrolls with the page (HDPL_PAGE), in pieces a program may keep, or what is bound to the viewport (HDPL_VIEWPORT), over it; false and nothing drawn where the page may not be drawn in parts. Since 1.23 several tasks may draw those two parts of one page at once.
     ///
     /// Vector 40 (LVO -328).
     #[inline(always)]
@@ -442,6 +442,116 @@ impl crate::sys::interface::html::HTMLBase {
         unsafe {
             let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *mut crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -344);
             f(self as *const Self as *mut Self, page, part)
+        }
+    }
+    /// In the text field with the focus, the caret taken to the character nearest (x, y) - a point beyond the field to its nearest edge -, as `how` says: HTMLMF_EXTEND the other end of the mark kept (a drag, a press with Shift), by whole words or paragraphs after either of the others; HTMLMF_WORD the word there marked (a second press); HTMLMF_LINE all of a line of text, a textarea's paragraph (a third press). What must be drawn again into `damage`; false where nothing moved, or no text field has the focus.
+    ///
+    /// Vector 43 (LVO -352).
+    #[inline(always)]
+    pub unsafe fn MarkField(&self, page: *mut crate::sys::libs::html::Page, x: i32, y: i32, how: u32, damage: *mut crate::sys::libs::graphics::Rect) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, i32, i32, u32, *mut crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -352);
+            f(self as *const Self as *mut Self, page, x, y, how, damage)
+        }
+    }
+    /// The text marked in the text field with the focus into `buffer`, cut to `size` with a NUL - not in the middle of a character -; the length of the whole, without its NUL. 0 where nothing is marked, no text field has the focus, or it is a password field.
+    ///
+    /// Vector 44 (LVO -360).
+    #[inline(always)]
+    pub unsafe fn FieldMarkText(&self, page: *mut crate::sys::libs::html::Page, buffer: *mut u8, size: usize) -> usize {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *mut u8, usize) -> usize = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -360);
+            f(self as *const Self as *mut Self, page, buffer, size)
+        }
+    }
+    /// `length` bytes of UTF-8 put into the text field with the focus as typing them would put them - in place of what is marked, the caret after them - and as a browser takes a paste: a line of text's line breaks each a space, but those at its end; no more than `maxlength` leaves room for; nothing in a field `readonly`. HTMLACT_CHANGED where its value changed, else HTMLACT_NONE; what must be drawn again into `damage`.
+    ///
+    /// Vector 45 (LVO -368).
+    #[inline(always)]
+    pub unsafe fn InsertFieldText(&self, page: *mut crate::sys::libs::html::Page, text: *const u8, length: usize, damage: *mut crate::sys::libs::graphics::Rect) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *const u8, usize, *mut crate::sys::libs::graphics::Rect) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -368);
+            f(self as *const Self as *mut Self, page, text, length, damage)
+        }
+    }
+    /// The element of the page with the focus - what PageKey gives keys to, where Tab, a press (ActivateNode) or SetNodeState's HTMLSTATE_FOCUS moved it -; null where none has it.
+    ///
+    /// Vector 46 (LVO -376).
+    #[inline(always)]
+    pub unsafe fn FocusNode(&self, page: *mut crate::sys::libs::html::Page) -> *const crate::sys::libs::html::Node {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page) -> *const crate::sys::libs::html::Node = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -376);
+            f(self as *const Self as *mut Self, page)
+        }
+    }
+    /// A box's resizer pressed (HTMLRS_START, where HitPage finds HTMLHP_RESIZER) or dragged (HTMLRS_DRAG): the box made as large as the pointer is from the press, as Blink makes it - width and height in pixels in its style attribute -, the page laid out again; whether one was pressed or the box resized.
+    ///
+    /// Vector 47 (LVO -384).
+    #[inline(always)]
+    pub unsafe fn ResizeNode(&self, page: *mut crate::sys::libs::html::Page, x: i32, y: i32, how: u32, damage: *mut crate::sys::libs::graphics::Rect) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, i32, i32, u32, *mut crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -384);
+            f(self as *const Self as *mut Self, page, x, y, how, damage)
+        }
+    }
+    /// The state (HTMLBS_*) of `part` (HTMLHP_*) of the bars of `node`'s box that scrolls - pressed: its thumb or arrow drawn as Chrome draws it held -; HTMLHP_CONTENT with HTMLBS_NONE takes every state from them. What must be drawn again into `damage`; false where nothing drawn changed.
+    ///
+    /// Vector 48 (LVO -392).
+    #[inline(always)]
+    pub unsafe fn SetBarState(&self, page: *mut crate::sys::libs::html::Page, node: *const crate::sys::libs::html::Node, part: u32, state: u32, damage: *mut crate::sys::libs::graphics::Rect) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *const crate::sys::libs::html::Node, u32, u32, *mut crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -392);
+            f(self as *const Self as *mut Self, page, node, part, state, damage)
+        }
+    }
+    /// The pointer at (x, y) in the page's coordinates, as HitPage takes them - (-1, -1) where it left the page -: what it is over of the page's own controls drawn as Chrome draws it under the pointer - a media element's button its circle behind it, its timeline its thumb, its mute button its volume slider opened beside it, which a press then sets the volume on -. What must be drawn again - the parts whose look changed alone - into `damage`; false where nothing drawn changed.
+    ///
+    /// Vector 49 (LVO -400).
+    #[inline(always)]
+    pub unsafe fn PointPage(&self, page: *mut crate::sys::libs::html::Page, x: i32, y: i32, damage: *mut crate::sys::libs::graphics::Rect) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, i32, i32, *mut crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -400);
+            f(self as *const Self as *mut Self, page, x, y, damage)
+        }
+    }
+    /// The picture the film of the video `node` - in picture in picture, which the program's PictureInPictureHook opened - is at drawn into `rp`, scaled into the box at (x, y), `width` by `height` pixels, its shape kept, in its middle; the rest of the box left as it is. The microseconds until its next picture - its frame's while it plays, a quarter of a second while it stands -, for the program to draw it again then; 0 where it is not in picture in picture: nothing drawn, the program's window to close. A null `rp`: the program's window was closed - picture in picture left, the film paused, as Chrome pauses one whose window's close button is pressed -; 0.
+    ///
+    /// Vector 50 (LVO -408).
+    #[inline(always)]
+    pub unsafe fn DrawMediaFrame(&self, page: *mut crate::sys::libs::html::Page, node: *const crate::sys::libs::html::Node, rp: *mut crate::sys::libs::graphics::RastPort, x: i32, y: i32, width: i32, height: i32) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *const crate::sys::libs::html::Node, *mut crate::sys::libs::graphics::RastPort, i32, i32, i32, i32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -408);
+            f(self as *const Self as *mut Self, page, node, rp, x, y, width, height)
+        }
+    }
+    /// The natural size of the film of the video `node` - HTML's `videoWidth` and `videoHeight`: its pictures' size in pixels, as the film says -, written to `width` and `height`; the shape a program opens its picture in picture window in, as Chrome does. False, nothing written, where the element has no film with pictures had - a sound, an `<audio>`, a film not yet had.
+    ///
+    /// Vector 51 (LVO -416).
+    #[inline(always)]
+    pub unsafe fn MediaFrameSize(&self, page: *mut crate::sys::libs::html::Page, node: *const crate::sys::libs::html::Node, width: *mut u32, height: *mut u32) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page, *const crate::sys::libs::html::Node, *mut u32, *mut u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -416);
+            f(self as *const Self as *mut Self, page, node, width, height)
+        }
+    }
+    /// ENV:Sys/captions.prefs read again for a page made with HPA_Media, as CreatePageTagList reads it: where the settings changed, the next LayoutPage styles the page again with them and lays out its cues in their new style, as Chrome restyles the captions it shows at once. False where nothing changed, or the page was made without HPA_Media. A program calls it on IDCMP_NEWPREFS.
+    ///
+    /// Vector 52 (LVO -424).
+    #[inline(always)]
+    pub unsafe fn PagePrefsChanged(&self, page: *mut crate::sys::libs::html::Page) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::html::HTMLBase, *mut crate::sys::libs::html::Page) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -424);
+            f(self as *const Self as *mut Self, page)
         }
     }
 }

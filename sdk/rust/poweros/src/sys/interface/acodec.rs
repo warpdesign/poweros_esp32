@@ -79,4 +79,45 @@ impl crate::sys::interface::acodec::ACodecBase {
             f(self as *const Self as *mut Self, stream, frame)
         }
     }
+    /// An encoder set up for what `encoder` asks - its kind, rate, channels
+    /// and bit rate - its info and config filled in (SINCE audiocodec 1.18):
+    /// 0, or ACERR_UNSUPPORTED for what the module does not code,
+    /// ACERR_NOMEMORY.
+    ///
+    /// Vector 9 (LVO -80).
+    #[inline(always)]
+    pub unsafe fn OpenACodecEncoder(&self, encoder: *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -80);
+            f(self as *const Self as *mut Self, encoder)
+        }
+    }
+    /// What the module holds of the encoder given back, if it made anything:
+    /// after a failed open too.
+    ///
+    /// Vector 10 (LVO -88).
+    #[inline(always)]
+    pub unsafe fn CloseACodecEncoder(&self, encoder: *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -88);
+            f(self as *const Self as *mut Self, encoder)
+        }
+    }
+    /// A packet's frames - `info.frame_size` of them, the channels
+    /// interleaved - coded, or null after the last: the bytes of the packet
+    /// that is ready into `out`, which has room for `info.max_packet`. How
+    /// many, 0 when none is ready yet - after the last, when none is left -
+    /// ACERR_* below 0.
+    ///
+    /// Vector 11 (LVO -96).
+    #[inline(always)]
+    pub unsafe fn EncodeACodec(&self, encoder: *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder, samples: *const i16, out: *mut u8, room: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder, *const i16, *mut u8, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -96);
+            f(self as *const Self as *mut Self, encoder, samples, out, room)
+        }
+    }
 }

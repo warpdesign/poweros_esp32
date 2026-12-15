@@ -21,12 +21,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// for one in ROM. Null for a name already there, for ops that fill in
     /// neither create, or without memory. Not from interrupts.
     ///
-    /// Vector 61 (LVO -496).
+    /// Vector 66 (LVO -536).
     #[inline(always)]
     pub unsafe fn AddRtgDriver(&self, spec: *const crate::sys::libs::rtg::drivers::RtgDriverSpec, seg_list: *mut ::core::ffi::c_void) -> *mut crate::sys::libs::rtg::drivers::RtgDriver {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::rtg::drivers::RtgDriverSpec, *mut ::core::ffi::c_void) -> *mut crate::sys::libs::rtg::drivers::RtgDriver = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -496);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::rtg::drivers::RtgDriverSpec, *mut ::core::ffi::c_void) -> *mut crate::sys::libs::rtg::drivers::RtgDriver = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -536);
             f(self as *const Self as *mut Self, spec, seg_list)
         }
     }
@@ -34,71 +34,71 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// while a board or a bus it made is still alive, and for one that is not
     /// on the list. Not from interrupts.
     ///
-    /// Vector 62 (LVO -504).
+    /// Vector 67 (LVO -544).
     #[inline(always)]
     pub unsafe fn RemRtgDriver(&self, driver: *mut crate::sys::libs::rtg::drivers::RtgDriver) -> bool {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -504);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -544);
             f(self as *const Self as *mut Self, driver)
         }
     }
     /// A frame of the board's display ended: counted, and whoever waits for
     /// it (WaitVBlank) woken. A driver calls it from its frame interrupt.
     ///
-    /// Vector 63 (LVO -512).
+    /// Vector 68 (LVO -552).
     #[inline(always)]
     pub unsafe fn FrameDone(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -512);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -552);
             f(self as *const Self as *mut Self, board)
         }
     }
     /// A command and its parameters to the part. A command below zero sends
     /// the parameters alone.
     ///
-    /// Vector 64 (LVO -520).
+    /// Vector 69 (LVO -560).
     #[inline(always)]
     pub unsafe fn TxParam(&self, io: *mut crate::sys::libs::rtg::transport::RtgTransport, cmd: i32, param: *const ::core::ffi::c_void, size: u32) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *const ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -520);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *const ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -560);
             f(self as *const Self as *mut Self, io, cmd, param, size)
         }
     }
     /// A command and a run of pixels. It comes back when the bytes have gone.
     ///
-    /// Vector 65 (LVO -528).
+    /// Vector 70 (LVO -568).
     #[inline(always)]
     pub unsafe fn TxColor(&self, io: *mut crate::sys::libs::rtg::transport::RtgTransport, cmd: i32, color: *const ::core::ffi::c_void, size: u32) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *const ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -528);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *const ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -568);
             f(self as *const Self as *mut Self, io, cmd, color, size)
         }
     }
     /// Send a command and read `size` bytes back, with nothing else reaching
     /// the bus in between.
     ///
-    /// Vector 66 (LVO -536).
+    /// Vector 71 (LVO -576).
     #[inline(always)]
     pub unsafe fn RxParam(&self, io: *mut crate::sys::libs::rtg::transport::RtgTransport, cmd: i32, buffer: *mut ::core::ffi::c_void, size: u32) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *mut ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -536);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport, i32, *mut ::core::ffi::c_void, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -576);
             f(self as *const Self as *mut Self, io, cmd, buffer, size)
         }
     }
     /// A tag's data, or `default_value` if it is not in the list. Here so a
     /// driver need open nothing but this library.
     ///
-    /// Vector 67 (LVO -544).
+    /// Vector 72 (LVO -584).
     #[inline(always)]
     pub unsafe fn GetRtgTagData(&self, tag_value: u32, default_value: usize, tag_list: *const crate::sys::libs::utility::tagitem::TagItem) -> usize {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, usize, *const crate::sys::libs::utility::tagitem::TagItem) -> usize = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -544);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, usize, *const crate::sys::libs::utility::tagitem::TagItem) -> usize = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -584);
             f(self as *const Self as *mut Self, tag_value, default_value, tag_list)
         }
     }
@@ -107,12 +107,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// the library's list, named, once the attach has answered RTGERR_OK.
     /// Null: not inside the driver's attach for that device, or no memory.
     ///
-    /// Vector 68 (LVO -552).
+    /// Vector 73 (LVO -592).
     #[inline(always)]
     pub unsafe fn CreateBoard(&self, driver: *mut crate::sys::libs::rtg::drivers::RtgDriver, device: *mut crate::sys::libs::rtg::drivers::RtgDevice, spec: *const crate::sys::libs::rtg::boards::RtgBoardSpec) -> *mut crate::sys::libs::rtg::boards::RtgBoard {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver, *mut crate::sys::libs::rtg::drivers::RtgDevice, *const crate::sys::libs::rtg::boards::RtgBoardSpec) -> *mut crate::sys::libs::rtg::boards::RtgBoard = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -552);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver, *mut crate::sys::libs::rtg::drivers::RtgDevice, *const crate::sys::libs::rtg::boards::RtgBoardSpec) -> *mut crate::sys::libs::rtg::boards::RtgBoard = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -592);
             f(self as *const Self as *mut Self, driver, device, spec)
         }
     }
@@ -120,12 +120,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// a driver that is being removed. Refused while a task waits for a
     /// frame of it or a video layer is still on it. Null does nothing.
     ///
-    /// Vector 69 (LVO -560).
+    /// Vector 74 (LVO -600).
     #[inline(always)]
     pub unsafe fn DeleteBoard(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -560);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -600);
             f(self as *const Self as *mut Self, board)
         }
     }
@@ -134,12 +134,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// the drivers at once. The tags are read for as long as the device
     /// lives. Null without memory.
     ///
-    /// Vector 70 (LVO -568).
+    /// Vector 75 (LVO -608).
     #[inline(always)]
     pub unsafe fn AddRtgDevice(&self, tag_list: *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::rtg::drivers::RtgDevice {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::rtg::drivers::RtgDevice = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -568);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::rtg::drivers::RtgDevice = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -608);
             f(self as *const Self as *mut Self, tag_list)
         }
     }
@@ -147,12 +147,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// stay handles, its driver's detach is called, and the device is freed.
     /// Null does nothing.
     ///
-    /// Vector 71 (LVO -576).
+    /// Vector 76 (LVO -616).
     #[inline(always)]
     pub unsafe fn RemRtgDevice(&self, device: *mut crate::sys::libs::rtg::drivers::RtgDevice) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDevice) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -576);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDevice) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -616);
             f(self as *const Self as *mut Self, device)
         }
     }
@@ -160,23 +160,23 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// table names the device's bus, from the device's tags. Null: no such
     /// driver, no memory, or a driver that could not make it.
     ///
-    /// Vector 72 (LVO -584).
+    /// Vector 77 (LVO -624).
     #[inline(always)]
     pub unsafe fn OpenTransport(&self, driver: *mut crate::sys::libs::rtg::drivers::RtgDriver, device: *mut crate::sys::libs::rtg::drivers::RtgDevice) -> *mut crate::sys::libs::rtg::transport::RtgTransport {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver, *mut crate::sys::libs::rtg::drivers::RtgDevice) -> *mut crate::sys::libs::rtg::transport::RtgTransport = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -584);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::drivers::RtgDriver, *mut crate::sys::libs::rtg::drivers::RtgDevice) -> *mut crate::sys::libs::rtg::transport::RtgTransport = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -624);
             f(self as *const Self as *mut Self, driver, device)
         }
     }
     /// Give a bus back. Null does nothing.
     ///
-    /// Vector 73 (LVO -592).
+    /// Vector 78 (LVO -632).
     #[inline(always)]
     pub unsafe fn CloseTransport(&self, io: *mut crate::sys::libs::rtg::transport::RtgTransport) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -592);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::transport::RtgTransport) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -632);
             f(self as *const Self as *mut Self, io)
         }
     }
@@ -187,12 +187,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// a format this build does not know, or no memory. A mode of the same
     /// figures is the one already there.
     ///
-    /// Vector 74 (LVO -600).
+    /// Vector 79 (LVO -640).
     #[inline(always)]
     pub unsafe fn AddBoardMode(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard, timings: *const crate::sys::libs::rtg::modes::RtgTimings, format: u32, flags: u32) -> u32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard, *const crate::sys::libs::rtg::modes::RtgTimings, u32, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -600);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard, *const crate::sys::libs::rtg::modes::RtgTimings, u32, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -640);
             f(self as *const Self as *mut Self, board, timings, format, flags)
         }
     }
@@ -201,12 +201,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// with no size, and for one that names a pixel clock without both sync
     /// pulses; `timings` is then left as it was.
     ///
-    /// Vector 75 (LVO -608).
+    /// Vector 80 (LVO -648).
     #[inline(always)]
     pub unsafe fn ReadTimingTags(&self, tag_list: *const crate::sys::libs::utility::tagitem::TagItem, timings: *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -608);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -648);
             f(self as *const Self as *mut Self, tag_list, timings)
         }
     }
@@ -214,12 +214,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// again and its modes made of what the monitor now there names. The
     /// library does that on a task of its own. From an interrupt or a task.
     ///
-    /// Vector 76 (LVO -616).
+    /// Vector 81 (LVO -656).
     #[inline(always)]
     pub unsafe fn MonitorChanged(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -616);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -656);
             f(self as *const Self as *mut Self, board)
         }
     }
@@ -228,12 +228,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// `timings`. False, and `timings` left as it was, where the library
     /// knows none.
     ///
-    /// Vector 77 (LVO -624).
+    /// Vector 82 (LVO -664).
     #[inline(always)]
     pub unsafe fn FindStandardTimings(&self, width: u32, height: u32, refresh_hz: u32, timings: *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, u32, *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -624);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, u32, *mut crate::sys::libs::rtg::modes::RtgTimings) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -664);
             f(self as *const Self as *mut Self, width, height, refresh_hz, timings)
         }
     }
@@ -246,12 +246,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// rectangle that is empty or not wholly inside the display,
     /// RTGERR_BAD_FORMAT in a mode whose pixels are not whole bytes.
     ///
-    /// Vector 78 (LVO -632).
+    /// Vector 83 (LVO -672).
     #[inline(always)]
     pub unsafe fn ComposeLines(&self, board: *mut crate::sys::libs::rtg::boards::RtgBoard, area: *const crate::sys::libs::rtg::bitmaps::RtgRect, into: *mut u8, pitch: u32) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard, *const crate::sys::libs::rtg::bitmaps::RtgRect, *mut u8, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -632);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *mut crate::sys::libs::rtg::boards::RtgBoard, *const crate::sys::libs::rtg::bitmaps::RtgRect, *mut u8, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -672);
             f(self as *const Self as *mut Self, board, area, into, pitch)
         }
     }
@@ -261,12 +261,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// computer's picture, the range, and to leave the number out. Answers
     /// the bytes written.
     ///
-    /// Vector 79 (LVO -640).
+    /// Vector 84 (LVO -680).
     #[inline(always)]
     pub unsafe fn BuildAviInfoFrame(&self, timings: *const crate::sys::libs::rtg::modes::RtgTimings, flags: u32, into: *mut u8) -> u32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::rtg::modes::RtgTimings, u32, *mut u8) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -640);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const crate::sys::libs::rtg::modes::RtgTimings, u32, *mut u8) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -680);
             f(self as *const Self as *mut Self, timings, flags, into)
         }
     }
@@ -275,12 +275,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// rate is the pixel clock times N over CTS. False for a rate or a clock
     /// of 0, and nothing is written.
     ///
-    /// Vector 80 (LVO -648).
+    /// Vector 85 (LVO -688).
     #[inline(always)]
     pub unsafe fn HdmiAudioClock(&self, pixel_clock_hz: u32, sample_rate: u32, n: *mut u32, cts: *mut u32) -> bool {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, *mut u32, *mut u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -648);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, *mut u32, *mut u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -688);
             f(self as *const Self as *mut Self, pixel_clock_hz, sample_rate, n, cts)
         }
     }
@@ -292,12 +292,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// anything is sent; the first answer of `send` that is not RTGERR_OK,
     /// with no step after it sent. Not from interrupts.
     ///
-    /// Vector 81 (LVO -656).
+    /// Vector 86 (LVO -696).
     #[inline(always)]
     pub unsafe fn RunPanelSequence(&self, sequence: *const u8, length: u32, send: *mut crate::sys::libs::utility::hooks::Hook) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const u8, u32, *mut crate::sys::libs::utility::hooks::Hook) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -656);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, *const u8, u32, *mut crate::sys::libs::utility::hooks::Hook) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -696);
             f(self as *const Self as *mut Self, sequence, length, send)
         }
     }
@@ -305,12 +305,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// on timer.device, or by the clock where there is none. Not from
     /// interrupts.
     ///
-    /// Vector 82 (LVO -664).
+    /// Vector 87 (LVO -704).
     #[inline(always)]
     pub unsafe fn RtgDelay(&self, micros: u32) {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -664);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -704);
             f(self as *const Self as *mut Self, micros)
         }
     }
@@ -322,12 +322,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// RTGERR_IO where it did not answer, or not as DDC/CI answers; else the
     /// hook's answer. Takes some 50 ms. Not from interrupts.
     ///
-    /// Vector 83 (LVO -672).
+    /// Vector 88 (LVO -712).
     #[inline(always)]
     pub unsafe fn GetMonitorControl(&self, code: u32, transfer: *mut crate::sys::libs::utility::hooks::Hook, value: *mut u32, most: *mut u32) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, *mut crate::sys::libs::utility::hooks::Hook, *mut u32, *mut u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -672);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, *mut crate::sys::libs::utility::hooks::Hook, *mut u32, *mut u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -712);
             f(self as *const Self as *mut Self, code, transfer, value, most)
         }
     }
@@ -337,12 +337,12 @@ impl crate::sys::interface::rtgdriver::RtgDriverBase {
     /// once the monitor took the message, else the hook's answer. Not from
     /// interrupts.
     ///
-    /// Vector 84 (LVO -680).
+    /// Vector 89 (LVO -720).
     #[inline(always)]
     pub unsafe fn SetMonitorControl(&self, code: u32, value: u32, transfer: *mut crate::sys::libs::utility::hooks::Hook) -> i32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, *mut crate::sys::libs::utility::hooks::Hook) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -680);
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtgdriver::RtgDriverBase, u32, u32, *mut crate::sys::libs::utility::hooks::Hook) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -720);
             f(self as *const Self as *mut Self, code, value, transfer)
         }
     }

@@ -350,8 +350,16 @@ pub struct Scroll {
     pub height: u32,
     pub view_x: i32,
     pub view_y: i32,
+    pub track_v: u32,
+    pub track_h: u32,
+    pub track_v_at: u32,
+    pub track_h_at: u32,
+    pub thumb_v_at: u32,
+    pub thumb_v: u32,
+    pub thumb_h_at: u32,
+    pub thumb_h: u32,
 }
-const _: () = assert!(::core::mem::size_of::<Scroll>() == 40);
+const _: () = assert!(::core::mem::size_of::<Scroll>() == 72);
 const _: () = assert!(::core::mem::align_of::<Scroll>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Scroll, x) == 0);
 const _: () = assert!(::core::mem::offset_of!(Scroll, y) == 4);
@@ -363,11 +371,55 @@ const _: () = assert!(::core::mem::offset_of!(Scroll, width) == 24);
 const _: () = assert!(::core::mem::offset_of!(Scroll, height) == 28);
 const _: () = assert!(::core::mem::offset_of!(Scroll, view_x) == 32);
 const _: () = assert!(::core::mem::offset_of!(Scroll, view_y) == 36);
+const _: () = assert!(::core::mem::offset_of!(Scroll, track_v) == 40);
+const _: () = assert!(::core::mem::offset_of!(Scroll, track_h) == 44);
+const _: () = assert!(::core::mem::offset_of!(Scroll, track_v_at) == 48);
+const _: () = assert!(::core::mem::offset_of!(Scroll, track_h_at) == 52);
+const _: () = assert!(::core::mem::offset_of!(Scroll, thumb_v_at) == 56);
+const _: () = assert!(::core::mem::offset_of!(Scroll, thumb_v) == 60);
+const _: () = assert!(::core::mem::offset_of!(Scroll, thumb_h_at) == 64);
+const _: () = assert!(::core::mem::offset_of!(Scroll, thumb_h) == 68);
 impl ::core::default::Default for Scroll {
     fn default() -> Self {
-        crate::sys::libs::html::Scroll { x: 0, y: 0, most_x: 0, most_y: 0, view_width: 0, view_height: 0, width: 0, height: 0, view_x: 0, view_y: 0, }
+        crate::sys::libs::html::Scroll { x: 0, y: 0, most_x: 0, most_y: 0, view_width: 0, view_height: 0, width: 0, height: 0, view_x: 0, view_y: 0, track_v: 0, track_h: 0, track_v_at: 0, track_h_at: 0, thumb_v_at: 0, thumb_v: 0, thumb_h_at: 0, thumb_h: 0, }
     }
 }
+
+/// `libs.html.html.PictureInPictureHook`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct PictureInPictureHook {
+    pub function: unsafe extern "C" fn(*const crate::sys::libs::html::PictureInPictureHook, *mut crate::sys::libs::html::Page, *const crate::sys::libs::html::Node, bool) -> bool,
+    pub data: *mut ::core::ffi::c_void,
+}
+const _: () = assert!(::core::mem::size_of::<PictureInPictureHook>() == 16);
+const _: () = assert!(::core::mem::align_of::<PictureInPictureHook>() == 8);
+const _: () = assert!(::core::mem::offset_of!(PictureInPictureHook, function) == 0);
+const _: () = assert!(::core::mem::offset_of!(PictureInPictureHook, data) == 8);
+
+/// `libs.html.html.DownloadHook`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct DownloadHook {
+    pub function: unsafe extern "C" fn(*const crate::sys::libs::html::DownloadHook, *const u8, *const u8),
+    pub data: *mut ::core::ffi::c_void,
+}
+const _: () = assert!(::core::mem::size_of::<DownloadHook>() == 16);
+const _: () = assert!(::core::mem::align_of::<DownloadHook>() == 8);
+const _: () = assert!(::core::mem::offset_of!(DownloadHook, function) == 0);
+const _: () = assert!(::core::mem::offset_of!(DownloadHook, data) == 8);
+
+/// `libs.html.html.CaptionSettingsHook`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct CaptionSettingsHook {
+    pub function: unsafe extern "C" fn(*const crate::sys::libs::html::CaptionSettingsHook),
+    pub data: *mut ::core::ffi::c_void,
+}
+const _: () = assert!(::core::mem::size_of::<CaptionSettingsHook>() == 16);
+const _: () = assert!(::core::mem::align_of::<CaptionSettingsHook>() == 8);
+const _: () = assert!(::core::mem::offset_of!(CaptionSettingsHook, function) == 0);
+const _: () = assert!(::core::mem::offset_of!(CaptionSettingsHook, data) == 8);
 
 /// `libs.html.html.Submission`.
 #[repr(C)]
@@ -468,12 +520,24 @@ pub const HTMLHP_THUMB_V: u32 = 2;
 pub const HTMLHP_TRACK_H: u32 = 3;
 pub const HTMLHP_THUMB_H: u32 = 4;
 pub const HTMLHP_CORNER: u32 = 5;
+pub const HTMLHP_RESIZER: u32 = 6;
+pub const HTMLHP_ARROW_UP: u32 = 7;
+pub const HTMLHP_ARROW_DOWN: u32 = 8;
+pub const HTMLHP_ARROW_LEFT: u32 = 9;
+pub const HTMLHP_ARROW_RIGHT: u32 = 10;
+pub const HTMLBS_NONE: u32 = 0;
+pub const HTMLBS_HOVER: u32 = 1;
+pub const HTMLBS_PRESSED: u32 = 2;
 pub const HPA_Dummy: u32 = 2147882816;
 pub const HPA_Screen: u32 = 2147882817;
 pub const HPA_Fetch: u32 = 2147882818;
 pub const HPA_UserSheet: u32 = 2147882819;
 pub const HPA_Look: u32 = 2147882820;
 pub const HPA_ReducedMotion: u32 = 2147882821;
+pub const HPA_Media: u32 = 2147882822;
+pub const HPA_PictureInPicture: u32 = 2147882823;
+pub const HPA_Download: u32 = 2147882824;
+pub const HPA_CaptionSettings: u32 = 2147882825;
 pub const HDPA_Dummy: u32 = 2147882880;
 pub const HDPA_Layer: u32 = 2147882881;
 pub const HDPL_ALL: u32 = 0;
@@ -511,4 +575,9 @@ pub const HTMLKEY_MASK: u32 = 2097151;
 pub const HTMLKEYF_SHIFT: u32 = 16777216;
 pub const HTMLKEYF_CONTROL: u32 = 33554432;
 pub const HTMLKEYF_ALT: u32 = 67108864;
+pub const HTMLMF_EXTEND: u32 = 0;
+pub const HTMLMF_WORD: u32 = 1;
+pub const HTMLMF_LINE: u32 = 2;
+pub const HTMLRS_START: u32 = 0;
+pub const HTMLRS_DRAG: u32 = 1;
 pub const HTMLSCROLLF_SMOOTH: u32 = 1;

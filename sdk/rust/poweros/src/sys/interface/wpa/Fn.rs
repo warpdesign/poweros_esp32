@@ -4,9 +4,13 @@
 
 pub type PassphraseKey = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *const u8, u32, *mut [u8; 32]) -> bool;
 pub type ParseSecurity = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *mut crate::sys::libs::wpa::Security) -> bool;
-pub type StationElement = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *mut u8, u32) -> u32;
+pub type StationElement = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *const u8, u32, *mut u8, u32) -> u32;
 pub type CreateHandshake = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const crate::sys::libs::utility::tagitem::TagItem) -> *mut crate::sys::libs::wpa::Handshake;
 pub type DeleteHandshake = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake);
 pub type HandshakeFrame = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *const u8, u32);
 pub type HandshakeSent = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, u32);
 pub type HandshakeStatus = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake) -> u32;
+pub type StartAuthentication = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake) -> bool;
+pub type AuthenticationFrame = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *const u8, u32);
+pub type AssociationElements = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *mut u8, u32) -> u32;
+pub type AssociationResponse = unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *const u8, u32) -> bool;

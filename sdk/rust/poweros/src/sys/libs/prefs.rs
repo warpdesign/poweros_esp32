@@ -4,6 +4,7 @@
 
 pub mod anvil;
 pub mod audio;
+pub mod captions;
 pub mod dock;
 pub mod font;
 pub mod install;

@@ -48,6 +48,7 @@ pub const SDTA_Channels: u32 = 2147488276;
 pub const SDTA_Frames: u32 = 2147488277;
 pub const SDTA_Position: u32 = 2147488278;
 pub const SDTA_Pan: u32 = 2147488279;
+pub const SDTA_PlaybackRate: u32 = 2147488280;
 pub const SDTA_Playing: u32 = 2147488294;
 pub const SDTM_Dummy: u32 = 1824;
 pub const SDTM_DECODE: u32 = 1825;

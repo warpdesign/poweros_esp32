@@ -92,3 +92,4 @@ pub type BlendBitMapPixels = unsafe extern "C" fn(*mut crate::sys::interface::gr
 pub type BlendBitMapRect = unsafe extern "C" fn(*mut crate::sys::interface::graphics::GraphicsBase, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, *const crate::sys::libs::rtg::bitmaps::RtgRect, u32) -> i32;
 pub type TilePixelArray = unsafe extern "C" fn(*mut crate::sys::interface::graphics::GraphicsBase, *mut crate::sys::libs::graphics::RastPort, *const u8, u32, u32, *const crate::sys::libs::graphics::Rect, *const crate::sys::libs::graphics::Tiling, *const crate::sys::libs::graphics::Rect);
 pub type TextGlyphs = unsafe extern "C" fn(*mut crate::sys::interface::graphics::GraphicsBase, *mut crate::sys::libs::graphics::RastPort, *const u8, u32, *mut crate::sys::libs::graphics::TextGlyph, u32) -> u32;
+pub type TextLength64 = unsafe extern "C" fn(*mut crate::sys::interface::graphics::GraphicsBase, *mut crate::sys::libs::graphics::RastPort, *const u8, u32) -> i32;

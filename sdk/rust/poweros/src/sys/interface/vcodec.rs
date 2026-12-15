@@ -117,4 +117,99 @@ impl crate::sys::interface::vcodec::VCodecBase {
             f(self as *const Self as *mut Self, decoder)
         }
     }
+    /// An encoder for a film of `params` (SINCE videocodec 1.15), or null and
+    /// why in `err`: VCERR_NOCODEC when this module does not encode the codec
+    /// here - it encodes nothing, the board has not its chip - VCERR_BUSY
+    /// when its chip runs no more, VCERR_UNSUPPORTED for a size, a rate or a
+    /// setting it does not take, VCERR_NOMEMORY. `params` is the caller's for
+    /// the call alone. On a process: a chip's encoder may load its firmware.
+    ///
+    /// Vector 11 (LVO -96).
+    #[inline(always)]
+    pub unsafe fn OpenVEncoder(&self, params: *const crate::sys::libs::videocodec::vcodec::VEncParams, err: *mut i32) -> *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *const crate::sys::libs::videocodec::vcodec::VEncParams, *mut i32) -> *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -96);
+            f(self as *const Self as *mut Self, params, err)
+        }
+    }
+    /// The encoder closed, its memory freed with the packet it still had
+    /// lent, and what it held back forgotten.
+    ///
+    /// Vector 12 (LVO -104).
+    #[inline(always)]
+    pub unsafe fn CloseVEncoder(&self, encoder: *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -104);
+            f(self as *const Self as *mut Self, encoder)
+        }
+    }
+    /// What the stream the encoder makes says of itself, into `info` - the
+    /// record a container keeps for the track among it: 0, or VCERR_NEED_DATA
+    /// while it cannot say it before a frame is in. A task will do; it does
+    /// not wait.
+    ///
+    /// Vector 13 (LVO -112).
+    #[inline(always)]
+    pub unsafe fn GetVEncoderInfo(&self, encoder: *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, info: *mut crate::sys::libs::videocodec::vcodec::VEncInfo) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, *mut crate::sys::libs::videocodec::vcodec::VEncInfo) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -112);
+            f(self as *const Self as *mut Self, encoder, info)
+        }
+    }
+    /// A frame in - NV12 or I420 in 8 bits, the encoder's size, `time` when
+    /// it is shown, in microseconds, rising - or the end of the film (null),
+    /// after which the frames held back come out: 0; VCERR_FULL while a
+    /// packet waits to be taken (ReceiveVEncoderPacket), and the frame is to
+    /// be sent again; VCERR_UNSUPPORTED for a frame of another size, layout
+    /// or depth; VCERR_NOMEMORY; VCERR_END after the end. The frame is the
+    /// caller's for the call alone: the encoder copies what it keeps.
+    ///
+    /// Vector 14 (LVO -120).
+    #[inline(always)]
+    pub unsafe fn SendVEncoderFrame(&self, encoder: *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, frame: *const crate::sys::libs::videocodec::VideoFrame) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, *const crate::sys::libs::videocodec::VideoFrame) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -120);
+            f(self as *const Self as *mut Self, encoder, frame)
+        }
+    }
+    /// The next packet in the order packets are decoded, into `packet`: 0;
+    /// VCERR_NEED_DATA when the encoder wants a frame first; VCERR_END after
+    /// the last, once the end was sent. Its bytes are the encoder's, lent
+    /// until the next call on the encoder; its `pts` and `dts` in
+    /// microseconds from the frames' times, MPKT_KEY on a picture a decoder
+    /// can start at, `duration` a frame's at the rate; `index` counts from 0.
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn ReceiveVEncoderPacket(&self, encoder: *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, packet: *mut crate::sys::libs::media::MediaPacket) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, *mut crate::sys::libs::media::MediaPacket) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, encoder, packet)
+        }
+    }
+    /// A picture in as a surface (SINCE videocodec 1.21), of the pixel
+    /// format VEncParams said with VENCF_PICTURES and the encoder's size,
+    /// `time` when it is shown, in microseconds, rising: 0; VCERR_UNSUPPORTED
+    /// where the module does not take pictures so - VEncInfo.pictures 0: it
+    /// was opened without VENCF_PICTURES or converts no pictures itself; or
+    /// the surface is of another format or size -, its caller then converting
+    /// the pictures and sending frames (SendVEncoderFrame); VCERR_FULL, VCERR_NOMEMORY and
+    /// VCERR_END as SendVEncoderFrame. The module converts the picture to
+    /// the stream's colours as the matrix and range VEncParams and VEncInfo
+    /// say. The surface is the caller's for the call alone.
+    ///
+    /// Vector 16 (LVO -136).
+    #[inline(always)]
+    pub unsafe fn SendVEncoderPicture(&self, encoder: *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, picture: *const crate::sys::libs::rtg::bitmaps::Surface, time: i64) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::vcodec::VCodecBase, *mut crate::sys::libs::videocodec::vcodec::VCodecEncoder, *const crate::sys::libs::rtg::bitmaps::Surface, i64) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -136);
+            f(self as *const Self as *mut Self, encoder, picture, time)
+        }
+    }
 }

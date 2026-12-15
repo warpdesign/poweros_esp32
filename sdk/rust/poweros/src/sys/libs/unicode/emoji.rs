@@ -3,7 +3,7 @@
 // (`zig build rust-sys` in sdk/): change those, not this file.
 
 
-/// `libs.utility.unicode_emoji.Emoji`: an enum, its tag; the values Zig names are its constants.
+/// `libs.unicode.emoji.Emoji`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Emoji(pub u8);

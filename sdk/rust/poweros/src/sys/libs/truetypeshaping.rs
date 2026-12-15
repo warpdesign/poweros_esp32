@@ -67,6 +67,7 @@ pub const TTS_LANGUAGE_DEFAULT: u32 = 0;
 pub const TTS_LEFT_TO_RIGHT: u32 = 0;
 pub const TTS_RIGHT_TO_LEFT: u32 = 1;
 pub const TTS_FIRST_STRONG: u32 = 2;
+pub const TTS_TOP_TO_BOTTOM: u32 = 3;
 pub const TTS_OK: i32 = 0;
 pub const TTSERR_ROOM: i32 = -1;
 pub const TTSERR_NOMEM: i32 = -2;

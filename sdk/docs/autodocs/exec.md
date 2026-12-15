@@ -3793,7 +3793,7 @@ fn DiscardAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 
 **SINCE**
 
-1.53. LVO -644.
+1.55. LVO -644.
 
 **INPUTS**
 
@@ -5951,7 +5951,7 @@ fn MapAddress(base: *ExecBase, address: *anyopaque, byte_size: usize, memory: *a
 
 **SINCE**
 
-1.54. LVO -648.
+1.56. LVO -648.
 
 **INPUTS**
 
@@ -7529,7 +7529,7 @@ fn ReleaseAddress(base: *ExecBase, address: *anyopaque, byte_size: usize) bool
 
 **SINCE**
 
-1.53. LVO -636.
+1.55. LVO -636.
 
 **INPUTS**
 
@@ -8821,7 +8821,7 @@ fn ReserveAddress(base: *ExecBase, byte_size: usize, flags: u32) ?*anyopaque
 
 **SINCE**
 
-1.53. LVO -632.
+1.55. LVO -632.
 
 **INPUTS**
 
@@ -9100,7 +9100,7 @@ fn SetAddressAccess(base: *ExecBase, address: *anyopaque, byte_size: usize, acce
 
 **SINCE**
 
-1.53. LVO -640.
+1.55. LVO -640.
 
 **INPUTS**
 

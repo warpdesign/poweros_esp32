@@ -40,17 +40,18 @@ impl crate::sys::interface::wpa::WPABase {
             f(self as *const Self as *mut Self, element, security)
         }
     }
-    /// The RSN element a station joins the access point's (`element`) with,
-    /// into `into` (`size` bytes): its length, 0 when the network asks for
-    /// what the library does not do.
+    /// The elements a station joins the access point's (`element`, and its
+    /// RSN extension `extension` or null) with, of the key managements
+    /// `managements` (WPA_AKM_*) the driver can, into `into` (`size` bytes):
+    /// their length, 0 when the network asks for what neither does.
     ///
     /// Vector 6 (LVO -56).
     #[inline(always)]
-    pub unsafe fn StationElement(&self, element: *const u8, into: *mut u8, size: u32) -> u32 {
+    pub unsafe fn StationElement(&self, element: *const u8, extension: *const u8, managements: u32, into: *mut u8, size: u32) -> u32 {
         // SAFETY: the caller's - the library open, the arguments what it takes.
         unsafe {
-            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *mut u8, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -56);
-            f(self as *const Self as *mut Self, element, into, size)
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *const u8, *const u8, u32, *mut u8, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -56);
+            f(self as *const Self as *mut Self, element, extension, managements, into, size)
         }
     }
     /// A key handshake, as the tags say (WPAH_*): null when one is missing
@@ -109,6 +110,56 @@ impl crate::sys::interface::wpa::WPABase {
         unsafe {
             let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -96);
             f(self as *const Self as *mut Self, handshake)
+        }
+    }
+    /// SAE's commit sent through the hook, or the frame the exchange is at
+    /// sent again: false for a handshake that is not SAE's.
+    ///
+    /// Vector 12 (LVO -104).
+    #[inline(always)]
+    pub unsafe fn StartAuthentication(&self, handshake: *mut crate::sys::libs::wpa::Handshake) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -104);
+            f(self as *const Self as *mut Self, handshake)
+        }
+    }
+    /// An authentication frame from the access point, its body from the
+    /// algorithm number on (`length` bytes), into SAE's exchange.
+    ///
+    /// Vector 13 (LVO -112).
+    #[inline(always)]
+    pub unsafe fn AuthenticationFrame(&self, handshake: *mut crate::sys::libs::wpa::Handshake, body: *const u8, length: u32) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *const u8, u32) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -112);
+            f(self as *const Self as *mut Self, handshake, body, length)
+        }
+    }
+    /// The elements the association request carries for the key management
+    /// after the station's (OWE's Diffie-Hellman parameter element), into
+    /// `into` (`size` bytes): their length, 0 for none.
+    ///
+    /// Vector 14 (LVO -120).
+    #[inline(always)]
+    pub unsafe fn AssociationElements(&self, handshake: *mut crate::sys::libs::wpa::Handshake, into: *mut u8, size: u32) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *mut u8, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -120);
+            f(self as *const Self as *mut Self, handshake, into, size)
+        }
+    }
+    /// The access point's association response's elements (`length` bytes),
+    /// for what the key management takes from them (OWE's key): false when
+    /// it needs what they lack.
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn AssociationResponse(&self, handshake: *mut crate::sys::libs::wpa::Handshake, elements: *const u8, length: u32) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::wpa::WPABase, *mut crate::sys::libs::wpa::Handshake, *const u8, u32) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, handshake, elements, length)
         }
     }
 }

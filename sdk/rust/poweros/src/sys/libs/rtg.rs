@@ -4,6 +4,7 @@
 
 pub mod bitmaps;
 pub mod boards;
+pub mod capture;
 pub mod drivers;
 pub mod errors;
 pub mod modes;
@@ -105,6 +106,15 @@ pub const RTGVA_Transfer: u32 = 2147880451;
 pub const RTGVA_Primaries: u32 = 2147880452;
 pub const RTGVA_Range: u32 = 2147880453;
 pub const RTGVA_Depth: u32 = 2147880454;
+pub use crate::sys::libs::rtg::capture::RtgCapture as RtgCapture;
+pub const RTGCA_Dummy: u32 = 2147880512;
+pub const RTGCA_BitMap: u32 = 2147880513;
+pub const RTGCA_Pointer: u32 = 2147880514;
+pub const RTGCA_Box: u32 = 2147880515;
+pub const RTGCF_POINTER: u32 = 1;
+pub const RTGCF_WHOLE: u32 = 2;
+pub const RTGCRF_WHOLE: u32 = 1;
+pub const RTG_CAPTURE_BOXES: u32 = 16;
 pub use crate::sys::libs::rtg::transport::RtgTransport as RtgTransport;
 pub use crate::sys::libs::rtg::transport::RtgPanelStep as RtgPanelStep;
 pub use crate::sys::libs::rtg::transport::RtgTransportOps as RtgTransportOps;

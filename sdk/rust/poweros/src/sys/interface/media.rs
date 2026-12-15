@@ -118,4 +118,52 @@ impl crate::sys::interface::media::MediaBase {
             f(self as *const Self as *mut Self, file, tags)
         }
     }
+    /// A container file opened to be written - an MP4 or a Matroska file, on
+    /// a name, a file handle or a write function (SINCE 1.13). Null, and why
+    /// in `err` (MERR_*), when it failed.
+    ///
+    /// Vector 13 (LVO -112).
+    #[inline(always)]
+    pub unsafe fn OpenMediaWriter(&self, tags: *const crate::sys::libs::utility::tagitem::TagItem, err: *mut i32) -> *mut crate::sys::libs::media::MediaWriter {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut i32) -> *mut crate::sys::libs::media::MediaWriter = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -112);
+            f(self as *const Self as *mut Self, tags, err)
+        }
+    }
+    /// A track added to a writer, before its first packet: its number, from
+    /// 0, or MERR_*.
+    ///
+    /// Vector 14 (LVO -120).
+    #[inline(always)]
+    pub unsafe fn AddMediaTrack(&self, writer: *mut crate::sys::libs::media::MediaWriter, track: *const crate::sys::libs::media::MediaTrack) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter, *const crate::sys::libs::media::MediaTrack) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -120);
+            f(self as *const Self as *mut Self, writer, track)
+        }
+    }
+    /// A packet of track `track` written: 0, or MERR_*.
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn WriteMediaPacket(&self, writer: *mut crate::sys::libs::media::MediaWriter, track: u32, packet: *const crate::sys::libs::media::MediaPacket) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter, u32, *const crate::sys::libs::media::MediaPacket) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, writer, track, packet)
+        }
+    }
+    /// The file finished and closed, the writer freed: 0, or the first MERR_*
+    /// the writing met.
+    ///
+    /// Vector 16 (LVO -136).
+    #[inline(always)]
+    pub unsafe fn CloseMediaWriter(&self, writer: *mut crate::sys::libs::media::MediaWriter) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -136);
+            f(self as *const Self as *mut Self, writer)
+        }
+    }
 }

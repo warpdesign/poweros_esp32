@@ -28,3 +28,4 @@ pub const OpenCatalogA: isize = -216;
 pub const CloseCatalog: isize = -224;
 pub const GetCatalogStr: isize = -232;
 pub const LanguageCode: isize = -240;
+pub const Hyphenate: isize = -248;

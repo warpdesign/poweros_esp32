@@ -362,4 +362,97 @@ impl crate::sys::interface::crypto::CryptoBase {
             f(self as *const Self as *mut Self)
         }
     }
+    /// A point of `curve` (CURVE_P256, CURVE_P384) from `encoded` -
+    /// uncompressed, compressed, or X and Y alone - checked to lie on the
+    /// curve, into `point` uncompressed.
+    ///
+    /// Vector 34 (LVO -280).
+    #[inline(always)]
+    pub unsafe fn DecodePoint(&self, curve: u32, encoded: *const crate::sys::libs::crypto::Bytes, point: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const crate::sys::libs::crypto::Bytes, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -280);
+            f(self as *const Self as *mut Self, curve, encoded, point)
+        }
+    }
+    /// `scalar` times `point` (null: the generator), into `result`.
+    ///
+    /// Vector 35 (LVO -288).
+    #[inline(always)]
+    pub unsafe fn MultiplyPoint(&self, curve: u32, scalar: *const ::core::ffi::c_void, point: *const ::core::ffi::c_void, result: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const ::core::ffi::c_void, *const ::core::ffi::c_void, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -288);
+            f(self as *const Self as *mut Self, curve, scalar, point, result)
+        }
+    }
+    /// `first` plus `second`, into `result`.
+    ///
+    /// Vector 36 (LVO -296).
+    #[inline(always)]
+    pub unsafe fn AddPoints(&self, curve: u32, first: *const ::core::ffi::c_void, second: *const ::core::ffi::c_void, result: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const ::core::ffi::c_void, *const ::core::ffi::c_void, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -296);
+            f(self as *const Self as *mut Self, curve, first, second, result)
+        }
+    }
+    /// The inverse of `point`, into `result`.
+    ///
+    /// Vector 37 (LVO -304).
+    #[inline(always)]
+    pub unsafe fn NegatePoint(&self, curve: u32, point: *const ::core::ffi::c_void, result: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const ::core::ffi::c_void, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -304);
+            f(self as *const Self as *mut Self, curve, point, result)
+        }
+    }
+    /// The point the simplified SWU map (RFC 9380) gives `value` modulo the
+    /// field's prime, into `point`.
+    ///
+    /// Vector 38 (LVO -312).
+    #[inline(always)]
+    pub unsafe fn MapToCurve(&self, curve: u32, value: *const crate::sys::libs::crypto::Bytes, point: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const crate::sys::libs::crypto::Bytes, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -312);
+            f(self as *const Self as *mut Self, curve, value, point)
+        }
+    }
+    /// `value` made a scalar of `curve` as `how` says (SCALAR_*), into
+    /// `scalar`.
+    ///
+    /// Vector 39 (LVO -320).
+    #[inline(always)]
+    pub unsafe fn ReduceScalar(&self, curve: u32, how: u32, value: *const crate::sys::libs::crypto::Bytes, scalar: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, u32, *const crate::sys::libs::crypto::Bytes, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -320);
+            f(self as *const Self as *mut Self, curve, how, value, scalar)
+        }
+    }
+    /// `first` plus `second` modulo the curve's order, into `sum`.
+    ///
+    /// Vector 40 (LVO -328).
+    #[inline(always)]
+    pub unsafe fn AddScalars(&self, curve: u32, first: *const ::core::ffi::c_void, second: *const ::core::ffi::c_void, sum: *mut ::core::ffi::c_void) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, u32, *const ::core::ffi::c_void, *const ::core::ffi::c_void, *mut ::core::ffi::c_void) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -328);
+            f(self as *const Self as *mut Self, curve, first, second, sum)
+        }
+    }
+    /// AES-CMAC (RFC 4493) with `key` over `count` pieces, taken one after
+    /// another: the MAC (CMAC_TAG bytes) into `mac`.
+    ///
+    /// Vector 41 (LVO -336).
+    #[inline(always)]
+    pub unsafe fn CmacPieces(&self, key: *const ::core::ffi::c_void, key_length: u32, pieces: *const crate::sys::libs::crypto::Bytes, count: u32, mac: *mut [u8; 16]) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::crypto::CryptoBase, *const ::core::ffi::c_void, u32, *const crate::sys::libs::crypto::Bytes, u32, *mut [u8; 16]) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -336);
+            f(self as *const Self as *mut Self, key, key_length, pieces, count, mac)
+        }
+    }
 }

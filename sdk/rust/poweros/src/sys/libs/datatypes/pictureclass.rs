@@ -129,6 +129,7 @@ pub const PDTA_ViewportWidth: u32 = 2147487976;
 pub const PDTA_ViewportHeight: u32 = 2147487977;
 pub const PDTA_AsImage: u32 = 2147487978;
 pub const PDTA_NaturalRatio: u32 = 2147487979;
+pub const PDTA_HitBoxes: u32 = 2147487980;
 pub const PBPAFMT_RGB: u32 = 0;
 pub const PBPAFMT_RGBA: u32 = 1;
 pub const PBPAFMT_ARGB: u32 = 2;

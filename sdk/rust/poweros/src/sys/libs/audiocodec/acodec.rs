@@ -12,14 +12,16 @@ pub struct ResidentACodec {
     pub codecs: u32,
     pub kind: u32,
     pub priority: i32,
+    pub encodes: u32,
 }
-const _: () = assert!(::core::mem::size_of::<ResidentACodec>() == 72);
+const _: () = assert!(::core::mem::size_of::<ResidentACodec>() == 80);
 const _: () = assert!(::core::mem::align_of::<ResidentACodec>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ResidentACodec, resident) == 0);
 const _: () = assert!(::core::mem::offset_of!(ResidentACodec, magic) == 56);
 const _: () = assert!(::core::mem::offset_of!(ResidentACodec, codecs) == 60);
 const _: () = assert!(::core::mem::offset_of!(ResidentACodec, kind) == 64);
 const _: () = assert!(::core::mem::offset_of!(ResidentACodec, priority) == 68);
+const _: () = assert!(::core::mem::offset_of!(ResidentACodec, encodes) == 72);
 
 /// `libs.audiocodec.acodec.ACodecLibs`.
 #[repr(C)]
@@ -28,12 +30,14 @@ pub struct ACodecLibs {
     pub sys_base: *mut crate::sys::interface::exec::ExecBase,
     pub dos_base: *mut crate::sys::interface::dos::DosBase,
     pub utility_base: *mut crate::sys::interface::utility::UtilityBase,
+    pub compression_base: *mut crate::sys::interface::compression::CompressionBase,
 }
-const _: () = assert!(::core::mem::size_of::<ACodecLibs>() == 24);
+const _: () = assert!(::core::mem::size_of::<ACodecLibs>() == 32);
 const _: () = assert!(::core::mem::align_of::<ACodecLibs>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ACodecLibs, sys_base) == 0);
 const _: () = assert!(::core::mem::offset_of!(ACodecLibs, dos_base) == 8);
 const _: () = assert!(::core::mem::offset_of!(ACodecLibs, utility_base) == 16);
+const _: () = assert!(::core::mem::offset_of!(ACodecLibs, compression_base) == 24);
 
 /// `libs.audiocodec.acodec.ACodecTags`.
 #[repr(C)]
@@ -155,39 +159,84 @@ pub struct ACodecStream {
     pub pcm: [i16; 2304],
     pub pcm_start: usize,
     pub pcm_stop: usize,
+    pub memory: *const u8,
+    pub memory_size: crate::sys::Align4<u64>,
 }
-const _: () = assert!(::core::mem::size_of::<ACodecStream>() == 23624);
+const _: () = assert!(::core::mem::size_of::<ACodecStream>() == 23648);
 const _: () = assert!(::core::mem::align_of::<ACodecStream>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ACodecStream, layout) == 0);
 const _: () = assert!(::core::mem::offset_of!(ACodecStream, base) == 8);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, file) == 32);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, owns_file) == 40);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, read_fn) == 48);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, read_data) == 56);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, end) == 64);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, has_end) == 72);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, position) == 76);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, r#in) == 84);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, start) == 16472);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, stop) == 16480);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, eof) == 16488);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, failed) == 16489);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, info) == 16492);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, tags) == 16712);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, links) == 18800);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, media_track) == 18804);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, media) == 18808);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, module) == 18984);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, state) == 18992);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm) == 19000);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm_start) == 23608);
-const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm_stop) == 23616);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, file) == 40);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, owns_file) == 48);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, read_fn) == 56);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, read_data) == 64);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, end) == 72);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, has_end) == 80);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, position) == 84);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, r#in) == 92);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, start) == 16480);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, stop) == 16488);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, eof) == 16496);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, failed) == 16497);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, info) == 16500);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, tags) == 16720);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, links) == 18808);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, media_track) == 18812);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, media) == 18816);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, module) == 18992);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, state) == 19000);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm) == 19008);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm_start) == 23616);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, pcm_stop) == 23624);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, memory) == 23632);
+const _: () = assert!(::core::mem::offset_of!(ACodecStream, memory_size) == 23640);
+
+/// `libs.audiocodec.acodec.ACodecEncoder`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct ACodecEncoder {
+    pub layout: u32,
+    pub base: crate::sys::libs::audiocodec::acodec::ACodecLibs,
+    pub codec: u32,
+    pub rate: u32,
+    pub channels: u32,
+    pub bitrate: u32,
+    pub rate_control: u32,
+    pub frame_duration: u32,
+    pub complexity: i32,
+    pub application: u32,
+    pub bandwidth: u32,
+    pub info: crate::sys::libs::audiocodec::AudioEncoderInfo,
+    pub config: [u8; 64],
+    pub module: *mut crate::sys::libs::exec::libraries::Library,
+    pub state: *mut ::core::ffi::c_void,
+    pub taken: crate::sys::Align4<u64>,
+}
+const _: () = assert!(::core::mem::size_of::<ACodecEncoder>() == 216);
+const _: () = assert!(::core::mem::align_of::<ACodecEncoder>() == 8);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, layout) == 0);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, base) == 8);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, codec) == 40);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, rate) == 44);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, channels) == 48);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, bitrate) == 52);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, rate_control) == 56);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, frame_duration) == 60);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, complexity) == 64);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, application) == 68);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, bandwidth) == 72);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, info) == 80);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, config) == 128);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, module) == 192);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, state) == 200);
+const _: () = assert!(::core::mem::offset_of!(ACodecEncoder, taken) == 208);
 pub const ACODEC_PREFIX: &::core::ffi::CStr = c"codecs/";
 pub const ACODEC_MAGIC: u32 = 1094930244;
 pub const ACMOD_CHIP: u32 = 1;
 pub const ACMOD_SOFTWARE: u32 = 2;
-pub const ACODEC_LAYOUT: u32 = 2;
+pub const ACODEC_LAYOUT: u32 = 7;
 pub const ACODEC_NAME_BYTES: u32 = 128;
 pub const ACODEC_COMMENT_BYTES: u32 = 256;
 pub const ACODEC_FRAME_TEXT_BYTES: u32 = 1024;
 pub const ACODEC_MOST_SAMPLES: u32 = 2304;
+pub const ACODEC_CONFIG_BYTES: u32 = 64;

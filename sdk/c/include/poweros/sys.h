@@ -189,6 +189,7 @@ struct RtgDevice;
 struct RtgDriverInfo;
 struct RtgDeviceInfo;
 struct RtgVideoLayer;
+struct RtgCapture;
 struct RtgTransport;
 struct RtgPanelStep;
 struct RtgTransportOps;
@@ -223,6 +224,7 @@ struct FillStyle;
 struct Cover;
 struct Region;
 struct RastPort;
+struct TextContext;
 struct BackFillMsg;
 struct LayerInfo;
 struct layers_Layer;
@@ -300,8 +302,44 @@ struct paintfx_Matrix;
 struct http_Client;
 struct http_Request;
 struct json_Error;
-struct Value;
+struct json_Value;
 struct json_Document;
+struct Capture;
+struct regexp_Error;
+struct RegExp;
+struct libc_FILE;
+struct libc_div_t;
+struct libc_ldiv_t;
+union libc_Value;
+struct Arguments;
+struct libc_timespec;
+struct libc_timeval;
+struct libc_tm;
+struct TimeZone;
+struct libc_lconv;
+struct libc_flock;
+struct libs_libc_stat;
+struct libc_dirent;
+struct libc_DIR;
+struct libc_utimbuf;
+struct libc_passwd;
+struct libc_fd_set;
+struct libc_pollfd;
+struct libc_mbstate_t;
+struct libc_fpos_t;
+struct libc_rusage;
+struct Database;
+struct Statement;
+struct sqlite_Value;
+struct Context;
+struct Blob;
+struct Backup;
+struct Str;
+struct Mutex;
+struct File;
+struct Vfs;
+struct FunctionMessage;
+struct CollationMessage;
 struct HIDFunction;
 struct HIDOutputMessage;
 struct AvailFontsHeader;
@@ -386,6 +424,8 @@ struct css_Spacing;
 struct OffsetOrAuto;
 struct ColorScheme;
 struct Quotes;
+struct EmphasisStyle;
+struct HyphenateLimitChars;
 struct css_Text;
 struct VerticalAlign;
 struct AspectRatio;
@@ -471,6 +511,9 @@ struct html_FetchHook;
 struct html_Place;
 struct Hit;
 struct Scroll;
+struct PictureInPictureHook;
+struct DownloadHook;
+struct CaptionSettingsHook;
 struct Submission;
 struct ScrollTo;
 struct AslMessage;
@@ -514,10 +557,15 @@ struct ModbusPdu;
 struct ModbusReadWrite;
 struct ModbusWrite;
 struct AudioStream;
+struct AudioEncoder;
 struct AudioChapter;
 struct AudioPicture;
+struct Resampler;
 struct AudioStreamInfo;
+struct AudioEncoderInfo;
+struct ResamplerInfo;
 struct MediaFile;
+struct MediaWriter;
 struct MediaTrack;
 struct MediaPacket;
 struct MediaInfo;
@@ -528,6 +576,8 @@ struct VideoStreamInfo;
 struct VideoFrame;
 struct VideoSubtitle;
 struct VideoDecoderInfo;
+struct VideoWriter;
+struct VideoWriterInfo;
 struct VideoParser;
 struct VideoEvent;
 struct VideoSequence;
@@ -536,21 +586,39 @@ struct VideoPicture;
 struct VideoListEntry;
 struct VideoSlice;
 struct VideoPacket;
+struct VideoBits;
+struct VideoMark;
+struct VeRateSettings;
+struct VeRateControl;
+struct VeCutMeasure;
+struct VeMotionStage;
+struct VeLatticePoint;
+struct VeVectorRates;
+struct VeMotionSearch;
+struct VeMotionFound;
+struct VePrediction;
+struct VeVectorCost;
 struct ResidentVCodec;
 struct VCodecDecoder;
 struct VCodecParams;
 struct VCodecPacket;
 struct VCodecInfo;
+struct VCodecEncoder;
+struct VEncParams;
+struct VEncInfo;
 struct ResidentACodec;
 struct ACodecLibs;
 struct ACodecTags;
 struct ACodecSource;
 struct ACodecStream;
+struct ACodecEncoder;
 struct ResidentMContainer;
 struct MContainerLibs;
 struct MContainerTags;
 struct MContainerTrack;
 struct MediaContainerFile;
+struct MContainerWriterTrack;
+struct MediaContainerWriter;
 struct State;
 struct player_Key;
 struct FilterError;
@@ -826,7 +894,14 @@ struct JpegBase;
 struct VideoDecoder;
 struct VideoDecFrame;
 struct VideoDecInfo;
-struct VideoDecBase;
+struct VideoEncoder;
+struct VideoEncLimits;
+struct VideoEncParams;
+struct VideoEncInfo;
+union VideoEncMarks;
+struct VideoEncPicture;
+struct VideoEncPacket;
+struct VideoBase;
 struct VchiqService;
 struct VchiqBulk;
 struct VchiqBase;
@@ -982,6 +1057,7 @@ struct TdtSetText;
 struct H264Scaling;
 struct H264Sps;
 struct H264Pps;
+struct H264SliceMarks;
 struct H264ListOp;
 struct H264Mmco;
 struct H264Weights;
@@ -989,6 +1065,8 @@ struct H264SliceHeader;
 struct HevcStRps;
 struct HevcScaling;
 struct HevcSps;
+struct HevcVps;
+struct HevcSliceMarks;
 struct HevcPps;
 struct HevcWeights;
 struct HevcSliceHeader;
@@ -997,6 +1075,7 @@ struct Vp9LoopFilter;
 struct Vp9Header;
 struct Vp9Probs;
 struct Av1Sequence;
+struct Av1FrameMarks;
 struct Av1FilmGrain;
 struct Av1FrameHeader;
 struct SelData;
@@ -1014,7 +1093,7 @@ struct Spirv;
 struct Module;
 struct Slot;
 struct facet_Attachment;
-struct Set;
+struct facet_Set;
 struct Resources;
 struct Vertices;
 struct Levels;
@@ -1024,6 +1103,8 @@ struct Groups;
 struct Quad;
 struct Plane;
 struct Fragments;
+struct Patterns;
+struct UnicodeBase;
 struct ExpanderBase;
 struct ExpansionBase;
 struct DosBase;
@@ -1069,6 +1150,11 @@ struct LocaleBase;
 struct PaintIOBase;
 struct PaintFXBase;
 struct JSONBase;
+struct RegExpBase;
+struct NumeralBase;
+struct VideoEncodeBase;
+struct LibCBase;
+struct SQLiteBase;
 struct BluetoothBase;
 struct HIDBase;
 struct BTProfileBase;
@@ -1112,7 +1198,10 @@ struct UndeleteArgs;
 struct OriginArgs;
 struct CheckArgs;
 struct LibraryInit;
-union FixedTagItem__union_57961;
+struct LineBreaker;
+struct unicode_LineBreak;
+struct WordBreaker;
+union FixedTagItem__union_60675;
 
 /* --- Enums and packed structs: their integers. --- */
 /* `libs.exec.nodes.NodeType`: an enum, its tag; the values Zig names are its macros. */
@@ -1153,6 +1242,124 @@ typedef uint8_t TaskState;
 #define TaskState_wait ((TaskState)4)
 #define TaskState_except ((TaskState)5)
 #define TaskState_removed ((TaskState)6)
+/* `libs.unicode.class.Class`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t unicode_Class;
+#define unicode_Class_unassigned ((unicode_Class)0)
+#define unicode_Class_control ((unicode_Class)1)
+#define unicode_Class_format ((unicode_Class)2)
+#define unicode_Class_private_ ((unicode_Class)3)
+#define unicode_Class_upper ((unicode_Class)4)
+#define unicode_Class_lower ((unicode_Class)5)
+#define unicode_Class_title ((unicode_Class)6)
+#define unicode_Class_letter ((unicode_Class)7)
+#define unicode_Class_mark ((unicode_Class)8)
+#define unicode_Class_digit ((unicode_Class)9)
+#define unicode_Class_number ((unicode_Class)10)
+#define unicode_Class_punctuation ((unicode_Class)11)
+#define unicode_Class_symbol ((unicode_Class)12)
+#define unicode_Class_space ((unicode_Class)13)
+#define unicode_Class_separator ((unicode_Class)14)
+#define unicode_Class_dash ((unicode_Class)16)
+#define unicode_Class_open ((unicode_Class)17)
+/* `libs.unicode.emoji.Emoji`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t unicode_Emoji;
+#define unicode_Emoji_none ((unicode_Emoji)0)
+#define unicode_Emoji_text ((unicode_Emoji)1)
+#define unicode_Emoji_picture ((unicode_Emoji)2)
+#define unicode_Emoji_toned_text ((unicode_Emoji)3)
+#define unicode_Emoji_toned_picture ((unicode_Emoji)4)
+#define unicode_Emoji_tone ((unicode_Emoji)5)
+/* `libs.unicode.unicode.VerticalOrientation`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t VerticalOrientation;
+#define VerticalOrientation_rotated ((VerticalOrientation)0)
+#define VerticalOrientation_upright ((VerticalOrientation)1)
+#define VerticalOrientation_transformed_rotated ((VerticalOrientation)2)
+#define VerticalOrientation_transformed_upright ((VerticalOrientation)3)
+/* `libs.unicode.unicode.LineStrictness`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t LineStrictness;
+#define LineStrictness_strict ((LineStrictness)0)
+#define LineStrictness_normal ((LineStrictness)1)
+#define LineStrictness_loose ((LineStrictness)2)
+#define LineStrictness_anywhere ((LineStrictness)3)
+/* `libs.unicode.unicode.WordBreak`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t unicode_WordBreak;
+#define unicode_WordBreak_normal ((unicode_WordBreak)0)
+#define unicode_WordBreak_break_all ((unicode_WordBreak)1)
+#define unicode_WordBreak_keep_all ((unicode_WordBreak)2)
+/* `libs.unicode.line_class.LineClass`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t LineClass;
+#define LineClass_bk ((LineClass)0)
+#define LineClass_cr ((LineClass)1)
+#define LineClass_lf ((LineClass)2)
+#define LineClass_nl ((LineClass)3)
+#define LineClass_cm ((LineClass)4)
+#define LineClass_zwj ((LineClass)5)
+#define LineClass_sp ((LineClass)6)
+#define LineClass_zw ((LineClass)7)
+#define LineClass_wj ((LineClass)8)
+#define LineClass_gl ((LineClass)9)
+#define LineClass_ai ((LineClass)10)
+#define LineClass_ak ((LineClass)11)
+#define LineClass_al ((LineClass)12)
+#define LineClass_ap ((LineClass)13)
+#define LineClass_as ((LineClass)14)
+#define LineClass_b2 ((LineClass)15)
+#define LineClass_ba ((LineClass)16)
+#define LineClass_bb ((LineClass)17)
+#define LineClass_cb ((LineClass)18)
+#define LineClass_cj ((LineClass)19)
+#define LineClass_cl ((LineClass)20)
+#define LineClass_cp ((LineClass)21)
+#define LineClass_eb ((LineClass)22)
+#define LineClass_em ((LineClass)23)
+#define LineClass_ex ((LineClass)24)
+#define LineClass_h2 ((LineClass)25)
+#define LineClass_h3 ((LineClass)26)
+#define LineClass_hh ((LineClass)27)
+#define LineClass_hl ((LineClass)28)
+#define LineClass_hy ((LineClass)29)
+#define LineClass_id ((LineClass)30)
+#define LineClass_in ((LineClass)31)
+#define LineClass_is ((LineClass)32)
+#define LineClass_jl ((LineClass)33)
+#define LineClass_jt ((LineClass)34)
+#define LineClass_jv ((LineClass)35)
+#define LineClass_ns ((LineClass)36)
+#define LineClass_nu ((LineClass)37)
+#define LineClass_op ((LineClass)38)
+#define LineClass_po ((LineClass)39)
+#define LineClass_pr ((LineClass)40)
+#define LineClass_qu ((LineClass)41)
+#define LineClass_ri ((LineClass)42)
+#define LineClass_sa ((LineClass)43)
+#define LineClass_sg ((LineClass)44)
+#define LineClass_sy ((LineClass)45)
+#define LineClass_vf ((LineClass)46)
+#define LineClass_vi ((LineClass)47)
+#define LineClass_xx ((LineClass)48)
+#define LineClass_qu_pi ((LineClass)49)
+#define LineClass_qu_pf ((LineClass)50)
+/* `libs.unicode.word_property.WordProperty`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t WordProperty;
+#define WordProperty_other ((WordProperty)0)
+#define WordProperty_cr ((WordProperty)1)
+#define WordProperty_lf ((WordProperty)2)
+#define WordProperty_newline ((WordProperty)3)
+#define WordProperty_extend ((WordProperty)4)
+#define WordProperty_zwj ((WordProperty)5)
+#define WordProperty_regional_indicator ((WordProperty)6)
+#define WordProperty_format ((WordProperty)7)
+#define WordProperty_katakana ((WordProperty)8)
+#define WordProperty_hebrew_letter ((WordProperty)9)
+#define WordProperty_aletter ((WordProperty)10)
+#define WordProperty_single_quote ((WordProperty)11)
+#define WordProperty_double_quote ((WordProperty)12)
+#define WordProperty_mid_num_letter ((WordProperty)13)
+#define WordProperty_mid_letter ((WordProperty)14)
+#define WordProperty_mid_num ((WordProperty)15)
+#define WordProperty_numeric ((WordProperty)16)
+#define WordProperty_extend_num_letter ((WordProperty)17)
+#define WordProperty_space ((WordProperty)18)
 /* `libs.dos.dosextens.RequestState`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t RequestState;
 #define RequestState_idle ((RequestState)0)
@@ -1220,6 +1427,7 @@ typedef int32_t ActionCode;
 #define ActionCode_stack ((ActionCode)2002)
 #define ActionCode_queue ((ActionCode)2003)
 #define ActionCode_drop ((ActionCode)2004)
+#define ActionCode_abort ((ActionCode)2010)
 #define ActionCode_lock_record ((ActionCode)2008)
 #define ActionCode_free_record ((ActionCode)2009)
 #define ActionCode_add_notify ((ActionCode)4097)
@@ -1268,6 +1476,13 @@ typedef uint32_t Origin;
 typedef uint32_t Scheme;
 #define Scheme_light ((Scheme)0)
 #define Scheme_dark ((Scheme)1)
+/* `libs.css.css.FontScript`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t FontScript;
+#define FontScript_none ((FontScript)0)
+#define FontScript_ja ((FontScript)1)
+#define FontScript_ko ((FontScript)2)
+#define FontScript_zh_hans ((FontScript)3)
+#define FontScript_zh_hant ((FontScript)4)
 /* `libs.css.css.ElementState`: a packed struct, its 64 bits. */
 typedef uint64_t ElementState;
 #define ElementState_link ((ElementState)0x1)
@@ -1308,8 +1523,10 @@ typedef uint64_t ElementState;
 #define ElementState_volume_locked ((ElementState)0x800000000)
 #define ElementState_defined ((ElementState)0x1000000000)
 #define ElementState_host ((ElementState)0x2000000000)
-#define ElementState___shift 38
-#define ElementState___mask ((ElementState)0xffffffc000000000)
+#define ElementState_past ((ElementState)0x4000000000)
+#define ElementState_future ((ElementState)0x8000000000)
+#define ElementState___shift 40
+#define ElementState___mask ((ElementState)0xffffff0000000000)
 /* `libs.css.css.ElementFlags`: a packed struct, its 32 bits. */
 typedef uint32_t ElementFlags;
 #define ElementFlags_not_html ((ElementFlags)0x1)
@@ -1318,8 +1535,10 @@ typedef uint32_t ElementFlags;
 #define ElementFlags_rtl ((ElementFlags)0x8)
 #define ElementFlags_container_laid ((ElementFlags)0x10)
 #define ElementFlags_starting_style ((ElementFlags)0x20)
-#define ElementFlags___shift 6
-#define ElementFlags___mask ((ElementFlags)0xffffffc0)
+#define ElementFlags_slotted ((ElementFlags)0x40)
+#define ElementFlags_ordered ((ElementFlags)0x80)
+#define ElementFlags___shift 8
+#define ElementFlags___mask ((ElementFlags)0xffffff00)
 /* `libs.css.css.Pseudo`: an enum, its tag; the values Zig names are its macros. */
 typedef uint32_t Pseudo;
 #define Pseudo_before ((Pseudo)0)
@@ -1335,6 +1554,7 @@ typedef uint32_t Pseudo;
 #define Pseudo_target_text ((Pseudo)10)
 #define Pseudo_spelling_error ((Pseudo)11)
 #define Pseudo_grammar_error ((Pseudo)12)
+#define Pseudo_cue ((Pseudo)13)
 /* `libs.css.css.SystemColour`: an enum, its tag; the values Zig names are its macros. */
 typedef uint32_t libs_css_SystemColour;
 #define libs_css_SystemColour_accent_color ((libs_css_SystemColour)0)
@@ -1520,6 +1740,12 @@ typedef uint8_t OnOff;
 #define OnOff_auto_ ((OnOff)0)
 #define OnOff_normal ((OnOff)1)
 #define OnOff_none ((OnOff)2)
+/* `libs.css.css.VariantEmoji`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t VariantEmoji;
+#define VariantEmoji_normal ((VariantEmoji)0)
+#define VariantEmoji_text ((VariantEmoji)1)
+#define VariantEmoji_emoji ((VariantEmoji)2)
+#define VariantEmoji_unicode ((VariantEmoji)3)
 /* `libs.css.css.FontPaletteKind`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t FontPaletteKind;
 #define FontPaletteKind_normal ((FontPaletteKind)0)
@@ -1557,6 +1783,9 @@ typedef uint8_t TextAlign;
 #define TextAlign_center ((TextAlign)4)
 #define TextAlign_justify ((TextAlign)5)
 #define TextAlign_match_parent ((TextAlign)6)
+#define TextAlign_webkit_left ((TextAlign)7)
+#define TextAlign_webkit_right ((TextAlign)8)
+#define TextAlign_webkit_center ((TextAlign)9)
 /* `libs.css.css.TextAlignLast`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t TextAlignLast;
 #define TextAlignLast_auto_ ((TextAlignLast)0)
@@ -1635,6 +1864,62 @@ typedef uint8_t UnderlinePosition;
 #define UnderlinePosition_right ((UnderlinePosition)0x8)
 #define UnderlinePosition___shift 4
 #define UnderlinePosition___mask ((UnderlinePosition)0xf0)
+/* `libs.css.css.TextCombineUpright`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t TextCombineUpright;
+#define TextCombineUpright_none ((TextCombineUpright)0)
+#define TextCombineUpright_all ((TextCombineUpright)1)
+/* `libs.css.css.RubyPosition`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t RubyPosition;
+#define RubyPosition_over ((RubyPosition)0)
+#define RubyPosition_under ((RubyPosition)1)
+#define RubyPosition_inter_character ((RubyPosition)2)
+/* `libs.css.css.RubyAlign`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t RubyAlign;
+#define RubyAlign_space_around ((RubyAlign)0)
+#define RubyAlign_start ((RubyAlign)1)
+#define RubyAlign_center ((RubyAlign)2)
+#define RubyAlign_space_between ((RubyAlign)3)
+/* `libs.css.css.RubyOverhang`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t RubyOverhang;
+#define RubyOverhang_auto_ ((RubyOverhang)0)
+#define RubyOverhang_none ((RubyOverhang)1)
+#define RubyOverhang_spaces ((RubyOverhang)2)
+/* `libs.css.css.TextSpacingTrim`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t TextSpacingTrim;
+#define TextSpacingTrim_normal ((TextSpacingTrim)0)
+#define TextSpacingTrim_space_all ((TextSpacingTrim)1)
+#define TextSpacingTrim_space_first ((TextSpacingTrim)2)
+#define TextSpacingTrim_trim_start ((TextSpacingTrim)3)
+/* `libs.css.css.TextJustify`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t TextJustify;
+#define TextJustify_auto_ ((TextJustify)0)
+#define TextJustify_none ((TextJustify)1)
+#define TextJustify_inter_word ((TextJustify)2)
+#define TextJustify_inter_character ((TextJustify)3)
+/* `libs.css.css.EmphasisShape`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t EmphasisShape;
+#define EmphasisShape_none ((EmphasisShape)0)
+#define EmphasisShape_dot ((EmphasisShape)1)
+#define EmphasisShape_circle ((EmphasisShape)2)
+#define EmphasisShape_double_circle ((EmphasisShape)3)
+#define EmphasisShape_triangle ((EmphasisShape)4)
+#define EmphasisShape_sesame ((EmphasisShape)5)
+#define EmphasisShape_string ((EmphasisShape)6)
+/* `libs.css.css.EmphasisPosition`: a packed struct, its 8 bits. */
+typedef uint8_t EmphasisPosition;
+#define EmphasisPosition_auto_ ((EmphasisPosition)0x1)
+#define EmphasisPosition_under ((EmphasisPosition)0x2)
+#define EmphasisPosition_left ((EmphasisPosition)0x4)
+#define EmphasisPosition___shift 3
+#define EmphasisPosition___mask ((EmphasisPosition)0xf8)
+/* `libs.css.css.MathStyle`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t MathStyle;
+#define MathStyle_normal ((MathStyle)0)
+#define MathStyle_compact ((MathStyle)1)
+/* `libs.css.css.MathShift`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t MathShift;
+#define MathShift_normal ((MathShift)0)
+#define MathShift_compact ((MathShift)1)
 /* `libs.css.css.BoxSizing`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t BoxSizing;
 #define BoxSizing_content_box ((BoxSizing)0)
@@ -1669,6 +1954,8 @@ typedef uint8_t AlignContent;
 #define AlignContent_space_around ((AlignContent)10)
 #define AlignContent_space_evenly ((AlignContent)11)
 #define AlignContent_stretch ((AlignContent)12)
+#define AlignContent_flow_start ((AlignContent)13)
+#define AlignContent_flow_end ((AlignContent)14)
 /* `libs.css.css.BlendMode`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t BlendMode;
 #define BlendMode_normal ((BlendMode)0)
@@ -1943,6 +2230,8 @@ typedef uint8_t AlignKind;
 #define AlignKind_right ((AlignKind)16)
 #define AlignKind_anchor_center ((AlignKind)17)
 #define AlignKind_legacy ((AlignKind)18)
+#define AlignKind_flow_start ((AlignKind)19)
+#define AlignKind_flow_end ((AlignKind)20)
 /* `libs.css.css.OverflowPosition`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t OverflowPosition;
 #define OverflowPosition_none ((OverflowPosition)0)
@@ -2311,6 +2600,11 @@ typedef uint8_t BreakInside;
 #define BreakInside_avoid_page ((BreakInside)2)
 #define BreakInside_avoid_column ((BreakInside)3)
 #define BreakInside_avoid_region ((BreakInside)4)
+/* `libs.css.css.ColumnWrap`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ColumnWrap;
+#define ColumnWrap_auto_ ((ColumnWrap)0)
+#define ColumnWrap_nowrap ((ColumnWrap)1)
+#define ColumnWrap_wrap ((ColumnWrap)2)
 /* `libs.css.css.EasingKind`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t EasingKind;
 #define EasingKind_linear ((EasingKind)0)
@@ -2901,137 +3195,6 @@ typedef uint32_t PresentMode;
 typedef uint8_t Half;
 #define Half_system ((Half)0)
 #define Half_boot ((Half)1)
-/* `libs.utility.linebreak.Strictness`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Strictness;
-#define Strictness_strict ((Strictness)0)
-#define Strictness_normal ((Strictness)1)
-#define Strictness_loose ((Strictness)2)
-#define Strictness_anywhere ((Strictness)3)
-/* `libs.utility.linebreak.WordBreak`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t utility_WordBreak;
-#define utility_WordBreak_normal ((utility_WordBreak)0)
-#define utility_WordBreak_break_all ((utility_WordBreak)1)
-#define utility_WordBreak_keep_all ((utility_WordBreak)2)
-/* `libs.utility.unicode_linebreak.Class`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t libs_utility_unicode_linebreak_Class;
-#define libs_utility_unicode_linebreak_Class_bk ((libs_utility_unicode_linebreak_Class)0)
-#define libs_utility_unicode_linebreak_Class_cr ((libs_utility_unicode_linebreak_Class)1)
-#define libs_utility_unicode_linebreak_Class_lf ((libs_utility_unicode_linebreak_Class)2)
-#define libs_utility_unicode_linebreak_Class_nl ((libs_utility_unicode_linebreak_Class)3)
-#define libs_utility_unicode_linebreak_Class_cm ((libs_utility_unicode_linebreak_Class)4)
-#define libs_utility_unicode_linebreak_Class_zwj ((libs_utility_unicode_linebreak_Class)5)
-#define libs_utility_unicode_linebreak_Class_sp ((libs_utility_unicode_linebreak_Class)6)
-#define libs_utility_unicode_linebreak_Class_zw ((libs_utility_unicode_linebreak_Class)7)
-#define libs_utility_unicode_linebreak_Class_wj ((libs_utility_unicode_linebreak_Class)8)
-#define libs_utility_unicode_linebreak_Class_gl ((libs_utility_unicode_linebreak_Class)9)
-#define libs_utility_unicode_linebreak_Class_ai ((libs_utility_unicode_linebreak_Class)10)
-#define libs_utility_unicode_linebreak_Class_ak ((libs_utility_unicode_linebreak_Class)11)
-#define libs_utility_unicode_linebreak_Class_al ((libs_utility_unicode_linebreak_Class)12)
-#define libs_utility_unicode_linebreak_Class_ap ((libs_utility_unicode_linebreak_Class)13)
-#define libs_utility_unicode_linebreak_Class_as ((libs_utility_unicode_linebreak_Class)14)
-#define libs_utility_unicode_linebreak_Class_b2 ((libs_utility_unicode_linebreak_Class)15)
-#define libs_utility_unicode_linebreak_Class_ba ((libs_utility_unicode_linebreak_Class)16)
-#define libs_utility_unicode_linebreak_Class_bb ((libs_utility_unicode_linebreak_Class)17)
-#define libs_utility_unicode_linebreak_Class_cb ((libs_utility_unicode_linebreak_Class)18)
-#define libs_utility_unicode_linebreak_Class_cj ((libs_utility_unicode_linebreak_Class)19)
-#define libs_utility_unicode_linebreak_Class_cl ((libs_utility_unicode_linebreak_Class)20)
-#define libs_utility_unicode_linebreak_Class_cp ((libs_utility_unicode_linebreak_Class)21)
-#define libs_utility_unicode_linebreak_Class_eb ((libs_utility_unicode_linebreak_Class)22)
-#define libs_utility_unicode_linebreak_Class_em ((libs_utility_unicode_linebreak_Class)23)
-#define libs_utility_unicode_linebreak_Class_ex ((libs_utility_unicode_linebreak_Class)24)
-#define libs_utility_unicode_linebreak_Class_h2 ((libs_utility_unicode_linebreak_Class)25)
-#define libs_utility_unicode_linebreak_Class_h3 ((libs_utility_unicode_linebreak_Class)26)
-#define libs_utility_unicode_linebreak_Class_hl ((libs_utility_unicode_linebreak_Class)27)
-#define libs_utility_unicode_linebreak_Class_hy ((libs_utility_unicode_linebreak_Class)28)
-#define libs_utility_unicode_linebreak_Class_id ((libs_utility_unicode_linebreak_Class)29)
-#define libs_utility_unicode_linebreak_Class_in ((libs_utility_unicode_linebreak_Class)30)
-#define libs_utility_unicode_linebreak_Class_is ((libs_utility_unicode_linebreak_Class)31)
-#define libs_utility_unicode_linebreak_Class_jl ((libs_utility_unicode_linebreak_Class)32)
-#define libs_utility_unicode_linebreak_Class_jt ((libs_utility_unicode_linebreak_Class)33)
-#define libs_utility_unicode_linebreak_Class_jv ((libs_utility_unicode_linebreak_Class)34)
-#define libs_utility_unicode_linebreak_Class_ns ((libs_utility_unicode_linebreak_Class)35)
-#define libs_utility_unicode_linebreak_Class_nu ((libs_utility_unicode_linebreak_Class)36)
-#define libs_utility_unicode_linebreak_Class_op ((libs_utility_unicode_linebreak_Class)37)
-#define libs_utility_unicode_linebreak_Class_po ((libs_utility_unicode_linebreak_Class)38)
-#define libs_utility_unicode_linebreak_Class_pr ((libs_utility_unicode_linebreak_Class)39)
-#define libs_utility_unicode_linebreak_Class_qu ((libs_utility_unicode_linebreak_Class)40)
-#define libs_utility_unicode_linebreak_Class_ri ((libs_utility_unicode_linebreak_Class)41)
-#define libs_utility_unicode_linebreak_Class_sa ((libs_utility_unicode_linebreak_Class)42)
-#define libs_utility_unicode_linebreak_Class_sg ((libs_utility_unicode_linebreak_Class)43)
-#define libs_utility_unicode_linebreak_Class_sy ((libs_utility_unicode_linebreak_Class)44)
-#define libs_utility_unicode_linebreak_Class_vf ((libs_utility_unicode_linebreak_Class)45)
-#define libs_utility_unicode_linebreak_Class_vi ((libs_utility_unicode_linebreak_Class)46)
-#define libs_utility_unicode_linebreak_Class_xx ((libs_utility_unicode_linebreak_Class)47)
-#define libs_utility_unicode_linebreak_Class_qu_pi ((libs_utility_unicode_linebreak_Class)48)
-#define libs_utility_unicode_linebreak_Class_qu_pf ((libs_utility_unicode_linebreak_Class)49)
-/* `libs.utility.unicode_word.Property`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Property;
-#define Property_other ((Property)0)
-#define Property_cr ((Property)1)
-#define Property_lf ((Property)2)
-#define Property_newline ((Property)3)
-#define Property_extend ((Property)4)
-#define Property_zwj ((Property)5)
-#define Property_regional_indicator ((Property)6)
-#define Property_format ((Property)7)
-#define Property_katakana ((Property)8)
-#define Property_hebrew_letter ((Property)9)
-#define Property_aletter ((Property)10)
-#define Property_single_quote ((Property)11)
-#define Property_double_quote ((Property)12)
-#define Property_mid_num_letter ((Property)13)
-#define Property_mid_letter ((Property)14)
-#define Property_mid_num ((Property)15)
-#define Property_numeric ((Property)16)
-#define Property_extend_num_letter ((Property)17)
-#define Property_space ((Property)18)
-/* `libs.utility.unicode_class.Class`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t libs_utility_unicode_class_Class;
-#define libs_utility_unicode_class_Class_unassigned ((libs_utility_unicode_class_Class)0)
-#define libs_utility_unicode_class_Class_control ((libs_utility_unicode_class_Class)1)
-#define libs_utility_unicode_class_Class_format ((libs_utility_unicode_class_Class)2)
-#define libs_utility_unicode_class_Class_private_ ((libs_utility_unicode_class_Class)3)
-#define libs_utility_unicode_class_Class_upper ((libs_utility_unicode_class_Class)4)
-#define libs_utility_unicode_class_Class_lower ((libs_utility_unicode_class_Class)5)
-#define libs_utility_unicode_class_Class_title ((libs_utility_unicode_class_Class)6)
-#define libs_utility_unicode_class_Class_letter ((libs_utility_unicode_class_Class)7)
-#define libs_utility_unicode_class_Class_mark ((libs_utility_unicode_class_Class)8)
-#define libs_utility_unicode_class_Class_digit ((libs_utility_unicode_class_Class)9)
-#define libs_utility_unicode_class_Class_number ((libs_utility_unicode_class_Class)10)
-#define libs_utility_unicode_class_Class_punctuation ((libs_utility_unicode_class_Class)11)
-#define libs_utility_unicode_class_Class_symbol ((libs_utility_unicode_class_Class)12)
-#define libs_utility_unicode_class_Class_space ((libs_utility_unicode_class_Class)13)
-#define libs_utility_unicode_class_Class_separator ((libs_utility_unicode_class_Class)14)
-#define libs_utility_unicode_class_Class_dash ((libs_utility_unicode_class_Class)16)
-#define libs_utility_unicode_class_Class_open ((libs_utility_unicode_class_Class)17)
-/* `libs.utility.unicode_cluster.Part`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t utility_Part;
-#define utility_Part_other ((utility_Part)0)
-#define utility_Part_cr ((utility_Part)1)
-#define utility_Part_lf ((utility_Part)2)
-#define utility_Part_control ((utility_Part)3)
-#define utility_Part_extend ((utility_Part)4)
-#define utility_Part_conjunct_extend ((utility_Part)5)
-#define utility_Part_linker ((utility_Part)6)
-#define utility_Part_joiner ((utility_Part)7)
-#define utility_Part_regional ((utility_Part)8)
-#define utility_Part_prepend ((utility_Part)9)
-#define utility_Part_spacing ((utility_Part)10)
-#define utility_Part_lead ((utility_Part)11)
-#define utility_Part_vowel ((utility_Part)12)
-#define utility_Part_trail ((utility_Part)13)
-#define utility_Part_syllable ((utility_Part)14)
-#define utility_Part_syllable_trail ((utility_Part)15)
-#define utility_Part_pictographic ((utility_Part)16)
-#define utility_Part_consonant ((utility_Part)17)
-/* `libs.utility.unicode_emoji.Emoji`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t utility_Emoji;
-#define utility_Emoji_none ((utility_Emoji)0)
-#define utility_Emoji_text ((utility_Emoji)1)
-#define utility_Emoji_picture ((utility_Emoji)2)
-#define utility_Emoji_toned_text ((utility_Emoji)3)
-#define utility_Emoji_toned_picture ((utility_Emoji)4)
-#define utility_Emoji_tone ((utility_Emoji)5)
 /* `libs.dos.loadfile.SegmentKind`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t SegmentKind;
 #define SegmentKind_code ((SegmentKind)0)
@@ -3129,6 +3292,7 @@ typedef uint8_t prefs_Generic;
 #define prefs_Generic_mono ((prefs_Generic)2)
 #define prefs_Generic_cursive ((prefs_Generic)3)
 #define prefs_Generic_fantasy ((prefs_Generic)4)
+#define prefs_Generic_math ((prefs_Generic)5)
 /* `libs.prefs.anvil.Place`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t prefs_Place;
 #define prefs_Place_tiled ((prefs_Place)0)
@@ -3141,16 +3305,23 @@ typedef uint8_t View;
 #define View_date ((View)2)
 #define View_size ((View)3)
 /* `libs.prefs.dock.Edge`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Edge;
-#define Edge_bottom ((Edge)0)
-#define Edge_left ((Edge)1)
-#define Edge_right ((Edge)2)
-#define Edge_top ((Edge)3)
+typedef uint8_t libs_prefs_dock_Edge;
+#define libs_prefs_dock_Edge_bottom ((libs_prefs_dock_Edge)0)
+#define libs_prefs_dock_Edge_left ((libs_prefs_dock_Edge)1)
+#define libs_prefs_dock_Edge_right ((libs_prefs_dock_Edge)2)
+#define libs_prefs_dock_Edge_top ((libs_prefs_dock_Edge)3)
 /* `libs.prefs.dock.Labels`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t Labels;
 #define Labels_never ((Labels)0)
 #define Labels_pointer ((Labels)1)
 #define Labels_always ((Labels)2)
+/* `libs.prefs.captions.Edge`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t libs_prefs_captions_Edge;
+#define libs_prefs_captions_Edge_none ((libs_prefs_captions_Edge)0)
+#define libs_prefs_captions_Edge_raised ((libs_prefs_captions_Edge)1)
+#define libs_prefs_captions_Edge_depressed ((libs_prefs_captions_Edge)2)
+#define libs_prefs_captions_Edge_uniform ((libs_prefs_captions_Edge)3)
+#define libs_prefs_captions_Edge_drop_shadow ((libs_prefs_captions_Edge)4)
 /* `libs.videoparse.h264.H264SliceKind`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t H264SliceKind;
 #define H264SliceKind_p ((H264SliceKind)0)
@@ -3679,6 +3850,8 @@ typedef uint32_t BuiltIn;
 #define BuiltIn_point_size ((BuiltIn)1)
 #define BuiltIn_clip_distance ((BuiltIn)3)
 #define BuiltIn_cull_distance ((BuiltIn)4)
+#define BuiltIn_primitive_id ((BuiltIn)7)
+#define BuiltIn_layer ((BuiltIn)9)
 #define BuiltIn_frag_coord ((BuiltIn)15)
 #define BuiltIn_point_coord ((BuiltIn)16)
 #define BuiltIn_front_facing ((BuiltIn)17)
@@ -3966,77 +4139,90 @@ typedef uint32_t Record;
 #define Record_rename ((Record)5)
 #define Record_set_attr ((Record)6)
 #define Record_commit ((Record)7)
-/* `libs.css.css.FontSizeAdjust__enum_112382`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t FontSizeAdjust__enum_112382;
-#define FontSizeAdjust__enum_112382_none ((FontSizeAdjust__enum_112382)0)
-#define FontSizeAdjust__enum_112382_number ((FontSizeAdjust__enum_112382)1)
-#define FontSizeAdjust__enum_112382_from_font ((FontSizeAdjust__enum_112382)2)
-/* `libs.css.css.Quotes__enum_113913`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Quotes__enum_113913;
-#define Quotes__enum_113913_auto_ ((Quotes__enum_113913)0)
-#define Quotes__enum_113913_none ((Quotes__enum_113913)1)
-#define Quotes__enum_113913_match_parent ((Quotes__enum_113913)2)
-#define Quotes__enum_113913_list ((Quotes__enum_113913)3)
-/* `libs.css.css.Text__enum_113947`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Text__enum_113947;
-#define Text__enum_113947_auto_ ((Text__enum_113947)0)
-#define Text__enum_113947_none ((Text__enum_113947)1)
-#define Text__enum_113947_all ((Text__enum_113947)2)
-/* `libs.css.css.DecorationThickness__enum_114662`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t DecorationThickness__enum_114662;
-#define DecorationThickness__enum_114662_auto_ ((DecorationThickness__enum_114662)0)
-#define DecorationThickness__enum_114662_from_font ((DecorationThickness__enum_114662)1)
-#define DecorationThickness__enum_114662_length ((DecorationThickness__enum_114662)2)
-/* `libs.css.css.Box__enum_114904`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Box__enum_114904;
-#define Box__enum_114904_luminance ((Box__enum_114904)0)
-#define Box__enum_114904_alpha ((Box__enum_114904)1)
-/* `libs.css.css.Paint__enum_115718`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Paint__enum_115718;
-#define Paint__enum_115718_not_given ((Paint__enum_115718)0)
-#define Paint__enum_115718_none ((Paint__enum_115718)1)
-#define Paint__enum_115718_colour ((Paint__enum_115718)2)
-/* `libs.css.css.Shape__enum_116310`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Shape__enum_116310;
-#define Shape__enum_116310_none ((Shape__enum_116310)0)
-#define Shape__enum_116310_non_scaling_stroke ((Shape__enum_116310)1)
-/* `libs.css.css.ListStyleType__enum_116393`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ListStyleType__enum_116393;
-#define ListStyleType__enum_116393_none ((ListStyleType__enum_116393)0)
-#define ListStyleType__enum_116393_counter_style ((ListStyleType__enum_116393)1)
-#define ListStyleType__enum_116393_string ((ListStyleType__enum_116393)2)
-/* `libs.css.css.List__enum_116421`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t List__enum_116421;
-#define List__enum_116421_outside ((List__enum_116421)0)
-#define List__enum_116421_inside ((List__enum_116421)1)
-/* `libs.css.css.Generated__enum_116590`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Generated__enum_116590;
-#define Generated__enum_116590_normal ((Generated__enum_116590)0)
-#define Generated__enum_116590_none ((Generated__enum_116590)1)
-#define Generated__enum_116590_list ((Generated__enum_116590)2)
-/* `libs.css.css.BorderImageWidth__enum_118635`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t BorderImageWidth__enum_118635;
-#define BorderImageWidth__enum_118635_number ((BorderImageWidth__enum_118635)0)
-#define BorderImageWidth__enum_118635_length_percentage ((BorderImageWidth__enum_118635)1)
-#define BorderImageWidth__enum_118635_auto_ ((BorderImageWidth__enum_118635)2)
-/* `libs.css.css.ClipPath__enum_118838`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ClipPath__enum_118838;
-#define ClipPath__enum_118838_none ((ClipPath__enum_118838)0)
-#define ClipPath__enum_118838_url ((ClipPath__enum_118838)1)
-#define ClipPath__enum_118838_shape ((ClipPath__enum_118838)2)
-#define ClipPath__enum_118838_box ((ClipPath__enum_118838)3)
-/* `libs.css.css.OffsetPath__enum_119127`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPath__enum_119127;
-#define OffsetPath__enum_119127_none ((OffsetPath__enum_119127)0)
-#define OffsetPath__enum_119127_ray ((OffsetPath__enum_119127)1)
-#define OffsetPath__enum_119127_url ((OffsetPath__enum_119127)2)
-#define OffsetPath__enum_119127_shape ((OffsetPath__enum_119127)3)
-#define OffsetPath__enum_119127_box ((OffsetPath__enum_119127)4)
-/* `libs.css.css.OffsetPlace__enum_119185`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPlace__enum_119185;
-#define OffsetPlace__enum_119185_normal ((OffsetPlace__enum_119185)0)
-#define OffsetPlace__enum_119185_auto_ ((OffsetPlace__enum_119185)1)
-#define OffsetPlace__enum_119185_position ((OffsetPlace__enum_119185)2)
+/* `libs.css.css.FontSizeAdjust__enum_120941`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t FontSizeAdjust__enum_120941;
+#define FontSizeAdjust__enum_120941_none ((FontSizeAdjust__enum_120941)0)
+#define FontSizeAdjust__enum_120941_number ((FontSizeAdjust__enum_120941)1)
+#define FontSizeAdjust__enum_120941_from_font ((FontSizeAdjust__enum_120941)2)
+/* `libs.css.css.Quotes__enum_122495`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Quotes__enum_122495;
+#define Quotes__enum_122495_auto_ ((Quotes__enum_122495)0)
+#define Quotes__enum_122495_none ((Quotes__enum_122495)1)
+#define Quotes__enum_122495_match_parent ((Quotes__enum_122495)2)
+#define Quotes__enum_122495_list ((Quotes__enum_122495)3)
+/* `libs.css.css.Text__enum_122858`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Text__enum_122858;
+#define Text__enum_122858_auto_ ((Text__enum_122858)0)
+#define Text__enum_122858_none ((Text__enum_122858)1)
+#define Text__enum_122858_all ((Text__enum_122858)2)
+/* `libs.css.css.DecorationThickness__enum_123733`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t DecorationThickness__enum_123733;
+#define DecorationThickness__enum_123733_auto_ ((DecorationThickness__enum_123733)0)
+#define DecorationThickness__enum_123733_from_font ((DecorationThickness__enum_123733)1)
+#define DecorationThickness__enum_123733_length ((DecorationThickness__enum_123733)2)
+/* `libs.css.css.Box__enum_123970`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Box__enum_123970;
+#define Box__enum_123970_luminance ((Box__enum_123970)0)
+#define Box__enum_123970_alpha ((Box__enum_123970)1)
+/* `libs.css.css.Paint__enum_124797`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Paint__enum_124797;
+#define Paint__enum_124797_not_given ((Paint__enum_124797)0)
+#define Paint__enum_124797_none ((Paint__enum_124797)1)
+#define Paint__enum_124797_colour ((Paint__enum_124797)2)
+/* `libs.css.css.Shape__enum_125388`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Shape__enum_125388;
+#define Shape__enum_125388_none ((Shape__enum_125388)0)
+#define Shape__enum_125388_non_scaling_stroke ((Shape__enum_125388)1)
+/* `libs.css.css.ListStyleType__enum_125471`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ListStyleType__enum_125471;
+#define ListStyleType__enum_125471_none ((ListStyleType__enum_125471)0)
+#define ListStyleType__enum_125471_counter_style ((ListStyleType__enum_125471)1)
+#define ListStyleType__enum_125471_string ((ListStyleType__enum_125471)2)
+/* `libs.css.css.List__enum_125499`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t List__enum_125499;
+#define List__enum_125499_outside ((List__enum_125499)0)
+#define List__enum_125499_inside ((List__enum_125499)1)
+/* `libs.css.css.Generated__enum_125665`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Generated__enum_125665;
+#define Generated__enum_125665_normal ((Generated__enum_125665)0)
+#define Generated__enum_125665_none ((Generated__enum_125665)1)
+#define Generated__enum_125665_list ((Generated__enum_125665)2)
+/* `libs.css.css.Layout.WebkitBoxPack`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Layout_WebkitBoxPack;
+#define Layout_WebkitBoxPack_start ((Layout_WebkitBoxPack)0)
+#define Layout_WebkitBoxPack_end ((Layout_WebkitBoxPack)1)
+#define Layout_WebkitBoxPack_center ((Layout_WebkitBoxPack)2)
+#define Layout_WebkitBoxPack_justify ((Layout_WebkitBoxPack)3)
+/* `libs.css.css.Layout.WebkitBoxAlign`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Layout_WebkitBoxAlign;
+#define Layout_WebkitBoxAlign_stretch ((Layout_WebkitBoxAlign)0)
+#define Layout_WebkitBoxAlign_start ((Layout_WebkitBoxAlign)1)
+#define Layout_WebkitBoxAlign_end ((Layout_WebkitBoxAlign)2)
+#define Layout_WebkitBoxAlign_center ((Layout_WebkitBoxAlign)3)
+#define Layout_WebkitBoxAlign_baseline ((Layout_WebkitBoxAlign)4)
+/* `libs.css.css.BorderImageWidth__enum_127752`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t BorderImageWidth__enum_127752;
+#define BorderImageWidth__enum_127752_number ((BorderImageWidth__enum_127752)0)
+#define BorderImageWidth__enum_127752_length_percentage ((BorderImageWidth__enum_127752)1)
+#define BorderImageWidth__enum_127752_auto_ ((BorderImageWidth__enum_127752)2)
+/* `libs.css.css.ClipPath__enum_127955`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ClipPath__enum_127955;
+#define ClipPath__enum_127955_none ((ClipPath__enum_127955)0)
+#define ClipPath__enum_127955_url ((ClipPath__enum_127955)1)
+#define ClipPath__enum_127955_shape ((ClipPath__enum_127955)2)
+#define ClipPath__enum_127955_box ((ClipPath__enum_127955)3)
+/* `libs.css.css.OffsetPath__enum_128244`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPath__enum_128244;
+#define OffsetPath__enum_128244_none ((OffsetPath__enum_128244)0)
+#define OffsetPath__enum_128244_ray ((OffsetPath__enum_128244)1)
+#define OffsetPath__enum_128244_url ((OffsetPath__enum_128244)2)
+#define OffsetPath__enum_128244_shape ((OffsetPath__enum_128244)3)
+#define OffsetPath__enum_128244_box ((OffsetPath__enum_128244)4)
+/* `libs.css.css.OffsetPlace__enum_128302`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPlace__enum_128302;
+#define OffsetPlace__enum_128302_normal ((OffsetPlace__enum_128302)0)
+#define OffsetPlace__enum_128302_auto_ ((OffsetPlace__enum_128302)1)
+#define OffsetPlace__enum_128302_position ((OffsetPlace__enum_128302)2)
 /* `libs.facet.texture.Swizzle.Source`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t Swizzle_Source;
 #define Swizzle_Source_red ((Swizzle_Source)0)
@@ -4615,17 +4801,17 @@ POWEROS_LAYOUT(sizeof(struct TagItem) == 16 && POWEROS_ALIGNOF(struct TagItem) =
 POWEROS_LAYOUT(offsetof(struct TagItem, tag) == 0);
 POWEROS_LAYOUT(offsetof(struct TagItem, data) == 8);
 
-/* `libs.utility.tagitem.FixedTagItem__union_57961`. */
-union FixedTagItem__union_57961 {
+/* `libs.utility.tagitem.FixedTagItem__union_60675`. */
+union FixedTagItem__union_60675 {
     uintptr_t value;
     const void *pointer;
 };
-POWEROS_LAYOUT(sizeof(union FixedTagItem__union_57961) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_57961) == 8);
+POWEROS_LAYOUT(sizeof(union FixedTagItem__union_60675) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_60675) == 8);
 
 /* `libs.utility.tagitem.FixedTagItem`. */
 struct FixedTagItem {
     uint32_t tag;
-    union FixedTagItem__union_57961 data;
+    union FixedTagItem__union_60675 data;
 };
 POWEROS_LAYOUT(sizeof(struct FixedTagItem) == 16 && POWEROS_ALIGNOF(struct FixedTagItem) == 8);
 POWEROS_LAYOUT(offsetof(struct FixedTagItem, tag) == 0);
@@ -6652,6 +6838,25 @@ POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, depth) == 36);
 POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, unit) == 40);
 POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, driver_data) == 48);
 
+/* `libs.rtg.capture.RtgCapture`. */
+struct RtgCapture {
+    struct RtgBoard *board;
+    struct RtgBitMap *bitmap;
+    uint32_t flags;
+    int32_t left;
+    int32_t top;
+    uint32_t width;
+    uint32_t height;
+};
+POWEROS_LAYOUT(sizeof(struct RtgCapture) == 40 && POWEROS_ALIGNOF(struct RtgCapture) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, board) == 0);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, bitmap) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, flags) == 16);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, left) == 20);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, top) == 24);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, width) == 28);
+POWEROS_LAYOUT(offsetof(struct RtgCapture, height) == 32);
+
 /* `libs.rtg.transport.RtgTransport`. */
 struct RtgTransport {
     struct exec_Node node;
@@ -7077,14 +7282,16 @@ struct ShapeRequest {
     struct PlacedGlyph *glyphs;
     uint32_t room;
     uint32_t count;
+    uint32_t flags;
 };
-POWEROS_LAYOUT(sizeof(struct ShapeRequest) == 32 && POWEROS_ALIGNOF(struct ShapeRequest) == 8);
+POWEROS_LAYOUT(sizeof(struct ShapeRequest) == 40 && POWEROS_ALIGNOF(struct ShapeRequest) == 8);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, text) == 0);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, length) == 8);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, direction) == 12);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, glyphs) == 16);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, room) == 24);
 POWEROS_LAYOUT(offsetof(struct ShapeRequest, count) == 28);
+POWEROS_LAYOUT(offsetof(struct ShapeRequest, flags) == 32);
 
 /* `libs.graphics.graphics.PlacedGlyph`. */
 struct PlacedGlyph {
@@ -7214,6 +7421,19 @@ POWEROS_LAYOUT(sizeof(struct Cover) == 16 && POWEROS_ALIGNOF(struct Cover) == 8)
 POWEROS_LAYOUT(offsetof(struct Cover, bits) == 0);
 POWEROS_LAYOUT(offsetof(struct Cover, pitch) == 8);
 POWEROS_LAYOUT(offsetof(struct Cover, alpha) == 12);
+
+/* `libs.graphics.graphics.TextContext`. */
+struct TextContext {
+    const uint8_t *before;
+    uint32_t before_len;
+    const uint8_t *after;
+    uint32_t after_len;
+};
+POWEROS_LAYOUT(sizeof(struct TextContext) == 32 && POWEROS_ALIGNOF(struct TextContext) == 8);
+POWEROS_LAYOUT(offsetof(struct TextContext, before) == 0);
+POWEROS_LAYOUT(offsetof(struct TextContext, before_len) == 8);
+POWEROS_LAYOUT(offsetof(struct TextContext, after) == 16);
+POWEROS_LAYOUT(offsetof(struct TextContext, after_len) == 24);
 
 /* `libs.graphics.graphics.BackFillMsg`. */
 struct BackFillMsg {
@@ -7650,19 +7870,21 @@ struct Base {
     struct IntuitionBase *intuition_base;
     struct GraphicsBase *graphics_base;
     struct UtilityBase *utility_base;
+    struct UnicodeBase *unicode_base;
     void *seg_list;
     struct intuition_Class *class_;
     struct Library *opened[4];
 };
-POWEROS_LAYOUT(sizeof(struct Base) == 288 && POWEROS_ALIGNOF(struct Base) == 8);
+POWEROS_LAYOUT(sizeof(struct Base) == 296 && POWEROS_ALIGNOF(struct Base) == 8);
 POWEROS_LAYOUT(offsetof(struct Base, lib) == 0);
 POWEROS_LAYOUT(offsetof(struct Base, sys_base) == 208);
 POWEROS_LAYOUT(offsetof(struct Base, intuition_base) == 216);
 POWEROS_LAYOUT(offsetof(struct Base, graphics_base) == 224);
 POWEROS_LAYOUT(offsetof(struct Base, utility_base) == 232);
-POWEROS_LAYOUT(offsetof(struct Base, seg_list) == 240);
-POWEROS_LAYOUT(offsetof(struct Base, class_) == 248);
-POWEROS_LAYOUT(offsetof(struct Base, opened) == 256);
+POWEROS_LAYOUT(offsetof(struct Base, unicode_base) == 240);
+POWEROS_LAYOUT(offsetof(struct Base, seg_list) == 248);
+POWEROS_LAYOUT(offsetof(struct Base, class_) == 256);
+POWEROS_LAYOUT(offsetof(struct Base, opened) == 264);
 
 /* `libs.bsdsocket.bsdsocket.in_addr`. */
 struct bsdsocket_in_addr {
@@ -8475,18 +8697,18 @@ POWEROS_LAYOUT(offsetof(struct json_Error, column) == 12);
 POWEROS_LAYOUT(offsetof(struct json_Error, dos_error) == 16);
 
 /* `libs.json.json.Value`. */
-struct Value {
+struct json_Value {
     uint32_t kind;
     uint32_t flags;
-    struct Value *parent;
-    struct Value *next;
-    struct Value *prev;
+    struct json_Value *parent;
+    struct json_Value *next;
+    struct json_Value *prev;
     const char *name;
     uint32_t name_length;
     const char *string;
     uint32_t length;
-    struct Value *first;
-    struct Value *last;
+    struct json_Value *first;
+    struct json_Value *last;
     uint32_t count;
     bool truth;
     uint8_t pad[3];
@@ -8494,33 +8716,376 @@ struct Value {
     int64_t integer __attribute__((packed, aligned(4)));
     struct json_Document *document;
 };
-POWEROS_LAYOUT(sizeof(struct Value) == 112 && POWEROS_ALIGNOF(struct Value) == 8);
-POWEROS_LAYOUT(offsetof(struct Value, kind) == 0);
-POWEROS_LAYOUT(offsetof(struct Value, flags) == 4);
-POWEROS_LAYOUT(offsetof(struct Value, parent) == 8);
-POWEROS_LAYOUT(offsetof(struct Value, next) == 16);
-POWEROS_LAYOUT(offsetof(struct Value, prev) == 24);
-POWEROS_LAYOUT(offsetof(struct Value, name) == 32);
-POWEROS_LAYOUT(offsetof(struct Value, name_length) == 40);
-POWEROS_LAYOUT(offsetof(struct Value, string) == 48);
-POWEROS_LAYOUT(offsetof(struct Value, length) == 56);
-POWEROS_LAYOUT(offsetof(struct Value, first) == 64);
-POWEROS_LAYOUT(offsetof(struct Value, last) == 72);
-POWEROS_LAYOUT(offsetof(struct Value, count) == 80);
-POWEROS_LAYOUT(offsetof(struct Value, truth) == 84);
-POWEROS_LAYOUT(offsetof(struct Value, pad) == 85);
-POWEROS_LAYOUT(offsetof(struct Value, number) == 88);
-POWEROS_LAYOUT(offsetof(struct Value, integer) == 96);
-POWEROS_LAYOUT(offsetof(struct Value, document) == 104);
+POWEROS_LAYOUT(sizeof(struct json_Value) == 112 && POWEROS_ALIGNOF(struct json_Value) == 8);
+POWEROS_LAYOUT(offsetof(struct json_Value, kind) == 0);
+POWEROS_LAYOUT(offsetof(struct json_Value, flags) == 4);
+POWEROS_LAYOUT(offsetof(struct json_Value, parent) == 8);
+POWEROS_LAYOUT(offsetof(struct json_Value, next) == 16);
+POWEROS_LAYOUT(offsetof(struct json_Value, prev) == 24);
+POWEROS_LAYOUT(offsetof(struct json_Value, name) == 32);
+POWEROS_LAYOUT(offsetof(struct json_Value, name_length) == 40);
+POWEROS_LAYOUT(offsetof(struct json_Value, string) == 48);
+POWEROS_LAYOUT(offsetof(struct json_Value, length) == 56);
+POWEROS_LAYOUT(offsetof(struct json_Value, first) == 64);
+POWEROS_LAYOUT(offsetof(struct json_Value, last) == 72);
+POWEROS_LAYOUT(offsetof(struct json_Value, count) == 80);
+POWEROS_LAYOUT(offsetof(struct json_Value, truth) == 84);
+POWEROS_LAYOUT(offsetof(struct json_Value, pad) == 85);
+POWEROS_LAYOUT(offsetof(struct json_Value, number) == 88);
+POWEROS_LAYOUT(offsetof(struct json_Value, integer) == 96);
+POWEROS_LAYOUT(offsetof(struct json_Value, document) == 104);
 
 /* `libs.json.json.Document`. */
 struct json_Document {
-    struct Value *root;
+    struct json_Value *root;
     void *pool;
 };
 POWEROS_LAYOUT(sizeof(struct json_Document) == 16 && POWEROS_ALIGNOF(struct json_Document) == 8);
 POWEROS_LAYOUT(offsetof(struct json_Document, root) == 0);
 POWEROS_LAYOUT(offsetof(struct json_Document, pool) == 8);
+
+/* `libs.regexp.regexp.Capture`. */
+struct Capture {
+    uintptr_t start;
+    uintptr_t end;
+};
+POWEROS_LAYOUT(sizeof(struct Capture) == 16 && POWEROS_ALIGNOF(struct Capture) == 8);
+POWEROS_LAYOUT(offsetof(struct Capture, start) == 0);
+POWEROS_LAYOUT(offsetof(struct Capture, end) == 8);
+
+/* `libs.regexp.regexp.Error`. */
+struct regexp_Error {
+    int32_t code;
+    uint32_t offset;
+};
+POWEROS_LAYOUT(sizeof(struct regexp_Error) == 8 && POWEROS_ALIGNOF(struct regexp_Error) == 4);
+POWEROS_LAYOUT(offsetof(struct regexp_Error, code) == 0);
+POWEROS_LAYOUT(offsetof(struct regexp_Error, offset) == 4);
+
+/* `libs.libc.libc.div_t`. */
+struct libc_div_t {
+    int quot;
+    int rem;
+};
+POWEROS_LAYOUT(sizeof(struct libc_div_t) == 8 && POWEROS_ALIGNOF(struct libc_div_t) == 4);
+POWEROS_LAYOUT(offsetof(struct libc_div_t, quot) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_div_t, rem) == 4);
+
+/* `libs.libc.libc.ldiv_t`. */
+struct libc_ldiv_t {
+    long quot;
+    long rem;
+};
+POWEROS_LAYOUT(sizeof(struct libc_ldiv_t) == 16 && POWEROS_ALIGNOF(struct libc_ldiv_t) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_ldiv_t, quot) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_ldiv_t, rem) == 8);
+
+/* `libs.libc.libc.Value`. */
+union libc_Value {
+    int64_t integer;
+    uint64_t unsigned_;
+    double number;
+    void *pointer;
+};
+POWEROS_LAYOUT(sizeof(union libc_Value) == 8 && POWEROS_ALIGNOF(union libc_Value) == 8);
+
+/* `libs.libc.libc.Arguments`. */
+struct Arguments {
+    void (*next)(struct Arguments *, int, union libc_Value *);
+    void *list;
+};
+POWEROS_LAYOUT(sizeof(struct Arguments) == 16 && POWEROS_ALIGNOF(struct Arguments) == 8);
+POWEROS_LAYOUT(offsetof(struct Arguments, next) == 0);
+POWEROS_LAYOUT(offsetof(struct Arguments, list) == 8);
+
+/* `libs.libc.libc.timespec`. */
+struct libc_timespec {
+    long tv_sec;
+    long tv_nsec;
+};
+POWEROS_LAYOUT(sizeof(struct libc_timespec) == 16 && POWEROS_ALIGNOF(struct libc_timespec) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_timespec, tv_sec) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_timespec, tv_nsec) == 8);
+
+/* `libs.libc.libc.timeval`. */
+struct libc_timeval {
+    long tv_sec;
+    long tv_usec;
+};
+POWEROS_LAYOUT(sizeof(struct libc_timeval) == 16 && POWEROS_ALIGNOF(struct libc_timeval) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_timeval, tv_sec) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_timeval, tv_usec) == 8);
+
+/* `libs.libc.libc.tm`. */
+struct libc_tm {
+    int tm_sec;
+    int tm_min;
+    int tm_hour;
+    int tm_mday;
+    int tm_mon;
+    int tm_year;
+    int tm_wday;
+    int tm_yday;
+    int tm_isdst;
+    long tm_gmtoff;
+    const char *tm_zone;
+};
+POWEROS_LAYOUT(sizeof(struct libc_tm) == 56 && POWEROS_ALIGNOF(struct libc_tm) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_sec) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_min) == 4);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_hour) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_mday) == 12);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_mon) == 16);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_year) == 20);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_wday) == 24);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_yday) == 28);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_isdst) == 32);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_gmtoff) == 40);
+POWEROS_LAYOUT(offsetof(struct libc_tm, tm_zone) == 48);
+
+/* `libs.libc.libc.TimeZone`. */
+struct TimeZone {
+    char *tzname[2];
+    long timezone;
+    int daylight;
+};
+POWEROS_LAYOUT(sizeof(struct TimeZone) == 32 && POWEROS_ALIGNOF(struct TimeZone) == 8);
+POWEROS_LAYOUT(offsetof(struct TimeZone, tzname) == 0);
+POWEROS_LAYOUT(offsetof(struct TimeZone, timezone) == 16);
+POWEROS_LAYOUT(offsetof(struct TimeZone, daylight) == 24);
+
+/* `libs.libc.libc.lconv`. */
+struct libc_lconv {
+    const char *decimal_point;
+    const char *thousands_sep;
+    const char *grouping;
+    const char *int_curr_symbol;
+    const char *currency_symbol;
+    const char *mon_decimal_point;
+    const char *mon_thousands_sep;
+    const char *mon_grouping;
+    const char *positive_sign;
+    const char *negative_sign;
+    char int_frac_digits;
+    char frac_digits;
+    char p_cs_precedes;
+    char p_sep_by_space;
+    char n_cs_precedes;
+    char n_sep_by_space;
+    char p_sign_posn;
+    char n_sign_posn;
+    char int_p_cs_precedes;
+    char int_p_sep_by_space;
+    char int_n_cs_precedes;
+    char int_n_sep_by_space;
+    char int_p_sign_posn;
+    char int_n_sign_posn;
+};
+POWEROS_LAYOUT(sizeof(struct libc_lconv) == 96 && POWEROS_ALIGNOF(struct libc_lconv) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, decimal_point) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, thousands_sep) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, grouping) == 16);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_curr_symbol) == 24);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, currency_symbol) == 32);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, mon_decimal_point) == 40);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, mon_thousands_sep) == 48);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, mon_grouping) == 56);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, positive_sign) == 64);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, negative_sign) == 72);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_frac_digits) == 80);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, frac_digits) == 81);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, p_cs_precedes) == 82);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, p_sep_by_space) == 83);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, n_cs_precedes) == 84);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, n_sep_by_space) == 85);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, p_sign_posn) == 86);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, n_sign_posn) == 87);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_p_cs_precedes) == 88);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_p_sep_by_space) == 89);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_n_cs_precedes) == 90);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_n_sep_by_space) == 91);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_p_sign_posn) == 92);
+POWEROS_LAYOUT(offsetof(struct libc_lconv, int_n_sign_posn) == 93);
+
+/* `libs.libc.libc.flock`. */
+struct libc_flock {
+    int16_t l_type;
+    int16_t l_whence;
+    int64_t l_start;
+    int64_t l_len;
+    int l_pid;
+};
+POWEROS_LAYOUT(sizeof(struct libc_flock) == 32 && POWEROS_ALIGNOF(struct libc_flock) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_flock, l_type) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_flock, l_whence) == 2);
+POWEROS_LAYOUT(offsetof(struct libc_flock, l_start) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_flock, l_len) == 16);
+POWEROS_LAYOUT(offsetof(struct libc_flock, l_pid) == 24);
+
+/* `libs.libc.libc.stat`. */
+struct libs_libc_stat {
+    unsigned long st_dev;
+    unsigned long st_ino;
+    unsigned int st_mode;
+    unsigned long st_nlink;
+    unsigned int st_uid;
+    unsigned int st_gid;
+    unsigned long st_rdev;
+    int64_t st_size;
+    long st_blksize;
+    long st_blocks;
+    struct libc_timespec st_atim;
+    struct libc_timespec st_mtim;
+    struct libc_timespec st_ctim;
+};
+POWEROS_LAYOUT(sizeof(struct libs_libc_stat) == 120 && POWEROS_ALIGNOF(struct libs_libc_stat) == 8);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_dev) == 0);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_ino) == 8);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_mode) == 16);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_nlink) == 24);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_uid) == 32);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_gid) == 36);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_rdev) == 40);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_size) == 48);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_blksize) == 56);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_blocks) == 64);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_atim) == 72);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_mtim) == 88);
+POWEROS_LAYOUT(offsetof(struct libs_libc_stat, st_ctim) == 104);
+
+/* `libs.libc.libc.dirent`. */
+struct libc_dirent {
+    unsigned long d_ino;
+    uint8_t d_type;
+    uint8_t d_name[256];
+};
+POWEROS_LAYOUT(sizeof(struct libc_dirent) == 272 && POWEROS_ALIGNOF(struct libc_dirent) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_dirent, d_ino) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_dirent, d_type) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_dirent, d_name) == 9);
+
+/* `libs.libc.libc.utimbuf`. */
+struct libc_utimbuf {
+    long actime;
+    long modtime;
+};
+POWEROS_LAYOUT(sizeof(struct libc_utimbuf) == 16 && POWEROS_ALIGNOF(struct libc_utimbuf) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_utimbuf, actime) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_utimbuf, modtime) == 8);
+
+/* `libs.libc.libc.passwd`. */
+struct libc_passwd {
+    char *pw_name;
+    char *pw_passwd;
+    unsigned int pw_uid;
+    unsigned int pw_gid;
+    char *pw_gecos;
+    char *pw_dir;
+    char *pw_shell;
+};
+POWEROS_LAYOUT(sizeof(struct libc_passwd) == 48 && POWEROS_ALIGNOF(struct libc_passwd) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_name) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_passwd) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_uid) == 16);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_gid) == 20);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_gecos) == 24);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_dir) == 32);
+POWEROS_LAYOUT(offsetof(struct libc_passwd, pw_shell) == 40);
+
+/* `libs.libc.libc.fd_set`. */
+struct libc_fd_set {
+    unsigned long fds_bits[16];
+};
+POWEROS_LAYOUT(sizeof(struct libc_fd_set) == 128 && POWEROS_ALIGNOF(struct libc_fd_set) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_fd_set, fds_bits) == 0);
+
+/* `libs.libc.libc.pollfd`. */
+struct libc_pollfd {
+    int fd;
+    int16_t events;
+    int16_t revents;
+};
+POWEROS_LAYOUT(sizeof(struct libc_pollfd) == 8 && POWEROS_ALIGNOF(struct libc_pollfd) == 4);
+POWEROS_LAYOUT(offsetof(struct libc_pollfd, fd) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_pollfd, events) == 4);
+POWEROS_LAYOUT(offsetof(struct libc_pollfd, revents) == 6);
+
+/* `libs.libc.libc.mbstate_t`. */
+struct libc_mbstate_t {
+    uint32_t state;
+    uint32_t value;
+};
+POWEROS_LAYOUT(sizeof(struct libc_mbstate_t) == 8 && POWEROS_ALIGNOF(struct libc_mbstate_t) == 4);
+POWEROS_LAYOUT(offsetof(struct libc_mbstate_t, state) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_mbstate_t, value) == 4);
+
+/* `libs.libc.libc.fpos_t`. */
+struct libc_fpos_t {
+    int64_t place;
+};
+POWEROS_LAYOUT(sizeof(struct libc_fpos_t) == 8 && POWEROS_ALIGNOF(struct libc_fpos_t) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_fpos_t, place) == 0);
+
+/* `libs.libc.libc.rusage`. */
+struct libc_rusage {
+    struct libc_timeval ru_utime;
+    struct libc_timeval ru_stime;
+    long ru_maxrss;
+    long ru_ixrss;
+    long ru_idrss;
+    long ru_isrss;
+    long ru_minflt;
+    long ru_majflt;
+    long ru_nswap;
+    long ru_inblock;
+    long ru_oublock;
+    long ru_msgsnd;
+    long ru_msgrcv;
+    long ru_nsignals;
+    long ru_nvcsw;
+    long ru_nivcsw;
+};
+POWEROS_LAYOUT(sizeof(struct libc_rusage) == 144 && POWEROS_ALIGNOF(struct libc_rusage) == 8);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_utime) == 0);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_stime) == 16);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_maxrss) == 32);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_ixrss) == 40);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_idrss) == 48);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_isrss) == 56);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_minflt) == 64);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_majflt) == 72);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_nswap) == 80);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_inblock) == 88);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_oublock) == 96);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_msgsnd) == 104);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_msgrcv) == 112);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_nsignals) == 120);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_nvcsw) == 128);
+POWEROS_LAYOUT(offsetof(struct libc_rusage, ru_nivcsw) == 136);
+
+/* `libs.sqlite.sqlite.FunctionMessage`. */
+struct FunctionMessage {
+    uint32_t phase;
+    int32_t count;
+    struct sqlite_Value *const *values;
+};
+POWEROS_LAYOUT(sizeof(struct FunctionMessage) == 16 && POWEROS_ALIGNOF(struct FunctionMessage) == 8);
+POWEROS_LAYOUT(offsetof(struct FunctionMessage, phase) == 0);
+POWEROS_LAYOUT(offsetof(struct FunctionMessage, count) == 4);
+POWEROS_LAYOUT(offsetof(struct FunctionMessage, values) == 8);
+
+/* `libs.sqlite.sqlite.CollationMessage`. */
+struct CollationMessage {
+    const uint8_t *first;
+    int32_t first_length;
+    const uint8_t *second;
+    int32_t second_length;
+};
+POWEROS_LAYOUT(sizeof(struct CollationMessage) == 32 && POWEROS_ALIGNOF(struct CollationMessage) == 8);
+POWEROS_LAYOUT(offsetof(struct CollationMessage, first) == 0);
+POWEROS_LAYOUT(offsetof(struct CollationMessage, first_length) == 8);
+POWEROS_LAYOUT(offsetof(struct CollationMessage, second) == 16);
+POWEROS_LAYOUT(offsetof(struct CollationMessage, second_length) == 24);
 
 /* `libs.hid.hid.HIDFunction`. */
 struct HIDFunction {
@@ -9295,12 +9860,22 @@ struct css_FontMetrics {
     float cap_height;
     float zero_advance;
     float ideograph_advance;
+    float zero_upright;
+    float script_scale_down;
+    float script_script_scale_down;
+    float line_spacing;
+    FontScript script;
 };
-POWEROS_LAYOUT(sizeof(struct css_FontMetrics) == 16 && POWEROS_ALIGNOF(struct css_FontMetrics) == 4);
+POWEROS_LAYOUT(sizeof(struct css_FontMetrics) == 36 && POWEROS_ALIGNOF(struct css_FontMetrics) == 4);
 POWEROS_LAYOUT(offsetof(struct css_FontMetrics, x_height) == 0);
 POWEROS_LAYOUT(offsetof(struct css_FontMetrics, cap_height) == 4);
 POWEROS_LAYOUT(offsetof(struct css_FontMetrics, zero_advance) == 8);
 POWEROS_LAYOUT(offsetof(struct css_FontMetrics, ideograph_advance) == 12);
+POWEROS_LAYOUT(offsetof(struct css_FontMetrics, zero_upright) == 16);
+POWEROS_LAYOUT(offsetof(struct css_FontMetrics, script_scale_down) == 20);
+POWEROS_LAYOUT(offsetof(struct css_FontMetrics, script_script_scale_down) == 24);
+POWEROS_LAYOUT(offsetof(struct css_FontMetrics, line_spacing) == 28);
+POWEROS_LAYOUT(offsetof(struct css_FontMetrics, script) == 32);
 
 /* `libs.css.css.FontHook`. */
 struct FontHook {
@@ -9349,8 +9924,10 @@ struct Element {
     uint32_t animation_time_count;
     const double *animation_times;
     struct Transitions *transitions;
+    uint32_t shadow_tree;
+    uint32_t order;
 };
-POWEROS_LAYOUT(sizeof(struct Element) == 160 && POWEROS_ALIGNOF(struct Element) == 8);
+POWEROS_LAYOUT(sizeof(struct Element) == 168 && POWEROS_ALIGNOF(struct Element) == 8);
 POWEROS_LAYOUT(offsetof(struct Element, name) == 0);
 POWEROS_LAYOUT(offsetof(struct Element, namespace_) == 8);
 POWEROS_LAYOUT(offsetof(struct Element, id) == 16);
@@ -9376,6 +9953,8 @@ POWEROS_LAYOUT(offsetof(struct Element, time) == 128);
 POWEROS_LAYOUT(offsetof(struct Element, animation_time_count) == 136);
 POWEROS_LAYOUT(offsetof(struct Element, animation_times) == 144);
 POWEROS_LAYOUT(offsetof(struct Element, transitions) == 152);
+POWEROS_LAYOUT(offsetof(struct Element, shadow_tree) == 160);
+POWEROS_LAYOUT(offsetof(struct Element, order) == 164);
 
 /* `libs.css.css.Colour`. */
 struct css_Colour {
@@ -9386,8 +9965,10 @@ struct css_Colour {
     uint8_t none;
     bool legacy;
     bool current;
+    bool via_current;
+    uint32_t made;
 };
-POWEROS_LAYOUT(sizeof(struct css_Colour) == 24 && POWEROS_ALIGNOF(struct css_Colour) == 4);
+POWEROS_LAYOUT(sizeof(struct css_Colour) == 32 && POWEROS_ALIGNOF(struct css_Colour) == 4);
 POWEROS_LAYOUT(offsetof(struct css_Colour, argb) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Colour, c) == 4);
 POWEROS_LAYOUT(offsetof(struct css_Colour, alpha) == 16);
@@ -9395,6 +9976,8 @@ POWEROS_LAYOUT(offsetof(struct css_Colour, space) == 20);
 POWEROS_LAYOUT(offsetof(struct css_Colour, none) == 21);
 POWEROS_LAYOUT(offsetof(struct css_Colour, legacy) == 22);
 POWEROS_LAYOUT(offsetof(struct css_Colour, current) == 23);
+POWEROS_LAYOUT(offsetof(struct css_Colour, via_current) == 24);
+POWEROS_LAYOUT(offsetof(struct css_Colour, made) == 28);
 
 /* `libs.css.css.LengthPercentage`. */
 struct LengthPercentage {
@@ -9464,7 +10047,7 @@ POWEROS_LAYOUT(offsetof(struct LineHeight, value) == 4);
 
 /* `libs.css.css.FontSizeAdjust`. */
 struct FontSizeAdjust {
-    FontSizeAdjust__enum_112382 kind;
+    FontSizeAdjust__enum_120941 kind;
     FontMetric metric;
     float value;
 };
@@ -9533,8 +10116,10 @@ struct Font {
     const struct FeatureSetting *features;
     const char *language_override;
     struct FontPalette palette;
+    VariantEmoji variant_emoji;
+    FontScript script;
 };
-POWEROS_LAYOUT(sizeof(struct Font) == 168 && POWEROS_ALIGNOF(struct Font) == 8);
+POWEROS_LAYOUT(sizeof(struct Font) == 176 && POWEROS_ALIGNOF(struct Font) == 8);
 POWEROS_LAYOUT(offsetof(struct Font, families) == 0);
 POWEROS_LAYOUT(offsetof(struct Font, family_count) == 8);
 POWEROS_LAYOUT(offsetof(struct Font, size) == 12);
@@ -9563,6 +10148,8 @@ POWEROS_LAYOUT(offsetof(struct Font, feature_count) == 100);
 POWEROS_LAYOUT(offsetof(struct Font, features) == 104);
 POWEROS_LAYOUT(offsetof(struct Font, language_override) == 112);
 POWEROS_LAYOUT(offsetof(struct Font, palette) == 120);
+POWEROS_LAYOUT(offsetof(struct Font, variant_emoji) == 168);
+POWEROS_LAYOUT(offsetof(struct Font, script) == 169);
 
 /* `libs.css.css.FeatureSetting`. */
 struct FeatureSetting {
@@ -9580,7 +10167,7 @@ struct css_PaletteColour {
     uint32_t index;
     struct css_Colour colour;
 };
-POWEROS_LAYOUT(sizeof(struct css_PaletteColour) == 28 && POWEROS_ALIGNOF(struct css_PaletteColour) == 4);
+POWEROS_LAYOUT(sizeof(struct css_PaletteColour) == 36 && POWEROS_ALIGNOF(struct css_PaletteColour) == 4);
 POWEROS_LAYOUT(offsetof(struct css_PaletteColour, index) == 0);
 POWEROS_LAYOUT(offsetof(struct css_PaletteColour, colour) == 4);
 
@@ -9648,7 +10235,7 @@ POWEROS_LAYOUT(offsetof(struct ColorScheme, names) == 8);
 
 /* `libs.css.css.Quotes`. */
 struct Quotes {
-    Quotes__enum_113913 kind;
+    Quotes__enum_122495 kind;
     uint32_t count;
     const char *const *strings;
 };
@@ -9656,6 +10243,28 @@ POWEROS_LAYOUT(sizeof(struct Quotes) == 16 && POWEROS_ALIGNOF(struct Quotes) == 
 POWEROS_LAYOUT(offsetof(struct Quotes, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct Quotes, count) == 4);
 POWEROS_LAYOUT(offsetof(struct Quotes, strings) == 8);
+
+/* `libs.css.css.EmphasisStyle`. */
+struct EmphasisStyle {
+    EmphasisShape shape;
+    bool open;
+    const char *string;
+};
+POWEROS_LAYOUT(sizeof(struct EmphasisStyle) == 16 && POWEROS_ALIGNOF(struct EmphasisStyle) == 8);
+POWEROS_LAYOUT(offsetof(struct EmphasisStyle, shape) == 0);
+POWEROS_LAYOUT(offsetof(struct EmphasisStyle, open) == 1);
+POWEROS_LAYOUT(offsetof(struct EmphasisStyle, string) == 8);
+
+/* `libs.css.css.HyphenateLimitChars`. */
+struct HyphenateLimitChars {
+    uint16_t word;
+    uint16_t before;
+    uint16_t after;
+};
+POWEROS_LAYOUT(sizeof(struct HyphenateLimitChars) == 6 && POWEROS_ALIGNOF(struct HyphenateLimitChars) == 2);
+POWEROS_LAYOUT(offsetof(struct HyphenateLimitChars, word) == 0);
+POWEROS_LAYOUT(offsetof(struct HyphenateLimitChars, before) == 2);
+POWEROS_LAYOUT(offsetof(struct HyphenateLimitChars, after) == 4);
 
 /* `libs.css.css.Text`. */
 struct css_Text {
@@ -9681,38 +10290,64 @@ struct css_Text {
     TextRendering text_rendering;
     UnderlinePosition text_underline_position;
     struct OffsetOrAuto text_underline_offset;
-    Text__enum_113947 text_decoration_skip_ink;
+    Text__enum_122858 text_decoration_skip_ink;
     Visibility visibility;
     struct ColorScheme color_scheme;
     struct Quotes quotes;
+    TextCombineUpright text_combine_upright;
+    RubyPosition ruby_position;
+    RubyAlign ruby_align;
+    RubyOverhang ruby_overhang;
+    struct EmphasisStyle text_emphasis_style;
+    struct css_Colour text_emphasis_colour;
+    EmphasisPosition text_emphasis_position;
+    struct HyphenateLimitChars hyphenate_limit_chars;
+    int32_t math_depth;
+    MathStyle math_style;
+    MathShift math_shift;
+    TextSpacingTrim text_spacing_trim;
+    TextJustify text_justify;
 };
-POWEROS_LAYOUT(sizeof(struct css_Text) == 224 && POWEROS_ALIGNOF(struct css_Text) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Text) == 304 && POWEROS_ALIGNOF(struct css_Text) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Text, color) == 0);
-POWEROS_LAYOUT(offsetof(struct css_Text, direction) == 24);
-POWEROS_LAYOUT(offsetof(struct css_Text, writing_mode) == 25);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_orientation) == 26);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_align) == 27);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_align_last) == 28);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_transform) == 29);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_indent) == 32);
-POWEROS_LAYOUT(offsetof(struct css_Text, letter_spacing) == 64);
-POWEROS_LAYOUT(offsetof(struct css_Text, word_spacing) == 96);
-POWEROS_LAYOUT(offsetof(struct css_Text, white_space_collapse) == 120);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_wrap_mode) == 121);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_wrap_style) == 122);
-POWEROS_LAYOUT(offsetof(struct css_Text, tab_size) == 124);
-POWEROS_LAYOUT(offsetof(struct css_Text, word_break) == 132);
-POWEROS_LAYOUT(offsetof(struct css_Text, overflow_wrap) == 133);
-POWEROS_LAYOUT(offsetof(struct css_Text, line_break) == 134);
-POWEROS_LAYOUT(offsetof(struct css_Text, hyphens) == 135);
-POWEROS_LAYOUT(offsetof(struct css_Text, hyphenate_character) == 136);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_rendering) == 144);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_underline_position) == 145);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_underline_offset) == 152);
-POWEROS_LAYOUT(offsetof(struct css_Text, text_decoration_skip_ink) == 184);
-POWEROS_LAYOUT(offsetof(struct css_Text, visibility) == 185);
-POWEROS_LAYOUT(offsetof(struct css_Text, color_scheme) == 192);
-POWEROS_LAYOUT(offsetof(struct css_Text, quotes) == 208);
+POWEROS_LAYOUT(offsetof(struct css_Text, direction) == 32);
+POWEROS_LAYOUT(offsetof(struct css_Text, writing_mode) == 33);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_orientation) == 34);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_align) == 35);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_align_last) == 36);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_transform) == 37);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_indent) == 40);
+POWEROS_LAYOUT(offsetof(struct css_Text, letter_spacing) == 72);
+POWEROS_LAYOUT(offsetof(struct css_Text, word_spacing) == 104);
+POWEROS_LAYOUT(offsetof(struct css_Text, white_space_collapse) == 128);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_wrap_mode) == 129);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_wrap_style) == 130);
+POWEROS_LAYOUT(offsetof(struct css_Text, tab_size) == 132);
+POWEROS_LAYOUT(offsetof(struct css_Text, word_break) == 140);
+POWEROS_LAYOUT(offsetof(struct css_Text, overflow_wrap) == 141);
+POWEROS_LAYOUT(offsetof(struct css_Text, line_break) == 142);
+POWEROS_LAYOUT(offsetof(struct css_Text, hyphens) == 143);
+POWEROS_LAYOUT(offsetof(struct css_Text, hyphenate_character) == 144);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_rendering) == 152);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_underline_position) == 153);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_underline_offset) == 160);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_decoration_skip_ink) == 192);
+POWEROS_LAYOUT(offsetof(struct css_Text, visibility) == 193);
+POWEROS_LAYOUT(offsetof(struct css_Text, color_scheme) == 200);
+POWEROS_LAYOUT(offsetof(struct css_Text, quotes) == 216);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_combine_upright) == 232);
+POWEROS_LAYOUT(offsetof(struct css_Text, ruby_position) == 233);
+POWEROS_LAYOUT(offsetof(struct css_Text, ruby_align) == 234);
+POWEROS_LAYOUT(offsetof(struct css_Text, ruby_overhang) == 235);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_emphasis_style) == 240);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_emphasis_colour) == 256);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_emphasis_position) == 288);
+POWEROS_LAYOUT(offsetof(struct css_Text, hyphenate_limit_chars) == 290);
+POWEROS_LAYOUT(offsetof(struct css_Text, math_depth) == 296);
+POWEROS_LAYOUT(offsetof(struct css_Text, math_style) == 300);
+POWEROS_LAYOUT(offsetof(struct css_Text, math_shift) == 301);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_spacing_trim) == 302);
+POWEROS_LAYOUT(offsetof(struct css_Text, text_justify) == 303);
 
 /* `libs.css.css.VerticalAlign`. */
 struct VerticalAlign {
@@ -9736,7 +10371,7 @@ POWEROS_LAYOUT(offsetof(struct AspectRatio, height) == 8);
 
 /* `libs.css.css.DecorationThickness`. */
 struct DecorationThickness {
-    DecorationThickness__enum_114662 kind;
+    DecorationThickness__enum_123733 kind;
     struct LengthPercentage value;
 };
 POWEROS_LAYOUT(sizeof(struct DecorationThickness) == 32 && POWEROS_ALIGNOF(struct DecorationThickness) == 8);
@@ -9777,14 +10412,14 @@ struct css_Filter {
     struct css_Colour colour;
     const char *url;
 };
-POWEROS_LAYOUT(sizeof(struct css_Filter) == 56 && POWEROS_ALIGNOF(struct css_Filter) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Filter) == 64 && POWEROS_ALIGNOF(struct css_Filter) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Filter, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Filter, amount) == 4);
 POWEROS_LAYOUT(offsetof(struct css_Filter, x) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Filter, y) == 12);
 POWEROS_LAYOUT(offsetof(struct css_Filter, blur) == 16);
 POWEROS_LAYOUT(offsetof(struct css_Filter, colour) == 20);
-POWEROS_LAYOUT(offsetof(struct css_Filter, url) == 48);
+POWEROS_LAYOUT(offsetof(struct css_Filter, url) == 56);
 
 /* `libs.css.css.Box`. */
 struct css_Box {
@@ -9799,6 +10434,7 @@ struct css_Box {
     struct AspectRatio aspect_ratio;
     float zoom;
     AlignContent align_content;
+    float effective_zoom;
     struct VerticalAlign vertical_align;
     Overflow overflow_x;
     Overflow overflow_y;
@@ -9815,13 +10451,13 @@ struct css_Box {
     const struct css_Filter *filters;
     const char *clip_path;
     const char *mask_image;
-    Box__enum_114904 mask_type;
+    Box__enum_123970 mask_type;
     const char *view_transition_name;
     const char *view_transition_class;
     uint32_t transform_count;
     const struct Transform *transforms;
 };
-POWEROS_LAYOUT(sizeof(struct css_Box) == 456 && POWEROS_ALIGNOF(struct css_Box) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Box) == 464 && POWEROS_ALIGNOF(struct css_Box) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Box, display) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Box, box_sizing) == 5);
 POWEROS_LAYOUT(offsetof(struct css_Box, width) == 8);
@@ -9833,6 +10469,7 @@ POWEROS_LAYOUT(offsetof(struct css_Box, max_height) == 168);
 POWEROS_LAYOUT(offsetof(struct css_Box, aspect_ratio) == 200);
 POWEROS_LAYOUT(offsetof(struct css_Box, zoom) == 212);
 POWEROS_LAYOUT(offsetof(struct css_Box, align_content) == 216);
+POWEROS_LAYOUT(offsetof(struct css_Box, effective_zoom) == 220);
 POWEROS_LAYOUT(offsetof(struct css_Box, vertical_align) == 224);
 POWEROS_LAYOUT(offsetof(struct css_Box, overflow_x) == 256);
 POWEROS_LAYOUT(offsetof(struct css_Box, overflow_y) == 257);
@@ -9843,17 +10480,17 @@ POWEROS_LAYOUT(offsetof(struct css_Box, mix_blend_mode) == 266);
 POWEROS_LAYOUT(offsetof(struct css_Box, text_decoration_line) == 267);
 POWEROS_LAYOUT(offsetof(struct css_Box, text_decoration_style) == 268);
 POWEROS_LAYOUT(offsetof(struct css_Box, text_decoration_color) == 272);
-POWEROS_LAYOUT(offsetof(struct css_Box, text_decoration_thickness) == 296);
-POWEROS_LAYOUT(offsetof(struct css_Box, transform_origin) == 328);
-POWEROS_LAYOUT(offsetof(struct css_Box, filter_count) == 384);
-POWEROS_LAYOUT(offsetof(struct css_Box, filters) == 392);
-POWEROS_LAYOUT(offsetof(struct css_Box, clip_path) == 400);
-POWEROS_LAYOUT(offsetof(struct css_Box, mask_image) == 408);
-POWEROS_LAYOUT(offsetof(struct css_Box, mask_type) == 416);
-POWEROS_LAYOUT(offsetof(struct css_Box, view_transition_name) == 424);
-POWEROS_LAYOUT(offsetof(struct css_Box, view_transition_class) == 432);
-POWEROS_LAYOUT(offsetof(struct css_Box, transform_count) == 440);
-POWEROS_LAYOUT(offsetof(struct css_Box, transforms) == 448);
+POWEROS_LAYOUT(offsetof(struct css_Box, text_decoration_thickness) == 304);
+POWEROS_LAYOUT(offsetof(struct css_Box, transform_origin) == 336);
+POWEROS_LAYOUT(offsetof(struct css_Box, filter_count) == 392);
+POWEROS_LAYOUT(offsetof(struct css_Box, filters) == 400);
+POWEROS_LAYOUT(offsetof(struct css_Box, clip_path) == 408);
+POWEROS_LAYOUT(offsetof(struct css_Box, mask_image) == 416);
+POWEROS_LAYOUT(offsetof(struct css_Box, mask_type) == 424);
+POWEROS_LAYOUT(offsetof(struct css_Box, view_transition_name) == 432);
+POWEROS_LAYOUT(offsetof(struct css_Box, view_transition_class) == 440);
+POWEROS_LAYOUT(offsetof(struct css_Box, transform_count) == 448);
+POWEROS_LAYOUT(offsetof(struct css_Box, transforms) == 456);
 
 /* `libs.css.css.Radius`. */
 struct Radius {
@@ -9872,14 +10509,16 @@ struct css_Edges {
     BorderStyle border_style[4];
     struct css_Colour border_color[4];
     struct Radius radius[4];
+    uint32_t border_three_d[4];
 };
-POWEROS_LAYOUT(sizeof(struct css_Edges) == 536 && POWEROS_ALIGNOF(struct css_Edges) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Edges) == 584 && POWEROS_ALIGNOF(struct css_Edges) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Edges, margin) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Edges, padding) == 128);
 POWEROS_LAYOUT(offsetof(struct css_Edges, border_width) == 224);
 POWEROS_LAYOUT(offsetof(struct css_Edges, border_style) == 240);
 POWEROS_LAYOUT(offsetof(struct css_Edges, border_color) == 244);
-POWEROS_LAYOUT(offsetof(struct css_Edges, radius) == 344);
+POWEROS_LAYOUT(offsetof(struct css_Edges, radius) == 376);
+POWEROS_LAYOUT(offsetof(struct css_Edges, border_three_d) == 568);
 
 /* `libs.css.css.Position`. */
 struct Position {
@@ -9937,37 +10576,37 @@ struct Background {
     uint32_t clip_count;
     const VisualBox *clips;
 };
-POWEROS_LAYOUT(sizeof(struct Background) == 152 && POWEROS_ALIGNOF(struct Background) == 8);
+POWEROS_LAYOUT(sizeof(struct Background) == 160 && POWEROS_ALIGNOF(struct Background) == 8);
 POWEROS_LAYOUT(offsetof(struct Background, color) == 0);
-POWEROS_LAYOUT(offsetof(struct Background, image_count) == 24);
-POWEROS_LAYOUT(offsetof(struct Background, images) == 32);
-POWEROS_LAYOUT(offsetof(struct Background, position_x_count) == 40);
-POWEROS_LAYOUT(offsetof(struct Background, positions_x) == 48);
-POWEROS_LAYOUT(offsetof(struct Background, position_y_count) == 56);
-POWEROS_LAYOUT(offsetof(struct Background, positions_y) == 64);
-POWEROS_LAYOUT(offsetof(struct Background, size_count) == 72);
-POWEROS_LAYOUT(offsetof(struct Background, sizes) == 80);
-POWEROS_LAYOUT(offsetof(struct Background, repeat_count) == 88);
-POWEROS_LAYOUT(offsetof(struct Background, repeats) == 96);
-POWEROS_LAYOUT(offsetof(struct Background, attachment_count) == 104);
-POWEROS_LAYOUT(offsetof(struct Background, attachments) == 112);
-POWEROS_LAYOUT(offsetof(struct Background, origin_count) == 120);
-POWEROS_LAYOUT(offsetof(struct Background, origins) == 128);
-POWEROS_LAYOUT(offsetof(struct Background, clip_count) == 136);
-POWEROS_LAYOUT(offsetof(struct Background, clips) == 144);
+POWEROS_LAYOUT(offsetof(struct Background, image_count) == 32);
+POWEROS_LAYOUT(offsetof(struct Background, images) == 40);
+POWEROS_LAYOUT(offsetof(struct Background, position_x_count) == 48);
+POWEROS_LAYOUT(offsetof(struct Background, positions_x) == 56);
+POWEROS_LAYOUT(offsetof(struct Background, position_y_count) == 64);
+POWEROS_LAYOUT(offsetof(struct Background, positions_y) == 72);
+POWEROS_LAYOUT(offsetof(struct Background, size_count) == 80);
+POWEROS_LAYOUT(offsetof(struct Background, sizes) == 88);
+POWEROS_LAYOUT(offsetof(struct Background, repeat_count) == 96);
+POWEROS_LAYOUT(offsetof(struct Background, repeats) == 104);
+POWEROS_LAYOUT(offsetof(struct Background, attachment_count) == 112);
+POWEROS_LAYOUT(offsetof(struct Background, attachments) == 120);
+POWEROS_LAYOUT(offsetof(struct Background, origin_count) == 128);
+POWEROS_LAYOUT(offsetof(struct Background, origins) == 136);
+POWEROS_LAYOUT(offsetof(struct Background, clip_count) == 144);
+POWEROS_LAYOUT(offsetof(struct Background, clips) == 152);
 
 /* `libs.css.css.Paint`. */
 struct css_Paint {
     PaintKind kind;
     struct css_Colour colour;
     const char *url;
-    Paint__enum_115718 fallback;
+    Paint__enum_124797 fallback;
 };
-POWEROS_LAYOUT(sizeof(struct css_Paint) == 48 && POWEROS_ALIGNOF(struct css_Paint) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Paint) == 56 && POWEROS_ALIGNOF(struct css_Paint) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Paint, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Paint, colour) == 4);
-POWEROS_LAYOUT(offsetof(struct css_Paint, url) == 32);
-POWEROS_LAYOUT(offsetof(struct css_Paint, fallback) == 40);
+POWEROS_LAYOUT(offsetof(struct css_Paint, url) == 40);
+POWEROS_LAYOUT(offsetof(struct css_Paint, fallback) == 48);
 
 /* `libs.css.css.Painting`. */
 struct Painting {
@@ -9996,31 +10635,31 @@ struct Painting {
     ImageRendering image_rendering;
     FillRule clip_rule;
 };
-POWEROS_LAYOUT(sizeof(struct Painting) == 216 && POWEROS_ALIGNOF(struct Painting) == 8);
+POWEROS_LAYOUT(sizeof(struct Painting) == 232 && POWEROS_ALIGNOF(struct Painting) == 8);
 POWEROS_LAYOUT(offsetof(struct Painting, fill) == 0);
-POWEROS_LAYOUT(offsetof(struct Painting, fill_opacity) == 48);
-POWEROS_LAYOUT(offsetof(struct Painting, fill_rule) == 52);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke) == 56);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_width) == 104);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_opacity) == 128);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_linecap) == 132);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_linejoin) == 133);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_miterlimit) == 136);
-POWEROS_LAYOUT(offsetof(struct Painting, dash_count) == 140);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_dasharray) == 144);
-POWEROS_LAYOUT(offsetof(struct Painting, stroke_dashoffset) == 152);
-POWEROS_LAYOUT(offsetof(struct Painting, marker_start) == 176);
-POWEROS_LAYOUT(offsetof(struct Painting, marker_mid) == 184);
-POWEROS_LAYOUT(offsetof(struct Painting, marker_end) == 192);
-POWEROS_LAYOUT(offsetof(struct Painting, paint_order) == 200);
-POWEROS_LAYOUT(offsetof(struct Painting, paint_order_normal) == 203);
-POWEROS_LAYOUT(offsetof(struct Painting, text_anchor) == 204);
-POWEROS_LAYOUT(offsetof(struct Painting, dominant_baseline) == 205);
-POWEROS_LAYOUT(offsetof(struct Painting, color_interpolation) == 206);
-POWEROS_LAYOUT(offsetof(struct Painting, color_interpolation_filters) == 207);
-POWEROS_LAYOUT(offsetof(struct Painting, shape_rendering) == 208);
-POWEROS_LAYOUT(offsetof(struct Painting, image_rendering) == 209);
-POWEROS_LAYOUT(offsetof(struct Painting, clip_rule) == 210);
+POWEROS_LAYOUT(offsetof(struct Painting, fill_opacity) == 56);
+POWEROS_LAYOUT(offsetof(struct Painting, fill_rule) == 60);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke) == 64);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_width) == 120);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_opacity) == 144);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_linecap) == 148);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_linejoin) == 149);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_miterlimit) == 152);
+POWEROS_LAYOUT(offsetof(struct Painting, dash_count) == 156);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_dasharray) == 160);
+POWEROS_LAYOUT(offsetof(struct Painting, stroke_dashoffset) == 168);
+POWEROS_LAYOUT(offsetof(struct Painting, marker_start) == 192);
+POWEROS_LAYOUT(offsetof(struct Painting, marker_mid) == 200);
+POWEROS_LAYOUT(offsetof(struct Painting, marker_end) == 208);
+POWEROS_LAYOUT(offsetof(struct Painting, paint_order) == 216);
+POWEROS_LAYOUT(offsetof(struct Painting, paint_order_normal) == 219);
+POWEROS_LAYOUT(offsetof(struct Painting, text_anchor) == 220);
+POWEROS_LAYOUT(offsetof(struct Painting, dominant_baseline) == 221);
+POWEROS_LAYOUT(offsetof(struct Painting, color_interpolation) == 222);
+POWEROS_LAYOUT(offsetof(struct Painting, color_interpolation_filters) == 223);
+POWEROS_LAYOUT(offsetof(struct Painting, shape_rendering) == 224);
+POWEROS_LAYOUT(offsetof(struct Painting, image_rendering) == 225);
+POWEROS_LAYOUT(offsetof(struct Painting, clip_rule) == 226);
 
 /* `libs.css.css.Shape`. */
 struct css_Shape {
@@ -10032,22 +10671,22 @@ struct css_Shape {
     AlignmentBaseline alignment_baseline;
     BaselineShiftKind baseline_shift;
     struct LengthPercentage baseline_shift_value;
-    Shape__enum_116310 vector_effect;
+    Shape__enum_125388 vector_effect;
 };
-POWEROS_LAYOUT(sizeof(struct css_Shape) == 120 && POWEROS_ALIGNOF(struct css_Shape) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Shape) == 144 && POWEROS_ALIGNOF(struct css_Shape) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Shape, stop_color) == 0);
-POWEROS_LAYOUT(offsetof(struct css_Shape, stop_opacity) == 24);
-POWEROS_LAYOUT(offsetof(struct css_Shape, flood_color) == 28);
-POWEROS_LAYOUT(offsetof(struct css_Shape, flood_opacity) == 52);
-POWEROS_LAYOUT(offsetof(struct css_Shape, lighting_color) == 56);
-POWEROS_LAYOUT(offsetof(struct css_Shape, alignment_baseline) == 80);
-POWEROS_LAYOUT(offsetof(struct css_Shape, baseline_shift) == 81);
-POWEROS_LAYOUT(offsetof(struct css_Shape, baseline_shift_value) == 88);
-POWEROS_LAYOUT(offsetof(struct css_Shape, vector_effect) == 112);
+POWEROS_LAYOUT(offsetof(struct css_Shape, stop_opacity) == 32);
+POWEROS_LAYOUT(offsetof(struct css_Shape, flood_color) == 36);
+POWEROS_LAYOUT(offsetof(struct css_Shape, flood_opacity) == 68);
+POWEROS_LAYOUT(offsetof(struct css_Shape, lighting_color) == 72);
+POWEROS_LAYOUT(offsetof(struct css_Shape, alignment_baseline) == 104);
+POWEROS_LAYOUT(offsetof(struct css_Shape, baseline_shift) == 105);
+POWEROS_LAYOUT(offsetof(struct css_Shape, baseline_shift_value) == 112);
+POWEROS_LAYOUT(offsetof(struct css_Shape, vector_effect) == 136);
 
 /* `libs.css.css.ListStyleType`. */
 struct ListStyleType {
-    ListStyleType__enum_116393 kind;
+    ListStyleType__enum_125471 kind;
     const char *name;
 };
 POWEROS_LAYOUT(sizeof(struct ListStyleType) == 16 && POWEROS_ALIGNOF(struct ListStyleType) == 8);
@@ -10057,7 +10696,7 @@ POWEROS_LAYOUT(offsetof(struct ListStyleType, name) == 8);
 /* `libs.css.css.List`. */
 struct css_List {
     struct ListStyleType list_style_type;
-    List__enum_116421 list_style_position;
+    List__enum_125499 list_style_position;
     const char *list_style_image;
 };
 POWEROS_LAYOUT(sizeof(struct css_List) == 32 && POWEROS_ALIGNOF(struct css_List) == 8);
@@ -10093,7 +10732,7 @@ POWEROS_LAYOUT(offsetof(struct ContentItem, style) == 24);
 
 /* `libs.css.css.Generated`. */
 struct Generated {
-    Generated__enum_116590 content;
+    Generated__enum_125665 content;
     uint32_t content_count;
     const struct ContentItem *content_items;
     const char *content_alt;
@@ -10312,8 +10951,13 @@ struct Layout {
     float shape_image_threshold;
     OverflowPosition align_content_overflow;
     struct Display display_before;
+    bool webkit_box_reverse;
+    Layout_WebkitBoxPack webkit_box_pack;
+    Layout_WebkitBoxAlign webkit_box_align;
+    float webkit_box_flex;
+    uint32_t webkit_box_ordinal_group;
 };
-POWEROS_LAYOUT(sizeof(struct Layout) == 768 && POWEROS_ALIGNOF(struct Layout) == 8);
+POWEROS_LAYOUT(sizeof(struct Layout) == 792 && POWEROS_ALIGNOF(struct Layout) == 8);
 POWEROS_LAYOUT(offsetof(struct Layout, position) == 0);
 POWEROS_LAYOUT(offsetof(struct Layout, float_) == 1);
 POWEROS_LAYOUT(offsetof(struct Layout, clear) == 2);
@@ -10354,12 +10998,17 @@ POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_width) == 256);
 POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_gutter) == 257);
 POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_color_auto) == 259);
 POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_thumb) == 260);
-POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_track) == 284);
-POWEROS_LAYOUT(offsetof(struct Layout, shape_outside) == 312);
-POWEROS_LAYOUT(offsetof(struct Layout, shape_margin) == 728);
-POWEROS_LAYOUT(offsetof(struct Layout, shape_image_threshold) == 752);
-POWEROS_LAYOUT(offsetof(struct Layout, align_content_overflow) == 756);
-POWEROS_LAYOUT(offsetof(struct Layout, display_before) == 757);
+POWEROS_LAYOUT(offsetof(struct Layout, scrollbar_track) == 292);
+POWEROS_LAYOUT(offsetof(struct Layout, shape_outside) == 328);
+POWEROS_LAYOUT(offsetof(struct Layout, shape_margin) == 744);
+POWEROS_LAYOUT(offsetof(struct Layout, shape_image_threshold) == 768);
+POWEROS_LAYOUT(offsetof(struct Layout, align_content_overflow) == 772);
+POWEROS_LAYOUT(offsetof(struct Layout, display_before) == 773);
+POWEROS_LAYOUT(offsetof(struct Layout, webkit_box_reverse) == 778);
+POWEROS_LAYOUT(offsetof(struct Layout, webkit_box_pack) == 779);
+POWEROS_LAYOUT(offsetof(struct Layout, webkit_box_align) == 780);
+POWEROS_LAYOUT(offsetof(struct Layout, webkit_box_flex) == 784);
+POWEROS_LAYOUT(offsetof(struct Layout, webkit_box_ordinal_group) == 788);
 
 /* `libs.css.css.ColourStop`. */
 struct ColourStop {
@@ -10368,11 +11017,11 @@ struct ColourStop {
     bool given;
     bool hint;
 };
-POWEROS_LAYOUT(sizeof(struct ColourStop) == 56 && POWEROS_ALIGNOF(struct ColourStop) == 8);
+POWEROS_LAYOUT(sizeof(struct ColourStop) == 64 && POWEROS_ALIGNOF(struct ColourStop) == 8);
 POWEROS_LAYOUT(offsetof(struct ColourStop, colour) == 0);
-POWEROS_LAYOUT(offsetof(struct ColourStop, position) == 24);
-POWEROS_LAYOUT(offsetof(struct ColourStop, given) == 48);
-POWEROS_LAYOUT(offsetof(struct ColourStop, hint) == 49);
+POWEROS_LAYOUT(offsetof(struct ColourStop, position) == 32);
+POWEROS_LAYOUT(offsetof(struct ColourStop, given) == 56);
+POWEROS_LAYOUT(offsetof(struct ColourStop, hint) == 57);
 
 /* `libs.css.css.Gradient`. */
 struct Gradient {
@@ -10417,7 +11066,7 @@ struct css_Image {
     const struct ImageOption *options;
     struct css_Colour colour;
 };
-POWEROS_LAYOUT(sizeof(struct css_Image) == 72 && POWEROS_ALIGNOF(struct css_Image) == 8);
+POWEROS_LAYOUT(sizeof(struct css_Image) == 80 && POWEROS_ALIGNOF(struct css_Image) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Image, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct css_Image, url) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Image, base) == 16);
@@ -10432,10 +11081,10 @@ struct ImageOption {
     float resolution;
     const char *type;
 };
-POWEROS_LAYOUT(sizeof(struct ImageOption) == 88 && POWEROS_ALIGNOF(struct ImageOption) == 8);
+POWEROS_LAYOUT(sizeof(struct ImageOption) == 96 && POWEROS_ALIGNOF(struct ImageOption) == 8);
 POWEROS_LAYOUT(offsetof(struct ImageOption, image) == 0);
-POWEROS_LAYOUT(offsetof(struct ImageOption, resolution) == 72);
-POWEROS_LAYOUT(offsetof(struct ImageOption, type) == 80);
+POWEROS_LAYOUT(offsetof(struct ImageOption, resolution) == 80);
+POWEROS_LAYOUT(offsetof(struct ImageOption, type) == 88);
 
 /* `libs.css.css.Shadow`. */
 struct Shadow {
@@ -10446,13 +11095,13 @@ struct Shadow {
     struct css_Colour colour;
     bool inset;
 };
-POWEROS_LAYOUT(sizeof(struct Shadow) == 44 && POWEROS_ALIGNOF(struct Shadow) == 4);
+POWEROS_LAYOUT(sizeof(struct Shadow) == 52 && POWEROS_ALIGNOF(struct Shadow) == 4);
 POWEROS_LAYOUT(offsetof(struct Shadow, x) == 0);
 POWEROS_LAYOUT(offsetof(struct Shadow, y) == 4);
 POWEROS_LAYOUT(offsetof(struct Shadow, blur) == 8);
 POWEROS_LAYOUT(offsetof(struct Shadow, spread) == 12);
 POWEROS_LAYOUT(offsetof(struct Shadow, colour) == 16);
-POWEROS_LAYOUT(offsetof(struct Shadow, inset) == 40);
+POWEROS_LAYOUT(offsetof(struct Shadow, inset) == 48);
 
 /* `libs.css.css.NumberPercentage`. */
 struct NumberPercentage {
@@ -10474,7 +11123,7 @@ POWEROS_LAYOUT(offsetof(struct NumberLength, length) == 4);
 
 /* `libs.css.css.BorderImageWidth`. */
 struct BorderImageWidth {
-    BorderImageWidth__enum_118635 kind;
+    BorderImageWidth__enum_127752 kind;
     float number;
     struct LengthPercentage value;
 };
@@ -10492,17 +11141,17 @@ struct BorderImage {
     struct NumberLength outset[4];
     BorderImageRepeat repeat[2];
 };
-POWEROS_LAYOUT(sizeof(struct BorderImage) == 280 && POWEROS_ALIGNOF(struct BorderImage) == 8);
+POWEROS_LAYOUT(sizeof(struct BorderImage) == 288 && POWEROS_ALIGNOF(struct BorderImage) == 8);
 POWEROS_LAYOUT(offsetof(struct BorderImage, source) == 0);
-POWEROS_LAYOUT(offsetof(struct BorderImage, slice) == 72);
-POWEROS_LAYOUT(offsetof(struct BorderImage, fill) == 104);
-POWEROS_LAYOUT(offsetof(struct BorderImage, width) == 112);
-POWEROS_LAYOUT(offsetof(struct BorderImage, outset) == 240);
-POWEROS_LAYOUT(offsetof(struct BorderImage, repeat) == 272);
+POWEROS_LAYOUT(offsetof(struct BorderImage, slice) == 80);
+POWEROS_LAYOUT(offsetof(struct BorderImage, fill) == 112);
+POWEROS_LAYOUT(offsetof(struct BorderImage, width) == 120);
+POWEROS_LAYOUT(offsetof(struct BorderImage, outset) == 248);
+POWEROS_LAYOUT(offsetof(struct BorderImage, repeat) == 280);
 
 /* `libs.css.css.ClipPath`. */
 struct ClipPath {
-    ClipPath__enum_118838 kind;
+    ClipPath__enum_127955 kind;
     const char *url;
     struct ShapeOutside shape;
     GeometryBox box;
@@ -10559,7 +11208,7 @@ POWEROS_LAYOUT(offsetof(struct Scale, factors) == 4);
 
 /* `libs.css.css.OffsetPath`. */
 struct OffsetPath {
-    OffsetPath__enum_119127 kind;
+    OffsetPath__enum_128244 kind;
     const char *url;
     struct ShapeOutside shape;
     float ray_angle;
@@ -10584,7 +11233,7 @@ POWEROS_LAYOUT(offsetof(struct OffsetPath, box_given) == 489);
 
 /* `libs.css.css.OffsetPlace`. */
 struct OffsetPlace {
-    OffsetPlace__enum_119185 kind;
+    OffsetPlace__enum_128302 kind;
     struct LengthPercentage x;
     struct LengthPercentage y;
 };
@@ -10665,7 +11314,7 @@ struct Effects {
     TransformStyle transform_style;
     BackfaceVisibility backface_visibility;
 };
-POWEROS_LAYOUT(sizeof(struct Effects) == 2072 && POWEROS_ALIGNOF(struct Effects) == 8);
+POWEROS_LAYOUT(sizeof(struct Effects) == 2120 && POWEROS_ALIGNOF(struct Effects) == 8);
 POWEROS_LAYOUT(offsetof(struct Effects, background_image_count) == 0);
 POWEROS_LAYOUT(offsetof(struct Effects, background_images) == 8);
 POWEROS_LAYOUT(offsetof(struct Effects, background_blend_mode_count) == 16);
@@ -10673,59 +11322,59 @@ POWEROS_LAYOUT(offsetof(struct Effects, background_blend_modes) == 24);
 POWEROS_LAYOUT(offsetof(struct Effects, background_clip_count) == 32);
 POWEROS_LAYOUT(offsetof(struct Effects, background_clips) == 40);
 POWEROS_LAYOUT(offsetof(struct Effects, list_style_image) == 48);
-POWEROS_LAYOUT(offsetof(struct Effects, content_image_count) == 120);
-POWEROS_LAYOUT(offsetof(struct Effects, content_images) == 128);
-POWEROS_LAYOUT(offsetof(struct Effects, shape_outside_image) == 136);
-POWEROS_LAYOUT(offsetof(struct Effects, box_shadow_count) == 208);
-POWEROS_LAYOUT(offsetof(struct Effects, box_shadows) == 216);
-POWEROS_LAYOUT(offsetof(struct Effects, text_shadow_count) == 224);
-POWEROS_LAYOUT(offsetof(struct Effects, text_shadows) == 232);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_style) == 240);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_width) == 244);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_color) == 248);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_color_auto) == 272);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_offset) == 276);
-POWEROS_LAYOUT(offsetof(struct Effects, outline_offset_inset) == 280);
-POWEROS_LAYOUT(offsetof(struct Effects, border_image) == 288);
-POWEROS_LAYOUT(offsetof(struct Effects, object_fit) == 568);
-POWEROS_LAYOUT(offsetof(struct Effects, object_position) == 576);
-POWEROS_LAYOUT(offsetof(struct Effects, image_orientation_none) == 624);
-POWEROS_LAYOUT(offsetof(struct Effects, backdrop_filter_count) == 628);
-POWEROS_LAYOUT(offsetof(struct Effects, backdrop_filters) == 632);
-POWEROS_LAYOUT(offsetof(struct Effects, clip_path) == 640);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_image_count) == 1080);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_images) == 1088);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_mode_count) == 1096);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_modes) == 1104);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_repeat_count) == 1112);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_repeats) == 1120);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_position_count) == 1128);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_positions) == 1136);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_clip_count) == 1144);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_clips) == 1152);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_origin_count) == 1160);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_origins) == 1168);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_size_count) == 1176);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_sizes) == 1184);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_composite_count) == 1192);
-POWEROS_LAYOUT(offsetof(struct Effects, mask_composites) == 1200);
-POWEROS_LAYOUT(offsetof(struct Effects, translate) == 1208);
-POWEROS_LAYOUT(offsetof(struct Effects, rotate) == 1272);
-POWEROS_LAYOUT(offsetof(struct Effects, scale) == 1292);
-POWEROS_LAYOUT(offsetof(struct Effects, transform_box) == 1308);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_path) == 1312);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_distance) == 1808);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_position) == 1832);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_anchor) == 1888);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_rotate_auto) == 1944);
-POWEROS_LAYOUT(offsetof(struct Effects, offset_rotate) == 1948);
-POWEROS_LAYOUT(offsetof(struct Effects, text_stroke_width) == 1952);
-POWEROS_LAYOUT(offsetof(struct Effects, text_stroke_color) == 1956);
-POWEROS_LAYOUT(offsetof(struct Effects, text_fill_color) == 1980);
-POWEROS_LAYOUT(offsetof(struct Effects, perspective) == 2004);
-POWEROS_LAYOUT(offsetof(struct Effects, perspective_origin) == 2016);
-POWEROS_LAYOUT(offsetof(struct Effects, transform_style) == 2064);
-POWEROS_LAYOUT(offsetof(struct Effects, backface_visibility) == 2065);
+POWEROS_LAYOUT(offsetof(struct Effects, content_image_count) == 128);
+POWEROS_LAYOUT(offsetof(struct Effects, content_images) == 136);
+POWEROS_LAYOUT(offsetof(struct Effects, shape_outside_image) == 144);
+POWEROS_LAYOUT(offsetof(struct Effects, box_shadow_count) == 224);
+POWEROS_LAYOUT(offsetof(struct Effects, box_shadows) == 232);
+POWEROS_LAYOUT(offsetof(struct Effects, text_shadow_count) == 240);
+POWEROS_LAYOUT(offsetof(struct Effects, text_shadows) == 248);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_style) == 256);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_width) == 260);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_color) == 264);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_color_auto) == 296);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_offset) == 300);
+POWEROS_LAYOUT(offsetof(struct Effects, outline_offset_inset) == 304);
+POWEROS_LAYOUT(offsetof(struct Effects, border_image) == 312);
+POWEROS_LAYOUT(offsetof(struct Effects, object_fit) == 600);
+POWEROS_LAYOUT(offsetof(struct Effects, object_position) == 608);
+POWEROS_LAYOUT(offsetof(struct Effects, image_orientation_none) == 656);
+POWEROS_LAYOUT(offsetof(struct Effects, backdrop_filter_count) == 660);
+POWEROS_LAYOUT(offsetof(struct Effects, backdrop_filters) == 664);
+POWEROS_LAYOUT(offsetof(struct Effects, clip_path) == 672);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_image_count) == 1112);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_images) == 1120);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_mode_count) == 1128);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_modes) == 1136);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_repeat_count) == 1144);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_repeats) == 1152);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_position_count) == 1160);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_positions) == 1168);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_clip_count) == 1176);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_clips) == 1184);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_origin_count) == 1192);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_origins) == 1200);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_size_count) == 1208);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_sizes) == 1216);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_composite_count) == 1224);
+POWEROS_LAYOUT(offsetof(struct Effects, mask_composites) == 1232);
+POWEROS_LAYOUT(offsetof(struct Effects, translate) == 1240);
+POWEROS_LAYOUT(offsetof(struct Effects, rotate) == 1304);
+POWEROS_LAYOUT(offsetof(struct Effects, scale) == 1324);
+POWEROS_LAYOUT(offsetof(struct Effects, transform_box) == 1340);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_path) == 1344);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_distance) == 1840);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_position) == 1864);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_anchor) == 1920);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_rotate_auto) == 1976);
+POWEROS_LAYOUT(offsetof(struct Effects, offset_rotate) == 1980);
+POWEROS_LAYOUT(offsetof(struct Effects, text_stroke_width) == 1984);
+POWEROS_LAYOUT(offsetof(struct Effects, text_stroke_color) == 1988);
+POWEROS_LAYOUT(offsetof(struct Effects, text_fill_color) == 2020);
+POWEROS_LAYOUT(offsetof(struct Effects, perspective) == 2052);
+POWEROS_LAYOUT(offsetof(struct Effects, perspective_origin) == 2064);
+POWEROS_LAYOUT(offsetof(struct Effects, transform_style) == 2112);
+POWEROS_LAYOUT(offsetof(struct Effects, backface_visibility) == 2113);
 
 /* `libs.css.css.TrackBreadth`. */
 struct TrackBreadth {
@@ -10854,11 +11503,11 @@ struct CursorImage {
     float x;
     float y;
 };
-POWEROS_LAYOUT(sizeof(struct CursorImage) == 88 && POWEROS_ALIGNOF(struct CursorImage) == 8);
+POWEROS_LAYOUT(sizeof(struct CursorImage) == 96 && POWEROS_ALIGNOF(struct CursorImage) == 8);
 POWEROS_LAYOUT(offsetof(struct CursorImage, image) == 0);
-POWEROS_LAYOUT(offsetof(struct CursorImage, hotspot) == 72);
-POWEROS_LAYOUT(offsetof(struct CursorImage, x) == 76);
-POWEROS_LAYOUT(offsetof(struct CursorImage, y) == 80);
+POWEROS_LAYOUT(offsetof(struct CursorImage, hotspot) == 80);
+POWEROS_LAYOUT(offsetof(struct CursorImage, x) == 84);
+POWEROS_LAYOUT(offsetof(struct CursorImage, y) == 88);
 
 /* `libs.css.css.UI`. */
 struct UI {
@@ -10890,34 +11539,34 @@ struct UI {
     struct LengthPercentage scroll_padding[4];
     float scroll_margin[4];
 };
-POWEROS_LAYOUT(sizeof(struct UI) == 248 && POWEROS_ALIGNOF(struct UI) == 8);
+POWEROS_LAYOUT(sizeof(struct UI) == 272 && POWEROS_ALIGNOF(struct UI) == 8);
 POWEROS_LAYOUT(offsetof(struct UI, appearance) == 0);
 POWEROS_LAYOUT(offsetof(struct UI, accent_color_auto) == 1);
 POWEROS_LAYOUT(offsetof(struct UI, accent_color) == 4);
-POWEROS_LAYOUT(offsetof(struct UI, caret_color_auto) == 28);
-POWEROS_LAYOUT(offsetof(struct UI, caret_color) == 32);
-POWEROS_LAYOUT(offsetof(struct UI, caret_text_auto) == 56);
-POWEROS_LAYOUT(offsetof(struct UI, caret_text) == 60);
-POWEROS_LAYOUT(offsetof(struct UI, caret_shape) == 84);
-POWEROS_LAYOUT(offsetof(struct UI, caret_animation) == 85);
-POWEROS_LAYOUT(offsetof(struct UI, field_sizing) == 86);
-POWEROS_LAYOUT(offsetof(struct UI, user_select) == 87);
-POWEROS_LAYOUT(offsetof(struct UI, interactivity) == 88);
-POWEROS_LAYOUT(offsetof(struct UI, resize) == 89);
-POWEROS_LAYOUT(offsetof(struct UI, cursor) == 92);
-POWEROS_LAYOUT(offsetof(struct UI, cursor_image_count) == 96);
-POWEROS_LAYOUT(offsetof(struct UI, cursor_images) == 104);
-POWEROS_LAYOUT(offsetof(struct UI, touch_action) == 112);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_behavior) == 116);
-POWEROS_LAYOUT(offsetof(struct UI, overscroll_behavior) == 117);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_type) == 119);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_mandatory) == 120);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_align) == 121);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_stop_always) == 123);
-POWEROS_LAYOUT(offsetof(struct UI, overflow_anchor_none) == 124);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_padding_auto) == 125);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_padding) == 136);
-POWEROS_LAYOUT(offsetof(struct UI, scroll_margin) == 232);
+POWEROS_LAYOUT(offsetof(struct UI, caret_color_auto) == 36);
+POWEROS_LAYOUT(offsetof(struct UI, caret_color) == 40);
+POWEROS_LAYOUT(offsetof(struct UI, caret_text_auto) == 72);
+POWEROS_LAYOUT(offsetof(struct UI, caret_text) == 76);
+POWEROS_LAYOUT(offsetof(struct UI, caret_shape) == 108);
+POWEROS_LAYOUT(offsetof(struct UI, caret_animation) == 109);
+POWEROS_LAYOUT(offsetof(struct UI, field_sizing) == 110);
+POWEROS_LAYOUT(offsetof(struct UI, user_select) == 111);
+POWEROS_LAYOUT(offsetof(struct UI, interactivity) == 112);
+POWEROS_LAYOUT(offsetof(struct UI, resize) == 113);
+POWEROS_LAYOUT(offsetof(struct UI, cursor) == 116);
+POWEROS_LAYOUT(offsetof(struct UI, cursor_image_count) == 120);
+POWEROS_LAYOUT(offsetof(struct UI, cursor_images) == 128);
+POWEROS_LAYOUT(offsetof(struct UI, touch_action) == 136);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_behavior) == 140);
+POWEROS_LAYOUT(offsetof(struct UI, overscroll_behavior) == 141);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_type) == 143);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_mandatory) == 144);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_align) == 145);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_snap_stop_always) == 147);
+POWEROS_LAYOUT(offsetof(struct UI, overflow_anchor_none) == 148);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_padding_auto) == 149);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_padding) == 160);
+POWEROS_LAYOUT(offsetof(struct UI, scroll_margin) == 256);
 
 /* `libs.css.css.IntrinsicSize`. */
 struct IntrinsicSize {
@@ -10967,22 +11616,28 @@ struct Columns {
     uint32_t widows;
     uint32_t orphans;
     bool decoration_clone;
+    bool height_auto;
+    float height;
+    ColumnWrap wrap;
 };
-POWEROS_LAYOUT(sizeof(struct Columns) == 64 && POWEROS_ALIGNOF(struct Columns) == 4);
+POWEROS_LAYOUT(sizeof(struct Columns) == 80 && POWEROS_ALIGNOF(struct Columns) == 4);
 POWEROS_LAYOUT(offsetof(struct Columns, count) == 0);
 POWEROS_LAYOUT(offsetof(struct Columns, width_auto) == 4);
 POWEROS_LAYOUT(offsetof(struct Columns, width) == 8);
 POWEROS_LAYOUT(offsetof(struct Columns, rule_width) == 12);
 POWEROS_LAYOUT(offsetof(struct Columns, rule_style) == 16);
 POWEROS_LAYOUT(offsetof(struct Columns, rule_color) == 20);
-POWEROS_LAYOUT(offsetof(struct Columns, span_all) == 44);
-POWEROS_LAYOUT(offsetof(struct Columns, fill) == 45);
-POWEROS_LAYOUT(offsetof(struct Columns, break_before) == 46);
-POWEROS_LAYOUT(offsetof(struct Columns, break_after) == 47);
-POWEROS_LAYOUT(offsetof(struct Columns, break_inside) == 48);
-POWEROS_LAYOUT(offsetof(struct Columns, widows) == 52);
-POWEROS_LAYOUT(offsetof(struct Columns, orphans) == 56);
-POWEROS_LAYOUT(offsetof(struct Columns, decoration_clone) == 60);
+POWEROS_LAYOUT(offsetof(struct Columns, span_all) == 52);
+POWEROS_LAYOUT(offsetof(struct Columns, fill) == 53);
+POWEROS_LAYOUT(offsetof(struct Columns, break_before) == 54);
+POWEROS_LAYOUT(offsetof(struct Columns, break_after) == 55);
+POWEROS_LAYOUT(offsetof(struct Columns, break_inside) == 56);
+POWEROS_LAYOUT(offsetof(struct Columns, widows) == 60);
+POWEROS_LAYOUT(offsetof(struct Columns, orphans) == 64);
+POWEROS_LAYOUT(offsetof(struct Columns, decoration_clone) == 68);
+POWEROS_LAYOUT(offsetof(struct Columns, height_auto) == 69);
+POWEROS_LAYOUT(offsetof(struct Columns, height) == 72);
+POWEROS_LAYOUT(offsetof(struct Columns, wrap) == 76);
 
 /* `libs.css.css.LinearStop`. */
 struct LinearStop {
@@ -11420,8 +12075,16 @@ struct Scroll {
     uint32_t height;
     int32_t view_x;
     int32_t view_y;
+    uint32_t track_v;
+    uint32_t track_h;
+    uint32_t track_v_at;
+    uint32_t track_h_at;
+    uint32_t thumb_v_at;
+    uint32_t thumb_v;
+    uint32_t thumb_h_at;
+    uint32_t thumb_h;
 };
-POWEROS_LAYOUT(sizeof(struct Scroll) == 40 && POWEROS_ALIGNOF(struct Scroll) == 4);
+POWEROS_LAYOUT(sizeof(struct Scroll) == 72 && POWEROS_ALIGNOF(struct Scroll) == 4);
 POWEROS_LAYOUT(offsetof(struct Scroll, x) == 0);
 POWEROS_LAYOUT(offsetof(struct Scroll, y) == 4);
 POWEROS_LAYOUT(offsetof(struct Scroll, most_x) == 8);
@@ -11432,6 +12095,41 @@ POWEROS_LAYOUT(offsetof(struct Scroll, width) == 24);
 POWEROS_LAYOUT(offsetof(struct Scroll, height) == 28);
 POWEROS_LAYOUT(offsetof(struct Scroll, view_x) == 32);
 POWEROS_LAYOUT(offsetof(struct Scroll, view_y) == 36);
+POWEROS_LAYOUT(offsetof(struct Scroll, track_v) == 40);
+POWEROS_LAYOUT(offsetof(struct Scroll, track_h) == 44);
+POWEROS_LAYOUT(offsetof(struct Scroll, track_v_at) == 48);
+POWEROS_LAYOUT(offsetof(struct Scroll, track_h_at) == 52);
+POWEROS_LAYOUT(offsetof(struct Scroll, thumb_v_at) == 56);
+POWEROS_LAYOUT(offsetof(struct Scroll, thumb_v) == 60);
+POWEROS_LAYOUT(offsetof(struct Scroll, thumb_h_at) == 64);
+POWEROS_LAYOUT(offsetof(struct Scroll, thumb_h) == 68);
+
+/* `libs.html.html.PictureInPictureHook`. */
+struct PictureInPictureHook {
+    bool (*function)(const struct PictureInPictureHook *, struct Page *, const struct html_Node *, bool);
+    void *data;
+};
+POWEROS_LAYOUT(sizeof(struct PictureInPictureHook) == 16 && POWEROS_ALIGNOF(struct PictureInPictureHook) == 8);
+POWEROS_LAYOUT(offsetof(struct PictureInPictureHook, function) == 0);
+POWEROS_LAYOUT(offsetof(struct PictureInPictureHook, data) == 8);
+
+/* `libs.html.html.DownloadHook`. */
+struct DownloadHook {
+    void (*function)(const struct DownloadHook *, const char *, const char *);
+    void *data;
+};
+POWEROS_LAYOUT(sizeof(struct DownloadHook) == 16 && POWEROS_ALIGNOF(struct DownloadHook) == 8);
+POWEROS_LAYOUT(offsetof(struct DownloadHook, function) == 0);
+POWEROS_LAYOUT(offsetof(struct DownloadHook, data) == 8);
+
+/* `libs.html.html.CaptionSettingsHook`. */
+struct CaptionSettingsHook {
+    void (*function)(const struct CaptionSettingsHook *);
+    void *data;
+};
+POWEROS_LAYOUT(sizeof(struct CaptionSettingsHook) == 16 && POWEROS_ALIGNOF(struct CaptionSettingsHook) == 8);
+POWEROS_LAYOUT(offsetof(struct CaptionSettingsHook, function) == 0);
+POWEROS_LAYOUT(offsetof(struct CaptionSettingsHook, data) == 8);
 
 /* `libs.html.html.Submission`. */
 struct Submission {
@@ -12142,6 +12840,62 @@ POWEROS_LAYOUT(offsetof(struct AudioStreamInfo, title) == 28);
 POWEROS_LAYOUT(offsetof(struct AudioStreamInfo, artist) == 92);
 POWEROS_LAYOUT(offsetof(struct AudioStreamInfo, album) == 156);
 
+/* `libs.audiocodec.audiocodec.AudioEncoderInfo`. */
+struct AudioEncoderInfo {
+    uint32_t codec;
+    uint32_t rate;
+    uint32_t channels;
+    uint32_t bitrate;
+    uint32_t frame_size;
+    uint32_t delay;
+    uint32_t max_packet;
+    const uint8_t *config;
+    uint32_t config_size;
+};
+POWEROS_LAYOUT(sizeof(struct AudioEncoderInfo) == 48 && POWEROS_ALIGNOF(struct AudioEncoderInfo) == 8);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, codec) == 0);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, rate) == 4);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, channels) == 8);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, bitrate) == 12);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, frame_size) == 16);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, delay) == 20);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, max_packet) == 24);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, config) == 32);
+POWEROS_LAYOUT(offsetof(struct AudioEncoderInfo, config_size) == 40);
+
+/* `libs.audiocodec.audiocodec.ResamplerInfo`. */
+struct ResamplerInfo {
+    uint32_t rate;
+    uint32_t to_rate;
+    uint32_t channels;
+    uint32_t form;
+    uint32_t to_form;
+    uint32_t quality;
+    uint32_t passband;
+    uint32_t stopband;
+    uint32_t attenuation;
+    uint32_t taps;
+    uint32_t latency;
+    uint32_t memory;
+    uint64_t frames_in __attribute__((packed, aligned(4)));
+    uint64_t frames_out __attribute__((packed, aligned(4)));
+};
+POWEROS_LAYOUT(sizeof(struct ResamplerInfo) == 64 && POWEROS_ALIGNOF(struct ResamplerInfo) == 4);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, rate) == 0);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, to_rate) == 4);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, channels) == 8);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, form) == 12);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, to_form) == 16);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, quality) == 20);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, passband) == 24);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, stopband) == 28);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, attenuation) == 32);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, taps) == 36);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, latency) == 40);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, memory) == 44);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, frames_in) == 48);
+POWEROS_LAYOUT(offsetof(struct ResamplerInfo, frames_out) == 56);
+
 /* `libs.media.media.MediaTrack`. */
 struct MediaTrack {
     uint32_t kind;
@@ -12169,8 +12923,12 @@ struct MediaTrack {
     uint32_t config_size;
     uint8_t language[4];
     uint8_t name[64];
+    uint32_t crop_left;
+    uint32_t crop_top;
+    uint32_t crop_right;
+    uint32_t crop_bottom;
 };
-POWEROS_LAYOUT(sizeof(struct MediaTrack) == 160 && POWEROS_ALIGNOF(struct MediaTrack) == 8);
+POWEROS_LAYOUT(sizeof(struct MediaTrack) == 176 && POWEROS_ALIGNOF(struct MediaTrack) == 8);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, codec) == 4);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, id) == 8);
@@ -12196,6 +12954,10 @@ POWEROS_LAYOUT(offsetof(struct MediaTrack, config) == 80);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, config_size) == 88);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, language) == 92);
 POWEROS_LAYOUT(offsetof(struct MediaTrack, name) == 96);
+POWEROS_LAYOUT(offsetof(struct MediaTrack, crop_left) == 160);
+POWEROS_LAYOUT(offsetof(struct MediaTrack, crop_top) == 164);
+POWEROS_LAYOUT(offsetof(struct MediaTrack, crop_right) == 168);
+POWEROS_LAYOUT(offsetof(struct MediaTrack, crop_bottom) == 172);
 
 /* `libs.media.media.MediaPacket`. */
 struct MediaPacket {
@@ -12350,6 +13112,49 @@ POWEROS_LAYOUT(offsetof(struct VideoDecoderInfo, kind) == 0);
 POWEROS_LAYOUT(offsetof(struct VideoDecoderInfo, version) == 4);
 POWEROS_LAYOUT(offsetof(struct VideoDecoderInfo, revision) == 8);
 POWEROS_LAYOUT(offsetof(struct VideoDecoderInfo, name) == 12);
+
+/* `libs.videocodec.videocodec.VideoWriterInfo`. */
+struct VideoWriterInfo {
+    uint32_t kind;
+    uint32_t version;
+    uint32_t revision;
+    uint8_t name[32];
+    uint32_t codec;
+    uint32_t profile;
+    uint32_t level;
+    uint32_t frames;
+    uint32_t packets;
+    uint32_t keys;
+    uint64_t bytes __attribute__((packed, aligned(4)));
+    uint32_t sound_codec;
+    uint32_t sound_rate;
+    uint32_t sound_channels;
+    uint32_t sound_bitrate;
+    uint64_t sound_frames __attribute__((packed, aligned(4)));
+    uint32_t sound_packets;
+    uint64_t sound_bytes __attribute__((packed, aligned(4)));
+    uint32_t unconverted;
+};
+POWEROS_LAYOUT(sizeof(struct VideoWriterInfo) == 116 && POWEROS_ALIGNOF(struct VideoWriterInfo) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, kind) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, version) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, revision) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, name) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, codec) == 44);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, profile) == 48);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, level) == 52);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, frames) == 56);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, packets) == 60);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, keys) == 64);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, bytes) == 68);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_codec) == 76);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_rate) == 80);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_channels) == 84);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_bitrate) == 88);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_frames) == 92);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_packets) == 100);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, sound_bytes) == 104);
+POWEROS_LAYOUT(offsetof(struct VideoWriterInfo, unconverted) == 112);
 
 /* `libs.videoparse.videoparse.VideoEvent`. */
 struct VideoEvent {
@@ -12564,6 +13369,270 @@ POWEROS_LAYOUT(offsetof(struct VideoPacket, bytes) == 8);
 POWEROS_LAYOUT(offsetof(struct VideoPacket, flags) == 12);
 POWEROS_LAYOUT(offsetof(struct VideoPacket, time) == 16);
 
+/* `libs.videoparse.videoparse.VideoBits`. */
+struct VideoBits {
+    uint8_t *buffer;
+    uint32_t size;
+    uint32_t bit_pos;
+    bool overflow;
+};
+POWEROS_LAYOUT(sizeof(struct VideoBits) == 24 && POWEROS_ALIGNOF(struct VideoBits) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoBits, buffer) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoBits, size) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoBits, bit_pos) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoBits, overflow) == 16);
+
+/* `libs.videoparse.videoparse.VideoMark`. */
+struct VideoMark {
+    uint32_t bit;
+    uint32_t bits;
+};
+POWEROS_LAYOUT(sizeof(struct VideoMark) == 8 && POWEROS_ALIGNOF(struct VideoMark) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoMark, bit) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoMark, bits) == 4);
+
+/* `libs.videoencode.videoencode.VeRateSettings`. */
+struct VeRateSettings {
+    double bit_rate __attribute__((packed, aligned(4)));
+    double buffer __attribute__((packed, aligned(4)));
+    double rate __attribute__((packed, aligned(4)));
+    double first_coeff[2] __attribute__((packed, aligned(4)));
+    double least_complexity __attribute__((packed, aligned(4)));
+    const uint16_t *steps;
+    uint32_t mode;
+    uint32_t scale;
+    int32_t quantiser;
+    int32_t least;
+    int32_t most;
+    uint32_t gop;
+    uint32_t flags;
+    uint32_t step_count;
+    uint32_t step_divisor;
+};
+POWEROS_LAYOUT(sizeof(struct VeRateSettings) == 96 && POWEROS_ALIGNOF(struct VeRateSettings) == 8);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, bit_rate) == 0);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, buffer) == 8);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, rate) == 16);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, first_coeff) == 24);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, least_complexity) == 40);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, steps) == 48);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, mode) == 56);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, scale) == 60);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, quantiser) == 64);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, least) == 68);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, most) == 72);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, gop) == 76);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, flags) == 80);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, step_count) == 84);
+POWEROS_LAYOUT(offsetof(struct VeRateSettings, step_divisor) == 88);
+
+/* `libs.videoencode.videoencode.VeRateControl`. */
+struct VeRateControl {
+    struct VeRateSettings settings;
+    double picture_bits __attribute__((packed, aligned(4)));
+    double fill __attribute__((packed, aligned(4)));
+    double least_fill __attribute__((packed, aligned(4)));
+    double most_fill __attribute__((packed, aligned(4)));
+    double coeff[2] __attribute__((packed, aligned(4)));
+    double complexity_inter __attribute__((packed, aligned(4)));
+    double last_inter __attribute__((packed, aligned(4)));
+    double spent __attribute__((packed, aligned(4)));
+    double wanted __attribute__((packed, aligned(4)));
+    double complexity __attribute__((packed, aligned(4)));
+    double expected __attribute__((packed, aligned(4)));
+    uint32_t kind;
+    int32_t quantiser;
+    int32_t row_quantiser;
+    uint32_t rows;
+    uint32_t units;
+    bool learned[2];
+    bool measured_inter;
+    bool have_inter;
+    bool after_cut;
+    double since_key __attribute__((packed, aligned(4)));
+};
+POWEROS_LAYOUT(sizeof(struct VeRateControl) == 232 && POWEROS_ALIGNOF(struct VeRateControl) == 8);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, settings) == 0);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, picture_bits) == 96);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, fill) == 104);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, least_fill) == 112);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, most_fill) == 120);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, coeff) == 128);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, complexity_inter) == 144);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, last_inter) == 152);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, spent) == 160);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, wanted) == 168);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, complexity) == 176);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, expected) == 184);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, kind) == 192);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, quantiser) == 196);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, row_quantiser) == 200);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, rows) == 204);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, units) == 208);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, learned) == 212);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, measured_inter) == 214);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, have_inter) == 215);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, after_cut) == 216);
+POWEROS_LAYOUT(offsetof(struct VeRateControl, since_key) == 220);
+
+/* `libs.videoencode.videoencode.VeCutMeasure`. */
+struct VeCutMeasure {
+    uint32_t shift;
+    uint32_t width;
+    uint32_t height;
+    uint8_t *planes;
+    uint32_t current;
+    bool kept;
+};
+POWEROS_LAYOUT(sizeof(struct VeCutMeasure) == 32 && POWEROS_ALIGNOF(struct VeCutMeasure) == 8);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, shift) == 0);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, width) == 4);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, height) == 8);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, planes) == 16);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, current) == 24);
+POWEROS_LAYOUT(offsetof(struct VeCutMeasure, kept) == 28);
+
+/* `libs.videoencode.videoencode.VeMotionStage`. */
+struct VeMotionStage {
+    const int8_t (*points)[2];
+    uint32_t count;
+    int32_t scale;
+    uint32_t rounds;
+    uint32_t flags;
+};
+POWEROS_LAYOUT(sizeof(struct VeMotionStage) == 24 && POWEROS_ALIGNOF(struct VeMotionStage) == 8);
+POWEROS_LAYOUT(offsetof(struct VeMotionStage, points) == 0);
+POWEROS_LAYOUT(offsetof(struct VeMotionStage, count) == 8);
+POWEROS_LAYOUT(offsetof(struct VeMotionStage, scale) == 12);
+POWEROS_LAYOUT(offsetof(struct VeMotionStage, rounds) == 16);
+POWEROS_LAYOUT(offsetof(struct VeMotionStage, flags) == 20);
+
+/* `libs.videoencode.videoencode.VeLatticePoint`. */
+struct VeLatticePoint {
+    uint8_t plane;
+    int8_t x;
+    int8_t y;
+    uint8_t used;
+};
+POWEROS_LAYOUT(sizeof(struct VeLatticePoint) == 4 && POWEROS_ALIGNOF(struct VeLatticePoint) == 1);
+POWEROS_LAYOUT(offsetof(struct VeLatticePoint, plane) == 0);
+POWEROS_LAYOUT(offsetof(struct VeLatticePoint, x) == 1);
+POWEROS_LAYOUT(offsetof(struct VeLatticePoint, y) == 2);
+POWEROS_LAYOUT(offsetof(struct VeLatticePoint, used) == 3);
+
+/* `libs.videoencode.videoencode.VeVectorRates`. */
+struct VeVectorRates {
+    const uint32_t *tables[2];
+    uint32_t table_size;
+    uint32_t escape_base[2];
+    uint32_t escape_scale;
+    uint32_t escape_offset;
+    uint32_t escape_order;
+    uint32_t escape_unit;
+    int32_t predictors[2][2];
+    uint32_t predictor_count;
+    uint32_t lambda;
+    uint32_t shift;
+};
+POWEROS_LAYOUT(sizeof(struct VeVectorRates) == 72 && POWEROS_ALIGNOF(struct VeVectorRates) == 8);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, tables) == 0);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, table_size) == 16);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, escape_base) == 20);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, escape_scale) == 28);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, escape_offset) == 32);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, escape_order) == 36);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, escape_unit) == 40);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, predictors) == 44);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, predictor_count) == 60);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, lambda) == 64);
+POWEROS_LAYOUT(offsetof(struct VeVectorRates, shift) == 68);
+
+/* `libs.videoencode.videoencode.VeMotionSearch`. */
+struct VeMotionSearch {
+    const uint8_t *source;
+    uintptr_t source_stride;
+    const uint8_t *planes[4];
+    uintptr_t plane_stride;
+    const int32_t (*starts)[2];
+    const struct VeMotionStage *stages;
+    const struct VeMotionStage *fine_stages;
+    const struct VeLatticePoint (*lattice)[16][2];
+    struct Hook *predict;
+    const struct VeVectorRates *rates;
+    struct Hook *rate_hook;
+    uint8_t *work;
+    uint32_t width;
+    uint32_t height;
+    uint32_t unit_shift;
+    int32_t least[2];
+    int32_t most[2];
+    uint32_t start_count;
+    uint32_t stage_count;
+    uint32_t fine_count;
+    uint32_t fine_metric;
+    int32_t range;
+    uint32_t weight;
+    uint32_t flags;
+};
+POWEROS_LAYOUT(sizeof(struct VeMotionSearch) == 176 && POWEROS_ALIGNOF(struct VeMotionSearch) == 8);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, source) == 0);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, source_stride) == 8);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, planes) == 16);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, plane_stride) == 48);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, starts) == 56);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, stages) == 64);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, fine_stages) == 72);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, lattice) == 80);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, predict) == 88);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, rates) == 96);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, rate_hook) == 104);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, work) == 112);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, width) == 120);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, height) == 124);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, unit_shift) == 128);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, least) == 132);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, most) == 140);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, start_count) == 148);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, stage_count) == 152);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, fine_count) == 156);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, fine_metric) == 160);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, range) == 164);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, weight) == 168);
+POWEROS_LAYOUT(offsetof(struct VeMotionSearch, flags) == 172);
+
+/* `libs.videoencode.videoencode.VeMotionFound`. */
+struct VeMotionFound {
+    int32_t mv[2];
+    uint32_t cost;
+};
+POWEROS_LAYOUT(sizeof(struct VeMotionFound) == 12 && POWEROS_ALIGNOF(struct VeMotionFound) == 4);
+POWEROS_LAYOUT(offsetof(struct VeMotionFound, mv) == 0);
+POWEROS_LAYOUT(offsetof(struct VeMotionFound, cost) == 8);
+
+/* `libs.videoencode.videoencode.VePrediction`. */
+struct VePrediction {
+    int32_t mv[2];
+    const uint8_t *samples;
+    uintptr_t stride;
+    uint32_t width;
+    uint32_t height;
+};
+POWEROS_LAYOUT(sizeof(struct VePrediction) == 32 && POWEROS_ALIGNOF(struct VePrediction) == 8);
+POWEROS_LAYOUT(offsetof(struct VePrediction, mv) == 0);
+POWEROS_LAYOUT(offsetof(struct VePrediction, samples) == 8);
+POWEROS_LAYOUT(offsetof(struct VePrediction, stride) == 16);
+POWEROS_LAYOUT(offsetof(struct VePrediction, width) == 24);
+POWEROS_LAYOUT(offsetof(struct VePrediction, height) == 28);
+
+/* `libs.videoencode.videoencode.VeVectorCost`. */
+struct VeVectorCost {
+    double cost __attribute__((packed, aligned(4)));
+    int32_t mv[2];
+};
+POWEROS_LAYOUT(sizeof(struct VeVectorCost) == 16 && POWEROS_ALIGNOF(struct VeVectorCost) == 4);
+POWEROS_LAYOUT(offsetof(struct VeVectorCost, cost) == 0);
+POWEROS_LAYOUT(offsetof(struct VeVectorCost, mv) == 8);
+
 /* `libs.videocodec.vcodec.ResidentVCodec`. */
 struct ResidentVCodec {
     struct Resident resident;
@@ -12571,13 +13640,15 @@ struct ResidentVCodec {
     uint32_t codecs;
     uint32_t kind;
     int32_t priority;
+    uint32_t encodes;
 };
-POWEROS_LAYOUT(sizeof(struct ResidentVCodec) == 72 && POWEROS_ALIGNOF(struct ResidentVCodec) == 8);
+POWEROS_LAYOUT(sizeof(struct ResidentVCodec) == 80 && POWEROS_ALIGNOF(struct ResidentVCodec) == 8);
 POWEROS_LAYOUT(offsetof(struct ResidentVCodec, resident) == 0);
 POWEROS_LAYOUT(offsetof(struct ResidentVCodec, magic) == 56);
 POWEROS_LAYOUT(offsetof(struct ResidentVCodec, codecs) == 60);
 POWEROS_LAYOUT(offsetof(struct ResidentVCodec, kind) == 64);
 POWEROS_LAYOUT(offsetof(struct ResidentVCodec, priority) == 68);
+POWEROS_LAYOUT(offsetof(struct ResidentVCodec, encodes) == 72);
 
 /* `libs.videocodec.vcodec.VCodecParams`. */
 struct VCodecParams {
@@ -12626,6 +13697,80 @@ POWEROS_LAYOUT(offsetof(struct VCodecInfo, rate_num) == 8);
 POWEROS_LAYOUT(offsetof(struct VCodecInfo, rate_den) == 12);
 POWEROS_LAYOUT(offsetof(struct VCodecInfo, depth) == 16);
 
+/* `libs.videocodec.vcodec.VEncParams`. */
+struct VEncParams {
+    uint32_t codec;
+    uint32_t width;
+    uint32_t height;
+    uint32_t rate_num;
+    uint32_t rate_den;
+    uint32_t rate_control;
+    uint32_t qp;
+    uint32_t quality;
+    uint32_t bit_rate;
+    uint32_t buffer_bits;
+    uint32_t key_interval;
+    uint32_t preset;
+    uint32_t profile;
+    uint32_t level;
+    uint32_t cores;
+    uint8_t matrix;
+    uint8_t transfer;
+    uint8_t primaries;
+    uint8_t range;
+    uint32_t flags;
+    uint32_t picture_format;
+};
+POWEROS_LAYOUT(sizeof(struct VEncParams) == 72 && POWEROS_ALIGNOF(struct VEncParams) == 4);
+POWEROS_LAYOUT(offsetof(struct VEncParams, codec) == 0);
+POWEROS_LAYOUT(offsetof(struct VEncParams, width) == 4);
+POWEROS_LAYOUT(offsetof(struct VEncParams, height) == 8);
+POWEROS_LAYOUT(offsetof(struct VEncParams, rate_num) == 12);
+POWEROS_LAYOUT(offsetof(struct VEncParams, rate_den) == 16);
+POWEROS_LAYOUT(offsetof(struct VEncParams, rate_control) == 20);
+POWEROS_LAYOUT(offsetof(struct VEncParams, qp) == 24);
+POWEROS_LAYOUT(offsetof(struct VEncParams, quality) == 28);
+POWEROS_LAYOUT(offsetof(struct VEncParams, bit_rate) == 32);
+POWEROS_LAYOUT(offsetof(struct VEncParams, buffer_bits) == 36);
+POWEROS_LAYOUT(offsetof(struct VEncParams, key_interval) == 40);
+POWEROS_LAYOUT(offsetof(struct VEncParams, preset) == 44);
+POWEROS_LAYOUT(offsetof(struct VEncParams, profile) == 48);
+POWEROS_LAYOUT(offsetof(struct VEncParams, level) == 52);
+POWEROS_LAYOUT(offsetof(struct VEncParams, cores) == 56);
+POWEROS_LAYOUT(offsetof(struct VEncParams, matrix) == 60);
+POWEROS_LAYOUT(offsetof(struct VEncParams, transfer) == 61);
+POWEROS_LAYOUT(offsetof(struct VEncParams, primaries) == 62);
+POWEROS_LAYOUT(offsetof(struct VEncParams, range) == 63);
+POWEROS_LAYOUT(offsetof(struct VEncParams, flags) == 64);
+POWEROS_LAYOUT(offsetof(struct VEncParams, picture_format) == 68);
+
+/* `libs.videocodec.vcodec.VEncInfo`. */
+struct VEncInfo {
+    const uint8_t *config;
+    uint32_t config_size;
+    uint32_t profile;
+    uint32_t level;
+    uint32_t max_packet;
+    uint32_t delay;
+    uint8_t matrix;
+    uint8_t transfer;
+    uint8_t primaries;
+    uint8_t range;
+    uint8_t pictures;
+};
+POWEROS_LAYOUT(sizeof(struct VEncInfo) == 40 && POWEROS_ALIGNOF(struct VEncInfo) == 8);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, config) == 0);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, config_size) == 8);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, profile) == 12);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, level) == 16);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, max_packet) == 20);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, delay) == 24);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, matrix) == 28);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, transfer) == 29);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, primaries) == 30);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, range) == 31);
+POWEROS_LAYOUT(offsetof(struct VEncInfo, pictures) == 32);
+
 /* `libs.audiocodec.acodec.ResidentACodec`. */
 struct ResidentACodec {
     struct Resident resident;
@@ -12633,24 +13778,28 @@ struct ResidentACodec {
     uint32_t codecs;
     uint32_t kind;
     int32_t priority;
+    uint32_t encodes;
 };
-POWEROS_LAYOUT(sizeof(struct ResidentACodec) == 72 && POWEROS_ALIGNOF(struct ResidentACodec) == 8);
+POWEROS_LAYOUT(sizeof(struct ResidentACodec) == 80 && POWEROS_ALIGNOF(struct ResidentACodec) == 8);
 POWEROS_LAYOUT(offsetof(struct ResidentACodec, resident) == 0);
 POWEROS_LAYOUT(offsetof(struct ResidentACodec, magic) == 56);
 POWEROS_LAYOUT(offsetof(struct ResidentACodec, codecs) == 60);
 POWEROS_LAYOUT(offsetof(struct ResidentACodec, kind) == 64);
 POWEROS_LAYOUT(offsetof(struct ResidentACodec, priority) == 68);
+POWEROS_LAYOUT(offsetof(struct ResidentACodec, encodes) == 72);
 
 /* `libs.audiocodec.acodec.ACodecLibs`. */
 struct ACodecLibs {
     struct ExecBase *sys_base;
     struct DosBase *dos_base;
     struct UtilityBase *utility_base;
+    struct CompressionBase *compression_base;
 };
-POWEROS_LAYOUT(sizeof(struct ACodecLibs) == 24 && POWEROS_ALIGNOF(struct ACodecLibs) == 8);
+POWEROS_LAYOUT(sizeof(struct ACodecLibs) == 32 && POWEROS_ALIGNOF(struct ACodecLibs) == 8);
 POWEROS_LAYOUT(offsetof(struct ACodecLibs, sys_base) == 0);
 POWEROS_LAYOUT(offsetof(struct ACodecLibs, dos_base) == 8);
 POWEROS_LAYOUT(offsetof(struct ACodecLibs, utility_base) == 16);
+POWEROS_LAYOUT(offsetof(struct ACodecLibs, compression_base) == 24);
 
 /* `libs.audiocodec.acodec.ACodecTags`. */
 struct ACodecTags {
@@ -12764,32 +13913,73 @@ struct ACodecStream {
     int16_t pcm[2304];
     uintptr_t pcm_start;
     uintptr_t pcm_stop;
+    const uint8_t *memory;
+    uint64_t memory_size __attribute__((packed, aligned(4)));
 };
-POWEROS_LAYOUT(sizeof(struct ACodecStream) == 23624 && POWEROS_ALIGNOF(struct ACodecStream) == 8);
+POWEROS_LAYOUT(sizeof(struct ACodecStream) == 23648 && POWEROS_ALIGNOF(struct ACodecStream) == 8);
 POWEROS_LAYOUT(offsetof(struct ACodecStream, layout) == 0);
 POWEROS_LAYOUT(offsetof(struct ACodecStream, base) == 8);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, file) == 32);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, owns_file) == 40);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, read_fn) == 48);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, read_data) == 56);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, end) == 64);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, has_end) == 72);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, position) == 76);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, in) == 84);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, start) == 16472);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, stop) == 16480);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, eof) == 16488);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, failed) == 16489);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, info) == 16492);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, tags) == 16712);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, links) == 18800);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, media_track) == 18804);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, media) == 18808);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, module) == 18984);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, state) == 18992);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm) == 19000);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm_start) == 23608);
-POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm_stop) == 23616);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, file) == 40);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, owns_file) == 48);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, read_fn) == 56);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, read_data) == 64);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, end) == 72);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, has_end) == 80);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, position) == 84);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, in) == 92);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, start) == 16480);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, stop) == 16488);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, eof) == 16496);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, failed) == 16497);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, info) == 16500);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, tags) == 16720);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, links) == 18808);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, media_track) == 18812);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, media) == 18816);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, module) == 18992);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, state) == 19000);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm) == 19008);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm_start) == 23616);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, pcm_stop) == 23624);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, memory) == 23632);
+POWEROS_LAYOUT(offsetof(struct ACodecStream, memory_size) == 23640);
+
+/* `libs.audiocodec.acodec.ACodecEncoder`. */
+struct ACodecEncoder {
+    uint32_t layout;
+    struct ACodecLibs base;
+    uint32_t codec;
+    uint32_t rate;
+    uint32_t channels;
+    uint32_t bitrate;
+    uint32_t rate_control;
+    uint32_t frame_duration;
+    int32_t complexity;
+    uint32_t application;
+    uint32_t bandwidth;
+    struct AudioEncoderInfo info;
+    uint8_t config[64];
+    struct Library *module;
+    void *state;
+    uint64_t taken __attribute__((packed, aligned(4)));
+};
+POWEROS_LAYOUT(sizeof(struct ACodecEncoder) == 216 && POWEROS_ALIGNOF(struct ACodecEncoder) == 8);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, layout) == 0);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, base) == 8);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, codec) == 40);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, rate) == 44);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, channels) == 48);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, bitrate) == 52);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, rate_control) == 56);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, frame_duration) == 60);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, complexity) == 64);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, application) == 68);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, bandwidth) == 72);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, info) == 80);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, config) == 128);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, module) == 192);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, state) == 200);
+POWEROS_LAYOUT(offsetof(struct ACodecEncoder, taken) == 208);
 
 /* `libs.media.mcontainer.ResidentMContainer`. */
 struct ResidentMContainer {
@@ -12797,12 +13987,14 @@ struct ResidentMContainer {
     uint32_t magic;
     uint32_t kinds;
     int32_t priority;
+    uint32_t writes;
 };
 POWEROS_LAYOUT(sizeof(struct ResidentMContainer) == 72 && POWEROS_ALIGNOF(struct ResidentMContainer) == 8);
 POWEROS_LAYOUT(offsetof(struct ResidentMContainer, resident) == 0);
 POWEROS_LAYOUT(offsetof(struct ResidentMContainer, magic) == 56);
 POWEROS_LAYOUT(offsetof(struct ResidentMContainer, kinds) == 60);
 POWEROS_LAYOUT(offsetof(struct ResidentMContainer, priority) == 64);
+POWEROS_LAYOUT(offsetof(struct ResidentMContainer, writes) == 68);
 
 /* `libs.media.mcontainer.MContainerLibs`. */
 struct MContainerLibs {
@@ -12859,13 +14051,13 @@ struct MContainerTrack {
     uint64_t cached_at __attribute__((packed, aligned(4)));
     uint32_t cached;
 };
-POWEROS_LAYOUT(sizeof(struct MContainerTrack) == 192 && POWEROS_ALIGNOF(struct MContainerTrack) == 8);
+POWEROS_LAYOUT(sizeof(struct MContainerTrack) == 208 && POWEROS_ALIGNOF(struct MContainerTrack) == 8);
 POWEROS_LAYOUT(offsetof(struct MContainerTrack, info) == 0);
-POWEROS_LAYOUT(offsetof(struct MContainerTrack, own) == 160);
-POWEROS_LAYOUT(offsetof(struct MContainerTrack, buffer) == 168);
-POWEROS_LAYOUT(offsetof(struct MContainerTrack, buffer_size) == 176);
-POWEROS_LAYOUT(offsetof(struct MContainerTrack, cached_at) == 180);
-POWEROS_LAYOUT(offsetof(struct MContainerTrack, cached) == 188);
+POWEROS_LAYOUT(offsetof(struct MContainerTrack, own) == 176);
+POWEROS_LAYOUT(offsetof(struct MContainerTrack, buffer) == 184);
+POWEROS_LAYOUT(offsetof(struct MContainerTrack, buffer_size) == 192);
+POWEROS_LAYOUT(offsetof(struct MContainerTrack, cached_at) == 196);
+POWEROS_LAYOUT(offsetof(struct MContainerTrack, cached) == 204);
 
 /* `libs.media.mcontainer.MediaContainerFile`. */
 struct MediaContainerFile {
@@ -12891,8 +14083,10 @@ struct MediaContainerFile {
     struct MContainerTags tags;
     struct Library *module;
     void *state;
+    const uint8_t *memory;
+    uint64_t memory_size __attribute__((packed, aligned(4)));
 };
-POWEROS_LAYOUT(sizeof(struct MediaContainerFile) == 4640 && POWEROS_ALIGNOF(struct MediaContainerFile) == 8);
+POWEROS_LAYOUT(sizeof(struct MediaContainerFile) == 4912 && POWEROS_ALIGNOF(struct MediaContainerFile) == 8);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, layout) == 0);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, base) == 8);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, file) == 32);
@@ -12910,11 +14104,65 @@ POWEROS_LAYOUT(offsetof(struct MediaContainerFile, info) == 264);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, index) == 488);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, index_size) == 496);
 POWEROS_LAYOUT(offsetof(struct MediaContainerFile, tracks) == 504);
-POWEROS_LAYOUT(offsetof(struct MediaContainerFile, track_count) == 3576);
-POWEROS_LAYOUT(offsetof(struct MediaContainerFile, subtitles) == 3580);
-POWEROS_LAYOUT(offsetof(struct MediaContainerFile, tags) == 3584);
-POWEROS_LAYOUT(offsetof(struct MediaContainerFile, module) == 4624);
-POWEROS_LAYOUT(offsetof(struct MediaContainerFile, state) == 4632);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, track_count) == 3832);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, subtitles) == 3836);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, tags) == 3840);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, module) == 4880);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, state) == 4888);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, memory) == 4896);
+POWEROS_LAYOUT(offsetof(struct MediaContainerFile, memory_size) == 4904);
+
+/* `libs.media.mcontainer.MContainerWriterTrack`. */
+struct MContainerWriterTrack {
+    struct MediaTrack info;
+    void *own;
+};
+POWEROS_LAYOUT(sizeof(struct MContainerWriterTrack) == 184 && POWEROS_ALIGNOF(struct MContainerWriterTrack) == 8);
+POWEROS_LAYOUT(offsetof(struct MContainerWriterTrack, info) == 0);
+POWEROS_LAYOUT(offsetof(struct MContainerWriterTrack, own) == 176);
+
+/* `libs.media.mcontainer.MediaContainerWriter`. */
+struct MediaContainerWriter {
+    uint32_t layout;
+    struct MContainerLibs base;
+    uint32_t kind;
+    struct FileHandle *file;
+    bool owns_file;
+    int32_t (*write_fn)(void *, const uint8_t *, uint32_t);
+    void *write_data;
+    uint64_t origin __attribute__((packed, aligned(4)));
+    uint64_t position __attribute__((packed, aligned(4)));
+    uint8_t *buffer;
+    uint32_t buffer_size;
+    uint32_t buffered;
+    int32_t failed;
+    struct MContainerWriterTrack tracks[16];
+    uint32_t track_count;
+    bool started;
+    struct MContainerTags tags;
+    struct Library *module;
+    void *state;
+};
+POWEROS_LAYOUT(sizeof(struct MediaContainerWriter) == 4120 && POWEROS_ALIGNOF(struct MediaContainerWriter) == 8);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, layout) == 0);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, base) == 8);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, kind) == 32);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, file) == 40);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, owns_file) == 48);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, write_fn) == 56);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, write_data) == 64);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, origin) == 72);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, position) == 80);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, buffer) == 88);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, buffer_size) == 96);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, buffered) == 100);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, failed) == 104);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, tracks) == 112);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, track_count) == 3056);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, started) == 3060);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, tags) == 3064);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, module) == 4104);
+POWEROS_LAYOUT(offsetof(struct MediaContainerWriter, state) == 4112);
 
 /* `libs.player.player.State`. */
 struct State {
@@ -16199,8 +17447,9 @@ struct AudioInfo {
     uint32_t overruns;
     uint32_t preferred_id;
     uint32_t muted;
+    uint32_t mix_overruns;
 };
-POWEROS_LAYOUT(sizeof(struct AudioInfo) == 88 && POWEROS_ALIGNOF(struct AudioInfo) == 8);
+POWEROS_LAYOUT(sizeof(struct AudioInfo) == 96 && POWEROS_ALIGNOF(struct AudioInfo) == 8);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, rate) == 0);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, channels) == 4);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, bits) == 8);
@@ -16221,6 +17470,7 @@ POWEROS_LAYOUT(offsetof(struct AudioInfo, input_rate) == 72);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, overruns) == 76);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, preferred_id) == 80);
 POWEROS_LAYOUT(offsetof(struct AudioInfo, muted) == 84);
+POWEROS_LAYOUT(offsetof(struct AudioInfo, mix_overruns) == 88);
 
 /* `devices.audio.AudioOutputInfo`. */
 struct AudioOutputInfo {
@@ -17074,7 +18324,7 @@ POWEROS_LAYOUT(offsetof(struct JPEGPicture, format) == 20);
 POWEROS_LAYOUT(offsetof(struct JPEGPicture, memory) == 24);
 POWEROS_LAYOUT(offsetof(struct JPEGPicture, memory_size) == 32);
 
-/* `resources.videodec.VideoDecFrame`. */
+/* `resources.video.VideoDecFrame`. */
 struct VideoDecFrame {
     const uint8_t *y;
     const uint8_t *cbcr;
@@ -17097,7 +18347,7 @@ POWEROS_LAYOUT(offsetof(struct VideoDecFrame, time) == 32);
 POWEROS_LAYOUT(offsetof(struct VideoDecFrame, number) == 40);
 POWEROS_LAYOUT(offsetof(struct VideoDecFrame, private_) == 44);
 
-/* `resources.videodec.VideoDecInfo`. */
+/* `resources.video.VideoDecInfo`. */
 struct VideoDecInfo {
     uint32_t width;
     uint32_t height;
@@ -17123,6 +18373,216 @@ POWEROS_LAYOUT(offsetof(struct VideoDecInfo, profile) == 28);
 POWEROS_LAYOUT(offsetof(struct VideoDecInfo, rate_num) == 32);
 POWEROS_LAYOUT(offsetof(struct VideoDecInfo, rate_den) == 36);
 POWEROS_LAYOUT(offsetof(struct VideoDecInfo, frames) == 40);
+
+/* `resources.video.VideoEncLimits`. */
+struct VideoEncLimits {
+    uint32_t least_width;
+    uint32_t least_height;
+    uint32_t most_width;
+    uint32_t most_height;
+    uint32_t align_width;
+    uint32_t align_height;
+    uint32_t formats;
+};
+POWEROS_LAYOUT(sizeof(struct VideoEncLimits) == 28 && POWEROS_ALIGNOF(struct VideoEncLimits) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, least_width) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, least_height) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, most_width) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, most_height) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, align_width) == 16);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, align_height) == 20);
+POWEROS_LAYOUT(offsetof(struct VideoEncLimits, formats) == 24);
+
+/* `resources.video.VideoEncParams`. */
+struct VideoEncParams {
+    uint32_t codec;
+    uint32_t width;
+    uint32_t height;
+    uint32_t rate_num;
+    uint32_t rate_den;
+    uint32_t format;
+    uint32_t rate_control;
+    uint32_t qp_i;
+    uint32_t qp_p;
+    uint32_t bit_rate;
+    uint32_t peak_rate;
+    uint32_t buffer_bits;
+    uint32_t gop;
+    uint32_t profile;
+    uint32_t level;
+    uint32_t preset;
+    uint32_t flags;
+};
+POWEROS_LAYOUT(sizeof(struct VideoEncParams) == 68 && POWEROS_ALIGNOF(struct VideoEncParams) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, codec) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, width) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, height) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, rate_num) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, rate_den) == 16);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, format) == 20);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, rate_control) == 24);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, qp_i) == 28);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, qp_p) == 32);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, bit_rate) == 36);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, peak_rate) == 40);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, buffer_bits) == 44);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, gop) == 48);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, profile) == 52);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, level) == 56);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, preset) == 60);
+POWEROS_LAYOUT(offsetof(struct VideoEncParams, flags) == 64);
+
+/* `resources.video.VideoEncInfo`. */
+struct VideoEncInfo {
+    uint32_t profile;
+    uint32_t level;
+    uint32_t coded_width;
+    uint32_t coded_height;
+    uint32_t references;
+    uint32_t gop;
+    uint32_t largest_packet;
+    uint32_t flags;
+    int32_t init_qp;
+    int32_t chroma_qp_offset;
+    uint32_t deblocking;
+    int32_t alpha_offset;
+    int32_t beta_offset;
+    uint32_t cabac_init_idc;
+    int32_t tc_offset;
+    uint8_t log2_min_cb;
+    uint8_t log2_ctb;
+    uint8_t log2_min_tb;
+    uint8_t log2_max_tb;
+    uint8_t depth_inter;
+    uint8_t depth_intra;
+    uint8_t bit_depth;
+};
+POWEROS_LAYOUT(sizeof(struct VideoEncInfo) == 68 && POWEROS_ALIGNOF(struct VideoEncInfo) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, profile) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, level) == 4);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, coded_width) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, coded_height) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, references) == 16);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, gop) == 20);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, largest_packet) == 24);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, flags) == 28);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, init_qp) == 32);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, chroma_qp_offset) == 36);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, deblocking) == 40);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, alpha_offset) == 44);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, beta_offset) == 48);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, cabac_init_idc) == 52);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, tc_offset) == 56);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, log2_min_cb) == 60);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, log2_ctb) == 61);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, log2_min_tb) == 62);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, log2_max_tb) == 63);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, depth_inter) == 64);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, depth_intra) == 65);
+POWEROS_LAYOUT(offsetof(struct VideoEncInfo, bit_depth) == 66);
+
+/* `libs.videoparse.h264.H264SliceMarks`. */
+struct H264SliceMarks {
+    struct VideoMark first_mb_in_slice;
+    struct VideoMark slice_qp_delta;
+};
+POWEROS_LAYOUT(sizeof(struct H264SliceMarks) == 16 && POWEROS_ALIGNOF(struct H264SliceMarks) == 4);
+POWEROS_LAYOUT(offsetof(struct H264SliceMarks, first_mb_in_slice) == 0);
+POWEROS_LAYOUT(offsetof(struct H264SliceMarks, slice_qp_delta) == 8);
+
+/* `libs.videoparse.hevc.HevcSliceMarks`. */
+struct HevcSliceMarks {
+    struct VideoMark first_slice_segment_in_pic_flag;
+    struct VideoMark dependent_slice_segment_flag;
+    struct VideoMark slice_segment_address;
+    struct VideoMark slice_sao_luma_flag;
+    struct VideoMark slice_sao_chroma_flag;
+    struct VideoMark slice_qp_delta;
+    struct VideoMark slice_loop_filter_across_slices_enabled_flag;
+};
+POWEROS_LAYOUT(sizeof(struct HevcSliceMarks) == 56 && POWEROS_ALIGNOF(struct HevcSliceMarks) == 4);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, first_slice_segment_in_pic_flag) == 0);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, dependent_slice_segment_flag) == 8);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, slice_segment_address) == 16);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, slice_sao_luma_flag) == 24);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, slice_sao_chroma_flag) == 32);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, slice_qp_delta) == 40);
+POWEROS_LAYOUT(offsetof(struct HevcSliceMarks, slice_loop_filter_across_slices_enabled_flag) == 48);
+
+/* `libs.videoparse.av1.Av1FrameMarks`. */
+struct Av1FrameMarks {
+    struct VideoMark allow_high_precision_mv;
+    struct VideoMark interpolation_filter;
+    struct VideoMark tile_info;
+    struct VideoMark quantization_params;
+    struct VideoMark delta_q_params;
+    struct VideoMark delta_lf_params;
+    struct VideoMark loop_filter_params;
+    struct VideoMark cdef_params;
+    struct VideoMark tx_mode;
+};
+POWEROS_LAYOUT(sizeof(struct Av1FrameMarks) == 72 && POWEROS_ALIGNOF(struct Av1FrameMarks) == 4);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, allow_high_precision_mv) == 0);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, interpolation_filter) == 8);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, tile_info) == 16);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, quantization_params) == 24);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, delta_q_params) == 32);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, delta_lf_params) == 40);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, loop_filter_params) == 48);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, cdef_params) == 56);
+POWEROS_LAYOUT(offsetof(struct Av1FrameMarks, tx_mode) == 64);
+
+/* `resources.video.VideoEncMarks`. */
+union VideoEncMarks {
+    struct H264SliceMarks h264;
+    struct HevcSliceMarks hevc;
+    struct Av1FrameMarks av1;
+};
+POWEROS_LAYOUT(sizeof(union VideoEncMarks) == 72 && POWEROS_ALIGNOF(union VideoEncMarks) == 4);
+
+/* `resources.video.VideoEncPicture`. */
+struct VideoEncPicture {
+    const uint8_t *planes[3];
+    uint32_t pitches[3];
+    uint64_t time __attribute__((packed, aligned(4)));
+    uint32_t kind;
+    uint32_t qp;
+    const uint8_t *units;
+    uint32_t unit_bytes;
+    const uint8_t *slice;
+    uint32_t slice_bits;
+    union VideoEncMarks marks;
+};
+POWEROS_LAYOUT(sizeof(struct VideoEncPicture) == 160 && POWEROS_ALIGNOF(struct VideoEncPicture) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, planes) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, pitches) == 24);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, time) == 36);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, kind) == 44);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, qp) == 48);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, units) == 56);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, unit_bytes) == 64);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, slice) == 72);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, slice_bits) == 80);
+POWEROS_LAYOUT(offsetof(struct VideoEncPicture, marks) == 84);
+
+/* `resources.video.VideoEncPacket`. */
+struct VideoEncPacket {
+    const uint8_t *data;
+    uint32_t length;
+    uint32_t coded;
+    uint32_t flags;
+    uint64_t time __attribute__((packed, aligned(4)));
+    uint32_t number;
+    uint32_t private_;
+};
+POWEROS_LAYOUT(sizeof(struct VideoEncPacket) == 40 && POWEROS_ALIGNOF(struct VideoEncPacket) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, data) == 0);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, length) == 8);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, coded) == 12);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, flags) == 16);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, time) == 20);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, number) == 28);
+POWEROS_LAYOUT(offsetof(struct VideoEncPacket, private_) == 32);
 
 /* `resources.vchiq.VchiqBulk`. */
 struct VchiqBulk {
@@ -18578,17 +20038,19 @@ struct GpKey {
     uint32_t method_id;
     struct GadgetInfo *gadget_info;
     uint32_t key;
+    uint32_t folded;
     uint32_t qualifier;
     int32_t *termination;
     struct Object *gadget;
 };
-POWEROS_LAYOUT(sizeof(struct GpKey) == 40 && POWEROS_ALIGNOF(struct GpKey) == 8);
+POWEROS_LAYOUT(sizeof(struct GpKey) == 48 && POWEROS_ALIGNOF(struct GpKey) == 8);
 POWEROS_LAYOUT(offsetof(struct GpKey, method_id) == 0);
 POWEROS_LAYOUT(offsetof(struct GpKey, gadget_info) == 8);
 POWEROS_LAYOUT(offsetof(struct GpKey, key) == 16);
-POWEROS_LAYOUT(offsetof(struct GpKey, qualifier) == 20);
-POWEROS_LAYOUT(offsetof(struct GpKey, termination) == 24);
-POWEROS_LAYOUT(offsetof(struct GpKey, gadget) == 32);
+POWEROS_LAYOUT(offsetof(struct GpKey, folded) == 20);
+POWEROS_LAYOUT(offsetof(struct GpKey, qualifier) == 24);
+POWEROS_LAYOUT(offsetof(struct GpKey, termination) == 32);
+POWEROS_LAYOUT(offsetof(struct GpKey, gadget) == 40);
 
 /* `libs.intuition.gadgetclass.GpLayout`. */
 struct GpLayout {
@@ -19595,8 +21057,28 @@ struct H264Sps {
     uint32_t max_dec_frame_buffering;
     struct H264Scaling scaling;
     int32_t offset_for_ref_frame[255];
+    bool vui_present;
+    bool aspect_ratio_present;
+    uint8_t aspect_ratio_idc;
+    uint16_t sar_width;
+    uint16_t sar_height;
+    bool overscan_present;
+    bool overscan_appropriate;
+    bool video_signal_present;
+    uint8_t video_format;
+    bool colour_description_present;
+    bool chroma_loc_present;
+    uint8_t chroma_loc_top;
+    uint8_t chroma_loc_bottom;
+    bool fixed_frame_rate;
+    bool pic_struct_present;
+    bool mv_over_pic_boundaries;
+    uint8_t max_bytes_per_pic_denom;
+    uint8_t max_bits_per_mb_denom;
+    uint8_t log2_max_mv_length_horizontal;
+    uint8_t log2_max_mv_length_vertical;
 };
-POWEROS_LAYOUT(sizeof(struct H264Sps) == 1580 && POWEROS_ALIGNOF(struct H264Sps) == 4);
+POWEROS_LAYOUT(sizeof(struct H264Sps) == 1604 && POWEROS_ALIGNOF(struct H264Sps) == 4);
 POWEROS_LAYOUT(offsetof(struct H264Sps, valid) == 0);
 POWEROS_LAYOUT(offsetof(struct H264Sps, sps_id) == 1);
 POWEROS_LAYOUT(offsetof(struct H264Sps, profile_idc) == 2);
@@ -19638,6 +21120,26 @@ POWEROS_LAYOUT(offsetof(struct H264Sps, num_reorder_frames) == 72);
 POWEROS_LAYOUT(offsetof(struct H264Sps, max_dec_frame_buffering) == 76);
 POWEROS_LAYOUT(offsetof(struct H264Sps, scaling) == 80);
 POWEROS_LAYOUT(offsetof(struct H264Sps, offset_for_ref_frame) == 560);
+POWEROS_LAYOUT(offsetof(struct H264Sps, vui_present) == 1580);
+POWEROS_LAYOUT(offsetof(struct H264Sps, aspect_ratio_present) == 1581);
+POWEROS_LAYOUT(offsetof(struct H264Sps, aspect_ratio_idc) == 1582);
+POWEROS_LAYOUT(offsetof(struct H264Sps, sar_width) == 1584);
+POWEROS_LAYOUT(offsetof(struct H264Sps, sar_height) == 1586);
+POWEROS_LAYOUT(offsetof(struct H264Sps, overscan_present) == 1588);
+POWEROS_LAYOUT(offsetof(struct H264Sps, overscan_appropriate) == 1589);
+POWEROS_LAYOUT(offsetof(struct H264Sps, video_signal_present) == 1590);
+POWEROS_LAYOUT(offsetof(struct H264Sps, video_format) == 1591);
+POWEROS_LAYOUT(offsetof(struct H264Sps, colour_description_present) == 1592);
+POWEROS_LAYOUT(offsetof(struct H264Sps, chroma_loc_present) == 1593);
+POWEROS_LAYOUT(offsetof(struct H264Sps, chroma_loc_top) == 1594);
+POWEROS_LAYOUT(offsetof(struct H264Sps, chroma_loc_bottom) == 1595);
+POWEROS_LAYOUT(offsetof(struct H264Sps, fixed_frame_rate) == 1596);
+POWEROS_LAYOUT(offsetof(struct H264Sps, pic_struct_present) == 1597);
+POWEROS_LAYOUT(offsetof(struct H264Sps, mv_over_pic_boundaries) == 1598);
+POWEROS_LAYOUT(offsetof(struct H264Sps, max_bytes_per_pic_denom) == 1599);
+POWEROS_LAYOUT(offsetof(struct H264Sps, max_bits_per_mb_denom) == 1600);
+POWEROS_LAYOUT(offsetof(struct H264Sps, log2_max_mv_length_horizontal) == 1601);
+POWEROS_LAYOUT(offsetof(struct H264Sps, log2_max_mv_length_vertical) == 1602);
 
 /* `libs.videoparse.h264.H264Pps`. */
 struct H264Pps {
@@ -19894,8 +21396,47 @@ struct HevcSps {
     uint32_t lt_used_sps;
     struct HevcStRps st_rps[64];
     struct HevcScaling scaling;
+    uint8_t vps_id;
+    bool temporal_id_nesting;
+    bool sub_layer_ordering_present;
+    uint8_t profile_space;
+    bool tier;
+    uint8_t constraint_flags[6];
+    bool scaling_data_present;
+    bool vui_present;
+    bool aspect_ratio_present;
+    uint8_t aspect_ratio_idc;
+    uint16_t sar_width;
+    uint16_t sar_height;
+    bool overscan_present;
+    bool overscan_appropriate;
+    bool video_signal_present;
+    uint8_t video_format;
+    bool colour_description_present;
+    bool chroma_loc_present;
+    uint8_t chroma_loc_top;
+    uint8_t chroma_loc_bottom;
+    bool neutral_chroma;
+    bool field_seq;
+    bool frame_field_info_present;
+    bool default_display_window;
+    uint32_t def_disp_left;
+    uint32_t def_disp_right;
+    uint32_t def_disp_top;
+    uint32_t def_disp_bottom;
+    bool poc_proportional_to_timing;
+    uint32_t num_ticks_poc_diff_one;
+    bool restriction;
+    bool tiles_fixed_structure;
+    bool mv_over_pic_boundaries;
+    bool restricted_ref_pic_lists;
+    uint16_t min_spatial_segmentation;
+    uint8_t max_bytes_per_pic_denom;
+    uint8_t max_bits_per_min_cu_denom;
+    uint8_t log2_max_mv_length_horizontal;
+    uint8_t log2_max_mv_length_vertical;
 };
-POWEROS_LAYOUT(sizeof(struct HevcSps) == 10416 && POWEROS_ALIGNOF(struct HevcSps) == 4);
+POWEROS_LAYOUT(sizeof(struct HevcSps) == 10484 && POWEROS_ALIGNOF(struct HevcSps) == 4);
 POWEROS_LAYOUT(offsetof(struct HevcSps, valid) == 0);
 POWEROS_LAYOUT(offsetof(struct HevcSps, sps_id) == 1);
 POWEROS_LAYOUT(offsetof(struct HevcSps, profile_idc) == 2);
@@ -19956,6 +21497,96 @@ POWEROS_LAYOUT(offsetof(struct HevcSps, lt_poc_lsb_sps) == 96);
 POWEROS_LAYOUT(offsetof(struct HevcSps, lt_used_sps) == 160);
 POWEROS_LAYOUT(offsetof(struct HevcSps, st_rps) == 164);
 POWEROS_LAYOUT(offsetof(struct HevcSps, scaling) == 8868);
+POWEROS_LAYOUT(offsetof(struct HevcSps, vps_id) == 10416);
+POWEROS_LAYOUT(offsetof(struct HevcSps, temporal_id_nesting) == 10417);
+POWEROS_LAYOUT(offsetof(struct HevcSps, sub_layer_ordering_present) == 10418);
+POWEROS_LAYOUT(offsetof(struct HevcSps, profile_space) == 10419);
+POWEROS_LAYOUT(offsetof(struct HevcSps, tier) == 10420);
+POWEROS_LAYOUT(offsetof(struct HevcSps, constraint_flags) == 10421);
+POWEROS_LAYOUT(offsetof(struct HevcSps, scaling_data_present) == 10427);
+POWEROS_LAYOUT(offsetof(struct HevcSps, vui_present) == 10428);
+POWEROS_LAYOUT(offsetof(struct HevcSps, aspect_ratio_present) == 10429);
+POWEROS_LAYOUT(offsetof(struct HevcSps, aspect_ratio_idc) == 10430);
+POWEROS_LAYOUT(offsetof(struct HevcSps, sar_width) == 10432);
+POWEROS_LAYOUT(offsetof(struct HevcSps, sar_height) == 10434);
+POWEROS_LAYOUT(offsetof(struct HevcSps, overscan_present) == 10436);
+POWEROS_LAYOUT(offsetof(struct HevcSps, overscan_appropriate) == 10437);
+POWEROS_LAYOUT(offsetof(struct HevcSps, video_signal_present) == 10438);
+POWEROS_LAYOUT(offsetof(struct HevcSps, video_format) == 10439);
+POWEROS_LAYOUT(offsetof(struct HevcSps, colour_description_present) == 10440);
+POWEROS_LAYOUT(offsetof(struct HevcSps, chroma_loc_present) == 10441);
+POWEROS_LAYOUT(offsetof(struct HevcSps, chroma_loc_top) == 10442);
+POWEROS_LAYOUT(offsetof(struct HevcSps, chroma_loc_bottom) == 10443);
+POWEROS_LAYOUT(offsetof(struct HevcSps, neutral_chroma) == 10444);
+POWEROS_LAYOUT(offsetof(struct HevcSps, field_seq) == 10445);
+POWEROS_LAYOUT(offsetof(struct HevcSps, frame_field_info_present) == 10446);
+POWEROS_LAYOUT(offsetof(struct HevcSps, default_display_window) == 10447);
+POWEROS_LAYOUT(offsetof(struct HevcSps, def_disp_left) == 10448);
+POWEROS_LAYOUT(offsetof(struct HevcSps, def_disp_right) == 10452);
+POWEROS_LAYOUT(offsetof(struct HevcSps, def_disp_top) == 10456);
+POWEROS_LAYOUT(offsetof(struct HevcSps, def_disp_bottom) == 10460);
+POWEROS_LAYOUT(offsetof(struct HevcSps, poc_proportional_to_timing) == 10464);
+POWEROS_LAYOUT(offsetof(struct HevcSps, num_ticks_poc_diff_one) == 10468);
+POWEROS_LAYOUT(offsetof(struct HevcSps, restriction) == 10472);
+POWEROS_LAYOUT(offsetof(struct HevcSps, tiles_fixed_structure) == 10473);
+POWEROS_LAYOUT(offsetof(struct HevcSps, mv_over_pic_boundaries) == 10474);
+POWEROS_LAYOUT(offsetof(struct HevcSps, restricted_ref_pic_lists) == 10475);
+POWEROS_LAYOUT(offsetof(struct HevcSps, min_spatial_segmentation) == 10476);
+POWEROS_LAYOUT(offsetof(struct HevcSps, max_bytes_per_pic_denom) == 10478);
+POWEROS_LAYOUT(offsetof(struct HevcSps, max_bits_per_min_cu_denom) == 10479);
+POWEROS_LAYOUT(offsetof(struct HevcSps, log2_max_mv_length_horizontal) == 10480);
+POWEROS_LAYOUT(offsetof(struct HevcSps, log2_max_mv_length_vertical) == 10481);
+
+/* `libs.videoparse.hevc.HevcVps`. */
+struct HevcVps {
+    bool valid;
+    uint8_t vps_id;
+    bool base_layer_internal;
+    bool base_layer_available;
+    uint8_t max_layers;
+    uint8_t max_sub_layers;
+    bool temporal_id_nesting;
+    uint8_t profile_space;
+    bool tier;
+    uint8_t profile_idc;
+    uint32_t profile_compat;
+    uint8_t constraint_flags[6];
+    uint8_t level_idc;
+    bool sub_layer_ordering_present;
+    uint32_t max_dec_pic_buffering;
+    uint32_t max_num_reorder;
+    uint32_t max_latency_increase_plus1;
+    uint8_t max_layer_id;
+    bool timing;
+    uint32_t num_units_in_tick;
+    uint32_t time_scale;
+    bool poc_proportional_to_timing;
+    uint32_t num_ticks_poc_diff_one;
+};
+POWEROS_LAYOUT(sizeof(struct HevcVps) == 56 && POWEROS_ALIGNOF(struct HevcVps) == 4);
+POWEROS_LAYOUT(offsetof(struct HevcVps, valid) == 0);
+POWEROS_LAYOUT(offsetof(struct HevcVps, vps_id) == 1);
+POWEROS_LAYOUT(offsetof(struct HevcVps, base_layer_internal) == 2);
+POWEROS_LAYOUT(offsetof(struct HevcVps, base_layer_available) == 3);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_layers) == 4);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_sub_layers) == 5);
+POWEROS_LAYOUT(offsetof(struct HevcVps, temporal_id_nesting) == 6);
+POWEROS_LAYOUT(offsetof(struct HevcVps, profile_space) == 7);
+POWEROS_LAYOUT(offsetof(struct HevcVps, tier) == 8);
+POWEROS_LAYOUT(offsetof(struct HevcVps, profile_idc) == 9);
+POWEROS_LAYOUT(offsetof(struct HevcVps, profile_compat) == 12);
+POWEROS_LAYOUT(offsetof(struct HevcVps, constraint_flags) == 16);
+POWEROS_LAYOUT(offsetof(struct HevcVps, level_idc) == 22);
+POWEROS_LAYOUT(offsetof(struct HevcVps, sub_layer_ordering_present) == 23);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_dec_pic_buffering) == 24);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_num_reorder) == 28);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_latency_increase_plus1) == 32);
+POWEROS_LAYOUT(offsetof(struct HevcVps, max_layer_id) == 36);
+POWEROS_LAYOUT(offsetof(struct HevcVps, timing) == 37);
+POWEROS_LAYOUT(offsetof(struct HevcVps, num_units_in_tick) == 40);
+POWEROS_LAYOUT(offsetof(struct HevcVps, time_scale) == 44);
+POWEROS_LAYOUT(offsetof(struct HevcVps, poc_proportional_to_timing) == 48);
+POWEROS_LAYOUT(offsetof(struct HevcVps, num_ticks_poc_diff_one) == 52);
 
 /* `libs.videoparse.hevc.HevcPps`. */
 struct HevcPps {
@@ -20117,8 +21748,9 @@ struct HevcSliceHeader {
     struct HevcStRps st_rps;
     struct HevcWeights weights;
     const uint32_t *entry_points;
+    uint8_t nal_type;
 };
-POWEROS_LAYOUT(sizeof(struct HevcSliceHeader) == 888 && POWEROS_ALIGNOF(struct HevcSliceHeader) == 8);
+POWEROS_LAYOUT(sizeof(struct HevcSliceHeader) == 896 && POWEROS_ALIGNOF(struct HevcSliceHeader) == 8);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, first_slice_in_pic) == 0);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, no_output_of_prior_pics) == 1);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, pps_id) == 2);
@@ -20161,6 +21793,7 @@ POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, lt_msb_cycle) == 228);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, st_rps) == 356);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, weights) == 492);
 POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, entry_points) == 880);
+POWEROS_LAYOUT(offsetof(struct HevcSliceHeader, nal_type) == 888);
 
 /* `libs.videoparse.vp9.Vp9Segmentation`. */
 struct Vp9Segmentation {
@@ -20388,8 +22021,18 @@ struct Av1Sequence {
     uint8_t chroma_sample_position;
     bool separate_uv_delta_q;
     bool film_grain_params_present;
+    bool seq_tier[32];
+    bool initial_display_delay_present_flag;
+    bool initial_display_delay_present_for_this_op[32];
+    uint8_t initial_display_delay[32];
+    uint8_t buffer_delay_length;
+    uint32_t num_units_in_decoding_tick;
+    uint32_t decoder_buffer_delay[32];
+    uint32_t encoder_buffer_delay[32];
+    bool low_delay_mode_flag[32];
+    bool color_description_present_flag;
 };
-POWEROS_LAYOUT(sizeof(struct Av1Sequence) == 196 && POWEROS_ALIGNOF(struct Av1Sequence) == 4);
+POWEROS_LAYOUT(sizeof(struct Av1Sequence) == 588 && POWEROS_ALIGNOF(struct Av1Sequence) == 4);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, seq_profile) == 0);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, still_picture) == 1);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, reduced_still_picture_header) == 2);
@@ -20440,6 +22083,16 @@ POWEROS_LAYOUT(offsetof(struct Av1Sequence, subsampling_y) == 190);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, chroma_sample_position) == 191);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, separate_uv_delta_q) == 192);
 POWEROS_LAYOUT(offsetof(struct Av1Sequence, film_grain_params_present) == 193);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, seq_tier) == 194);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, initial_display_delay_present_flag) == 226);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, initial_display_delay_present_for_this_op) == 227);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, initial_display_delay) == 259);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, buffer_delay_length) == 291);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, num_units_in_decoding_tick) == 292);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, decoder_buffer_delay) == 296);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, encoder_buffer_delay) == 424);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, low_delay_mode_flag) == 552);
+POWEROS_LAYOUT(offsetof(struct Av1Sequence, color_description_present_flag) == 584);
 
 /* `libs.videoparse.av1.Av1FilmGrain`. */
 struct Av1FilmGrain {
@@ -20596,8 +22249,10 @@ struct Av1FrameHeader {
     uint8_t gm_type[8];
     int32_t gm_params[8][6];
     struct Av1FilmGrain film_grain;
+    uint32_t display_frame_id;
+    uint32_t delta_frame_id[7];
 };
-POWEROS_LAYOUT(sizeof(struct Av1FrameHeader) == 1404 && POWEROS_ALIGNOF(struct Av1FrameHeader) == 4);
+POWEROS_LAYOUT(sizeof(struct Av1FrameHeader) == 1436 && POWEROS_ALIGNOF(struct Av1FrameHeader) == 4);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, show_existing_frame) == 0);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, frame_to_show_map_idx) == 1);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, frame_type) == 2);
@@ -20692,6 +22347,8 @@ POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, reduced_tx_set) == 1011);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, gm_type) == 1012);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, gm_params) == 1020);
 POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, film_grain) == 1212);
+POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, display_frame_id) == 1404);
+POWEROS_LAYOUT(offsetof(struct Av1FrameHeader, delta_frame_id) == 1408);
 
 /* `libs.usb.descriptors.SelData`. */
 struct SelData {
@@ -20951,19 +22608,19 @@ POWEROS_LAYOUT(offsetof(struct facet_Attachment, sample_bytes) == 40);
 POWEROS_LAYOUT(offsetof(struct facet_Attachment, others) == 48);
 
 /* `libs.facet.shader.Set`. */
-struct Set {
+struct facet_Set {
     const uint16_t *first;
     uint32_t binding_count;
     const struct Slot *slots;
 };
-POWEROS_LAYOUT(sizeof(struct Set) == 24 && POWEROS_ALIGNOF(struct Set) == 8);
-POWEROS_LAYOUT(offsetof(struct Set, first) == 0);
-POWEROS_LAYOUT(offsetof(struct Set, binding_count) == 8);
-POWEROS_LAYOUT(offsetof(struct Set, slots) == 16);
+POWEROS_LAYOUT(sizeof(struct facet_Set) == 24 && POWEROS_ALIGNOF(struct facet_Set) == 8);
+POWEROS_LAYOUT(offsetof(struct facet_Set, first) == 0);
+POWEROS_LAYOUT(offsetof(struct facet_Set, binding_count) == 8);
+POWEROS_LAYOUT(offsetof(struct facet_Set, slots) == 16);
 
 /* `libs.facet.shader.Resources`. */
 struct Resources {
-    const struct Set *sets[4];
+    const struct facet_Set *sets[4];
     uint8_t push[128];
     uint32_t offsets[4][12];
 };
@@ -21129,6 +22786,27 @@ POWEROS_LAYOUT(offsetof(struct Fragments, sample_masks) == 128);
 POWEROS_LAYOUT(offsetof(struct Fragments, coverage) == 136);
 POWEROS_LAYOUT(offsetof(struct Fragments, tested) == 144);
 POWEROS_LAYOUT(offsetof(struct Fragments, pipeline_sample_mask) == 152);
+
+/* `libs.locale.hyphenation.Patterns`. */
+struct Patterns {
+    const uint8_t *bytes;
+    uintptr_t size;
+    uint32_t letters;
+    uint32_t nodes;
+    uint32_t values;
+    uint32_t pool;
+    uint8_t before;
+    uint8_t after;
+};
+POWEROS_LAYOUT(sizeof(struct Patterns) == 40 && POWEROS_ALIGNOF(struct Patterns) == 8);
+POWEROS_LAYOUT(offsetof(struct Patterns, bytes) == 0);
+POWEROS_LAYOUT(offsetof(struct Patterns, size) == 8);
+POWEROS_LAYOUT(offsetof(struct Patterns, letters) == 16);
+POWEROS_LAYOUT(offsetof(struct Patterns, nodes) == 20);
+POWEROS_LAYOUT(offsetof(struct Patterns, values) == 24);
+POWEROS_LAYOUT(offsetof(struct Patterns, pool) == 28);
+POWEROS_LAYOUT(offsetof(struct Patterns, before) == 32);
+POWEROS_LAYOUT(offsetof(struct Patterns, after) == 33);
 
 /* `devices.network.unit.Opener`. */
 struct Opener {
@@ -21932,7 +23610,7 @@ typedef void (*PutChProc)(uint8_t, void *);
 typedef uint32_t utility_Tag;
 typedef uintptr_t (*HookFn)(struct Hook *, void *, void *);
 typedef struct Message *(*PktWaitFn)(struct Process *, struct ExecBase *);
-typedef int32_t (*ExitFn)(int32_t, intptr_t);
+typedef int32_t (*dos_ExitFn)(int32_t, intptr_t);
 typedef int32_t (*CommandFn)(struct ExecBase *, const uint8_t *, uintptr_t);
 typedef uint8_t graphics_FontStyle;
 typedef uint8_t FontFlags;
@@ -21941,16 +23619,45 @@ typedef uint32_t Pen;
 typedef uint32_t MethodID;
 typedef struct TimeVal bsdsocket_timeval;
 typedef struct GcmMessage AeadMessage;
+typedef int (*CompareFn)(const void *, const void *);
+typedef void (*libc_ExitFn)(void);
+typedef intptr_t libc_ssize_t;
+typedef int64_t libc_off_t;
+typedef unsigned int libc_mode_t;
+typedef int libc_pid_t;
+typedef unsigned int libc_uid_t;
+typedef unsigned int libc_gid_t;
+typedef unsigned long libc_dev_t;
+typedef unsigned long libc_ino_t;
+typedef unsigned long libc_nlink_t;
+typedef long libc_blksize_t;
+typedef long libc_blkcnt_t;
+typedef unsigned int libc_useconds_t;
+typedef int libc_clockid_t;
+typedef long libc_time_t;
+typedef long libc_clock_t;
+typedef long libc_suseconds_t;
+typedef uintptr_t SignalHandler;
+typedef void (*SignalFn)(int);
+typedef void (*LeaveFn)(int);
+typedef unsigned int libc_socklen_t;
+typedef uint8_t libc_sa_family_t;
+typedef uint16_t libc_in_port_t;
+typedef uint32_t libc_in_addr_t;
+typedef unsigned long libc_nfds_t;
+typedef uint32_t wchar_t_;
+typedef uint32_t libc_wint_t;
+typedef unsigned long libc_wctype_t;
+typedef unsigned long libc_wctrans_t;
 typedef struct Hook StreamHook;
 typedef void (*CustomFn)(struct CxBase *, struct CxMsg *, struct CxObj *);
 typedef struct InputXpression IX;
 typedef bool (*RecogniseFn)(void *, struct DTHookContext *);
 typedef uint8_t MountName[31];
 typedef int32_t (*ReadFn)(void *, uint8_t *, uint32_t);
+typedef int32_t (*WriteFn)(void *, const uint8_t *, uint32_t);
+typedef struct VeLatticePoint VeLattice[16][2];
 typedef uint32_t Bool32;
-typedef Strictness LineStrictness;
-typedef libs_utility_unicode_linebreak_Class LineClass;
-typedef Property WordProperty;
 typedef struct InputEvent *(*InputHandlerFn)(struct InputEvent *, void *);
 typedef int8_t Bands[10];
 typedef bool (*CopyFn)(void *, const void *, uint32_t);
@@ -22175,6 +23882,66 @@ typedef uint8_t network_Address[6];
 #define NSB_CASE 1
 #define NSF_NODUPS 1
 #define NSF_CASE 2
+#define UNICODENAME "unicode.library"
+#define UNICODE_UPPER 0
+#define UNICODE_LOWER 1
+#define UNICODE_LOWER_FINAL 2
+#define UNICODE_TITLE 3
+#define UNICODE_FOLD 4
+#define CHARSET_UNKNOWN 0xffffffffu
+#define CHARSET_ABSENT 0xfffffffeu
+#define CHARSET_NOMEMORY 0xfffffffdu
+#define CHARSET_LOOSE 1
+#define CHARSET_FOLD 0
+#define CHARSET_UPPER 1
+#define UNICODE_NFC 0
+#define UNICODE_NFD 1
+#define UNICODE_NFKC 2
+#define UNICODE_NFKD 3
+#define NORMAL_UNKNOWN 0xffffffffffffffffull
+#define NORMAL_ABSENT 0xfffffffffffffffeull
+#define NORMAL_NOMEMORY 0xfffffffffffffffdull
+#define UNICODE_SCRIPT 0
+#define UNICODE_SCRIPT_NEIGHBOURS 1
+#define SCRIPT_COMMON 0x5a797979
+#define SCRIPT_INHERITED 0x5a696e68
+#define SCRIPT_UNKNOWN 0x5a7a7a7a
+#define UNICODE_JOIN_NONE 0
+#define UNICODE_JOIN_RIGHT 1
+#define UNICODE_JOIN_LEFT 2
+#define UNICODE_JOIN_DUAL 3
+#define UNICODE_JOIN_CAUSING 4
+#define UNICODE_JOIN_TRANSPARENT 5
+#define UNICODE_JOIN_ALAPH 6
+#define UNICODE_JOIN_DALATH_RISH 7
+#define UNICODE_BIDI_L 0
+#define UNICODE_BIDI_R 1
+#define UNICODE_BIDI_AL 2
+#define UNICODE_BIDI_EN 3
+#define UNICODE_BIDI_ES 4
+#define UNICODE_BIDI_ET 5
+#define UNICODE_BIDI_AN 6
+#define UNICODE_BIDI_CS 7
+#define UNICODE_BIDI_NSM 8
+#define UNICODE_BIDI_BN 9
+#define UNICODE_BIDI_B 10
+#define UNICODE_BIDI_S 11
+#define UNICODE_BIDI_WS 12
+#define UNICODE_BIDI_ON 13
+#define UNICODE_BIDI_LRE 14
+#define UNICODE_BIDI_LRO 15
+#define UNICODE_BIDI_RLE 16
+#define UNICODE_BIDI_RLO 17
+#define UNICODE_BIDI_PDF 18
+#define UNICODE_BIDI_LRI 19
+#define UNICODE_BIDI_RLI 20
+#define UNICODE_BIDI_FSI 21
+#define UNICODE_BIDI_PDI 22
+#define UNICODE_BRACKET_NONE 0
+#define UNICODE_BRACKET_OPEN 1
+#define UNICODE_BRACKET_CLOSE 2
+#define TEXT_SELECTOR 65038
+#define PICTURE_SELECTOR 65039
 #define DOSNAME "dos.library"
 #define DOSTRUE -1
 #define DOSFALSE 0
@@ -22495,6 +24262,14 @@ typedef uint8_t network_Address[6];
 #define RTGVA_Primaries 0x80060e04u
 #define RTGVA_Range 0x80060e05u
 #define RTGVA_Depth 0x80060e06u
+#define RTGCA_Dummy 0x80060e40u
+#define RTGCA_BitMap 0x80060e41u
+#define RTGCA_Pointer 0x80060e42u
+#define RTGCA_Box 0x80060e43u
+#define RTGCF_POINTER 1
+#define RTGCF_WHOLE 2
+#define RTGCRF_WHOLE 1
+#define RTG_CAPTURE_BOXES 16
 #define RTANAME "rta.library"
 #define RTA_VERSION 1
 #define AUDIOSIDES_LEFT_FIRST 0
@@ -22514,10 +24289,14 @@ typedef uint8_t network_Address[6];
 #define FONT_FALLBACKS 8
 #define GLYPHREQ_NUMBER 1
 #define GLYPHREQ_SPACE 2
+#define GLYPHREQ_TURNED_RIGHT 4
+#define GLYPHREQ_TURNED_LEFT 8
 #define GLYPH_OK 0
 #define GLYPH_NONE 1
 #define GLYPH_ROOM 2
 #define GLYPH_LATER 3
+#define SHAPEREQ_64THS 1
+#define SHAPEREQ_IN_64THS 2
 #define SHAPE_OK 0
 #define SHAPE_ROOM 1
 #define SHAPE_LATER 2
@@ -22569,8 +24348,19 @@ typedef uint8_t network_Address[6];
 #define RPTAG_TextDirection 0x800013a3u
 #define TEXTDIR_LEFT_TO_RIGHT 0
 #define TEXTDIR_RIGHT_TO_LEFT 1
+#define TEXTDIR_TOP_TO_BOTTOM 2
 #define RPTAG_LetterSpacing 0x800013a4u
 #define RPTAG_WordSpacing 0x800013a5u
+#define RPTAG_TextOrientation 0x800013a6u
+#define RPTAG_FractionalText 0x800013a7u
+#define RPTAG_TextFraction 0x800013a8u
+#define TEXTORIENT_HORIZONTAL 0
+#define TEXTORIENT_MIXED 1
+#define TEXTORIENT_UPRIGHT 2
+#define TEXTORIENT_SIDEWAYS 3
+#define TEXTORIENT_SIDEWAYS_LEFT 4
+#define RPTAG_TextContext 0x800013a9u
+#define RPTAG_InkOverflow 0x800013aau
 #define RPTAG_LastError 0x80001393u
 #define RPTAG_ErrorPtr 0x80001394u
 #define BMTAG_Dummy 0x800013ecu
@@ -22620,6 +24410,7 @@ typedef uint8_t network_Address[6];
 #define LATAG_GetLastError 0x80001464u
 #define LATAG_GetInFront 0x80001466u
 #define LATAG_GetComposed 0x80001467u
+#define LATAG_GetBitMap 0x80001468u
 #define LERR_OK 0
 #define LERR_NO_MEMORY -1
 #define LERR_BAD_BOUNDS -2
@@ -23035,6 +24826,7 @@ typedef uint8_t network_Address[6];
 #define CIPHER_CHACHA20 4
 #define CIPHERF_DECRYPT 0x10000
 #define GCM_TAG 16
+#define CMAC_TAG 16
 #define CHACHA_KEY 32
 #define CHACHA_NONCE 12
 #define POLY1305_TAG 16
@@ -23051,6 +24843,8 @@ typedef uint8_t network_Address[6];
 #define CURVE_PRIVATE_MAX 48
 #define CURVE_PUBLIC_MAX 97
 #define CURVE_SECRET_MAX 48
+#define SCALAR_REDUCE 1
+#define SCALAR_NONZERO 2
 #define SIG_RSA_PKCS1_SHA256 1
 #define SIG_RSA_PKCS1_SHA384 2
 #define SIG_RSA_PKCS1_SHA512 3
@@ -23190,6 +24984,317 @@ typedef uint8_t network_Address[6];
 #define JSONERR_UTF8 8
 #define JSONERR_TRAILING 9
 #define JSONERR_FILE 10
+#define REGEXPNAME "regexp.library"
+#define REGEXPF_IGNORECASE 1
+#define REGEXPF_MULTILINE 2
+#define REGEXPF_DOTALL 4
+#define REGEXPF_UNICODE 8
+#define REGEXPF_UNICODESETS 16
+#define REGEXPF_STICKY 32
+#define REGEXPMF_LATIN1 1
+#define REGEXPRF_ALL 0x10000
+#define REGEXP_UNSET 0xffffffffffffffffull
+#define REGEXPERR_OK 0
+#define REGEXPERR_NOMEM 1
+#define REGEXPERR_BREAK 2
+#define REGEXPERR_END 3
+#define REGEXPERR_ESCAPE 4
+#define REGEXPERR_CLASS 5
+#define REGEXPERR_RANGE 6
+#define REGEXPERR_STRINGS 7
+#define REGEXPERR_PROPERTY 8
+#define REGEXPERR_REPEAT 9
+#define REGEXPERR_COUNT 10
+#define REGEXPERR_SYNTAX 11
+#define REGEXPERR_GROUP 12
+#define REGEXPERR_MODIFIER 13
+#define REGEXPERR_NAME 14
+#define REGEXPERR_BACKREF 15
+#define REGEXPERR_GROUPS 16
+#define REGEXPERR_NESTING 17
+#define REGEXPERR_PAREN 18
+#define REGEXPERR_QUANTIFIERS 19
+#define REGEXPERR_BRACE 20
+#define REGEXPERR_SIZE 21
+#define NUMERALNAME "numeral.library"
+#define NUMERALF_SHORTEST 0
+#define NUMERALF_PRECISION 1
+#define NUMERALF_FRACTION 2
+#define NUMERALF_FORMAT 3
+#define NUMERALF_AUTOEXPONENT 0
+#define NUMERALF_EXPONENT 4
+#define NUMERALF_NOEXPONENT 8
+#define NUMERALF_EXPONENTS 12
+#define NUMERALF_MINUSZERO 16
+#define NUMERALF_SINGLE 32
+#define NUMERALF_TIEEVEN 64
+#define NUMERAL_MAXDIGITS 101
+#define NUMERALPF_INTEGER 1
+#define NUMERALPF_PREFIXES 2
+#define NUMERALPF_LEGACYOCTAL 4
+#define NUMERALPF_UNDERSCORES 8
+#define NUMERALPF_SINGLE 16
+#define NUMERALIF_SIGNED 1
+#define LIBCNAME "libc.library"
+#define libc_REVISION 5
+#define ATEXIT_MAX 32
+#define ARG_INT 0
+#define ARG_UINT 1
+#define ARG_LONG 2
+#define ARG_ULONG 3
+#define ARG_DOUBLE 4
+#define ARG_LONG_DOUBLE 5
+#define ARG_POINTER 6
+#define EOF_ -1
+#define libc_SEEK_SET 0
+#define libc_SEEK_CUR 1
+#define libc_SEEK_END 2
+#define libc__IOFBF 0
+#define libc__IOLBF 1
+#define libc__IONBF 2
+#define libc_BUFSIZ 4096
+#define libc_FILENAME_MAX 1024
+#define libc_RAND_MAX 0x7fffffff
+#define libc_EXIT_FAILURE 20
+#define libc_EXIT_SUCCESS 0
+#define libc_stack_default 0x40000
+#define libc_CLOCKS_PER_SEC 0xf4240
+#define libc_ENOENT 2
+#define libc_ESRCH 3
+#define libc_E2BIG 7
+#define libc_ENOEXEC 8
+#define libc_ECHILD 10
+#define libc_EAGAIN 11
+#define libc_ENOTBLK 15
+#define libc_EBUSY 16
+#define libc_EEXIST 17
+#define libc_EXDEV 18
+#define libc_ENODEV 19
+#define libc_ENOTDIR 20
+#define libc_EISDIR 21
+#define libc_ENFILE 23
+#define libc_ENOTTY 25
+#define libc_ETXTBSY 26
+#define libc_EFBIG 27
+#define libc_ESPIPE 29
+#define libc_EROFS 30
+#define libc_EMLINK 31
+#define libc_EDOM 33
+#define libc_ERANGE 34
+#define libc_EDEADLK 35
+#define libc_ENAMETOOLONG 36
+#define libc_ENOLCK 37
+#define libc_ENOSYS 38
+#define libc_ENOTEMPTY 39
+#define libc_ELOOP 40
+#define libc_EPROTO 71
+#define libc_EBADMSG 74
+#define libc_EOVERFLOW 75
+#define libc_EILSEQ 84
+#define libc_ENOTSOCK 88
+#define libc_EDESTADDRREQ 89
+#define libc_EMSGSIZE 90
+#define libc_EPROTOTYPE 91
+#define libc_ENOPROTOOPT 92
+#define libc_EPROTONOSUPPORT 93
+#define libc_ESOCKTNOSUPPORT 94
+#define libc_EOPNOTSUPP 95
+#define libc_EPFNOSUPPORT 96
+#define libc_EAFNOSUPPORT 97
+#define libc_EADDRINUSE 98
+#define libc_EADDRNOTAVAIL 99
+#define libc_ENETDOWN 100
+#define libc_ENETUNREACH 101
+#define libc_ENETRESET 102
+#define libc_ECONNABORTED 103
+#define libc_ECONNRESET 104
+#define libc_ENOBUFS 105
+#define libc_EISCONN 106
+#define libc_ENOTCONN 107
+#define libc_ESHUTDOWN 108
+#define libc_ETIMEDOUT 110
+#define libc_ECONNREFUSED 111
+#define libc_EHOSTDOWN 112
+#define libc_EHOSTUNREACH 113
+#define libc_EALREADY 114
+#define libc_EINPROGRESS 115
+#define libc_ESTALE 116
+#define libc_EDQUOT 122
+#define libc_ECANCELED 125
+#define libc_FP_ILOGB0 (-2147483647 - 1)
+#define libc_FP_ILOGBNAN 0x7fffffff
+#define libc_CLOCK_REALTIME 0
+#define libc_CLOCK_MONOTONIC 1
+#define libc_TIME_UTC 1
+#define libc_LC_CTYPE 0
+#define libc_LC_NUMERIC 1
+#define libc_LC_TIME 2
+#define libc_LC_COLLATE 3
+#define libc_LC_MONETARY 4
+#define libc_LC_MESSAGES 5
+#define libc_LC_ALL 6
+#define libc_SIGINT 2
+#define libc_SIGILL 4
+#define libc_SIGABRT 6
+#define libc_SIGFPE 8
+#define libc_SIGSEGV 11
+#define libc_SIGTERM 15
+#define libc_NSIG 16
+#define libc_SIG_DFL 0
+#define libc_SIG_IGN 1
+#define libc_SIG_ERR 0xffffffffffffffffull
+#define libc_STDIN_FILENO 0
+#define libc_STDOUT_FILENO 1
+#define libc_STDERR_FILENO 2
+#define OPEN_MAX 1024
+#define libc_PATH_MAX 1024
+#define libc_O_RDONLY 0
+#define libc_O_WRONLY 1
+#define libc_O_RDWR 2
+#define libc_O_ACCMODE 3
+#define libc_O_CREAT 64
+#define libc_O_EXCL 128
+#define libc_O_NOCTTY 256
+#define libc_O_TRUNC 512
+#define libc_O_APPEND 1024
+#define libc_O_NONBLOCK 2048
+#define libc_O_DSYNC 4096
+#define libc_O_SYNC 0x101000
+#define libc_O_DIRECTORY 0x10000
+#define libc_O_NOFOLLOW 0x20000
+#define libc_O_CLOEXEC 0x80000
+#define libc_F_DUPFD 0
+#define libc_F_GETFD 1
+#define libc_F_SETFD 2
+#define libc_F_GETFL 3
+#define libc_F_SETFL 4
+#define libc_F_GETLK 5
+#define libc_F_SETLK 6
+#define libc_F_SETLKW 7
+#define libc_F_DUPFD_CLOEXEC 1030
+#define libc_FD_CLOEXEC 1
+#define libc_F_RDLCK 0
+#define libc_F_WRLCK 1
+#define libc_F_UNLCK 2
+#define libc_F_OK 0
+#define libc_X_OK 1
+#define libc_W_OK 2
+#define libc_R_OK 4
+#define libc__SC_ARG_MAX 0
+#define libc__SC_CHILD_MAX 1
+#define libc__SC_CLK_TCK 2
+#define libc__SC_NGROUPS_MAX 3
+#define libc__SC_OPEN_MAX 4
+#define libc__SC_PAGESIZE 30
+#define libc__SC_LINE_MAX 43
+#define libc__SC_GETPW_R_SIZE_MAX 70
+#define libc__SC_NPROCESSORS_CONF 83
+#define libc__SC_NPROCESSORS_ONLN 84
+#define libc__SC_PHYS_PAGES 85
+#define libc__SC_AVPHYS_PAGES 86
+#define libc__SC_HOST_NAME_MAX 180
+#define PAGE_SIZE 4096
+#define libc_S_IFMT 61440
+#define libc_S_IFIFO 4096
+#define libc_S_IFCHR 8192
+#define libc_S_IFDIR 16384
+#define libc_S_IFBLK 24576
+#define libc_S_IFREG 32768
+#define libc_S_IFLNK 40960
+#define libc_S_IFSOCK 49152
+#define libc_S_ISUID 2048
+#define libc_S_ISGID 1024
+#define libc_S_ISVTX 512
+#define libc_S_IRWXU 448
+#define libc_S_IRUSR 256
+#define libc_S_IWUSR 128
+#define libc_S_IXUSR 64
+#define libc_S_IRWXG 56
+#define libc_S_IRGRP 32
+#define libc_S_IWGRP 16
+#define libc_S_IXGRP 8
+#define libc_S_IRWXO 7
+#define libc_S_IROTH 4
+#define libc_S_IWOTH 2
+#define libc_S_IXOTH 1
+#define libc_DT_UNKNOWN 0
+#define libc_DT_FIFO 1
+#define libc_DT_CHR 2
+#define libc_DT_DIR 4
+#define libc_DT_BLK 6
+#define libc_DT_REG 8
+#define libc_DT_LNK 10
+#define libc_DT_SOCK 12
+#define libc_NAME_MAX 255
+#define libc_SOCK_NONBLOCK 2048
+#define libc_SOCK_CLOEXEC 0x80000
+#define libc_EAI_SYSTEM 11
+#define libc_FD_SETSIZE 1024
+#define libc_POLLIN 1
+#define libc_POLLPRI 2
+#define libc_POLLOUT 4
+#define libc_POLLERR 8
+#define libc_POLLHUP 16
+#define libc_POLLNVAL 32
+#define libc_POLLRDNORM 64
+#define libc_POLLWRNORM 256
+#define libc_WEOF 0xffffffffu
+#define libc_MB_LEN_MAX 4
+#define libc_L_tmpnam 40
+#define libc_TMP_MAX 0x7fffffff
+#define libc_FOPEN_MAX 20
+#define QUICK_EXIT_MAX 32
+#define libc_RUSAGE_SELF 0
+#define libc_RUSAGE_CHILDREN -1
+#define SQLITENAME "sqlite.library"
+#define sqlite_REVISION 1
+#define SQL_CALL 0
+#define SQL_STEP 1
+#define SQL_FINAL 2
+#define SQL_AGGREGATE 1
+#define SQLITE_DETERMINISTIC 2048
+#define SQLITE_DIRECTONLY 0x80000
+#define SQLITE_INNOCUOUS 0x200000
+#define SQL_BLOB_WRITE 1
+#define SQLITE_OPEN_READONLY 1
+#define SQLITE_OPEN_READWRITE 2
+#define SQLITE_OPEN_CREATE 4
+#define SQLITE_OPEN_URI 64
+#define SQLITE_OPEN_MEMORY 128
+#define SQLITE_OPEN_EXRESCODE 0x2000000
+#define SQLITE_MEMORY_NAME ":memory:"
+#define SQLITE_OK 0
+#define SQLITE_ERROR 1
+#define SQLITE_INTERNAL 2
+#define SQLITE_PERM 3
+#define SQLITE_ABORT 4
+#define SQLITE_BUSY 5
+#define SQLITE_LOCKED 6
+#define SQLITE_NOMEM 7
+#define SQLITE_READONLY 8
+#define SQLITE_INTERRUPT 9
+#define SQLITE_IOERR 10
+#define SQLITE_CORRUPT 11
+#define SQLITE_NOTFOUND 12
+#define SQLITE_FULL 13
+#define SQLITE_CANTOPEN 14
+#define SQLITE_PROTOCOL 15
+#define SQLITE_SCHEMA 17
+#define SQLITE_TOOBIG 18
+#define SQLITE_CONSTRAINT 19
+#define SQLITE_MISMATCH 20
+#define SQLITE_MISUSE 21
+#define SQLITE_RANGE 25
+#define SQLITE_NOTADB 26
+#define SQLITE_ROW 100
+#define SQLITE_DONE 101
+#define SQLITE_PRIMARY_MASK 255
+#define SQLITE_INTEGER 1
+#define SQLITE_FLOAT 2
+#define SQLITE_TEXT 3
+#define SQLITE_BLOB 4
+#define SQLITE_NULL 5
+#define SQL_TERMINATED -1
 #define HIDNAME "hid.library"
 #define HIDA_Dummy 0x80061500u
 #define HIDA_Boot 0x80061501u
@@ -23219,6 +25324,7 @@ typedef uint8_t network_Address[6];
 #define GENERIC_MONO 2
 #define GENERIC_CURSIVE 3
 #define GENERIC_FANTASY 4
+#define GENERIC_MATH 5
 #define DFA_Dummy 0x80061300u
 #define DFA_Weight 0x80061301u
 #define DFA_Stretch 0x80061302u
@@ -23233,6 +25339,9 @@ typedef uint8_t network_Address[6];
 #define DFA_PaletteColours 0x8006130bu
 #define DFA_PaletteColourCount 0x8006130cu
 #define DFA_FontData 0x8006130du
+#define DFA_Embolden 0x8006130eu
+#define DFA_FallbackWeight 0x8006130fu
+#define DFA_FallbackSynthesis 0x80061310u
 #define TRUETYPENAME "truetype.library"
 #define TRUETYPE_VERSION 1
 #define TRUETYPE_OK 0
@@ -23316,6 +25425,7 @@ typedef uint8_t network_Address[6];
 #define TTS_LEFT_TO_RIGHT 0
 #define TTS_RIGHT_TO_LEFT 1
 #define TTS_FIRST_STRONG 2
+#define TTS_TOP_TO_BOTTOM 3
 #define TTS_OK 0
 #define TTSERR_ROOM -1
 #define TTSERR_NOMEM -2
@@ -23374,8 +25484,8 @@ typedef uint8_t network_Address[6];
 #define CAP_SQUARE 2
 #define vector_VCA_Dummy 0x80061100u
 #define VCA_Pens 0x80061101u
-#define VCA_Width 0x80061102u
-#define VCA_Height 0x80061103u
+#define vector_VCA_Width 0x80061102u
+#define vector_VCA_Height 0x80061103u
 #define VCA_BytesPerRow 0x80061104u
 #define VECTOR_OK 0
 #define VECTORERR_NOMEM -1
@@ -23484,6 +25594,9 @@ typedef uint8_t network_Address[6];
 #define CSSA_Language 0x8006160eu
 #define CSSA_MonospaceSize 0x8006160fu
 #define CSSA_ReducedMotion 0x80061610u
+#define CSSA_Tree 0x80061611u
+#define CSSA_Workers 0x80061612u
+#define CSSA_Pseudos 0x80061613u
 #define CSSSE_SELF 1
 #define CSSSE_DESCENDANTS 2
 #define CSSSE_SIBLINGS 4
@@ -23501,6 +25614,7 @@ typedef uint8_t network_Address[6];
 #define CSSPE_TARGET_TEXT 10
 #define CSSPE_SPELLING_ERROR 11
 #define CSSPE_GRAMMAR_ERROR 12
+#define CSSPE_CUE 13
 #define CSSPE_NONE 0xffffffffu
 #define CSSSC_ACCENT_COLOR 0
 #define CSSSC_ACCENT_COLOR_TEXT 1
@@ -23590,12 +25704,24 @@ typedef uint8_t network_Address[6];
 #define HTMLHP_TRACK_H 3
 #define HTMLHP_THUMB_H 4
 #define HTMLHP_CORNER 5
+#define HTMLHP_RESIZER 6
+#define HTMLHP_ARROW_UP 7
+#define HTMLHP_ARROW_DOWN 8
+#define HTMLHP_ARROW_LEFT 9
+#define HTMLHP_ARROW_RIGHT 10
+#define HTMLBS_NONE 0
+#define HTMLBS_HOVER 1
+#define HTMLBS_PRESSED 2
 #define HPA_Dummy 0x80061740u
 #define HPA_Screen 0x80061741u
 #define HPA_Fetch 0x80061742u
 #define HPA_UserSheet 0x80061743u
 #define HPA_Look 0x80061744u
 #define HPA_ReducedMotion 0x80061745u
+#define HPA_Media 0x80061746u
+#define HPA_PictureInPicture 0x80061747u
+#define HPA_Download 0x80061748u
+#define HPA_CaptionSettings 0x80061749u
 #define HDPA_Dummy 0x80061780u
 #define HDPA_Layer 0x80061781u
 #define HDPL_ALL 0
@@ -23633,6 +25759,11 @@ typedef uint8_t network_Address[6];
 #define HTMLKEYF_SHIFT 0x1000000
 #define HTMLKEYF_CONTROL 0x2000000
 #define HTMLKEYF_ALT 0x4000000
+#define HTMLMF_EXTEND 0
+#define HTMLMF_WORD 1
+#define HTMLMF_LINE 2
+#define HTMLRS_START 0
+#define HTMLRS_DRAG 1
 #define HTMLSCROLLF_SMOOTH 1
 #define ASLNAME "asl.library"
 #define ASL_FileRequest 0
@@ -24089,6 +26220,26 @@ typedef uint8_t network_Address[6];
 #define ACA_KeepPicture 0x80060606u
 #define ACA_Media 0x80060607u
 #define ACA_MediaTrack 0x80060608u
+#define ACA_Memory 0x8006060cu
+#define ACA_MemorySize 0x8006060du
+#define ACA_Rate 0x80060609u
+#define ACA_Channels 0x8006060au
+#define ACA_BitRate 0x8006060bu
+#define ACA_RateControl 0x80060612u
+#define ACA_FrameDuration 0x80060613u
+#define ACA_Complexity 0x80060614u
+#define ACA_Application 0x80060615u
+#define ACA_Bandwidth 0x80060616u
+#define ACRATE_VBR 0
+#define ACRATE_CVBR 1
+#define ACRATE_CBR 2
+#define ACAPP_AUDIO 0
+#define ACAPP_VOICE 1
+#define ACAPP_LOWDELAY 2
+#define ACA_ToRate 0x8006060eu
+#define ACA_Form 0x8006060fu
+#define ACA_ToForm 0x80060610u
+#define ACA_Quality 0x80060611u
 #define ACA_Title 0x80060620u
 #define ACA_Artist 0x80060621u
 #define ACA_Album 0x80060622u
@@ -24104,6 +26255,8 @@ typedef uint8_t network_Address[6];
 #define ACA_ChapterList 0x8006062cu
 #define ACA_Link 0x8006062du
 #define ACA_Codecs 0x8006062eu
+#define ACA_Encoders 0x8006062fu
+#define ACA_Container 0x80060630u
 #define ACODEC_DIR "LIBS:codecs"
 #define ACPIC_OTHER 0
 #define ACPIC_FRONTCOVER 3
@@ -24116,10 +26269,20 @@ typedef uint8_t network_Address[6];
 #define ACERR_READ -5
 #define ACERR_CORRUPT -6
 #define ACERR_NOSEEK -7
+#define ACERR_NEED_DATA -8
+#define ACERR_END -9
+#define ACFORM_S16 2
+#define ACFORM_S32 3
+#define ACFORM_F32 4
+#define ACRS_FAST 0
+#define ACRS_GOOD 1
+#define ACRS_BEST 2
 #define MEDIANAME "media.library"
 #define MEDIA_UNKNOWN 0
 #define MEDIA_MP4 1
 #define MEDIA_MKV 2
+#define MEDIA_WEBM 3
+#define MEDIA_OGG 4
 #define MEDIA_IDENTIFY_BYTES 64
 #define MTRACK_OTHER 0
 #define MTRACK_VIDEO 1
@@ -24154,6 +26317,10 @@ typedef uint8_t network_Address[6];
 #define MDA_ReadData 0x80060c04u
 #define MDA_Kind 0x80060c05u
 #define MDA_KeepPicture 0x80060c06u
+#define MDA_WriteFunc 0x80060c07u
+#define MDA_WriteData 0x80060c08u
+#define MDA_Memory 0x80060c09u
+#define MDA_MemorySize 0x80060c0au
 #define MDA_Title 0x80060c20u
 #define MDA_Artist 0x80060c21u
 #define MDA_Album 0x80060c22u
@@ -24178,6 +26345,7 @@ typedef uint8_t network_Address[6];
 #define MERR_NOSEEK -7
 #define MERR_END -8
 #define MERR_NOTRACK -9
+#define MERR_WRITE -10
 #define VIDEOCODECNAME "videocodec.library"
 #define VCODEC_UNKNOWN 0
 #define VCODEC_H264 1
@@ -24198,7 +26366,33 @@ typedef uint8_t network_Address[6];
 #define VCA_SoundTrack 0x80060d06u
 #define VCA_Subtitles 0x80060d07u
 #define VCA_DecodeAhead 0x80060d08u
+#define VCA_Memory 0x80060d09u
+#define VCA_MemorySize 0x80060d0au
 #define VIDEO_MOST_AHEAD 4
+#define VCA_Codec 0x80060d20u
+#define videocodec_VCA_Width 0x80060d21u
+#define videocodec_VCA_Height 0x80060d22u
+#define VCA_RateNum 0x80060d23u
+#define VCA_RateDen 0x80060d24u
+#define VCA_BitRate 0x80060d25u
+#define VCA_BufferBits 0x80060d26u
+#define VCA_Quality 0x80060d27u
+#define VCA_QP 0x80060d28u
+#define VCA_KeyInterval 0x80060d29u
+#define VCA_Preset 0x80060d2au
+#define VCA_Profile 0x80060d2bu
+#define VCA_Level 0x80060d2cu
+#define VCA_Cores 0x80060d2du
+#define VCA_FrameTimes 0x80060d2eu
+#define VCA_Matrix 0x80060d2fu
+#define VCA_Range 0x80060d30u
+#define VCA_Primaries 0x80060d31u
+#define VCA_Transfer 0x80060d32u
+#define VCA_SoundRate 0x80060d33u
+#define VCA_SoundChannels 0x80060d34u
+#define VCA_SoundCodec 0x80060d35u
+#define VCA_SoundBitRate 0x80060d36u
+#define VCA_PictureFormat 0x80060d37u
 #define VIDEO_NO_TRACK 0xffffffffu
 #define VTRK_DECODED 1
 #define VTRK_CHOSEN 2
@@ -24219,6 +26413,7 @@ typedef uint8_t network_Address[6];
 #define VCERR_NOSOUND -11
 #define VCERR_NEED_DATA -12
 #define VCERR_FULL -13
+#define VCERR_WRITE -14
 #define VIDEOPARSENAME "videoparse.library"
 #define VPCODEC_H264 1
 #define VPCODEC_HEVC 2
@@ -24250,6 +26445,37 @@ typedef uint8_t network_Address[6];
 #define VPERR_END -8
 #define VPERR_NEED_DATA -12
 #define VPERR_FULL -13
+#define VPERR_OVERFLOW -14
+#define VPNAL_START_CODE 1
+#define VPNAL_SHORT_START_CODE 2
+#define VPNAL_LENGTH 4
+#define VPOBU_EXTENSION 1
+#define VIDEOENCODENAME "videoencode.library"
+#define VEDIST_SAD 0
+#define VEDIST_SATD4 1
+#define VEDIST_SATD8 2
+#define VEDIST_SATD 3
+#define VEDIST_METRIC 255
+#define VEDISTF_HALVED 256
+#define VERATE_CONSTANT 0
+#define VERATE_AVERAGE 1
+#define VERATE_QP 0
+#define VERATE_TABLE 1
+#define VERATE_KEY 0
+#define VERATE_INTER 1
+#define VERATE_CUT 2
+#define VERATEF_ROWS 1
+#define VERATEF_TIMES 2
+#define VECUT_WIDTH 480
+#define VEROUNDS_UNTIL_STILL 0xffffffffu
+#define VEMSF_RANGE 1
+#define VEMSF_EXACT 2
+#define VEMSF_CONFIRM 4
+#define VEMSF_UNBOUNDED 8
+#define VEMF_SKIP_OUTSIDE 1
+#define VEWORK_STRIDE 64
+#define VECABAC_RANGE 0
+#define VECABAC_IDEAL 1
 #define VCODEC_DIR "LIBS:codecs"
 #define VCODEC_MAGIC 0x56434f44
 #define VCMOD_CHIP 1
@@ -24258,19 +26484,29 @@ typedef uint8_t network_Address[6];
 #define VCPKT_KEY 1
 #define VCPKT_END 2
 #define VCPKT_DROP 4
+#define VENC_RATE_QP 0
+#define VENC_RATE_AVERAGE 1
+#define VENC_RATE_QUALITY 2
+#define VENC_PRESET_FASTEST 0
+#define VENC_PRESET_FAST 1
+#define VENC_PRESET_MEDIUM 2
+#define VENC_PRESET_SLOWEST 3
+#define VENCF_FRAME_TIMES 1
+#define VENCF_PICTURES 2
 #define ACODEC_PREFIX "codecs/"
 #define ACODEC_MAGIC 0x41434f44
 #define ACMOD_CHIP 1
 #define ACMOD_SOFTWARE 2
-#define ACODEC_LAYOUT 2
+#define ACODEC_LAYOUT 7
 #define ACODEC_NAME_BYTES 128
 #define ACODEC_COMMENT_BYTES 256
 #define ACODEC_FRAME_TEXT_BYTES 1024
 #define ACODEC_MOST_SAMPLES 2304
+#define ACODEC_CONFIG_BYTES 64
 #define MCONTAINER_PREFIX "codecs/"
 #define MCONTAINER_DIR "LIBS:codecs"
 #define MCONTAINER_MAGIC 0x4d434f4e
-#define MCONTAINER_LAYOUT 2
+#define MCONTAINER_LAYOUT 4
 #define MCONTAINER_MOST_TRACKS 16
 #define MCONTAINER_NAME_BYTES 128
 #define MCONTAINER_COMMENT_BYTES 256
@@ -24296,7 +26532,9 @@ typedef uint8_t network_Address[6];
 #define WPA_KEY_BYTES 32
 #define WPA_PASSPHRASE_MIN 8
 #define WPA_PASSPHRASE_MAX 64
-#define WPA_ELEMENT_MAX 22
+#define WPA_ELEMENT_MAX 25
+#define WPA_IDENTIFIER_MAX 32
+#define WPA_ASSOCIATION_MAX 37
 #define WPA_PROTO_WPA 1
 #define WPA_PROTO_RSN 2
 #define WPA_CIPHER_NONE 1
@@ -24331,6 +26569,8 @@ typedef uint8_t network_Address[6];
 #define WPAHM_GROUPKEY 3
 #define WPAHM_AUTHORIZED 4
 #define WPAHM_LEAVE 5
+#define WPAHM_AUTHENTICATE 6
+#define WPAHM_AUTHENTICATED 7
 #define WPAHS_WAITING 0
 #define WPAHS_RUNNING 1
 #define WPAHS_DONE 2
@@ -24341,6 +26581,11 @@ typedef uint8_t network_Address[6];
 #define WPAH_StationElement 0x80060704u
 #define WPAH_NetworkElement 0x80060705u
 #define WPAH_Hook 0x80060706u
+#define WPAH_Password 0x80060707u
+#define WPAH_Ssid 0x80060708u
+#define WPAH_SsidLength 0x80060709u
+#define WPAH_PasswordId 0x8006070au
+#define WPAH_NetworkExtension 0x8006070bu
 #define ICONNAME "icon.library"
 #define WBDISK 1
 #define WBDRAWER 2
@@ -24981,7 +27226,7 @@ typedef uint8_t network_Address[6];
 #define locale_catalogs_dir "LOCALE:Catalogs"
 #define locale_program_catalogs_dir "PROGDIR:Catalogs"
 #define LIST_FILE "LOCALE:Emoji/emoji.list"
-#define DRAWER "LOCALE:Emoji"
+#define emoji_DRAWER "LOCALE:Emoji"
 #define NAMES_SUFFIX ".names"
 #define TONES 5
 #define install_package_manifest "manifest"
@@ -25041,9 +27286,6 @@ typedef uint8_t network_Address[6];
 #define PKCTRL_FLIPBIT 0x98000000u
 #define PACK_ENDTABLE 0
 #define PACK_NEWOFFSET 0xffffffffu
-#define utility_version "16.0.0"
-#define utility_text_selector 65038
-#define utility_picture_selector 65039
 #define utility_replacement 65533
 #define utility_last 0x10ffff
 #define utility_byte_order_mark "\357\273\277"
@@ -25326,6 +27568,8 @@ typedef uint8_t network_Address[6];
 #define AUDIONAME "audio.device"
 #define AUDIO_UNIT_PLAY 0
 #define AUDIO_UNIT_RECORD 1
+#define AUDIO_UNIT_MIX 2
+#define AUDIO_MAX_MIX_READERS 4
 #define AUDIO_MAX_STREAMS 16
 #define AUDIO_MAX_RATE 0x2ee00
 #define AUDIO_S8 1
@@ -25345,6 +27589,7 @@ typedef uint8_t network_Address[6];
 #define AUDIOCMD_EQUALIZER 17
 #define AUDIOCMD_MUTE 18
 #define AUDIOF_TRIGGER 1
+#define AUDIOF_FLAT 2
 #define AUDIO_MAX_TRIGGERS 8
 #define AUDIO_MAX_VOLUMES 16
 #define AUDIO_EQ_BANDS 10
@@ -25489,6 +27734,7 @@ typedef uint8_t network_Address[6];
 #define S2BAND_N 3
 #define S2BANDF_2GHZ 1
 #define S2BANDF_5GHZ 2
+#define S2BANDF_6GHZ 4
 #define S2PORT_MANAGED 7
 #define S2PORT_ADHOC 8
 #define S2AUTH_OPEN 0
@@ -25500,6 +27746,7 @@ typedef uint8_t network_Address[6];
 #define S2AUTH_WPA2_WPA3_PSK 6
 #define S2AUTH_ENTERPRISE 7
 #define S2AUTH_OTHER 8
+#define S2AUTH_OWE 9
 #define SLIPNAME "networks/slip.device"
 #define SLIP_UNITS 2
 #define SLIP_MTU 1006
@@ -26056,7 +28303,7 @@ typedef uint8_t network_Address[6];
 #define JPEGSAMP_420 3
 #define JPEGFMT_BGR24 1
 #define JPEGFMT_GREY8 2
-#define VIDEODECNAME "videodec.resource"
+#define VIDEONAME "video.resource"
 #define VDCODEC_H264 1
 #define VDCODEC_H265 2
 #define VDCODEC_VP9 4
@@ -26075,6 +28322,32 @@ typedef uint8_t network_Address[6];
 #define VDA_Dummy 0x80060b00u
 #define VDA_StreamSize 0x80060b01u
 #define VDA_HeldFrames 0x80060b02u
+#define VEFMT_NV12 1
+#define VEFMT_I420 2
+#define VEFMT_P010 3
+#define VEFMT_BGRA32 4
+#define VEFMT_RGBA32 5
+#define VERC_CQP 0
+#define VERC_ABR 1
+#define VERC_CBR 2
+#define VEPRESET_SPEED 0
+#define VEPRESET_BALANCE 1
+#define VEPRESET_QUALITY 2
+#define VEPRESET_HIGH_QUALITY 3
+#define VEF_FULL_RANGE 1
+#define VEPIC_AUTO 0
+#define VEPIC_KEY 1
+#define VEPIC_NOT_KEY 2
+#define VEPKT_KEY 1
+#define VEINFO_OWN_HEADERS 1
+#define VEINFO_CABAC 2
+#define VEINFO_TRANSFORM_8X8 4
+#define VEINFO_SAO 8
+#define VEINFO_AMP 16
+#define VEINFO_STRONG_SMOOTHING 32
+#define VEINFO_TRANSFORM_SKIP 64
+#define VEINFO_CU_QP_DELTA 128
+#define VEINFO_DEPENDENT_SLICES 256
 #define VCHIQNAME "vchiq.resource"
 #define VCHIQ_MAX_MESSAGE 4088
 #define VCHIQERR_OK 0
@@ -26362,6 +28635,8 @@ typedef uint8_t network_Address[6];
 #define GPUINT_DISPLAY_FLIP 79
 #define GPUINT_DISPLAY_HOT_PLUG 9
 #define GPUINT_DISPLAY_CONTROLLER 104
+#define GPUAVAIL_LARGEST 1
+#define GPUAVAIL_TOTAL 2
 #define GPUMAP_CACHED 1
 #define GPUCONNECTOR_OTHER 0
 #define GPUCONNECTOR_DVI 1
@@ -26650,6 +28925,8 @@ typedef uint8_t network_Address[6];
 #define RTADT_SOURCE 4
 #define RTADF_INTERNAL_INSTANCE 1
 #define AUDIOSRCF_RUNNING 1
+#define AUDIOSRCF_GONE 2
+#define AUDIOSRCF_UNPLUGGED 4
 #define AUDIOTF_RUNNING 1
 #define AUDIOTF_INPUT 2
 #define RTAERR_OK 0
@@ -28386,7 +30663,7 @@ typedef uint8_t network_Address[6];
 #define libs_prefs_font_value_len 64
 #define prefs_fallback_name "FALLBACK"
 #define prefs_fallback_len 512
-#define libs_prefs_font_header "# ENVARC:Sys/font.prefs - the system's fonts, which C:SetPrefs hands to\n# intuition.library at boot. SCREEN is screens' title bars and menus,\n# DEFAULT the text in windows and gadgets, FIXED the consoles' (it must be\n# fixed-width), ICON the names under the desktop's icons, DOCUMENT what\n# a document - Markdown in MultiView - is read in, and CODE its listings\n# and plain text. Each is family/size, the size in rows, or in points\n# with a P after it: spleen.font/16, spleen.font/10P. One of the first\n# three left out, or no line at all, is pospaz from the ROM; ICON left\n# out is DEFAULT's, DOCUMENT DEFAULT's and CODE FIXED's. SERIF, SANS,\n# MONO, CURSIVE and FANTASY name a family each, without a size, for the\n# generic families a document asks for - a picture's text: left out,\n# the first three are serif.font, sans.font and mono.font, the other two\n# none. FALLBACK names\n# the families a character is looked for in that the font of a text has\n# no glyph for, in the order written, with commas between and no sizes:\n# FALLBACK=sans.font,mono.font. diskfont.library reads it as it opens a\n# font. The first line that is not a comment is read; take the # off\n# the one below to use it.\n#\n# SCREEN=spleen.font/16 DEFAULT=spleen.font/16 FIXED=spleen.font/16\n"
+#define libs_prefs_font_header "# ENVARC:Sys/font.prefs - the system's fonts, which C:SetPrefs hands to\n# intuition.library at boot. SCREEN is screens' title bars and menus,\n# DEFAULT the text in windows and gadgets, FIXED the consoles' (it must be\n# fixed-width), ICON the names under the desktop's icons, DOCUMENT what\n# a document - Markdown in MultiView - is read in, and CODE its listings\n# and plain text. Each is family/size, the size in rows, or in points\n# with a P after it: spleen.font/16, spleen.font/10P. One of the first\n# three left out, or no line at all, is pospaz from the ROM; ICON left\n# out is DEFAULT's, DOCUMENT DEFAULT's and CODE FIXED's. SERIF, SANS,\n# MONO, CURSIVE, FANTASY and MATH name a family each, without a size,\n# for the generic families a document asks for - a picture's text, a\n# web page's mathematics: left out, the first three are serif.font,\n# sans.font and mono.font, MATH is math.font, CURSIVE and FANTASY none.\n# FALLBACK names\n# the families a character is looked for in that the font of a text has\n# no glyph for, in the order written, with commas between and no sizes:\n# FALLBACK=sans.font,mono.font. diskfont.library reads it as it opens a\n# font. The first line that is not a comment is read; take the # off\n# the one below to use it.\n#\n# SCREEN=spleen.font/16 DEFAULT=spleen.font/16 FIXED=spleen.font/16\n"
 #define prefs_most_corners 16
 #define prefs_most_shadow 32
 #define prefs_most_fade 1000
@@ -28440,6 +30717,12 @@ typedef uint8_t network_Address[6];
 #define libs_prefs_update_ENV_FILE "ENV:Sys/update.prefs"
 #define libs_prefs_update_max_line 384
 #define libs_prefs_update_header "# ENVARC:Sys/update.prefs - where this machine looks for a newer\n# system, and what it does about one. One line:\n#\n# SOURCE   the release package to look at: a path - a stick, a\n#          share, a second disk - or an http(s) address. Empty,\n#          C:Update takes the one the install wrote down.\n# ATSTART  YES to look once at every start, after the network is\n#          up (S:Network-Startup).\n# APPLY    YES to write what was found without asking. NO says\n#          what there is, on the desktop where there is one, and\n#          waits to be asked.\n# BOOT     YES for the files the firmware reads to be written with\n#          it, so that the kernel and the system go together.\n#\n# Without this file nothing looks anywhere. `C:Update AUTO` is what\n# reads it, and SYS:Programs/Prefs has a page for it.\n"
+#define libs_prefs_captions_ENV_FILE "ENV:Sys/captions.prefs"
+#define libs_prefs_captions_ENVARC_FILE "ENVARC:Sys/captions.prefs"
+#define prefs_font_len 63
+#define prefs_size_min 25
+#define prefs_size_max 400
+#define libs_prefs_captions_header "# ENVARC:Sys/captions.prefs - how the captions and subtitles over a\n# film are shown: the user's own, over what a page gives them, as a\n# browser's caption settings are. One line; what it leaves out is as\n# the page has it:\n#\n# SIZE               the text's size in percent of what the page\n#                    gives it: 25 to 400.\n# FONT               a family's name, in double quotes.\n# TEXT               the text's colour, #RRGGBB.\n# TEXTOPACITY        its opacity in percent: 0 to 100.\n# BACKGROUND         the colour behind the text's lines, #RRGGBB.\n# BACKGROUNDOPACITY  its opacity in percent: 0 to 100.\n# WINDOW             the colour behind the whole caption, #RRGGBB.\n# WINDOWOPACITY      its opacity in percent: 0 to 100.\n# EDGE               the text's edge: NONE, RAISED, DEPRESSED,\n#                    UNIFORM or DROPSHADOW.\n#\n"
 #define ID_FTXT 0x46545854
 #define ID_CHRS 0x43485253
 #define CSET_LATIN1 4
@@ -28566,6 +30849,7 @@ typedef uint8_t network_Address[6];
 #define PDTA_ViewportHeight 0x800010e9u
 #define PDTA_AsImage 0x800010eau
 #define PDTA_NaturalRatio 0x800010ebu
+#define PDTA_HitBoxes 0x800010ecu
 #define PBPAFMT_RGB 0
 #define PBPAFMT_RGBA 1
 #define PBPAFMT_ARGB 2
@@ -28621,6 +30905,9 @@ typedef uint8_t network_Address[6];
 #define VDTA_Volume 0x8000132bu
 #define VDTA_Seekable 0x8000132cu
 #define VDTA_Playing 0x8000132du
+#define VDTA_Picture 0x8000132eu
+#define VDTA_Fill 0x8000132fu
+#define VDTA_PlaybackRate 0x80001330u
 #define VDTM_Dummy 1840
 #define MODEL_LIBRARY "datatypes/model.datatype"
 #define MODELDTCLASS "model.datatype"
@@ -28648,6 +30935,7 @@ typedef uint8_t network_Address[6];
 #define SDTA_Frames 0x80001215u
 #define SDTA_Position 0x80001216u
 #define SDTA_Pan 0x80001217u
+#define SDTA_PlaybackRate 0x80001218u
 #define SDTA_Playing 0x80001226u
 #define SDTM_Dummy 1824
 #define SDTM_DECODE 1825
@@ -28717,6 +31005,30 @@ typedef uint8_t network_Address[6];
 #define HDTA_Dummy 0x8000144cu
 #define HDTA_Document 0x8000144du
 #define HDTA_Page 0x8000144eu
+#define HTMLDTA_PrefsChanged 0x8000144fu
+#define H264_NAL_SLICE 1
+#define H264_NAL_IDR 5
+#define H264_NAL_SEI 6
+#define H264_NAL_SPS 7
+#define H264_NAL_PPS 8
+#define H264_NAL_AUD 9
+#define H264_NAL_END_OF_SEQUENCE 10
+#define H264_NAL_END_OF_STREAM 11
+#define H264_NAL_FILLER 12
+#define HEVC_NAL_TRAIL_N 0
+#define HEVC_NAL_TRAIL_R 1
+#define HEVC_NAL_IDR_W_RADL 19
+#define HEVC_NAL_IDR_N_LP 20
+#define HEVC_NAL_CRA 21
+#define HEVC_NAL_VPS 32
+#define HEVC_NAL_SPS 33
+#define HEVC_NAL_PPS 34
+#define HEVC_NAL_AUD 35
+#define HEVC_NAL_EOS 36
+#define HEVC_NAL_EOB 37
+#define HEVC_NAL_FILLER 38
+#define HEVC_NAL_PREFIX_SEI 39
+#define HEVC_NAL_SUFFIX_SEI 40
 #define videoparse_max_rps 16
 #define videoparse_max_refs 16
 #define videoparse_max_entry_points 4096
@@ -28745,6 +31057,14 @@ typedef uint8_t network_Address[6];
 #define libs_videoparse_vp9_SEG_LVL_REF_FRAME 2
 #define libs_videoparse_vp9_SEG_LVL_SKIP 3
 #define MAX_LOOP_FILTER 63
+#define OBU_SEQUENCE_HEADER 1
+#define OBU_TEMPORAL_DELIMITER 2
+#define OBU_FRAME_HEADER 3
+#define OBU_TILE_GROUP 4
+#define OBU_METADATA 5
+#define OBU_FRAME 6
+#define OBU_REDUNDANT_FRAME_HEADER 7
+#define OBU_PADDING 15
 #define INTER_FRAME 1
 #define INTRA_ONLY_FRAME 2
 #define SWITCH_FRAME 3
@@ -28935,7 +31255,11 @@ typedef uint8_t network_Address[6];
 #define UAC_HEADER 1
 #define UAC_INPUT_TERMINAL 2
 #define UAC_OUTPUT_TERMINAL 3
+#define UAC_MIXER_UNIT 4
+#define UAC_SELECTOR_UNIT 5
 #define UAC_FEATURE_UNIT 6
+#define UAC_PROCESSING_UNIT 7
+#define UAC_EXTENSION_UNIT 8
 #define UAC_AS_GENERAL 1
 #define UAC_FORMAT_TYPE 2
 #define UAC_EP_GENERAL 1
@@ -29793,6 +32117,9 @@ typedef uint8_t network_Address[6];
 #define facet_revision 75
 #define facet_most_ops 64
 #define facet_outside 65535
+#define locale_DRAWER "LOCALE:Hyphenation"
+#define SUFFIX ".patterns"
+#define locale_most_letters 62
 #define install_format_now 1
 #define install_drawer_word "drawer"
 #define install_max_header 160
@@ -29803,6 +32130,7 @@ typedef uint8_t network_Address[6];
 #define install_max_bytes 64
 #define exec_NAME "exec.library"
 #define utility_NAME "utility.library"
+#define unicode_NAME "unicode.library"
 #define timer_NAME "timer.device"
 #define watchdog_NAME "watchdog.resource"
 #define dma_NAME "dma.resource"
@@ -29811,7 +32139,7 @@ typedef uint8_t network_Address[6];
 #define expansion_NAME "expansion.library"
 #define gpio_NAME "gpio.resource"
 #define jpeg_NAME "jpeg.resource"
-#define videodec_NAME "videodec.resource"
+#define video_NAME "video.resource"
 #define vchiq_NAME "vchiq.resource"
 #define dos_NAME "dos.library"
 #define rtg_NAME "rtg.library"
@@ -29870,6 +32198,11 @@ typedef uint8_t network_Address[6];
 #define paintio_NAME "paintio.library"
 #define paintfx_NAME "paintfx.library"
 #define json_NAME "json.library"
+#define regexp_NAME "regexp.library"
+#define numeral_NAME "numeral.library"
+#define videoencode_NAME "videoencode.library"
+#define libc_NAME "libc.library"
+#define sqlite_NAME "sqlite.library"
 #define bluetooth_NAME "bluetooth.library"
 #define hid_NAME "hid.library"
 #define btprofile_NAME "btprofile"
@@ -29934,12 +32267,6 @@ typedef uint8_t network_Address[6];
 #define ATTR_PERMISSIONS 4
 #define ATTR_ACMODTIME 8
 #define ATTR_EXTENDED 0x80000000u
-#define ssh_S_IFMT 61440
-#define ssh_S_IFDIR 16384
-#define ssh_S_IFREG 32768
-#define ssh_S_IRUSR 256
-#define ssh_S_IWUSR 128
-#define ssh_S_IXUSR 64
 #define ssh_packet_max 34816
 #define ssh_read_max 32768
 #define KEY_FILE "ENVARC:Sys/net/id_ed25519"
@@ -31062,7 +33389,8 @@ static inline void ResetWaitable(struct ExecBase *_base, struct Waitable *waitab
  * Wait until one of `count` waitables (at most WAIT_MAX) is signalled, or
  * `timeout_us` has gone by: the first one signalled, by its place in
  * `waitables`, or WAIT_TIMEOUT. 0 only looks; WAIT_FOREVER has no limit.
- * The time is kept to the system tick. Not from interrupts.
+ * The limit is kept to its own time by core 0's timer, never short of
+ * it (SINCE 1.54; to the system tick before). Not from interrupts.
  *
  * Vector 142 (LVO -1144).
  */
@@ -31259,7 +33587,7 @@ static inline int32_t StackRun(struct ExecBase *_base, int32_t (*code)(void *), 
 
 /*
  * `byte_size` bytes of address space with no memory behind it (SINCE
- * 1.53), a multiple of VM_GRANULE, on a boundary of its size when that is
+ * 1.55), a multiple of VM_GRANULE, on a boundary of its size when that is
  * a power of two: its address, or null where there is no room or the
  * machine reserves none. No page of it may be used until
  * SetAddressAccess gives it access.
@@ -31272,7 +33600,7 @@ static inline void *ReserveAddress(struct ExecBase *_base, uintptr_t byte_size, 
 }
 
 /*
- * Address space ReserveAddress gave, given back (SINCE 1.53): all of a
+ * Address space ReserveAddress gave, given back (SINCE 1.55): all of a
  * reservation or a part of it, on VM_GRANULE, with whatever memory its
  * pages had. False for a range that is not reserved.
  *
@@ -31284,7 +33612,7 @@ static inline bool ReleaseAddress(struct ExecBase *_base, void *address, uintptr
 }
 
 /*
- * What pages of a reservation may be used for (SINCE 1.53), VMA_* - and
+ * What pages of a reservation may be used for (SINCE 1.55), VMA_* - and
  * with VMF_POPULATE their memory at once, not as each is first touched.
  * VMA_NONE takes their memory back. False for a range not reserved, or no
  * memory for VMF_POPULATE.
@@ -31298,7 +33626,7 @@ static inline bool SetAddressAccess(struct ExecBase *_base, void *address, uintp
 
 /*
  * The memory of pages of a reservation taken back, their access kept
- * (SINCE 1.53): touched again, a page is zeroed memory. False for a range
+ * (SINCE 1.55): touched again, a page is zeroed memory. False for a range
  * not reserved.
  *
  * Vector 160 (LVO -1288).
@@ -31309,7 +33637,7 @@ static inline bool DiscardAddress(struct ExecBase *_base, void *address, uintptr
 }
 
 /*
- * Pages of a reservation given memory the caller has (SINCE 1.54): the
+ * Pages of a reservation given memory the caller has (SINCE 1.56): the
  * same bytes seen at a second address, with `access` (VMA_*). `memory`
  * is a block of the caller's, on a page boundary, which the pages show
  * from its start; it stays the caller's, and must stay until no
@@ -31841,6 +34169,378 @@ static inline uintptr_t EncodeUrl(struct UtilityBase *_base, const uint8_t *from
 static inline void SortArray(struct UtilityBase *_base, void *array, uintptr_t count, uintptr_t size, struct Hook *hook)
 {
     ((void (*)(struct UtilityBase *, void *, uintptr_t, uintptr_t, struct Hook *))POWEROS_VECTOR(_base, -600))(_base, array, count, size, hook);
+}
+
+/* --- unicode --- */
+
+/*
+ * A character's simple case folding: what names are compared by.
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline uint32_t FoldChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -40))(_base, char_);
+}
+
+/*
+ * A character's simple upper case; the character where it has none.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline uint32_t UpperChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -48))(_base, char_);
+}
+
+/*
+ * A character's simple lower case; the character where it has none.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline uint32_t LowerChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -56))(_base, char_);
+}
+
+/*
+ * A character's simple title case; the character where it has none.
+ *
+ * Vector 7 (LVO -64).
+ */
+static inline uint32_t TitleChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -64))(_base, char_);
+}
+
+/*
+ * A character's full upper, lower or title case or its full folding (UNICODE_UPPER, _LOWER, _LOWER_FINAL, _TITLE, _FOLD) into `into`: how many characters, one to three.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline uint32_t FullCase(struct UnicodeBase *_base, uint32_t char_, uint32_t how, uint32_t (*into)[3])
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t, uint32_t, uint32_t (*)[3]))POWEROS_VECTOR(_base, -72))(_base, char_, how, into);
+}
+
+/*
+ * Whether a character is cased: a letter of a case, or one written as one.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline bool IsCased(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -80))(_base, char_);
+}
+
+/*
+ * Whether a character is passed over between cased ones in finding the end of a word.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline bool IsCaseIgnorable(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -88))(_base, char_);
+}
+
+/*
+ * Whether a capital sigma between `before` and `after` ends a word.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline bool IsFinalSigma(struct UnicodeBase *_base, const uint8_t *before, uintptr_t before_length, const uint8_t *after, uintptr_t after_length)
+{
+    return ((bool (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -96))(_base, before, before_length, after, after_length);
+}
+
+/*
+ * What a character is, by its general category.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline unicode_Class CharClass(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((unicode_Class (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -104))(_base, char_);
+}
+
+/*
+ * The cells of a console a character takes: 0, 1 or 2.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline uint32_t CharWidth(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -112))(_base, char_);
+}
+
+/*
+ * How a character stands to the emoji.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline unicode_Emoji CharEmoji(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((unicode_Emoji (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -120))(_base, char_);
+}
+
+/*
+ * The full-width form of a character; the character where it has none.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline uint32_t FullWidthChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -128))(_base, char_);
+}
+
+/*
+ * The letter a letter with marks is written on; 0 for none.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline uint32_t BaseLetter(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -136))(_base, char_);
+}
+
+/*
+ * The character a character is mirrored to in text read from right to left; 0 for none.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline uint32_t MirrorChar(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -144))(_base, char_);
+}
+
+/*
+ * The character two characters compose to; 0 for none.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline uint32_t ComposeChars(struct UnicodeBase *_base, uint32_t first, uint32_t second)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -152))(_base, first, second);
+}
+
+/*
+ * The byte the cluster that starts at `start` ends at.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline uintptr_t ClusterEnd(struct UnicodeBase *_base, const uint8_t *text, uintptr_t length, uintptr_t start)
+{
+    return ((uintptr_t (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, uintptr_t))POWEROS_VECTOR(_base, -160))(_base, text, length, start);
+}
+
+/*
+ * The byte the cluster that holds the byte `at` starts at.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline uintptr_t ClusterStart(struct UnicodeBase *_base, const uint8_t *text, uintptr_t length, uintptr_t at)
+{
+    return ((uintptr_t (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, uintptr_t))POWEROS_VECTOR(_base, -168))(_base, text, length, at);
+}
+
+/*
+ * Whether a cluster is drawn as a picture.
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline bool IsPictured(struct UnicodeBase *_base, const uint8_t *cluster, uintptr_t length)
+{
+    return ((bool (*)(struct UnicodeBase *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -176))(_base, cluster, length);
+}
+
+/*
+ * Two texts compared by their folded characters: < 0, 0 or > 0.
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline int32_t CompareFolded(struct UnicodeBase *_base, const uint8_t *one, uintptr_t one_length, const uint8_t *other, uintptr_t other_length)
+{
+    return ((int32_t (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -184))(_base, one, one_length, other, other_length);
+}
+
+/*
+ * The next place a line may or must break at into `place`; false after the end.
+ *
+ * Vector 23 (LVO -192).
+ */
+static inline bool NextLineBreak(struct UnicodeBase *_base, struct LineBreaker *breaker, struct unicode_LineBreak *place)
+{
+    return ((bool (*)(struct UnicodeBase *, struct LineBreaker *, struct unicode_LineBreak *))POWEROS_VECTOR(_base, -192))(_base, breaker, place);
+}
+
+/*
+ * The next place a word begins or ends at into `at`; false after the end.
+ *
+ * Vector 24 (LVO -200).
+ */
+static inline bool NextWordBreak(struct UnicodeBase *_base, struct WordBreaker *breaker, uintptr_t *at)
+{
+    return ((bool (*)(struct UnicodeBase *, struct WordBreaker *, uintptr_t *))POWEROS_VECTOR(_base, -200))(_base, breaker, at);
+}
+
+/*
+ * The characters a property has, or that have a property's value, as ranges into `into`: how many ranges.
+ *
+ * Vector 25 (LVO -208).
+ */
+static inline uint32_t GetCharSet(struct UnicodeBase *_base, const char *name, const char *value, uint32_t flags, uint32_t (*into)[2], uint32_t capacity)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, const char *, const char *, uint32_t, uint32_t (*)[2], uint32_t))POWEROS_VECTOR(_base, -208))(_base, name, value, flags, into, capacity);
+}
+
+/*
+ * The strings of two characters or more a property of strings has, into `into`: the bytes they take.
+ *
+ * Vector 26 (LVO -216).
+ */
+static inline uint32_t GetCharStrings(struct UnicodeBase *_base, const char *name, uint32_t flags, uint8_t *into, uint32_t size)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, const char *, uint32_t, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -216))(_base, name, flags, into, size);
+}
+
+/*
+ * A set's image under the simple case folding or the upper case, as ranges into `into`: how many ranges.
+ *
+ * Vector 27 (LVO -224).
+ */
+static inline uint32_t FoldCharSet(struct UnicodeBase *_base, const uint32_t (*set)[2], uint32_t count, uint32_t how, uint32_t (*into)[2], uint32_t capacity)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, const uint32_t (*)[2], uint32_t, uint32_t, uint32_t (*)[2], uint32_t))POWEROS_VECTOR(_base, -224))(_base, set, count, how, into, capacity);
+}
+
+/*
+ * Whether a character may start an identifier (ID_Start).
+ *
+ * Vector 28 (LVO -232).
+ */
+static inline bool IsIdStart(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -232))(_base, char_);
+}
+
+/*
+ * Whether a character may go on in an identifier (ID_Continue).
+ *
+ * Vector 29 (LVO -240).
+ */
+static inline bool IsIdContinue(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -240))(_base, char_);
+}
+
+/*
+ * Whether a character is white space (White_Space).
+ *
+ * Vector 30 (LVO -248).
+ */
+static inline bool unicode_IsSpace(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -248))(_base, char_);
+}
+
+/*
+ * Whether a character's dot goes when a mark is put above it (Soft_Dotted).
+ *
+ * Vector 31 (LVO -256).
+ */
+static inline bool IsSoftDotted(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((bool (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -256))(_base, char_);
+}
+
+/*
+ * The order a mark is sorted in among the marks of a letter: 0 to 254.
+ *
+ * Vector 32 (LVO -264).
+ */
+static inline uint32_t CombiningClass(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -264))(_base, char_);
+}
+
+/*
+ * A text in a normal form (UNICODE_NFC, _NFD, _NFKC, _NFKD) into `into`: the bytes it takes.
+ *
+ * Vector 33 (LVO -272).
+ */
+static inline uintptr_t NormalizeText(struct UnicodeBase *_base, const uint8_t *text, uintptr_t length, uint32_t form, uint8_t *into, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, uint32_t, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -272))(_base, text, length, form, into, size);
+}
+
+/*
+ * Whether a text is in a normal form already.
+ *
+ * Vector 34 (LVO -280).
+ */
+static inline bool IsNormalized(struct UnicodeBase *_base, const uint8_t *text, uintptr_t length, uint32_t form)
+{
+    return ((bool (*)(struct UnicodeBase *, const uint8_t *, uintptr_t, uint32_t))POWEROS_VECTOR(_base, -280))(_base, text, length, form);
+}
+
+/*
+ * The script a character is written in, its four letters of ISO 15924 in a u32 (`Latn`, the first in the top byte); UNICODE_SCRIPT or _NEIGHBOURS for a code point of none.
+ *
+ * Vector 35 (LVO -288).
+ */
+static inline uint32_t CharScript(struct UnicodeBase *_base, uint32_t char_, uint32_t how)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -288))(_base, char_, how);
+}
+
+/*
+ * How a character joins its neighbours (UNICODE_JOIN_NONE, _RIGHT, _LEFT, _DUAL, _CAUSING, _TRANSPARENT, _ALAPH, _DALATH_RISH).
+ *
+ * Vector 36 (LVO -296).
+ */
+static inline uint32_t CharJoining(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -296))(_base, char_);
+}
+
+/*
+ * A character's class in the bidirectional algorithm (UNICODE_BIDI_L to _PDI).
+ *
+ * Vector 37 (LVO -304).
+ */
+static inline uint32_t CharBidi(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -304))(_base, char_);
+}
+
+/*
+ * Whether a character opens or closes a pair of brackets (UNICODE_BRACKET_NONE, _OPEN, _CLOSE), and into `other` the one it pairs with.
+ *
+ * Vector 38 (LVO -312).
+ */
+static inline uint32_t BracketPair(struct UnicodeBase *_base, uint32_t char_, uint32_t *other)
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t, uint32_t *))POWEROS_VECTOR(_base, -312))(_base, char_, other);
+}
+
+/*
+ * The one or two characters a character is canonically, a step of its decomposition, into `into`: how many, 0 for none.
+ *
+ * Vector 39 (LVO -320).
+ */
+static inline uint32_t DecomposeChar(struct UnicodeBase *_base, uint32_t char_, uint32_t (*into)[2])
+{
+    return ((uint32_t (*)(struct UnicodeBase *, uint32_t, uint32_t (*)[2]))POWEROS_VECTOR(_base, -320))(_base, char_, into);
+}
+
+/*
+ * How a character stands in a column of vertical text: turned with the line, upright, or in the font's form for a column where it has one.
+ *
+ * Vector 40 (LVO -328).
+ */
+static inline VerticalOrientation CharOrientation(struct UnicodeBase *_base, uint32_t char_)
+{
+    return ((VerticalOrientation (*)(struct UnicodeBase *, uint32_t))POWEROS_VECTOR(_base, -328))(_base, char_);
 }
 
 /* --- timer --- */
@@ -32672,16 +35372,16 @@ static inline void FreeJPEGPicture(struct JpegBase *_base, struct JPEGPicture *p
     ((void (*)(struct JpegBase *, struct JPEGPicture *))POWEROS_VECTOR(_base, -24))(_base, picture);
 }
 
-/* --- videodec --- */
+/* --- video --- */
 
 /*
  * The codecs the chip decodes, a VDCODEC_* bit each; 0 for none.
  *
  * Vector 0 (LVO -8).
  */
-static inline uint32_t VideoDecCodecs(struct VideoDecBase *_base)
+static inline uint32_t VideoDecCodecs(struct VideoBase *_base)
 {
-    return ((uint32_t (*)(struct VideoDecBase *))POWEROS_VECTOR(_base, -8))(_base);
+    return ((uint32_t (*)(struct VideoBase *))POWEROS_VECTOR(_base, -8))(_base);
 }
 
 /*
@@ -32691,9 +35391,9 @@ static inline uint32_t VideoDecCodecs(struct VideoDecBase *_base)
  *
  * Vector 1 (LVO -16).
  */
-static inline struct VideoDecoder *OpenVideoDecoder(struct VideoDecBase *_base, uint32_t codec, const struct TagItem *tags, uint32_t *err)
+static inline struct VideoDecoder *OpenVideoDecoder(struct VideoBase *_base, uint32_t codec, const struct TagItem *tags, uint32_t *err)
 {
-    return ((struct VideoDecoder *(*)(struct VideoDecBase *, uint32_t, const struct TagItem *, uint32_t *))POWEROS_VECTOR(_base, -16))(_base, codec, tags, err);
+    return ((struct VideoDecoder *(*)(struct VideoBase *, uint32_t, const struct TagItem *, uint32_t *))POWEROS_VECTOR(_base, -16))(_base, codec, tags, err);
 }
 
 /*
@@ -32701,9 +35401,9 @@ static inline struct VideoDecoder *OpenVideoDecoder(struct VideoDecBase *_base, 
  *
  * Vector 2 (LVO -24).
  */
-static inline void CloseVideoDecoder(struct VideoDecBase *_base, struct VideoDecoder *decoder)
+static inline void CloseVideoDecoder(struct VideoBase *_base, struct VideoDecoder *decoder)
 {
-    ((void (*)(struct VideoDecBase *, struct VideoDecoder *))POWEROS_VECTOR(_base, -24))(_base, decoder);
+    ((void (*)(struct VideoBase *, struct VideoDecoder *))POWEROS_VECTOR(_base, -24))(_base, decoder);
 }
 
 /*
@@ -32712,9 +35412,9 @@ static inline void CloseVideoDecoder(struct VideoDecBase *_base, struct VideoDec
  *
  * Vector 3 (LVO -32).
  */
-static inline uint32_t FeedVideoDecoder(struct VideoDecBase *_base, struct VideoDecoder *decoder, const uint8_t *data, uint32_t length, uint64_t time, uint32_t flags)
+static inline uint32_t FeedVideoDecoder(struct VideoBase *_base, struct VideoDecoder *decoder, const uint8_t *data, uint32_t length, uint64_t time, uint32_t flags)
 {
-    return ((uint32_t (*)(struct VideoDecBase *, struct VideoDecoder *, const uint8_t *, uint32_t, uint64_t, uint32_t))POWEROS_VECTOR(_base, -32))(_base, decoder, data, length, time, flags);
+    return ((uint32_t (*)(struct VideoBase *, struct VideoDecoder *, const uint8_t *, uint32_t, uint64_t, uint32_t))POWEROS_VECTOR(_base, -32))(_base, decoder, data, length, time, flags);
 }
 
 /*
@@ -32724,9 +35424,9 @@ static inline uint32_t FeedVideoDecoder(struct VideoDecBase *_base, struct Video
  *
  * Vector 4 (LVO -40).
  */
-static inline uint32_t videodec_DecodeVideoFrame(struct VideoDecBase *_base, struct VideoDecoder *decoder, struct VideoDecFrame *frame)
+static inline uint32_t video_DecodeVideoFrame(struct VideoBase *_base, struct VideoDecoder *decoder, struct VideoDecFrame *frame)
 {
-    return ((uint32_t (*)(struct VideoDecBase *, struct VideoDecoder *, struct VideoDecFrame *))POWEROS_VECTOR(_base, -40))(_base, decoder, frame);
+    return ((uint32_t (*)(struct VideoBase *, struct VideoDecoder *, struct VideoDecFrame *))POWEROS_VECTOR(_base, -40))(_base, decoder, frame);
 }
 
 /*
@@ -32734,9 +35434,9 @@ static inline uint32_t videodec_DecodeVideoFrame(struct VideoDecBase *_base, str
  *
  * Vector 5 (LVO -48).
  */
-static inline void videodec_ReleaseVideoFrame(struct VideoDecBase *_base, struct VideoDecoder *decoder, struct VideoDecFrame *frame)
+static inline void video_ReleaseVideoFrame(struct VideoBase *_base, struct VideoDecoder *decoder, struct VideoDecFrame *frame)
 {
-    ((void (*)(struct VideoDecBase *, struct VideoDecoder *, struct VideoDecFrame *))POWEROS_VECTOR(_base, -48))(_base, decoder, frame);
+    ((void (*)(struct VideoBase *, struct VideoDecoder *, struct VideoDecFrame *))POWEROS_VECTOR(_base, -48))(_base, decoder, frame);
 }
 
 /*
@@ -32745,9 +35445,9 @@ static inline void videodec_ReleaseVideoFrame(struct VideoDecBase *_base, struct
  *
  * Vector 6 (LVO -56).
  */
-static inline uint32_t GetVideoDecoderInfo(struct VideoDecBase *_base, struct VideoDecoder *decoder, struct VideoDecInfo *info)
+static inline uint32_t GetVideoDecoderInfo(struct VideoBase *_base, struct VideoDecoder *decoder, struct VideoDecInfo *info)
 {
-    return ((uint32_t (*)(struct VideoDecBase *, struct VideoDecoder *, struct VideoDecInfo *))POWEROS_VECTOR(_base, -56))(_base, decoder, info);
+    return ((uint32_t (*)(struct VideoBase *, struct VideoDecoder *, struct VideoDecInfo *))POWEROS_VECTOR(_base, -56))(_base, decoder, info);
 }
 
 /*
@@ -32756,9 +35456,97 @@ static inline uint32_t GetVideoDecoderInfo(struct VideoDecBase *_base, struct Vi
  *
  * Vector 7 (LVO -64).
  */
-static inline void FlushVideoDecoder(struct VideoDecBase *_base, struct VideoDecoder *decoder)
+static inline void FlushVideoDecoder(struct VideoBase *_base, struct VideoDecoder *decoder)
 {
-    ((void (*)(struct VideoDecBase *, struct VideoDecoder *))POWEROS_VECTOR(_base, -64))(_base, decoder);
+    ((void (*)(struct VideoBase *, struct VideoDecoder *))POWEROS_VECTOR(_base, -64))(_base, decoder);
+}
+
+/*
+ * The codecs the chip encodes, a VDCODEC_* bit each; 0 for none. With
+ * `codec` one of them, what its encoder takes into `limits`. Since 1.14;
+ * the same for each call after it.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline uint32_t VideoEncCodecs(struct VideoBase *_base, uint32_t codec, struct VideoEncLimits *limits)
+{
+    return ((uint32_t (*)(struct VideoBase *, uint32_t, struct VideoEncLimits *))POWEROS_VECTOR(_base, -72))(_base, codec, limits);
+}
+
+/*
+ * An encoder for `params`; the first wakes the chip as a decoder's
+ * does. Null, and why in `err` (VDERR_*), when it failed. A Process.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline struct VideoEncoder *OpenVideoEncoder(struct VideoBase *_base, const struct VideoEncParams *params, uint32_t *err)
+{
+    return ((struct VideoEncoder *(*)(struct VideoBase *, const struct VideoEncParams *, uint32_t *))POWEROS_VECTOR(_base, -80))(_base, params, err);
+}
+
+/*
+ * The encoder closed once the chip is done with it, its packets with
+ * it - those handed out too.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline void CloseVideoEncoder(struct VideoBase *_base, struct VideoEncoder *encoder)
+{
+    ((void (*)(struct VideoBase *, struct VideoEncoder *))POWEROS_VECTOR(_base, -88))(_base, encoder);
+}
+
+/*
+ * One picture fed, with its headers where the chip does not write
+ * them: VDERR_OK, VDERR_FULL when there is no room for it yet.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline uint32_t FeedVideoEncoder(struct VideoBase *_base, struct VideoEncoder *encoder, const struct VideoEncPicture *picture)
+{
+    return ((uint32_t (*)(struct VideoBase *, struct VideoEncoder *, const struct VideoEncPicture *))POWEROS_VECTOR(_base, -96))(_base, encoder, picture);
+}
+
+/*
+ * The next packet, in the order the pictures were fed, into `packet`:
+ * VDERR_OK, VDERR_NEED_DATA, or why not. Waits for the chip.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline uint32_t ReceiveVideoPacket(struct VideoBase *_base, struct VideoEncoder *encoder, struct VideoEncPacket *packet)
+{
+    return ((uint32_t (*)(struct VideoBase *, struct VideoEncoder *, struct VideoEncPacket *))POWEROS_VECTOR(_base, -104))(_base, encoder, packet);
+}
+
+/*
+ * A packet ReceiveVideoPacket handed out given back to the encoder.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline void ReleaseVideoPacket(struct VideoBase *_base, struct VideoEncoder *encoder, struct VideoEncPacket *packet)
+{
+    ((void (*)(struct VideoBase *, struct VideoEncoder *, struct VideoEncPacket *))POWEROS_VECTOR(_base, -112))(_base, encoder, packet);
+}
+
+/*
+ * What the encoder codes to, into `info`: what the stream's headers
+ * must say.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline uint32_t GetVideoEncoderInfo(struct VideoBase *_base, struct VideoEncoder *encoder, struct VideoEncInfo *info)
+{
+    return ((uint32_t (*)(struct VideoBase *, struct VideoEncoder *, struct VideoEncInfo *))POWEROS_VECTOR(_base, -120))(_base, encoder, info);
+}
+
+/*
+ * Every picture fed is to come out: ReceiveVideoPacket waits for each
+ * rather than for more pictures. For the stream's end.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline void FlushVideoEncoder(struct VideoBase *_base, struct VideoEncoder *encoder)
+{
+    ((void (*)(struct VideoBase *, struct VideoEncoder *))POWEROS_VECTOR(_base, -128))(_base, encoder);
 }
 
 /* --- vchiq --- */
@@ -32885,8 +35673,10 @@ static inline void ReplyPkt(struct DosBase *_base, struct DosPacket *packet, int
 }
 
 /*
- * Ask for a packet sent with SendPkt to be aborted. Does nothing: wait
- * for the packet to come back all the same.
+ * Ask for a packet sent with SendPkt to be aborted: the handler is sent
+ * ACTION_ABORT (SINCE 1.32), and one that can answers the packet at once
+ * - a console's waiting READ with -1 and ERROR_BREAK. Wait for the packet
+ * to come back all the same.
  *
  * Vector 8 (LVO -72).
  */
@@ -34611,6 +37401,19 @@ static inline bool FindLoadedCode(struct DosBase *_base, uintptr_t address, uint
     return ((bool (*)(struct DosBase *, uintptr_t, uint8_t *, uint32_t, uintptr_t *))POWEROS_VECTOR(_base, -1296))(_base, address, name, size, offset);
 }
 
+/*
+ * Take the argument line RunCommand lent a handle out of it (SINCE
+ * 1.31): what is left of the line is not read, and the next read is the
+ * file's or the console's. True when the handle held one; false, and
+ * nothing changed, when it did not.
+ *
+ * Vector 162 (LVO -1304).
+ */
+static inline bool DropArgStr(struct DosBase *_base, struct FileHandle *file)
+{
+    return ((bool (*)(struct DosBase *, struct FileHandle *))POWEROS_VECTOR(_base, -1304))(_base, file);
+}
+
 /* --- rtg --- */
 
 /*
@@ -35306,6 +38109,68 @@ static inline int32_t ShowBoard(struct RtgBase *_base, struct RtgBoard *board, u
     return ((int32_t (*)(struct RtgBase *, struct RtgBoard *, uint32_t, const struct RtgBand *, uint32_t))POWEROS_VECTOR(_base, -488))(_base, board, mode_id, bands, count);
 }
 
+/*
+ * Read back what the board's display shows, as it is seen - or one of
+ * its buffers (RTGCA_BitMap) - with what changed since each read. Tags:
+ * RTGCA_BitMap, RTGCA_Pointer, RTGCA_Box. Null without memory, for a
+ * board in no mode, a box not inside the display or a buffer not the
+ * board's.
+ *
+ * Vector 61 (LVO -496).
+ */
+static inline struct RtgCapture *OpenDisplayCapture(struct RtgBase *_base, struct RtgBoard *board, const struct TagItem *tag_list)
+{
+    return ((struct RtgCapture *(*)(struct RtgBase *, struct RtgBoard *, const struct TagItem *))POWEROS_VECTOR(_base, -496))(_base, board, tag_list);
+}
+
+/*
+ * Write into `into` what changed of the picture since the last read
+ * (all of it with RTGCRF_WHOLE) and list those rectangles in `boxes`
+ * (room for RTG_CAPTURE_BOXES, or null). Answers how many, 0 for a still
+ * picture, or an error below 0.
+ *
+ * Vector 62 (LVO -504).
+ */
+static inline int32_t ReadDisplayCapture(struct RtgBase *_base, struct RtgCapture *capture, const struct rtg_Surface *into, struct RtgRect *boxes, uint32_t flags)
+{
+    return ((int32_t (*)(struct RtgBase *, struct RtgCapture *, const struct rtg_Surface *, struct RtgRect *, uint32_t))POWEROS_VECTOR(_base, -504))(_base, capture, into, boxes, flags);
+}
+
+/*
+ * Where the capture's top left lies on the display: a display capture's
+ * box moved there, a buffer's place for the pointer and a video layer.
+ *
+ * Vector 63 (LVO -512).
+ */
+static inline int32_t MoveDisplayCapture(struct RtgBase *_base, struct RtgCapture *capture, int32_t left, int32_t top)
+{
+    return ((int32_t (*)(struct RtgBase *, struct RtgCapture *, int32_t, int32_t))POWEROS_VECTOR(_base, -512))(_base, capture, left, top);
+}
+
+/*
+ * Give a capture back. Null does nothing.
+ *
+ * Vector 64 (LVO -520).
+ */
+static inline void CloseDisplayCapture(struct RtgBase *_base, struct RtgCapture *capture)
+{
+    ((void (*)(struct RtgBase *, struct RtgCapture *))POWEROS_VECTOR(_base, -520))(_base, capture);
+}
+
+/*
+ * Two buffers of one board and one format exchange their memory and
+ * its shape in one step, each handle keeping the rest of what it is:
+ * a window's buffer given new memory of a new size. Every capture of
+ * either has all of its picture changed. RTGERR_IN_USE while the board
+ * shows either.
+ *
+ * Vector 65 (LVO -528).
+ */
+static inline int32_t SwapBitMapMemory(struct RtgBase *_base, struct RtgBitMap *bitmap, struct RtgBitMap *other)
+{
+    return ((int32_t (*)(struct RtgBase *, struct RtgBitMap *, struct RtgBitMap *))POWEROS_VECTOR(_base, -528))(_base, bitmap, other);
+}
+
 /* --- rtgdriver --- */
 
 /*
@@ -35315,11 +38180,11 @@ static inline int32_t ShowBoard(struct RtgBase *_base, struct RtgBoard *board, u
  * for one in ROM. Null for a name already there, for ops that fill in
  * neither create, or without memory. Not from interrupts.
  *
- * Vector 61 (LVO -496).
+ * Vector 66 (LVO -536).
  */
 static inline struct RtgDriver *AddRtgDriver(struct RtgDriverBase *_base, const struct RtgDriverSpec *spec, void *seg_list)
 {
-    return ((struct RtgDriver *(*)(struct RtgDriverBase *, const struct RtgDriverSpec *, void *))POWEROS_VECTOR(_base, -496))(_base, spec, seg_list);
+    return ((struct RtgDriver *(*)(struct RtgDriverBase *, const struct RtgDriverSpec *, void *))POWEROS_VECTOR(_base, -536))(_base, spec, seg_list);
 }
 
 /*
@@ -35327,65 +38192,65 @@ static inline struct RtgDriver *AddRtgDriver(struct RtgDriverBase *_base, const 
  * while a board or a bus it made is still alive, and for one that is not
  * on the list. Not from interrupts.
  *
- * Vector 62 (LVO -504).
+ * Vector 67 (LVO -544).
  */
 static inline bool RemRtgDriver(struct RtgDriverBase *_base, struct RtgDriver *driver)
 {
-    return ((bool (*)(struct RtgDriverBase *, struct RtgDriver *))POWEROS_VECTOR(_base, -504))(_base, driver);
+    return ((bool (*)(struct RtgDriverBase *, struct RtgDriver *))POWEROS_VECTOR(_base, -544))(_base, driver);
 }
 
 /*
  * A frame of the board's display ended: counted, and whoever waits for
  * it (WaitVBlank) woken. A driver calls it from its frame interrupt.
  *
- * Vector 63 (LVO -512).
+ * Vector 68 (LVO -552).
  */
 static inline void FrameDone(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -512))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -552))(_base, board);
 }
 
 /*
  * A command and its parameters to the part. A command below zero sends
  * the parameters alone.
  *
- * Vector 64 (LVO -520).
+ * Vector 69 (LVO -560).
  */
 static inline int32_t TxParam(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, const void *param, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -520))(_base, io, cmd, param, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -560))(_base, io, cmd, param, size);
 }
 
 /*
  * A command and a run of pixels. It comes back when the bytes have gone.
  *
- * Vector 65 (LVO -528).
+ * Vector 70 (LVO -568).
  */
 static inline int32_t TxColor(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, const void *color, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -528))(_base, io, cmd, color, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -568))(_base, io, cmd, color, size);
 }
 
 /*
  * Send a command and read `size` bytes back, with nothing else reaching
  * the bus in between.
  *
- * Vector 66 (LVO -536).
+ * Vector 71 (LVO -576).
  */
 static inline int32_t RxParam(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, void *buffer, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, void *, uint32_t))POWEROS_VECTOR(_base, -536))(_base, io, cmd, buffer, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, void *, uint32_t))POWEROS_VECTOR(_base, -576))(_base, io, cmd, buffer, size);
 }
 
 /*
  * A tag's data, or `default_value` if it is not in the list. Here so a
  * driver need open nothing but this library.
  *
- * Vector 67 (LVO -544).
+ * Vector 72 (LVO -584).
  */
 static inline uintptr_t GetRtgTagData(struct RtgDriverBase *_base, uint32_t tag_value, uintptr_t default_value, const struct TagItem *tag_list)
 {
-    return ((uintptr_t (*)(struct RtgDriverBase *, uint32_t, uintptr_t, const struct TagItem *))POWEROS_VECTOR(_base, -544))(_base, tag_value, default_value, tag_list);
+    return ((uintptr_t (*)(struct RtgDriverBase *, uint32_t, uintptr_t, const struct TagItem *))POWEROS_VECTOR(_base, -584))(_base, tag_value, default_value, tag_list);
 }
 
 /*
@@ -35394,11 +38259,11 @@ static inline uintptr_t GetRtgTagData(struct RtgDriverBase *_base, uint32_t tag_
  * the library's list, named, once the attach has answered RTGERR_OK.
  * Null: not inside the driver's attach for that device, or no memory.
  *
- * Vector 68 (LVO -552).
+ * Vector 73 (LVO -592).
  */
 static inline struct RtgBoard *CreateBoard(struct RtgDriverBase *_base, struct RtgDriver *driver, struct RtgDevice *device, const struct RtgBoardSpec *spec)
 {
-    return ((struct RtgBoard *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *, const struct RtgBoardSpec *))POWEROS_VECTOR(_base, -552))(_base, driver, device, spec);
+    return ((struct RtgBoard *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *, const struct RtgBoardSpec *))POWEROS_VECTOR(_base, -592))(_base, driver, device, spec);
 }
 
 /*
@@ -35406,11 +38271,11 @@ static inline struct RtgBoard *CreateBoard(struct RtgDriverBase *_base, struct R
  * a driver that is being removed. Refused while a task waits for a
  * frame of it or a video layer is still on it. Null does nothing.
  *
- * Vector 69 (LVO -560).
+ * Vector 74 (LVO -600).
  */
 static inline void DeleteBoard(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -560))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -600))(_base, board);
 }
 
 /*
@@ -35419,11 +38284,11 @@ static inline void DeleteBoard(struct RtgDriverBase *_base, struct RtgBoard *boa
  * the drivers at once. The tags are read for as long as the device
  * lives. Null without memory.
  *
- * Vector 70 (LVO -568).
+ * Vector 75 (LVO -608).
  */
 static inline struct RtgDevice *AddRtgDevice(struct RtgDriverBase *_base, const struct TagItem *tag_list)
 {
-    return ((struct RtgDevice *(*)(struct RtgDriverBase *, const struct TagItem *))POWEROS_VECTOR(_base, -568))(_base, tag_list);
+    return ((struct RtgDevice *(*)(struct RtgDriverBase *, const struct TagItem *))POWEROS_VECTOR(_base, -608))(_base, tag_list);
 }
 
 /*
@@ -35431,11 +38296,11 @@ static inline struct RtgDevice *AddRtgDevice(struct RtgDriverBase *_base, const 
  * stay handles, its driver's detach is called, and the device is freed.
  * Null does nothing.
  *
- * Vector 71 (LVO -576).
+ * Vector 76 (LVO -616).
  */
 static inline void RemRtgDevice(struct RtgDriverBase *_base, struct RtgDevice *device)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgDevice *))POWEROS_VECTOR(_base, -576))(_base, device);
+    ((void (*)(struct RtgDriverBase *, struct RtgDevice *))POWEROS_VECTOR(_base, -616))(_base, device);
 }
 
 /*
@@ -35443,21 +38308,21 @@ static inline void RemRtgDevice(struct RtgDriverBase *_base, struct RtgDevice *d
  * table names the device's bus, from the device's tags. Null: no such
  * driver, no memory, or a driver that could not make it.
  *
- * Vector 72 (LVO -584).
+ * Vector 77 (LVO -624).
  */
 static inline struct RtgTransport *OpenTransport(struct RtgDriverBase *_base, struct RtgDriver *driver, struct RtgDevice *device)
 {
-    return ((struct RtgTransport *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *))POWEROS_VECTOR(_base, -584))(_base, driver, device);
+    return ((struct RtgTransport *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *))POWEROS_VECTOR(_base, -624))(_base, driver, device);
 }
 
 /*
  * Give a bus back. Null does nothing.
  *
- * Vector 73 (LVO -592).
+ * Vector 78 (LVO -632).
  */
 static inline void CloseTransport(struct RtgDriverBase *_base, struct RtgTransport *io)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgTransport *))POWEROS_VECTOR(_base, -592))(_base, io);
+    ((void (*)(struct RtgDriverBase *, struct RtgTransport *))POWEROS_VECTOR(_base, -632))(_base, io);
 }
 
 /*
@@ -35468,11 +38333,11 @@ static inline void CloseTransport(struct RtgDriverBase *_base, struct RtgTranspo
  * a format this build does not know, or no memory. A mode of the same
  * figures is the one already there.
  *
- * Vector 74 (LVO -600).
+ * Vector 79 (LVO -640).
  */
 static inline uint32_t AddBoardMode(struct RtgDriverBase *_base, struct RtgBoard *board, const struct RtgTimings *timings, uint32_t format, uint32_t flags)
 {
-    return ((uint32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgTimings *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -600))(_base, board, timings, format, flags);
+    return ((uint32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgTimings *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -640))(_base, board, timings, format, flags);
 }
 
 /*
@@ -35481,11 +38346,11 @@ static inline uint32_t AddBoardMode(struct RtgDriverBase *_base, struct RtgBoard
  * with no size, and for one that names a pixel clock without both sync
  * pulses; `timings` is then left as it was.
  *
- * Vector 75 (LVO -608).
+ * Vector 80 (LVO -648).
  */
 static inline bool ReadTimingTags(struct RtgDriverBase *_base, const struct TagItem *tag_list, struct RtgTimings *timings)
 {
-    return ((bool (*)(struct RtgDriverBase *, const struct TagItem *, struct RtgTimings *))POWEROS_VECTOR(_base, -608))(_base, tag_list, timings);
+    return ((bool (*)(struct RtgDriverBase *, const struct TagItem *, struct RtgTimings *))POWEROS_VECTOR(_base, -648))(_base, tag_list, timings);
 }
 
 /*
@@ -35493,11 +38358,11 @@ static inline bool ReadTimingTags(struct RtgDriverBase *_base, const struct TagI
  * again and its modes made of what the monitor now there names. The
  * library does that on a task of its own. From an interrupt or a task.
  *
- * Vector 76 (LVO -616).
+ * Vector 81 (LVO -656).
  */
 static inline void MonitorChanged(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -616))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -656))(_base, board);
 }
 
 /*
@@ -35506,11 +38371,11 @@ static inline void MonitorChanged(struct RtgDriverBase *_base, struct RtgBoard *
  * `timings`. False, and `timings` left as it was, where the library
  * knows none.
  *
- * Vector 77 (LVO -624).
+ * Vector 82 (LVO -664).
  */
 static inline bool FindStandardTimings(struct RtgDriverBase *_base, uint32_t width, uint32_t height, uint32_t refresh_hz, struct RtgTimings *timings)
 {
-    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t, struct RtgTimings *))POWEROS_VECTOR(_base, -624))(_base, width, height, refresh_hz, timings);
+    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t, struct RtgTimings *))POWEROS_VECTOR(_base, -664))(_base, width, height, refresh_hz, timings);
 }
 
 /*
@@ -35523,11 +38388,11 @@ static inline bool FindStandardTimings(struct RtgDriverBase *_base, uint32_t wid
  * rectangle that is empty or not wholly inside the display,
  * RTGERR_BAD_FORMAT in a mode whose pixels are not whole bytes.
  *
- * Vector 78 (LVO -632).
+ * Vector 83 (LVO -672).
  */
 static inline int32_t ComposeLines(struct RtgDriverBase *_base, struct RtgBoard *board, const struct RtgRect *area, uint8_t *into, uint32_t pitch)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgRect *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -632))(_base, board, area, into, pitch);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgRect *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -672))(_base, board, area, into, pitch);
 }
 
 /*
@@ -35537,11 +38402,11 @@ static inline int32_t ComposeLines(struct RtgDriverBase *_base, struct RtgBoard 
  * computer's picture, the range, and to leave the number out. Answers
  * the bytes written.
  *
- * Vector 79 (LVO -640).
+ * Vector 84 (LVO -680).
  */
 static inline uint32_t BuildAviInfoFrame(struct RtgDriverBase *_base, const struct RtgTimings *timings, uint32_t flags, uint8_t *into)
 {
-    return ((uint32_t (*)(struct RtgDriverBase *, const struct RtgTimings *, uint32_t, uint8_t *))POWEROS_VECTOR(_base, -640))(_base, timings, flags, into);
+    return ((uint32_t (*)(struct RtgDriverBase *, const struct RtgTimings *, uint32_t, uint8_t *))POWEROS_VECTOR(_base, -680))(_base, timings, flags, into);
 }
 
 /*
@@ -35550,11 +38415,11 @@ static inline uint32_t BuildAviInfoFrame(struct RtgDriverBase *_base, const stru
  * rate is the pixel clock times N over CTS. False for a rate or a clock
  * of 0, and nothing is written.
  *
- * Vector 80 (LVO -648).
+ * Vector 85 (LVO -688).
  */
 static inline bool HdmiAudioClock(struct RtgDriverBase *_base, uint32_t pixel_clock_hz, uint32_t sample_rate, uint32_t *n, uint32_t *cts)
 {
-    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -648))(_base, pixel_clock_hz, sample_rate, n, cts);
+    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -688))(_base, pixel_clock_hz, sample_rate, n, cts);
 }
 
 /*
@@ -35566,11 +38431,11 @@ static inline bool HdmiAudioClock(struct RtgDriverBase *_base, uint32_t pixel_cl
  * anything is sent; the first answer of `send` that is not RTGERR_OK,
  * with no step after it sent. Not from interrupts.
  *
- * Vector 81 (LVO -656).
+ * Vector 86 (LVO -696).
  */
 static inline int32_t RunPanelSequence(struct RtgDriverBase *_base, const uint8_t *sequence, uint32_t length, struct Hook *send)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, const uint8_t *, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -656))(_base, sequence, length, send);
+    return ((int32_t (*)(struct RtgDriverBase *, const uint8_t *, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -696))(_base, sequence, length, send);
 }
 
 /*
@@ -35578,11 +38443,11 @@ static inline int32_t RunPanelSequence(struct RtgDriverBase *_base, const uint8_
  * on timer.device, or by the clock where there is none. Not from
  * interrupts.
  *
- * Vector 82 (LVO -664).
+ * Vector 87 (LVO -704).
  */
 static inline void RtgDelay(struct RtgDriverBase *_base, uint32_t micros)
 {
-    ((void (*)(struct RtgDriverBase *, uint32_t))POWEROS_VECTOR(_base, -664))(_base, micros);
+    ((void (*)(struct RtgDriverBase *, uint32_t))POWEROS_VECTOR(_base, -704))(_base, micros);
 }
 
 /*
@@ -35594,11 +38459,11 @@ static inline void RtgDelay(struct RtgDriverBase *_base, uint32_t micros)
  * RTGERR_IO where it did not answer, or not as DDC/CI answers; else the
  * hook's answer. Takes some 50 ms. Not from interrupts.
  *
- * Vector 83 (LVO -672).
+ * Vector 88 (LVO -712).
  */
 static inline int32_t GetMonitorControl(struct RtgDriverBase *_base, uint32_t code, struct Hook *transfer, uint32_t *value, uint32_t *most)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, struct Hook *, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -672))(_base, code, transfer, value, most);
+    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, struct Hook *, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -712))(_base, code, transfer, value, most);
 }
 
 /*
@@ -35608,11 +38473,11 @@ static inline int32_t GetMonitorControl(struct RtgDriverBase *_base, uint32_t co
  * once the monitor took the message, else the hook's answer. Not from
  * interrupts.
  *
- * Vector 84 (LVO -680).
+ * Vector 89 (LVO -720).
  */
 static inline int32_t SetMonitorControl(struct RtgDriverBase *_base, uint32_t code, uint32_t value, struct Hook *transfer)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -680))(_base, code, value, transfer);
+    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -720))(_base, code, value, transfer);
 }
 
 /* --- rta --- */
@@ -36007,6 +38872,30 @@ static inline void StopAudioTransportInput(struct RtaBase *_base, struct AudioTr
 static inline const int16_t *AudioTransportInput(struct RtaBase *_base, struct AudioTransport *io)
 {
     return ((const int16_t *(*)(struct RtaBase *, struct AudioTransport *))POWEROS_VECTOR(_base, -328))(_base, io);
+}
+
+/*
+ * Move a source to where `pri` places it on the list, after those of the
+ * same priority; the priority it had back. Its driver's, as what is
+ * plugged into its part changes.
+ *
+ * Vector 41 (LVO -336).
+ */
+static inline int8_t SetSourcePri(struct RtaBase *_base, struct AudioSource *source, int8_t pri)
+{
+    return ((int8_t (*)(struct RtaBase *, struct AudioSource *, int8_t))POWEROS_VECTOR(_base, -336))(_base, source, pri);
+}
+
+/*
+ * Say whether something is plugged into the jack a source is on:
+ * AUDIOSRCF_UNPLUGGED cleared or set. Whether it was before back. Its
+ * driver's.
+ *
+ * Vector 42 (LVO -344).
+ */
+static inline bool SetSourcePlugged(struct RtaBase *_base, struct AudioSource *source, bool plugged)
+{
+    return ((bool (*)(struct RtaBase *, struct AudioSource *, bool))POWEROS_VECTOR(_base, -344))(_base, source, plugged);
 }
 
 /* --- graphics --- */
@@ -37080,6 +39969,18 @@ static inline void TilePixelArray(struct GraphicsBase *_base, struct RastPort *r
 static inline uint32_t TextGlyphs(struct GraphicsBase *_base, struct RastPort *rp, const uint8_t *string, uint32_t count, struct TextGlyph *glyphs, uint32_t room)
 {
     return ((uint32_t (*)(struct GraphicsBase *, struct RastPort *, const uint8_t *, uint32_t, struct TextGlyph *, uint32_t))POWEROS_VECTOR(_base, -752))(_base, rp, string, count, glyphs, room);
+}
+
+/*
+ * How far `string` moves the point in 64ths of a pixel, as TextLength
+ * lays it out: with RPTAG_FractionalText what its advances come to
+ * before the end is rounded, without it TextLength times 64.
+ *
+ * Vector 94 (LVO -760).
+ */
+static inline int32_t TextLength64(struct GraphicsBase *_base, struct RastPort *rp, const uint8_t *string, uint32_t count)
+{
+    return ((int32_t (*)(struct GraphicsBase *, struct RastPort *, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -760))(_base, rp, string, count);
 }
 
 /* --- layers --- */
@@ -40128,6 +43029,91 @@ static inline uint32_t CryptoEngines(struct CryptoBase *_base)
     return ((uint32_t (*)(struct CryptoBase *))POWEROS_VECTOR(_base, -272))(_base);
 }
 
+/*
+ * A point of `curve` (CURVE_P256, CURVE_P384) from `encoded` -
+ * uncompressed, compressed, or X and Y alone - checked to lie on the
+ * curve, into `point` uncompressed.
+ *
+ * Vector 34 (LVO -280).
+ */
+static inline int32_t DecodePoint(struct CryptoBase *_base, uint32_t curve, const struct crypto_Bytes *encoded, void *point)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const struct crypto_Bytes *, void *))POWEROS_VECTOR(_base, -280))(_base, curve, encoded, point);
+}
+
+/*
+ * `scalar` times `point` (null: the generator), into `result`.
+ *
+ * Vector 35 (LVO -288).
+ */
+static inline int32_t MultiplyPoint(struct CryptoBase *_base, uint32_t curve, const void *scalar, const void *point, void *result)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const void *, const void *, void *))POWEROS_VECTOR(_base, -288))(_base, curve, scalar, point, result);
+}
+
+/*
+ * `first` plus `second`, into `result`.
+ *
+ * Vector 36 (LVO -296).
+ */
+static inline int32_t AddPoints(struct CryptoBase *_base, uint32_t curve, const void *first, const void *second, void *result)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const void *, const void *, void *))POWEROS_VECTOR(_base, -296))(_base, curve, first, second, result);
+}
+
+/*
+ * The inverse of `point`, into `result`.
+ *
+ * Vector 37 (LVO -304).
+ */
+static inline int32_t NegatePoint(struct CryptoBase *_base, uint32_t curve, const void *point, void *result)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const void *, void *))POWEROS_VECTOR(_base, -304))(_base, curve, point, result);
+}
+
+/*
+ * The point the simplified SWU map (RFC 9380) gives `value` modulo the
+ * field's prime, into `point`.
+ *
+ * Vector 38 (LVO -312).
+ */
+static inline int32_t MapToCurve(struct CryptoBase *_base, uint32_t curve, const struct crypto_Bytes *value, void *point)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const struct crypto_Bytes *, void *))POWEROS_VECTOR(_base, -312))(_base, curve, value, point);
+}
+
+/*
+ * `value` made a scalar of `curve` as `how` says (SCALAR_*), into
+ * `scalar`.
+ *
+ * Vector 39 (LVO -320).
+ */
+static inline int32_t ReduceScalar(struct CryptoBase *_base, uint32_t curve, uint32_t how, const struct crypto_Bytes *value, void *scalar)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, uint32_t, const struct crypto_Bytes *, void *))POWEROS_VECTOR(_base, -320))(_base, curve, how, value, scalar);
+}
+
+/*
+ * `first` plus `second` modulo the curve's order, into `sum`.
+ *
+ * Vector 40 (LVO -328).
+ */
+static inline int32_t AddScalars(struct CryptoBase *_base, uint32_t curve, const void *first, const void *second, void *sum)
+{
+    return ((int32_t (*)(struct CryptoBase *, uint32_t, const void *, const void *, void *))POWEROS_VECTOR(_base, -328))(_base, curve, first, second, sum);
+}
+
+/*
+ * AES-CMAC (RFC 4493) with `key` over `count` pieces, taken one after
+ * another: the MAC (CMAC_TAG bytes) into `mac`.
+ *
+ * Vector 41 (LVO -336).
+ */
+static inline int32_t CmacPieces(struct CryptoBase *_base, const void *key, uint32_t key_length, const struct crypto_Bytes *pieces, uint32_t count, uint8_t (*mac)[16])
+{
+    return ((int32_t (*)(struct CryptoBase *, const void *, uint32_t, const struct crypto_Bytes *, uint32_t, uint8_t (*)[16]))POWEROS_VECTOR(_base, -336))(_base, key, key_length, pieces, count, mac);
+}
+
 /* --- diskfont --- */
 
 /*
@@ -41282,6 +44268,46 @@ static inline void FreeTransitions(struct CSSBase *_base, struct Cascade *cascad
     ((void (*)(struct CSSBase *, struct Cascade *, struct Transitions *))POWEROS_VECTOR(_base, -312))(_base, cascade, transitions);
 }
 
+/*
+ * The element reached in a walk that gathers, kept with its declarations for `StyleAheadTagList` to style: a walk that begins with it after `CreateCascadeTagList`, `ResetCascade` or `RestartCascade` gathers (`LeaveElement`, `EnterShadowTree`, `LeaveShadowTree` as in any walk), makes no style and sets no mark; `element.flags.ordered` and `order` set. Its strings are copied; `style`, `hints`, `transitions` and `animation_times` must stay until the walk after `StyleAheadTagList` has passed it. On a cascade of more than one worker `MarkElement` gathers too. False without the memory, and when a walk that styles is open.
+ *
+ * Vector 39 (LVO -320).
+ */
+static inline bool GatherElement(struct CSSBase *_base, struct Cascade *cascade, const struct Element *element)
+{
+    return ((bool (*)(struct CSSBase *, struct Cascade *, const struct Element *))POWEROS_VECTOR(_base, -320))(_base, cascade, element);
+}
+
+/*
+ * The elements gathered since the walk began styled on the cascade's workers (`CSSA_Workers`, fewer for this call), each with the pseudo-elements `CSSA_Pseudos` names, the same styles one task makes; then the walk begun again as `RestartCascade` begins it, and `StyleElement`, `StylePseudo` and a pseudo-element's `StyleOver` of an element with that `order` answered from them. How many were styled ahead: 0 without the memory, with one worker, or with nothing gathered. The font hook is called on the caller's task alone. Waits for the workers.
+ *
+ * Vector 40 (LVO -328).
+ */
+static inline uint32_t StyleAheadTagList(struct CSSBase *_base, struct Cascade *cascade, const struct TagItem *tags)
+{
+    return ((uint32_t (*)(struct CSSBase *, struct Cascade *, const struct TagItem *))POWEROS_VECTOR(_base, -328))(_base, cascade, tags);
+}
+
+/*
+ * A node of a WebVTT cue of the media element entered last (`c`, `i`, `b`, `u`, `v`, `lang`, `ruby`, `rt`: its classes, the cue's identifier as `id`, `voice`, `lang`, `past`/`future` in its state) styled by the `::cue()` rules whose compound matches it and whose part before `::cue` matches the element, over `parent` - the cue's root (`StyleOver` with `CSSPE_CUE`) or the node it is in; null without the memory.
+ *
+ * Vector 41 (LVO -336).
+ */
+static inline const struct css_Style *StyleCue(struct CSSBase *_base, struct Cascade *cascade, const struct Element *node, const struct css_Style *parent)
+{
+    return ((const struct css_Style *(*)(struct CSSBase *, struct Cascade *, const struct Element *, const struct css_Style *))POWEROS_VECTOR(_base, -336))(_base, cascade, node, parent);
+}
+
+/*
+ * The sheets of a WebVTT track - its file's STYLE blocks - attached to the cues of the element entered last until it is left or this is called again: StyleCue, and StylePseudo and StyleOver with CSSPE_CUE, cascade their rules where a style attribute's declarations stand - over the page's of any layer and specificity, under the page's `!important` but for their own; none (`count` 0) attaches none. False without the memory, with no element entered, and in a walk that looks ahead or gathers.
+ *
+ * Vector 42 (LVO -344).
+ */
+static inline bool AttachCueSheets(struct CSSBase *_base, struct Cascade *cascade, struct Sheet *const *sheets, uint32_t count)
+{
+    return ((bool (*)(struct CSSBase *, struct Cascade *, struct Sheet *const *, uint32_t))POWEROS_VECTOR(_base, -344))(_base, cascade, sheets, count);
+}
+
 /* --- html --- */
 
 /*
@@ -41645,7 +44671,7 @@ static inline uint32_t AnimatePage(struct HTMLBase *_base, struct Page *page, st
 }
 
 /*
- * The part `area` of a page drawn as DrawPage draws it, or only a part of it (HDPA_Layer): what scrolls with the page (HDPL_PAGE), in pieces a program may keep, or what is bound to the viewport (HDPL_VIEWPORT), over it; false and nothing drawn where the page may not be drawn in parts.
+ * The part `area` of a page drawn as DrawPage draws it, or only a part of it (HDPA_Layer): what scrolls with the page (HDPL_PAGE), in pieces a program may keep, or what is bound to the viewport (HDPL_VIEWPORT), over it; false and nothing drawn where the page may not be drawn in parts. Since 1.23 several tasks may draw those two parts of one page at once.
  *
  * Vector 40 (LVO -328).
  */
@@ -41672,6 +44698,106 @@ static inline void AbortLayout(struct HTMLBase *_base, struct Page *page, bool a
 static inline bool MovedPart(struct HTMLBase *_base, struct Page *page, struct graphics_Rect *part)
 {
     return ((bool (*)(struct HTMLBase *, struct Page *, struct graphics_Rect *))POWEROS_VECTOR(_base, -344))(_base, page, part);
+}
+
+/*
+ * In the text field with the focus, the caret taken to the character nearest (x, y) - a point beyond the field to its nearest edge -, as `how` says: HTMLMF_EXTEND the other end of the mark kept (a drag, a press with Shift), by whole words or paragraphs after either of the others; HTMLMF_WORD the word there marked (a second press); HTMLMF_LINE all of a line of text, a textarea's paragraph (a third press). What must be drawn again into `damage`; false where nothing moved, or no text field has the focus.
+ *
+ * Vector 43 (LVO -352).
+ */
+static inline bool MarkField(struct HTMLBase *_base, struct Page *page, int32_t x, int32_t y, uint32_t how, struct graphics_Rect *damage)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *, int32_t, int32_t, uint32_t, struct graphics_Rect *))POWEROS_VECTOR(_base, -352))(_base, page, x, y, how, damage);
+}
+
+/*
+ * The text marked in the text field with the focus into `buffer`, cut to `size` with a NUL - not in the middle of a character -; the length of the whole, without its NUL. 0 where nothing is marked, no text field has the focus, or it is a password field.
+ *
+ * Vector 44 (LVO -360).
+ */
+static inline uintptr_t FieldMarkText(struct HTMLBase *_base, struct Page *page, uint8_t *buffer, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct HTMLBase *, struct Page *, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -360))(_base, page, buffer, size);
+}
+
+/*
+ * `length` bytes of UTF-8 put into the text field with the focus as typing them would put them - in place of what is marked, the caret after them - and as a browser takes a paste: a line of text's line breaks each a space, but those at its end; no more than `maxlength` leaves room for; nothing in a field `readonly`. HTMLACT_CHANGED where its value changed, else HTMLACT_NONE; what must be drawn again into `damage`.
+ *
+ * Vector 45 (LVO -368).
+ */
+static inline uint32_t InsertFieldText(struct HTMLBase *_base, struct Page *page, const uint8_t *text, uintptr_t length, struct graphics_Rect *damage)
+{
+    return ((uint32_t (*)(struct HTMLBase *, struct Page *, const uint8_t *, uintptr_t, struct graphics_Rect *))POWEROS_VECTOR(_base, -368))(_base, page, text, length, damage);
+}
+
+/*
+ * The element of the page with the focus - what PageKey gives keys to, where Tab, a press (ActivateNode) or SetNodeState's HTMLSTATE_FOCUS moved it -; null where none has it.
+ *
+ * Vector 46 (LVO -376).
+ */
+static inline const struct html_Node *FocusNode(struct HTMLBase *_base, struct Page *page)
+{
+    return ((const struct html_Node *(*)(struct HTMLBase *, struct Page *))POWEROS_VECTOR(_base, -376))(_base, page);
+}
+
+/*
+ * A box's resizer pressed (HTMLRS_START, where HitPage finds HTMLHP_RESIZER) or dragged (HTMLRS_DRAG): the box made as large as the pointer is from the press, as Blink makes it - width and height in pixels in its style attribute -, the page laid out again; whether one was pressed or the box resized.
+ *
+ * Vector 47 (LVO -384).
+ */
+static inline bool ResizeNode(struct HTMLBase *_base, struct Page *page, int32_t x, int32_t y, uint32_t how, struct graphics_Rect *damage)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *, int32_t, int32_t, uint32_t, struct graphics_Rect *))POWEROS_VECTOR(_base, -384))(_base, page, x, y, how, damage);
+}
+
+/*
+ * The state (HTMLBS_*) of `part` (HTMLHP_*) of the bars of `node`'s box that scrolls - pressed: its thumb or arrow drawn as Chrome draws it held -; HTMLHP_CONTENT with HTMLBS_NONE takes every state from them. What must be drawn again into `damage`; false where nothing drawn changed.
+ *
+ * Vector 48 (LVO -392).
+ */
+static inline bool SetBarState(struct HTMLBase *_base, struct Page *page, const struct html_Node *node, uint32_t part, uint32_t state, struct graphics_Rect *damage)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *, const struct html_Node *, uint32_t, uint32_t, struct graphics_Rect *))POWEROS_VECTOR(_base, -392))(_base, page, node, part, state, damage);
+}
+
+/*
+ * The pointer at (x, y) in the page's coordinates, as HitPage takes them - (-1, -1) where it left the page -: what it is over of the page's own controls drawn as Chrome draws it under the pointer - a media element's button its circle behind it, its timeline its thumb, its mute button its volume slider opened beside it, which a press then sets the volume on -. What must be drawn again - the parts whose look changed alone - into `damage`; false where nothing drawn changed.
+ *
+ * Vector 49 (LVO -400).
+ */
+static inline bool PointPage(struct HTMLBase *_base, struct Page *page, int32_t x, int32_t y, struct graphics_Rect *damage)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *, int32_t, int32_t, struct graphics_Rect *))POWEROS_VECTOR(_base, -400))(_base, page, x, y, damage);
+}
+
+/*
+ * The picture the film of the video `node` - in picture in picture, which the program's PictureInPictureHook opened - is at drawn into `rp`, scaled into the box at (x, y), `width` by `height` pixels, its shape kept, in its middle; the rest of the box left as it is. The microseconds until its next picture - its frame's while it plays, a quarter of a second while it stands -, for the program to draw it again then; 0 where it is not in picture in picture: nothing drawn, the program's window to close. A null `rp`: the program's window was closed - picture in picture left, the film paused, as Chrome pauses one whose window's close button is pressed -; 0.
+ *
+ * Vector 50 (LVO -408).
+ */
+static inline uint32_t DrawMediaFrame(struct HTMLBase *_base, struct Page *page, const struct html_Node *node, struct RastPort *rp, int32_t x, int32_t y, int32_t width, int32_t height)
+{
+    return ((uint32_t (*)(struct HTMLBase *, struct Page *, const struct html_Node *, struct RastPort *, int32_t, int32_t, int32_t, int32_t))POWEROS_VECTOR(_base, -408))(_base, page, node, rp, x, y, width, height);
+}
+
+/*
+ * The natural size of the film of the video `node` - HTML's `videoWidth` and `videoHeight`: its pictures' size in pixels, as the film says -, written to `width` and `height`; the shape a program opens its picture in picture window in, as Chrome does. False, nothing written, where the element has no film with pictures had - a sound, an `<audio>`, a film not yet had.
+ *
+ * Vector 51 (LVO -416).
+ */
+static inline bool MediaFrameSize(struct HTMLBase *_base, struct Page *page, const struct html_Node *node, uint32_t *width, uint32_t *height)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *, const struct html_Node *, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -416))(_base, page, node, width, height);
+}
+
+/*
+ * ENV:Sys/captions.prefs read again for a page made with HPA_Media, as CreatePageTagList reads it: where the settings changed, the next LayoutPage styles the page again with them and lays out its cues in their new style, as Chrome restyles the captions it shows at once. False where nothing changed, or the page was made without HPA_Media. A program calls it on IDCMP_NEWPREFS.
+ *
+ * Vector 52 (LVO -424).
+ */
+static inline bool PagePrefsChanged(struct HTMLBase *_base, struct Page *page)
+{
+    return ((bool (*)(struct HTMLBase *, struct Page *))POWEROS_VECTOR(_base, -424))(_base, page);
 }
 
 /* --- asl --- */
@@ -44738,6 +47864,18 @@ static inline uint32_t ResetGPUCompute(struct AMDGPUBase *_base, uint32_t job, u
     return ((uint32_t (*)(struct AMDGPUBase *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -224))(_base, job, flags);
 }
 
+/*
+ * How many bytes of the device's own memory AllocGPUMemory has free:
+ * in all, or the largest piece (`GPUAVAIL_LARGEST`), or how many it
+ * hands out of, free or not (`GPUAVAIL_TOTAL`); 0 without a device.
+ *
+ * Vector 28 (LVO -232).
+ */
+static inline uint64_t AvailGPUMemory(struct AMDGPUBase *_base, uint32_t flags)
+{
+    return ((uint64_t (*)(struct AMDGPUBase *, uint32_t))POWEROS_VECTOR(_base, -232))(_base, flags);
+}
+
 /* --- audiocodec --- */
 
 /*
@@ -44822,6 +47960,107 @@ static inline const char *AudioErrorText(struct AudioCodecBase *_base, int32_t c
 static inline uint32_t GetAudioStreamAttrs(struct AudioCodecBase *_base, struct AudioStream *stream, const struct TagItem *tags)
 {
     return ((uint32_t (*)(struct AudioCodecBase *, struct AudioStream *, const struct TagItem *))POWEROS_VECTOR(_base, -96))(_base, stream, tags);
+}
+
+/*
+ * An encoder of sound: its kind, rate, channels and bit rate from `tags`
+ * (ACA_*), its module the one whose tag says it encodes the kind. Null,
+ * and why in `err` (ACERR_*), when it failed.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline struct AudioEncoder *OpenAudioEncoder(struct AudioCodecBase *_base, const struct TagItem *tags, int32_t *err)
+{
+    return ((struct AudioEncoder *(*)(struct AudioCodecBase *, const struct TagItem *, int32_t *))POWEROS_VECTOR(_base, -104))(_base, tags, err);
+}
+
+/*
+ * The encoder closed and freed, with what it held.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline void CloseAudioEncoder(struct AudioCodecBase *_base, struct AudioEncoder *encoder)
+{
+    ((void (*)(struct AudioCodecBase *, struct AudioEncoder *))POWEROS_VECTOR(_base, -112))(_base, encoder);
+}
+
+/*
+ * What the encoder makes: its kind, rate, channels and bit rate, the
+ * frames a packet and of priming, the largest packet, the setup a
+ * decoder wants.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline void GetAudioEncoderInfo(struct AudioCodecBase *_base, struct AudioEncoder *encoder, struct AudioEncoderInfo *info)
+{
+    ((void (*)(struct AudioCodecBase *, struct AudioEncoder *, struct AudioEncoderInfo *))POWEROS_VECTOR(_base, -120))(_base, encoder, info);
+}
+
+/*
+ * Up to `frames` frames of 16-bit samples, the channels interleaved,
+ * handed in, or the end (null): how many it took - fewer while packets
+ * wait to be received - or ACERR_* below 0.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline int32_t EncodeAudio(struct AudioCodecBase *_base, struct AudioEncoder *encoder, const int16_t *samples, uint32_t frames)
+{
+    return ((int32_t (*)(struct AudioCodecBase *, struct AudioEncoder *, const int16_t *, uint32_t))POWEROS_VECTOR(_base, -128))(_base, encoder, samples, frames);
+}
+
+/*
+ * The next packet into `packet`, as WriteMediaPacket takes it: 0;
+ * ACERR_NEED_DATA when it wants samples first; ACERR_END after the last.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline int32_t ReceiveAudioPacket(struct AudioCodecBase *_base, struct AudioEncoder *encoder, struct MediaPacket *packet)
+{
+    return ((int32_t (*)(struct AudioCodecBase *, struct AudioEncoder *, struct MediaPacket *))POWEROS_VECTOR(_base, -136))(_base, encoder, packet);
+}
+
+/*
+ * A converter of sound from one rate to another: the rates, channels,
+ * forms and quality from `tags` (ACA_*). Null, and why in `err`
+ * (ACERR_*), when it failed.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline struct Resampler *OpenResampler(struct AudioCodecBase *_base, const struct TagItem *tags, int32_t *err)
+{
+    return ((struct Resampler *(*)(struct AudioCodecBase *, const struct TagItem *, int32_t *))POWEROS_VECTOR(_base, -144))(_base, tags, err);
+}
+
+/*
+ * The resampler closed and freed, with the frames it held.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline void CloseResampler(struct AudioCodecBase *_base, struct Resampler *resampler)
+{
+    ((void (*)(struct AudioCodecBase *, struct Resampler *))POWEROS_VECTOR(_base, -152))(_base, resampler);
+}
+
+/*
+ * Up to `frames` frames from `samples`, or the end (null), into as many
+ * frames out as `room` holds: how many were made; `frames` how many
+ * were taken.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline uint32_t Resample(struct AudioCodecBase *_base, struct Resampler *resampler, const void *samples, uint32_t *frames, void *out, uint32_t room)
+{
+    return ((uint32_t (*)(struct AudioCodecBase *, struct Resampler *, const void *, uint32_t *, void *, uint32_t))POWEROS_VECTOR(_base, -160))(_base, resampler, samples, frames, out, room);
+}
+
+/*
+ * What the resampler converts: its rates, forms, band and latency.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline void GetResamplerInfo(struct AudioCodecBase *_base, struct Resampler *resampler, struct ResamplerInfo *info)
+{
+    ((void (*)(struct AudioCodecBase *, struct Resampler *, struct ResamplerInfo *))POWEROS_VECTOR(_base, -168))(_base, resampler, info);
 }
 
 /* --- media --- */
@@ -44920,6 +48159,50 @@ static inline uint32_t GetMediaAttrs(struct MediaBase *_base, struct MediaFile *
     return ((uint32_t (*)(struct MediaBase *, struct MediaFile *, const struct TagItem *))POWEROS_VECTOR(_base, -104))(_base, file, tags);
 }
 
+/*
+ * A container file opened to be written - an MP4 or a Matroska file, on
+ * a name, a file handle or a write function (SINCE 1.13). Null, and why
+ * in `err` (MERR_*), when it failed.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline struct MediaWriter *OpenMediaWriter(struct MediaBase *_base, const struct TagItem *tags, int32_t *err)
+{
+    return ((struct MediaWriter *(*)(struct MediaBase *, const struct TagItem *, int32_t *))POWEROS_VECTOR(_base, -112))(_base, tags, err);
+}
+
+/*
+ * A track added to a writer, before its first packet: its number, from
+ * 0, or MERR_*.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline int32_t AddMediaTrack(struct MediaBase *_base, struct MediaWriter *writer, const struct MediaTrack *track)
+{
+    return ((int32_t (*)(struct MediaBase *, struct MediaWriter *, const struct MediaTrack *))POWEROS_VECTOR(_base, -120))(_base, writer, track);
+}
+
+/*
+ * A packet of track `track` written: 0, or MERR_*.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline int32_t WriteMediaPacket(struct MediaBase *_base, struct MediaWriter *writer, uint32_t track, const struct MediaPacket *packet)
+{
+    return ((int32_t (*)(struct MediaBase *, struct MediaWriter *, uint32_t, const struct MediaPacket *))POWEROS_VECTOR(_base, -128))(_base, writer, track, packet);
+}
+
+/*
+ * The file finished and closed, the writer freed: 0, or the first MERR_*
+ * the writing met.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline int32_t CloseMediaWriter(struct MediaBase *_base, struct MediaWriter *writer)
+{
+    return ((int32_t (*)(struct MediaBase *, struct MediaWriter *))POWEROS_VECTOR(_base, -136))(_base, writer);
+}
+
 /* --- videoparse --- */
 
 /*
@@ -44989,6 +48272,147 @@ static inline void ReleaseVideoSlot(struct VideoParseBase *_base, struct VideoPa
 static inline void ResetVideoParser(struct VideoParseBase *_base, struct VideoParser *parser)
 {
     ((void (*)(struct VideoParseBase *, struct VideoParser *))POWEROS_VECTOR(_base, -80))(_base, parser);
+}
+
+/*
+ * An H.264 sequence parameter set's RBSP written at `bits`, its trailing
+ * bits with it: VPERR_OK, VPERR_CORRUPT for a value the syntax cannot
+ * hold, VPERR_OVERFLOW. Since 1.5; the same for each Write call after it.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline int32_t WriteH264Sps(struct VideoParseBase *_base, struct VideoBits *bits, const struct H264Sps *sps)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct H264Sps *))POWEROS_VECTOR(_base, -88))(_base, bits, sps);
+}
+
+/*
+ * An H.264 picture parameter set's RBSP, with the SPS it names.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int32_t WriteH264Pps(struct VideoParseBase *_base, struct VideoBits *bits, const struct H264Pps *pps, const struct H264Sps *sps)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct H264Pps *, const struct H264Sps *))POWEROS_VECTOR(_base, -96))(_base, bits, pps, sps);
+}
+
+/*
+ * An H.264 slice header, up to where the slice data goes on; where
+ * first_mb_in_slice and slice_qp_delta went into `marks`.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline int32_t WriteH264Slice(struct VideoParseBase *_base, struct VideoBits *bits, const struct H264SliceHeader *header, const struct H264Sps *sps, const struct H264Pps *pps, struct H264SliceMarks *marks)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct H264SliceHeader *, const struct H264Sps *, const struct H264Pps *, struct H264SliceMarks *))POWEROS_VECTOR(_base, -104))(_base, bits, header, sps, pps, marks);
+}
+
+/*
+ * An HEVC video parameter set's RBSP, of a stream of one layer.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline int32_t WriteHevcVps(struct VideoParseBase *_base, struct VideoBits *bits, const struct HevcVps *vps)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct HevcVps *))POWEROS_VECTOR(_base, -112))(_base, bits, vps);
+}
+
+/*
+ * An HEVC sequence parameter set's RBSP.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline int32_t WriteHevcSps(struct VideoParseBase *_base, struct VideoBits *bits, const struct HevcSps *sps)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct HevcSps *))POWEROS_VECTOR(_base, -120))(_base, bits, sps);
+}
+
+/*
+ * An HEVC picture parameter set's RBSP.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline int32_t WriteHevcPps(struct VideoParseBase *_base, struct VideoBits *bits, const struct HevcPps *pps)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct HevcPps *))POWEROS_VECTOR(_base, -128))(_base, bits, pps);
+}
+
+/*
+ * An HEVC slice segment header, up to the byte its data starts on;
+ * where the fields an encoder fills in went into `marks`.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline int32_t WriteHevcSlice(struct VideoParseBase *_base, struct VideoBits *bits, const struct HevcSliceHeader *header, const struct HevcSps *sps, const struct HevcPps *pps, struct HevcSliceMarks *marks)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct HevcSliceHeader *, const struct HevcSps *, const struct HevcPps *, struct HevcSliceMarks *))POWEROS_VECTOR(_base, -136))(_base, bits, header, sps, pps, marks);
+}
+
+/*
+ * An AV1 sequence header OBU's payload, its trailing bits with it.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline int32_t WriteAv1Sequence(struct VideoParseBase *_base, struct VideoBits *bits, const struct Av1Sequence *seq)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct Av1Sequence *))POWEROS_VECTOR(_base, -144))(_base, bits, seq);
+}
+
+/*
+ * An AV1 frame's uncompressed header, said against `primary`, the
+ * header of its primary reference frame; where its parts went into
+ * `marks`. VPERR_UNSUPPORTED for timed decoder models.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline int32_t WriteAv1Frame(struct VideoParseBase *_base, struct VideoBits *bits, const struct Av1FrameHeader *header, const struct Av1Sequence *seq, const struct Av1FrameHeader *primary, struct Av1FrameMarks *marks)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, const struct Av1FrameHeader *, const struct Av1Sequence *, const struct Av1FrameHeader *, struct Av1FrameMarks *))POWEROS_VECTOR(_base, -152))(_base, bits, header, seq, primary, marks);
+}
+
+/*
+ * An RBSP made an H.264 or HEVC NAL unit of `nal_type` - nal_ref_idc or
+ * TemporalId `level` - at `out`, on a byte: its header, its emulation
+ * prevention, and a start code or length as `flags` (VPNAL_*) say.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline int32_t WriteNalUnit(struct VideoParseBase *_base, struct VideoBits *out, uint32_t codec, uint32_t nal_type, uint32_t level, const uint8_t *rbsp, uint32_t bytes, uint32_t flags)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, uint32_t, uint32_t, uint32_t, const uint8_t *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -160))(_base, out, codec, nal_type, level, rbsp, bytes, flags);
+}
+
+/*
+ * A payload made an AV1 OBU at `out`, on a byte: its header, with the
+ * extension where `flags` has VPOBU_EXTENSION, and its size.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline int32_t WriteObu(struct VideoParseBase *_base, struct VideoBits *out, uint32_t obu_type, uint32_t temporal_id, uint32_t spatial_id, const uint8_t *payload, uint32_t bytes, uint32_t flags)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, uint32_t, uint32_t, uint32_t, const uint8_t *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -168))(_base, out, obu_type, temporal_id, spatial_id, payload, bytes, flags);
+}
+
+/*
+ * An access unit delimiter of H.264 or HEVC, or AV1's temporal
+ * delimiter, at `out`.
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline int32_t WriteVideoDelimiter(struct VideoParseBase *_base, struct VideoBits *out, uint32_t codec, uint32_t pic_type, uint32_t flags)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, uint32_t, uint32_t, uint32_t))POWEROS_VECTOR(_base, -176))(_base, out, codec, pic_type, flags);
+}
+
+/*
+ * A track's avcC, hvcC or av1C at `out`, made of its headers: NAL units
+ * in Annex B, or OBUs. VPERR_NOMEMORY too.
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline int32_t WriteVideoConfig(struct VideoParseBase *_base, struct VideoBits *out, uint32_t codec, const uint8_t *headers, uint32_t bytes)
+{
+    return ((int32_t (*)(struct VideoParseBase *, struct VideoBits *, uint32_t, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -184))(_base, out, codec, headers, bytes);
 }
 
 /* --- videocodec --- */
@@ -45146,6 +48570,87 @@ static inline void GetVideoDecoder(struct VideoCodecBase *_base, struct VideoStr
     ((void (*)(struct VideoCodecBase *, struct VideoStream *, struct VideoDecoderInfo *))POWEROS_VECTOR(_base, -144))(_base, stream, info);
 }
 
+/*
+ * A film opened to be written - its container, its codec, size, rate
+ * and quality - and an encoder found for its pictures (SINCE 1.15).
+ * Null, and why in `err` (VCERR_*), when it failed.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline struct VideoWriter *OpenVideoWriter(struct VideoCodecBase *_base, const struct TagItem *tags, int32_t *err)
+{
+    return ((struct VideoWriter *(*)(struct VideoCodecBase *, const struct TagItem *, int32_t *))POWEROS_VECTOR(_base, -152))(_base, tags, err);
+}
+
+/*
+ * A frame encoded and written, NV12 or I420 as DecodeVideoFrame hands
+ * one out: 0, or a VCERR_* (SINCE 1.15).
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline int32_t WriteVideoFrame(struct VideoCodecBase *_base, struct VideoWriter *writer, const struct VideoFrame *frame)
+{
+    return ((int32_t (*)(struct VideoCodecBase *, struct VideoWriter *, const struct VideoFrame *))POWEROS_VECTOR(_base, -160))(_base, writer, frame);
+}
+
+/*
+ * A picture of red, green and blue - a buffer's surface, the film's
+ * size - converted, encoded and written, shown at `time` microseconds
+ * where the writer takes the frames' times: 0, or a VCERR_* (SINCE
+ * 1.15).
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline int32_t WriteVideoPicture(struct VideoCodecBase *_base, struct VideoWriter *writer, const struct rtg_Surface *picture, int64_t time)
+{
+    return ((int32_t (*)(struct VideoCodecBase *, struct VideoWriter *, const struct rtg_Surface *, int64_t))POWEROS_VECTOR(_base, -168))(_base, writer, picture, time);
+}
+
+/*
+ * What encodes the film and what was written so far, into `info`
+ * (SINCE 1.15).
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline void GetVideoWriterInfo(struct VideoCodecBase *_base, struct VideoWriter *writer, struct VideoWriterInfo *info)
+{
+    ((void (*)(struct VideoCodecBase *, struct VideoWriter *, struct VideoWriterInfo *))POWEROS_VECTOR(_base, -176))(_base, writer, info);
+}
+
+/*
+ * What the encoder held back written, the file finished and closed, the
+ * writer freed: 0, or the first VCERR_* the writing met (SINCE 1.15).
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline int32_t CloseVideoWriter(struct VideoCodecBase *_base, struct VideoWriter *writer)
+{
+    return ((int32_t (*)(struct VideoCodecBase *, struct VideoWriter *))POWEROS_VECTOR(_base, -184))(_base, writer);
+}
+
+/*
+ * Up to `frames` frames of 16-bit samples, the channels interleaved, as
+ * DecodeVideoSound hands them out, coded into the film's sound track -
+ * or the sound's end (null): 0, or a VCERR_* (SINCE 1.16).
+ *
+ * Vector 23 (LVO -192).
+ */
+static inline int32_t WriteVideoSound(struct VideoCodecBase *_base, struct VideoWriter *writer, const int16_t *samples, uint32_t frames)
+{
+    return ((int32_t (*)(struct VideoCodecBase *, struct VideoWriter *, const int16_t *, uint32_t))POWEROS_VECTOR(_base, -192))(_base, writer, samples, frames);
+}
+
+/*
+ * A stream's level said as its codec names it - "4.1", "1b" - from
+ * the number the stream carries (SINCE 1.17).
+ *
+ * Vector 24 (LVO -200).
+ */
+static inline const char *VideoLevelName(struct VideoCodecBase *_base, uint32_t codec, uint32_t level)
+{
+    return ((const char *(*)(struct VideoCodecBase *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -200))(_base, codec, level);
+}
+
 /* --- vcodec --- */
 
 /*
@@ -45243,6 +48748,95 @@ static inline void FlushVCodec(struct VCodecBase *_base, struct VCodecDecoder *d
     ((void (*)(struct VCodecBase *, struct VCodecDecoder *))POWEROS_VECTOR(_base, -88))(_base, decoder);
 }
 
+/*
+ * An encoder for a film of `params` (SINCE videocodec 1.15), or null and
+ * why in `err`: VCERR_NOCODEC when this module does not encode the codec
+ * here - it encodes nothing, the board has not its chip - VCERR_BUSY
+ * when its chip runs no more, VCERR_UNSUPPORTED for a size, a rate or a
+ * setting it does not take, VCERR_NOMEMORY. `params` is the caller's for
+ * the call alone. On a process: a chip's encoder may load its firmware.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline struct VCodecEncoder *OpenVEncoder(struct VCodecBase *_base, const struct VEncParams *params, int32_t *err)
+{
+    return ((struct VCodecEncoder *(*)(struct VCodecBase *, const struct VEncParams *, int32_t *))POWEROS_VECTOR(_base, -96))(_base, params, err);
+}
+
+/*
+ * The encoder closed, its memory freed with the packet it still had
+ * lent, and what it held back forgotten.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline void CloseVEncoder(struct VCodecBase *_base, struct VCodecEncoder *encoder)
+{
+    ((void (*)(struct VCodecBase *, struct VCodecEncoder *))POWEROS_VECTOR(_base, -104))(_base, encoder);
+}
+
+/*
+ * What the stream the encoder makes says of itself, into `info` - the
+ * record a container keeps for the track among it: 0, or VCERR_NEED_DATA
+ * while it cannot say it before a frame is in. A task will do; it does
+ * not wait.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline int32_t GetVEncoderInfo(struct VCodecBase *_base, struct VCodecEncoder *encoder, struct VEncInfo *info)
+{
+    return ((int32_t (*)(struct VCodecBase *, struct VCodecEncoder *, struct VEncInfo *))POWEROS_VECTOR(_base, -112))(_base, encoder, info);
+}
+
+/*
+ * A frame in - NV12 or I420 in 8 bits, the encoder's size, `time` when
+ * it is shown, in microseconds, rising - or the end of the film (null),
+ * after which the frames held back come out: 0; VCERR_FULL while a
+ * packet waits to be taken (ReceiveVEncoderPacket), and the frame is to
+ * be sent again; VCERR_UNSUPPORTED for a frame of another size, layout
+ * or depth; VCERR_NOMEMORY; VCERR_END after the end. The frame is the
+ * caller's for the call alone: the encoder copies what it keeps.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline int32_t SendVEncoderFrame(struct VCodecBase *_base, struct VCodecEncoder *encoder, const struct VideoFrame *frame)
+{
+    return ((int32_t (*)(struct VCodecBase *, struct VCodecEncoder *, const struct VideoFrame *))POWEROS_VECTOR(_base, -120))(_base, encoder, frame);
+}
+
+/*
+ * The next packet in the order packets are decoded, into `packet`: 0;
+ * VCERR_NEED_DATA when the encoder wants a frame first; VCERR_END after
+ * the last, once the end was sent. Its bytes are the encoder's, lent
+ * until the next call on the encoder; its `pts` and `dts` in
+ * microseconds from the frames' times, MPKT_KEY on a picture a decoder
+ * can start at, `duration` a frame's at the rate; `index` counts from 0.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline int32_t ReceiveVEncoderPacket(struct VCodecBase *_base, struct VCodecEncoder *encoder, struct MediaPacket *packet)
+{
+    return ((int32_t (*)(struct VCodecBase *, struct VCodecEncoder *, struct MediaPacket *))POWEROS_VECTOR(_base, -128))(_base, encoder, packet);
+}
+
+/*
+ * A picture in as a surface (SINCE videocodec 1.21), of the pixel
+ * format VEncParams said with VENCF_PICTURES and the encoder's size,
+ * `time` when it is shown, in microseconds, rising: 0; VCERR_UNSUPPORTED
+ * where the module does not take pictures so - VEncInfo.pictures 0: it
+ * was opened without VENCF_PICTURES or converts no pictures itself; or
+ * the surface is of another format or size -, its caller then converting
+ * the pictures and sending frames (SendVEncoderFrame); VCERR_FULL, VCERR_NOMEMORY and
+ * VCERR_END as SendVEncoderFrame. The module converts the picture to
+ * the stream's colours as the matrix and range VEncParams and VEncInfo
+ * say. The surface is the caller's for the call alone.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline int32_t SendVEncoderPicture(struct VCodecBase *_base, struct VCodecEncoder *encoder, const struct rtg_Surface *picture, int64_t time)
+{
+    return ((int32_t (*)(struct VCodecBase *, struct VCodecEncoder *, const struct rtg_Surface *, int64_t))POWEROS_VECTOR(_base, -136))(_base, encoder, picture, time);
+}
+
 /* --- acodec --- */
 
 /*
@@ -45304,6 +48898,44 @@ static inline int32_t SeekACodec(struct ACodecBase *_base, struct ACodecStream *
     return ((int32_t (*)(struct ACodecBase *, struct ACodecStream *, uint32_t))POWEROS_VECTOR(_base, -72))(_base, stream, frame);
 }
 
+/*
+ * An encoder set up for what `encoder` asks - its kind, rate, channels
+ * and bit rate - its info and config filled in (SINCE audiocodec 1.18):
+ * 0, or ACERR_UNSUPPORTED for what the module does not code,
+ * ACERR_NOMEMORY.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline int32_t OpenACodecEncoder(struct ACodecBase *_base, struct ACodecEncoder *encoder)
+{
+    return ((int32_t (*)(struct ACodecBase *, struct ACodecEncoder *))POWEROS_VECTOR(_base, -80))(_base, encoder);
+}
+
+/*
+ * What the module holds of the encoder given back, if it made anything:
+ * after a failed open too.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline void CloseACodecEncoder(struct ACodecBase *_base, struct ACodecEncoder *encoder)
+{
+    ((void (*)(struct ACodecBase *, struct ACodecEncoder *))POWEROS_VECTOR(_base, -88))(_base, encoder);
+}
+
+/*
+ * A packet's frames - `info.frame_size` of them, the channels
+ * interleaved - coded, or null after the last: the bytes of the packet
+ * that is ready into `out`, which has room for `info.max_packet`. How
+ * many, 0 when none is ready yet - after the last, when none is left -
+ * ACERR_* below 0.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int32_t EncodeACodec(struct ACodecBase *_base, struct ACodecEncoder *encoder, const int16_t *samples, uint8_t *out, uint32_t room)
+{
+    return ((int32_t (*)(struct ACodecBase *, struct ACodecEncoder *, const int16_t *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -96))(_base, encoder, samples, out, room);
+}
+
 /* --- mcontainer --- */
 
 /*
@@ -45353,6 +48985,54 @@ static inline int32_t SeekContainer(struct MContainerBase *_base, struct MediaCo
     return ((int32_t (*)(struct MContainerBase *, struct MediaContainerFile *, uint32_t, int64_t))POWEROS_VECTOR(_base, -64))(_base, file, track, time);
 }
 
+/*
+ * A file to be written taken (SINCE media 1.13): what the module keeps of
+ * it made, nothing written yet. 0, or MERR_* with nothing kept;
+ * MERR_UNSUPPORTED from a module that does not write `writer.kind`.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline int32_t OpenContainerWriter(struct MContainerBase *_base, struct MediaContainerWriter *writer)
+{
+    return ((int32_t (*)(struct MContainerBase *, struct MediaContainerWriter *))POWEROS_VECTOR(_base, -72))(_base, writer);
+}
+
+/*
+ * Track `track` of the writer, as the library filled it in, taken before
+ * the first packet: 0, or MERR_UNSUPPORTED for a codec the kind cannot
+ * carry or a setup it lacks.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline int32_t AddContainerTrack(struct MContainerBase *_base, struct MediaContainerWriter *writer, uint32_t track)
+{
+    return ((int32_t (*)(struct MContainerBase *, struct MediaContainerWriter *, uint32_t))POWEROS_VECTOR(_base, -80))(_base, writer, track);
+}
+
+/*
+ * A packet of track `track` written, or held to be written with the
+ * others of its fragment or cluster: 0, or MERR_*. The packet's bytes
+ * are the caller's again when it returns.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline int32_t WriteContainerPacket(struct MContainerBase *_base, struct MediaContainerWriter *writer, uint32_t track, const struct MediaPacket *packet)
+{
+    return ((int32_t (*)(struct MContainerBase *, struct MediaContainerWriter *, uint32_t, const struct MediaPacket *))POWEROS_VECTOR(_base, -88))(_base, writer, track, packet);
+}
+
+/*
+ * The file finished - what is held written, then its index - and what
+ * the module keeps of it given back: 0, or MERR_*. The library hands on
+ * what is still in its buffer after it.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int32_t CloseContainerWriter(struct MContainerBase *_base, struct MediaContainerWriter *writer)
+{
+    return ((int32_t (*)(struct MContainerBase *, struct MediaContainerWriter *))POWEROS_VECTOR(_base, -96))(_base, writer);
+}
+
 /* --- ramlib --- */
 
 /*
@@ -45395,15 +49075,16 @@ static inline bool ParseSecurity(struct WPABase *_base, const uint8_t *element, 
 }
 
 /*
- * The RSN element a station joins the access point's (`element`) with,
- * into `into` (`size` bytes): its length, 0 when the network asks for
- * what the library does not do.
+ * The elements a station joins the access point's (`element`, and its
+ * RSN extension `extension` or null) with, of the key managements
+ * `managements` (WPA_AKM_*) the driver can, into `into` (`size` bytes):
+ * their length, 0 when the network asks for what neither does.
  *
  * Vector 6 (LVO -56).
  */
-static inline uint32_t StationElement(struct WPABase *_base, const uint8_t *element, uint8_t *into, uint32_t size)
+static inline uint32_t StationElement(struct WPABase *_base, const uint8_t *element, const uint8_t *extension, uint32_t managements, uint8_t *into, uint32_t size)
 {
-    return ((uint32_t (*)(struct WPABase *, const uint8_t *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -56))(_base, element, into, size);
+    return ((uint32_t (*)(struct WPABase *, const uint8_t *, const uint8_t *, uint32_t, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -56))(_base, element, extension, managements, into, size);
 }
 
 /*
@@ -45457,6 +49138,52 @@ static inline void HandshakeSent(struct WPABase *_base, struct Handshake *handsh
 static inline uint32_t HandshakeStatus(struct WPABase *_base, struct Handshake *handshake)
 {
     return ((uint32_t (*)(struct WPABase *, struct Handshake *))POWEROS_VECTOR(_base, -96))(_base, handshake);
+}
+
+/*
+ * SAE's commit sent through the hook, or the frame the exchange is at
+ * sent again: false for a handshake that is not SAE's.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline bool StartAuthentication(struct WPABase *_base, struct Handshake *handshake)
+{
+    return ((bool (*)(struct WPABase *, struct Handshake *))POWEROS_VECTOR(_base, -104))(_base, handshake);
+}
+
+/*
+ * An authentication frame from the access point, its body from the
+ * algorithm number on (`length` bytes), into SAE's exchange.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline void AuthenticationFrame(struct WPABase *_base, struct Handshake *handshake, const uint8_t *body, uint32_t length)
+{
+    ((void (*)(struct WPABase *, struct Handshake *, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -112))(_base, handshake, body, length);
+}
+
+/*
+ * The elements the association request carries for the key management
+ * after the station's (OWE's Diffie-Hellman parameter element), into
+ * `into` (`size` bytes): their length, 0 for none.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline uint32_t AssociationElements(struct WPABase *_base, struct Handshake *handshake, uint8_t *into, uint32_t size)
+{
+    return ((uint32_t (*)(struct WPABase *, struct Handshake *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -120))(_base, handshake, into, size);
+}
+
+/*
+ * The access point's association response's elements (`length` bytes),
+ * for what the key management takes from them (OWE's key): false when
+ * it needs what they lack.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline bool AssociationResponse(struct WPABase *_base, struct Handshake *handshake, const uint8_t *elements, uint32_t length)
+{
+    return ((bool (*)(struct WPABase *, struct Handshake *, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -128))(_base, handshake, elements, length);
 }
 
 /* --- pci --- */
@@ -47217,6 +50944,16 @@ static inline uint32_t Adler32(struct CompressionBase *_base, uint32_t adler, co
     return ((uint32_t (*)(struct CompressionBase *, uint32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -120))(_base, adler, data, length);
 }
 
+/*
+ * `crc` carried on over `length` bytes of `data` (the CRC-32 an Ogg page carries, start with 0).
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline uint32_t Crc32Ogg(struct CompressionBase *_base, uint32_t crc, const void *data, uint32_t length)
+{
+    return ((uint32_t (*)(struct CompressionBase *, uint32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -128))(_base, crc, data, length);
+}
+
 /* --- http --- */
 
 /*
@@ -47449,7 +51186,7 @@ static inline bool IsPunct(struct LocaleBase *_base, const struct Locale *loc, u
  *
  * Vector 16 (LVO -136).
  */
-static inline bool IsSpace(struct LocaleBase *_base, const struct Locale *loc, uint32_t character)
+static inline bool locale_IsSpace(struct LocaleBase *_base, const struct Locale *loc, uint32_t character)
 {
     return ((bool (*)(struct LocaleBase *, const struct Locale *, uint32_t))POWEROS_VECTOR(_base, -136))(_base, loc, character);
 }
@@ -47595,6 +51332,21 @@ static inline const char *LanguageCode(struct LocaleBase *_base, const char *lan
     return ((const char *(*)(struct LocaleBase *, const char *))POWEROS_VECTOR(_base, -240))(_base, language);
 }
 
+/*
+ * Where `word` (UTF-8, `length` bytes) may break with a hyphen in
+ * `language` (a BCP 47 tag, `de-CH`): `points[i]` set to 1 where it may
+ * before byte `i`, the others of the `length` to 0; at least `before`
+ * letters before a hyphen and `after` after it, the language's own for
+ * 0. The number of places; 0 where the language has no patterns. Since
+ * 1.10.
+ *
+ * Vector 30 (LVO -248).
+ */
+static inline uint32_t Hyphenate(struct LocaleBase *_base, const char *language, const uint8_t *word, uint32_t length, uint8_t *points, uint32_t before, uint32_t after)
+{
+    return ((uint32_t (*)(struct LocaleBase *, const char *, const uint8_t *, uint32_t, uint8_t *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -248))(_base, language, word, length, points, before, after);
+}
+
 /* --- paintio --- */
 
 /*
@@ -47726,9 +51478,9 @@ static inline void DisposeJSONDocument(struct JSONBase *_base, struct json_Docum
  *
  * Vector 7 (LVO -64).
  */
-static inline struct Value *FindJSONMember(struct JSONBase *_base, const struct Value *object, const char *name)
+static inline struct json_Value *FindJSONMember(struct JSONBase *_base, const struct json_Value *object, const char *name)
 {
-    return ((struct Value *(*)(struct JSONBase *, const struct Value *, const char *))POWEROS_VECTOR(_base, -64))(_base, object, name);
+    return ((struct json_Value *(*)(struct JSONBase *, const struct json_Value *, const char *))POWEROS_VECTOR(_base, -64))(_base, object, name);
 }
 
 /*
@@ -47736,9 +51488,9 @@ static inline struct Value *FindJSONMember(struct JSONBase *_base, const struct 
  *
  * Vector 8 (LVO -72).
  */
-static inline struct Value *GetJSONItem(struct JSONBase *_base, const struct Value *container, uint32_t index)
+static inline struct json_Value *GetJSONItem(struct JSONBase *_base, const struct json_Value *container, uint32_t index)
 {
-    return ((struct Value *(*)(struct JSONBase *, const struct Value *, uint32_t))POWEROS_VECTOR(_base, -72))(_base, container, index);
+    return ((struct json_Value *(*)(struct JSONBase *, const struct json_Value *, uint32_t))POWEROS_VECTOR(_base, -72))(_base, container, index);
 }
 
 /*
@@ -47746,9 +51498,9 @@ static inline struct Value *GetJSONItem(struct JSONBase *_base, const struct Val
  *
  * Vector 9 (LVO -80).
  */
-static inline struct Value *FindJSONPointer(struct JSONBase *_base, const struct Value *from, const char *pointer)
+static inline struct json_Value *FindJSONPointer(struct JSONBase *_base, const struct json_Value *from, const char *pointer)
 {
-    return ((struct Value *(*)(struct JSONBase *, const struct Value *, const char *))POWEROS_VECTOR(_base, -80))(_base, from, pointer);
+    return ((struct json_Value *(*)(struct JSONBase *, const struct json_Value *, const char *))POWEROS_VECTOR(_base, -80))(_base, from, pointer);
 }
 
 /*
@@ -47756,9 +51508,9 @@ static inline struct Value *FindJSONPointer(struct JSONBase *_base, const struct
  *
  * Vector 10 (LVO -88).
  */
-static inline uint32_t CountJSONValues(struct JSONBase *_base, const struct Value *container)
+static inline uint32_t CountJSONValues(struct JSONBase *_base, const struct json_Value *container)
 {
-    return ((uint32_t (*)(struct JSONBase *, const struct Value *))POWEROS_VECTOR(_base, -88))(_base, container);
+    return ((uint32_t (*)(struct JSONBase *, const struct json_Value *))POWEROS_VECTOR(_base, -88))(_base, container);
 }
 
 /*
@@ -47766,9 +51518,9 @@ static inline uint32_t CountJSONValues(struct JSONBase *_base, const struct Valu
  *
  * Vector 11 (LVO -96).
  */
-static inline bool GetJSONNumber(struct JSONBase *_base, const struct Value *value, double *number)
+static inline bool GetJSONNumber(struct JSONBase *_base, const struct json_Value *value, double *number)
 {
-    return ((bool (*)(struct JSONBase *, const struct Value *, double *))POWEROS_VECTOR(_base, -96))(_base, value, number);
+    return ((bool (*)(struct JSONBase *, const struct json_Value *, double *))POWEROS_VECTOR(_base, -96))(_base, value, number);
 }
 
 /*
@@ -47776,9 +51528,9 @@ static inline bool GetJSONNumber(struct JSONBase *_base, const struct Value *val
  *
  * Vector 12 (LVO -104).
  */
-static inline bool GetJSONInteger(struct JSONBase *_base, const struct Value *value, int64_t *integer)
+static inline bool GetJSONInteger(struct JSONBase *_base, const struct json_Value *value, int64_t *integer)
 {
-    return ((bool (*)(struct JSONBase *, const struct Value *, int64_t *))POWEROS_VECTOR(_base, -104))(_base, value, integer);
+    return ((bool (*)(struct JSONBase *, const struct json_Value *, int64_t *))POWEROS_VECTOR(_base, -104))(_base, value, integer);
 }
 
 /*
@@ -47786,9 +51538,9 @@ static inline bool GetJSONInteger(struct JSONBase *_base, const struct Value *va
  *
  * Vector 13 (LVO -112).
  */
-static inline const char *GetJSONString(struct JSONBase *_base, const struct Value *value, uint32_t *length)
+static inline const char *GetJSONString(struct JSONBase *_base, const struct json_Value *value, uint32_t *length)
 {
-    return ((const char *(*)(struct JSONBase *, const struct Value *, uint32_t *))POWEROS_VECTOR(_base, -112))(_base, value, length);
+    return ((const char *(*)(struct JSONBase *, const struct json_Value *, uint32_t *))POWEROS_VECTOR(_base, -112))(_base, value, length);
 }
 
 /*
@@ -47796,9 +51548,9 @@ static inline const char *GetJSONString(struct JSONBase *_base, const struct Val
  *
  * Vector 14 (LVO -120).
  */
-static inline bool GetJSONBool(struct JSONBase *_base, const struct Value *value, bool *truth)
+static inline bool GetJSONBool(struct JSONBase *_base, const struct json_Value *value, bool *truth)
 {
-    return ((bool (*)(struct JSONBase *, const struct Value *, bool *))POWEROS_VECTOR(_base, -120))(_base, value, truth);
+    return ((bool (*)(struct JSONBase *, const struct json_Value *, bool *))POWEROS_VECTOR(_base, -120))(_base, value, truth);
 }
 
 /*
@@ -47816,9 +51568,9 @@ static inline struct json_Document *CreateJSONDocument(struct JSONBase *_base)
  *
  * Vector 16 (LVO -136).
  */
-static inline struct Value *CreateJSONValue(struct JSONBase *_base, struct json_Document *document, uint32_t kind)
+static inline struct json_Value *CreateJSONValue(struct JSONBase *_base, struct json_Document *document, uint32_t kind)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, uint32_t))POWEROS_VECTOR(_base, -136))(_base, document, kind);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, uint32_t))POWEROS_VECTOR(_base, -136))(_base, document, kind);
 }
 
 /*
@@ -47826,9 +51578,9 @@ static inline struct Value *CreateJSONValue(struct JSONBase *_base, struct json_
  *
  * Vector 17 (LVO -144).
  */
-static inline struct Value *CreateJSONNumber(struct JSONBase *_base, struct json_Document *document, double number)
+static inline struct json_Value *CreateJSONNumber(struct JSONBase *_base, struct json_Document *document, double number)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, double))POWEROS_VECTOR(_base, -144))(_base, document, number);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, double))POWEROS_VECTOR(_base, -144))(_base, document, number);
 }
 
 /*
@@ -47836,9 +51588,9 @@ static inline struct Value *CreateJSONNumber(struct JSONBase *_base, struct json
  *
  * Vector 18 (LVO -152).
  */
-static inline struct Value *CreateJSONInteger(struct JSONBase *_base, struct json_Document *document, int64_t integer)
+static inline struct json_Value *CreateJSONInteger(struct JSONBase *_base, struct json_Document *document, int64_t integer)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, int64_t))POWEROS_VECTOR(_base, -152))(_base, document, integer);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, int64_t))POWEROS_VECTOR(_base, -152))(_base, document, integer);
 }
 
 /*
@@ -47846,9 +51598,9 @@ static inline struct Value *CreateJSONInteger(struct JSONBase *_base, struct jso
  *
  * Vector 19 (LVO -160).
  */
-static inline struct Value *CreateJSONString(struct JSONBase *_base, struct json_Document *document, const uint8_t *text, uint32_t length)
+static inline struct json_Value *CreateJSONString(struct JSONBase *_base, struct json_Document *document, const uint8_t *text, uint32_t length)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -160))(_base, document, text, length);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, const uint8_t *, uint32_t))POWEROS_VECTOR(_base, -160))(_base, document, text, length);
 }
 
 /*
@@ -47856,9 +51608,9 @@ static inline struct Value *CreateJSONString(struct JSONBase *_base, struct json
  *
  * Vector 20 (LVO -168).
  */
-static inline struct Value *CreateJSONBool(struct JSONBase *_base, struct json_Document *document, bool truth)
+static inline struct json_Value *CreateJSONBool(struct JSONBase *_base, struct json_Document *document, bool truth)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, bool))POWEROS_VECTOR(_base, -168))(_base, document, truth);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, bool))POWEROS_VECTOR(_base, -168))(_base, document, truth);
 }
 
 /*
@@ -47866,9 +51618,9 @@ static inline struct Value *CreateJSONBool(struct JSONBase *_base, struct json_D
  *
  * Vector 21 (LVO -176).
  */
-static inline struct Value *CopyJSONValue(struct JSONBase *_base, struct json_Document *document, const struct Value *value)
+static inline struct json_Value *CopyJSONValue(struct JSONBase *_base, struct json_Document *document, const struct json_Value *value)
 {
-    return ((struct Value *(*)(struct JSONBase *, struct json_Document *, const struct Value *))POWEROS_VECTOR(_base, -176))(_base, document, value);
+    return ((struct json_Value *(*)(struct JSONBase *, struct json_Document *, const struct json_Value *))POWEROS_VECTOR(_base, -176))(_base, document, value);
 }
 
 /*
@@ -47876,9 +51628,9 @@ static inline struct Value *CopyJSONValue(struct JSONBase *_base, struct json_Do
  *
  * Vector 22 (LVO -184).
  */
-static inline bool SetJSONMember(struct JSONBase *_base, struct Value *object, const char *name, struct Value *value)
+static inline bool SetJSONMember(struct JSONBase *_base, struct json_Value *object, const char *name, struct json_Value *value)
 {
-    return ((bool (*)(struct JSONBase *, struct Value *, const char *, struct Value *))POWEROS_VECTOR(_base, -184))(_base, object, name, value);
+    return ((bool (*)(struct JSONBase *, struct json_Value *, const char *, struct json_Value *))POWEROS_VECTOR(_base, -184))(_base, object, name, value);
 }
 
 /*
@@ -47886,9 +51638,9 @@ static inline bool SetJSONMember(struct JSONBase *_base, struct Value *object, c
  *
  * Vector 23 (LVO -192).
  */
-static inline bool InsertJSONItem(struct JSONBase *_base, struct Value *array, struct Value *value, uint32_t index)
+static inline bool InsertJSONItem(struct JSONBase *_base, struct json_Value *array, struct json_Value *value, uint32_t index)
 {
-    return ((bool (*)(struct JSONBase *, struct Value *, struct Value *, uint32_t))POWEROS_VECTOR(_base, -192))(_base, array, value, index);
+    return ((bool (*)(struct JSONBase *, struct json_Value *, struct json_Value *, uint32_t))POWEROS_VECTOR(_base, -192))(_base, array, value, index);
 }
 
 /*
@@ -47896,9 +51648,9 @@ static inline bool InsertJSONItem(struct JSONBase *_base, struct Value *array, s
  *
  * Vector 24 (LVO -200).
  */
-static inline void RemoveJSONValue(struct JSONBase *_base, struct Value *value)
+static inline void RemoveJSONValue(struct JSONBase *_base, struct json_Value *value)
 {
-    ((void (*)(struct JSONBase *, struct Value *))POWEROS_VECTOR(_base, -200))(_base, value);
+    ((void (*)(struct JSONBase *, struct json_Value *))POWEROS_VECTOR(_base, -200))(_base, value);
 }
 
 /*
@@ -47906,9 +51658,9 @@ static inline void RemoveJSONValue(struct JSONBase *_base, struct Value *value)
  *
  * Vector 25 (LVO -208).
  */
-static inline bool SetJSONRoot(struct JSONBase *_base, struct json_Document *document, struct Value *value)
+static inline bool SetJSONRoot(struct JSONBase *_base, struct json_Document *document, struct json_Value *value)
 {
-    return ((bool (*)(struct JSONBase *, struct json_Document *, struct Value *))POWEROS_VECTOR(_base, -208))(_base, document, value);
+    return ((bool (*)(struct JSONBase *, struct json_Document *, struct json_Value *))POWEROS_VECTOR(_base, -208))(_base, document, value);
 }
 
 /*
@@ -47916,9 +51668,9 @@ static inline bool SetJSONRoot(struct JSONBase *_base, struct json_Document *doc
  *
  * Vector 26 (LVO -216).
  */
-static inline uintptr_t FormatJSON(struct JSONBase *_base, const struct Value *value, uint8_t *buffer, uintptr_t size, uint32_t flags)
+static inline uintptr_t FormatJSON(struct JSONBase *_base, const struct json_Value *value, uint8_t *buffer, uintptr_t size, uint32_t flags)
 {
-    return ((uintptr_t (*)(struct JSONBase *, const struct Value *, uint8_t *, uintptr_t, uint32_t))POWEROS_VECTOR(_base, -216))(_base, value, buffer, size, flags);
+    return ((uintptr_t (*)(struct JSONBase *, const struct json_Value *, uint8_t *, uintptr_t, uint32_t))POWEROS_VECTOR(_base, -216))(_base, value, buffer, size, flags);
 }
 
 /*
@@ -47926,9 +51678,7929 @@ static inline uintptr_t FormatJSON(struct JSONBase *_base, const struct Value *v
  *
  * Vector 27 (LVO -224).
  */
-static inline bool WriteJSONFile(struct JSONBase *_base, const struct Value *value, const char *name, uint32_t flags)
+static inline bool WriteJSONFile(struct JSONBase *_base, const struct json_Value *value, const char *name, uint32_t flags)
 {
-    return ((bool (*)(struct JSONBase *, const struct Value *, const char *, uint32_t))POWEROS_VECTOR(_base, -224))(_base, value, name, flags);
+    return ((bool (*)(struct JSONBase *, const struct json_Value *, const char *, uint32_t))POWEROS_VECTOR(_base, -224))(_base, value, name, flags);
+}
+
+/* --- regexp --- */
+
+/*
+ * A pattern of `length` bytes compiled; null, with `report` filled in, when it is not one or there is no memory.
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline struct RegExp *CompileRegExp(struct RegExpBase *_base, const uint8_t *pattern, uintptr_t length, uint32_t flags, struct regexp_Error *report)
+{
+    return ((struct RegExp *(*)(struct RegExpBase *, const uint8_t *, uintptr_t, uint32_t, struct regexp_Error *))POWEROS_VECTOR(_base, -40))(_base, pattern, length, flags, report);
+}
+
+/*
+ * A compiled pattern given back. Null does nothing.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline void FreeRegExp(struct RegExpBase *_base, struct RegExp *re)
+{
+    ((void (*)(struct RegExpBase *, struct RegExp *))POWEROS_VECTOR(_base, -48))(_base, re);
+}
+
+/*
+ * How many groups a pattern has, the whole match counted.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline uint32_t CountRegExpGroups(struct RegExpBase *_base, const struct RegExp *re)
+{
+    return ((uint32_t (*)(struct RegExpBase *, const struct RegExp *))POWEROS_VECTOR(_base, -56))(_base, re);
+}
+
+/*
+ * Group `index`'s name, from 1; null for a group without one.
+ *
+ * Vector 7 (LVO -64).
+ */
+static inline const char *GetRegExpGroupName(struct RegExpBase *_base, const struct RegExp *re, uint32_t index)
+{
+    return ((const char *(*)(struct RegExpBase *, const struct RegExp *, uint32_t))POWEROS_VECTOR(_base, -64))(_base, re, index);
+}
+
+/*
+ * What a REGEXPERR_* means, into `buffer` after `header` and ": "; the length written.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline int32_t regexp_Fault(struct RegExpBase *_base, int32_t code, const char *header, uint8_t *buffer, uint32_t length)
+{
+    return ((int32_t (*)(struct RegExpBase *, int32_t, const char *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -72))(_base, code, header, buffer, length);
+}
+
+/*
+ * The first match from byte `start` on: 1 with `captures` filled in, 0 for none, or -REGEXPERR_NOMEM, -REGEXPERR_BREAK.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline int32_t MatchRegExp(struct RegExpBase *_base, const struct RegExp *re, const uint8_t *text, uintptr_t length, uintptr_t start, struct Capture *captures, uint32_t flags)
+{
+    return ((int32_t (*)(struct RegExpBase *, const struct RegExp *, const uint8_t *, uintptr_t, uintptr_t, struct Capture *, uint32_t))POWEROS_VECTOR(_base, -80))(_base, re, text, length, start, captures, flags);
+}
+
+/*
+ * The group called `name`; with `captures`, of several so called the one that took part; -1 for none.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline int32_t FindRegExpGroup(struct RegExpBase *_base, const struct RegExp *re, const char *name, const struct Capture *captures)
+{
+    return ((int32_t (*)(struct RegExpBase *, const struct RegExp *, const char *, const struct Capture *))POWEROS_VECTOR(_base, -88))(_base, re, name, captures);
+}
+
+/*
+ * One match's replacement, its `$` forms written out, into `into` cut to `size` with a NUL; the length the whole takes.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline uintptr_t SubstituteRegExp(struct RegExpBase *_base, const struct RegExp *re, const uint8_t *text, uintptr_t length, const struct Capture *captures, const char *replacement, uint8_t *into, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct RegExpBase *, const struct RegExp *, const uint8_t *, uintptr_t, const struct Capture *, const char *, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -96))(_base, re, text, length, captures, replacement, into, size);
+}
+
+/*
+ * A new text with the first match, or with REGEXPRF_ALL every match, replaced (FreeVec); null without memory or at a Ctrl-C.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline char *ReplaceRegExp(struct RegExpBase *_base, const struct RegExp *re, const uint8_t *text, uintptr_t length, const char *replacement, uint32_t flags, uintptr_t *result_length)
+{
+    return ((char *(*)(struct RegExpBase *, const struct RegExp *, const uint8_t *, uintptr_t, const char *, uint32_t, uintptr_t *))POWEROS_VECTOR(_base, -104))(_base, re, text, length, replacement, flags, result_length);
+}
+
+/*
+ * A text made a pattern that matches it alone, into `into` cut to `size` with a NUL; the length the whole takes.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline uintptr_t EscapeRegExp(struct RegExpBase *_base, const uint8_t *text, uintptr_t length, uint8_t *into, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct RegExpBase *, const uint8_t *, uintptr_t, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -112))(_base, text, length, into, size);
+}
+
+/* --- numeral --- */
+
+/*
+ * `value` written as text into `into`, cut to `size` with a NUL; the length the whole takes, 0 when the arguments ask for nothing it writes.
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline uintptr_t FormatDouble(struct NumeralBase *_base, double value, uint32_t radix, uint32_t digits, uint32_t flags, uint8_t *into, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct NumeralBase *, double, uint32_t, uint32_t, uint32_t, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -40))(_base, value, radix, digits, flags, into, size);
+}
+
+/*
+ * The double nearest the number `text` starts with; NaN, with 0 in `used`, when it starts with none.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline double ParseDouble(struct NumeralBase *_base, const uint8_t *text, uintptr_t length, uint32_t radix, uint32_t flags, uintptr_t *used)
+{
+    return ((double (*)(struct NumeralBase *, const uint8_t *, uintptr_t, uint32_t, uint32_t, uintptr_t *))POWEROS_VECTOR(_base, -48))(_base, text, length, radix, flags, used);
+}
+
+/*
+ * A whole number of 64 bits, signed with `NUMERALIF_SIGNED`, written as text into `into`, cut to `size` with a NUL; the length the whole takes, 0 for a radix past 2 to 36.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline uintptr_t FormatInteger(struct NumeralBase *_base, uint64_t value, uint32_t radix, uint32_t flags, uint8_t *into, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct NumeralBase *, uint64_t, uint32_t, uint32_t, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -56))(_base, value, radix, flags, into, size);
+}
+
+/* --- videoencode --- */
+
+/*
+ * The distortion of the `width` x `height` block at `source` against `prediction` by `metric` (VEDIST_*, VEDISTF_*).
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline uint32_t BlockDistortion(struct VideoEncodeBase *_base, uint32_t metric, const uint8_t *source, uintptr_t source_stride, const uint8_t *prediction, uintptr_t prediction_stride, uint32_t width, uint32_t height)
+{
+    return ((uint32_t (*)(struct VideoEncodeBase *, uint32_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint32_t, uint32_t))POWEROS_VECTOR(_base, -40))(_base, metric, source, source_stride, prediction, prediction_stride, width, height);
+}
+
+/*
+ * The distortions of `count` predictions laid out `prediction_step` bytes apart, those whose bit is set in `mask`, into `results`; the others ~0.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline void CandidateDistortions(struct VideoEncodeBase *_base, uint32_t metric, const uint8_t *source, uintptr_t source_stride, const uint8_t *predictions, uintptr_t prediction_stride, uintptr_t prediction_step, uint32_t count, uint32_t mask, uint32_t width, uint32_t height, uint32_t *results)
+{
+    ((void (*)(struct VideoEncodeBase *, uint32_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uintptr_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t *))POWEROS_VECTOR(_base, -48))(_base, metric, source, source_stride, predictions, prediction_stride, prediction_step, count, mask, width, height, results);
+}
+
+/*
+ * The sum of squared differences of a `width` x `height` block.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline uint64_t BlockSse(struct VideoEncodeBase *_base, const uint8_t *source, uintptr_t source_stride, const uint8_t *prediction, uintptr_t prediction_stride, uint32_t width, uint32_t height)
+{
+    return ((uint64_t (*)(struct VideoEncodeBase *, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint32_t, uint32_t))POWEROS_VECTOR(_base, -56))(_base, source, source_stride, prediction, prediction_stride, width, height);
+}
+
+/*
+ * `weight * 2^((qp - 12) / 3)`: what a bit costs at a QP.
+ *
+ * Vector 7 (LVO -64).
+ */
+static inline double QpLambda(struct VideoEncodeBase *_base, double qp, double weight)
+{
+    return ((double (*)(struct VideoEncodeBase *, double, double))POWEROS_VECTOR(_base, -64))(_base, qp, weight);
+}
+
+/*
+ * The quantiser's step of a QP, `2^((qp - 4) / 6)`.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline double QpStep(struct VideoEncodeBase *_base, double qp)
+{
+    return ((double (*)(struct VideoEncodeBase *, double))POWEROS_VECTOR(_base, -72))(_base, qp);
+}
+
+/*
+ * `control` set up from `settings`.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline void InitRateControl(struct VideoEncodeBase *_base, struct VeRateControl *control, const struct VeRateSettings *settings)
+{
+    ((void (*)(struct VideoEncodeBase *, struct VeRateControl *, const struct VeRateSettings *))POWEROS_VECTOR(_base, -80))(_base, control, settings);
+}
+
+/*
+ * The quantiser of a picture of `kind` and `complexity`, `units` units in `rows` rows.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline int32_t RatePicture(struct VideoEncodeBase *_base, struct VeRateControl *control, uint64_t complexity, uint32_t kind, uint32_t units, uint32_t rows)
+{
+    return ((int32_t (*)(struct VideoEncodeBase *, struct VeRateControl *, uint64_t, uint32_t, uint32_t, uint32_t))POWEROS_VECTOR(_base, -88))(_base, control, complexity, kind, units, rows);
+}
+
+/*
+ * The quantiser of the next row, after `done` rows of `complexity_done` took `bits`.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int32_t RateRow(struct VideoEncodeBase *_base, struct VeRateControl *control, uint64_t complexity_done, uint64_t bits, uint32_t done)
+{
+    return ((int32_t (*)(struct VideoEncodeBase *, struct VeRateControl *, uint64_t, uint64_t, uint32_t))POWEROS_VECTOR(_base, -96))(_base, control, complexity_done, bits, done);
+}
+
+/*
+ * Whether the buffer holds a picture of `bits` when it is due.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline bool RateFits(struct VideoEncodeBase *_base, const struct VeRateControl *control, uint64_t bits)
+{
+    return ((bool (*)(struct VideoEncodeBase *, const struct VeRateControl *, uint64_t))POWEROS_VECTOR(_base, -104))(_base, control, bits);
+}
+
+/*
+ * The picture's quantiser made coarser to code it again; false at the coarsest.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline bool RateCoarser(struct VideoEncodeBase *_base, struct VeRateControl *control)
+{
+    return ((bool (*)(struct VideoEncodeBase *, struct VeRateControl *))POWEROS_VECTOR(_base, -112))(_base, control);
+}
+
+/*
+ * The picture coded in `bits`, its units' steps' mean `mean_step`: the model learns, the buffer follows.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline void RateCoded(struct VideoEncodeBase *_base, struct VeRateControl *control, uint64_t bits, double mean_step)
+{
+    ((void (*)(struct VideoEncodeBase *, struct VeRateControl *, uint64_t, double))POWEROS_VECTOR(_base, -120))(_base, control, bits, mean_step);
+}
+
+/*
+ * The picture just coded took `extra` bits more than RateCoded was told.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline void RateRecount(struct VideoEncodeBase *_base, struct VeRateControl *control, double extra)
+{
+    ((void (*)(struct VideoEncodeBase *, struct VeRateControl *, double))POWEROS_VECTOR(_base, -128))(_base, control, extra);
+}
+
+/*
+ * The index of the step nearest `wanted` in a table of `count` steps, each `divisor` times the step.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline uint32_t StepIndex(struct VideoEncodeBase *_base, const uint16_t *steps, uint32_t count, uint32_t divisor, double wanted)
+{
+    return ((uint32_t (*)(struct VideoEncodeBase *, const uint16_t *, uint32_t, uint32_t, double))POWEROS_VECTOR(_base, -136))(_base, steps, count, divisor, wanted);
+}
+
+/*
+ * One block's motion search: its best vector, and its cost, into `found`.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline void MotionSearch(struct VideoEncodeBase *_base, const struct VeMotionSearch *search, struct VeMotionFound *found)
+{
+    ((void (*)(struct VideoEncodeBase *, const struct VeMotionSearch *, struct VeMotionFound *))POWEROS_VECTOR(_base, -144))(_base, search, found);
+}
+
+/*
+ * What a CABAC bin costs by `context ^ bin` - an even index the most probable symbol, an odd one the least - by `model` (VECABAC_*), `one_bit` to a bit.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline void CabacBinCosts(struct VideoEncodeBase *_base, uint32_t model, uint32_t one_bit, uint32_t (*costs)[128])
+{
+    ((void (*)(struct VideoEncodeBase *, uint32_t, uint32_t, uint32_t (*)[128]))POWEROS_VECTOR(_base, -152))(_base, model, one_bit, costs);
+}
+
+/*
+ * Whether a picture measured `key_complexity` as a key picture, `inter_complexity` as an inter picture and `difference` against its reference alone starts a new scene.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline bool SceneCut(struct VideoEncodeBase *_base, uint64_t key_complexity, uint64_t inter_complexity, uint64_t difference)
+{
+    return ((bool (*)(struct VideoEncodeBase *, uint64_t, uint64_t, uint64_t))POWEROS_VECTOR(_base, -160))(_base, key_complexity, inter_complexity, difference);
+}
+
+/*
+ * Whether the `width` x `height` brightness at `source` starts a new scene after the picture at `reference`, by SceneCut, measured over its 16x16 areas.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline bool PictureCut(struct VideoEncodeBase *_base, const uint8_t *source, uintptr_t source_stride, const uint8_t *reference, uintptr_t reference_stride, uint32_t width, uint32_t height)
+{
+    return ((bool (*)(struct VideoEncodeBase *, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint32_t, uint32_t))POWEROS_VECTOR(_base, -168))(_base, source, source_stride, reference, reference_stride, width, height);
+}
+
+/*
+ * Whether the picture just coded in `bits`, its units' steps' mean `mean_step`, is coded again at the quantiser it sets: the first inter picture after a cut that took far more than expected.
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline bool RateAgain(struct VideoEncodeBase *_base, struct VeRateControl *control, uint64_t bits, double mean_step)
+{
+    return ((bool (*)(struct VideoEncodeBase *, struct VeRateControl *, uint64_t, double))POWEROS_VECTOR(_base, -176))(_base, control, bits, mean_step);
+}
+
+/*
+ * Sets up `measure` for pictures `width` x `height` and answers the bytes its two reduced pictures take, for the caller to give `measure.planes`; 0 where a picture is too small to measure.
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline uintptr_t InitCutMeasure(struct VideoEncodeBase *_base, struct VeCutMeasure *measure, uint32_t width, uint32_t height)
+{
+    return ((uintptr_t (*)(struct VideoEncodeBase *, struct VeCutMeasure *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -184))(_base, measure, width, height);
+}
+
+/*
+ * Reduces the brightness at `luma`, rows `pitch` bytes apart, into `measure`; where `ask`, whether it starts a new scene after the picture kept last (PictureCut).
+ *
+ * Vector 23 (LVO -192).
+ */
+static inline bool MeasureCut(struct VideoEncodeBase *_base, struct VeCutMeasure *measure, const uint8_t *luma, uintptr_t pitch, bool ask)
+{
+    return ((bool (*)(struct VideoEncodeBase *, struct VeCutMeasure *, const uint8_t *, uintptr_t, bool))POWEROS_VECTOR(_base, -192))(_base, measure, luma, pitch, ask);
+}
+
+/*
+ * Keeps the picture MeasureCut reduced last as the reference of the next.
+ *
+ * Vector 24 (LVO -200).
+ */
+static inline void KeepCutPicture(struct VideoEncodeBase *_base, struct VeCutMeasure *measure)
+{
+    ((void (*)(struct VideoEncodeBase *, struct VeCutMeasure *))POWEROS_VECTOR(_base, -200))(_base, measure);
+}
+
+/*
+ * The picture about to be planned comes `seconds` after the one before it, under VERATEF_TIMES: the bits that time brought go into the buffer. Whether a key picture is due: `gop` pictures' time at `rate` passed since the last.
+ *
+ * Vector 25 (LVO -208).
+ */
+static inline bool RateElapsed(struct VideoEncodeBase *_base, struct VeRateControl *control, double seconds)
+{
+    return ((bool (*)(struct VideoEncodeBase *, struct VeRateControl *, double))POWEROS_VECTOR(_base, -208))(_base, control, seconds);
+}
+
+/* --- libc --- */
+
+/*
+ * Where the opener's errno is: the same address for as long as the library is open.
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline int *libc_errno(struct LibCBase *_base)
+{
+    return ((int *(*)(struct LibCBase *))POWEROS_VECTOR(_base, -40))(_base);
+}
+
+/*
+ * The opener's standard input (0), output (1) or error stream (2); null for another number.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline struct libc_FILE *libc_stream(struct LibCBase *_base, int which)
+{
+    return ((struct libc_FILE *(*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -48))(_base, which);
+}
+
+/*
+ * An argument line made into argv, the program's name first, a null after the last; `count` is told how many. Null when there is no memory.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline char **libc_arguments(struct LibCBase *_base, const uint8_t *line, uintptr_t length, int *count)
+{
+    return ((char **(*)(struct LibCBase *, const uint8_t *, uintptr_t, int *))POWEROS_VECTOR(_base, -56))(_base, line, length, count);
+}
+
+/*
+ * A function to be called when the program ends through exit; 0, or not 0 when 32 are kept already.
+ *
+ * Vector 7 (LVO -64).
+ */
+static inline int libc_atexit(struct LibCBase *_base, void (*handler)(void))
+{
+    return ((int (*)(struct LibCBase *, void (*)(void)))POWEROS_VECTOR(_base, -64))(_base, handler);
+}
+
+/*
+ * Every function atexit was handed called, the last first, and forgotten.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline void libc_exit_handlers(struct LibCBase *_base)
+{
+    ((void (*)(struct LibCBase *))POWEROS_VECTOR(_base, -72))(_base);
+}
+
+/*
+ * A line written to the standard error stream, the program's name and a colon in front of it.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline void libc_complain(struct LibCBase *_base, const char *text)
+{
+    ((void (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -80))(_base, text);
+}
+
+/*
+ * A failed assertion written to the standard error stream: the file, the line, the function and the expression.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline void libc_assertion(struct LibCBase *_base, const char *expression, const char *file, unsigned int line, const char *function)
+{
+    ((void (*)(struct LibCBase *, const char *, const char *, unsigned int, const char *))POWEROS_VECTOR(_base, -88))(_base, expression, file, line, function);
+}
+
+/*
+ * A function to be called when the program ends through quick_exit; 0, or not 0 when 32 are kept already.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int libc_at_quick_exit(struct LibCBase *_base, void (*handler)(void))
+{
+    return ((int (*)(struct LibCBase *, void (*)(void)))POWEROS_VECTOR(_base, -96))(_base, handler);
+}
+
+/*
+ * Every function at_quick_exit was handed called, the last first, and forgotten.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline void libc_quick_exit_handlers(struct LibCBase *_base)
+{
+    ((void (*)(struct LibCBase *))POWEROS_VECTOR(_base, -104))(_base);
+}
+
+/*
+ * `size` bytes from the opener's heap, aligned for anything; null, errno ENOMEM, when there are none.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline void *libc_malloc(struct LibCBase *_base, uintptr_t size)
+{
+    return ((void *(*)(struct LibCBase *, uintptr_t))POWEROS_VECTOR(_base, -112))(_base, size);
+}
+
+/*
+ * `count` items of `size` bytes, cleared; null, errno ENOMEM, when there is no memory or the product does not fit.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline void *libc_calloc(struct LibCBase *_base, uintptr_t count, uintptr_t size)
+{
+    return ((void *(*)(struct LibCBase *, uintptr_t, uintptr_t))POWEROS_VECTOR(_base, -120))(_base, count, size);
+}
+
+/*
+ * A block made `size` bytes long, moved where it must be; null, the block as it was, when there is no memory.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline void *libc_realloc(struct LibCBase *_base, void *block, uintptr_t size)
+{
+    return ((void *(*)(struct LibCBase *, void *, uintptr_t))POWEROS_VECTOR(_base, -128))(_base, block, size);
+}
+
+/*
+ * A block of malloc, calloc or realloc given back. Null does nothing.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline void libc_free(struct LibCBase *_base, void *block)
+{
+    ((void (*)(struct LibCBase *, void *))POWEROS_VECTOR(_base, -136))(_base, block);
+}
+
+/*
+ * `size` bytes from the opener's heap at an address that is a multiple of `alignment`, a power of two; null with errno EINVAL or ENOMEM.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline void *libc_aligned_alloc(struct LibCBase *_base, uintptr_t alignment, uintptr_t size)
+{
+    return ((void *(*)(struct LibCBase *, uintptr_t, uintptr_t))POWEROS_VECTOR(_base, -144))(_base, alignment, size);
+}
+
+/*
+ * `size` bytes from the opener's heap at a multiple of `alignment` into `block`; 0, or EINVAL or ENOMEM as the answer.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline int libc_posix_memalign(struct LibCBase *_base, void **block, uintptr_t alignment, uintptr_t size)
+{
+    return ((int (*)(struct LibCBase *, void **, uintptr_t, uintptr_t))POWEROS_VECTOR(_base, -152))(_base, block, alignment, size);
+}
+
+/*
+ * The first byte equal to `byte` among `length` bytes; null for none.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline void *libc_memchr(struct LibCBase *_base, const void *block, int byte, uintptr_t length)
+{
+    return ((void *(*)(struct LibCBase *, const void *, int, uintptr_t))POWEROS_VECTOR(_base, -160))(_base, block, byte, length);
+}
+
+/*
+ * `length` bytes of two blocks compared as unsigned bytes: below 0, 0 or above.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline int libc_memcmp(struct LibCBase *_base, const void *a, const void *b, uintptr_t length)
+{
+    return ((int (*)(struct LibCBase *, const void *, const void *, uintptr_t))POWEROS_VECTOR(_base, -168))(_base, a, b, length);
+}
+
+/*
+ * How many bytes a string has before its NUL.
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline uintptr_t libc_strlen(struct LibCBase *_base, const char *text)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -176))(_base, text);
+}
+
+/*
+ * How many bytes a string has before its NUL, `most` at most.
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline uintptr_t libc_strnlen(struct LibCBase *_base, const uint8_t *text, uintptr_t most)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -184))(_base, text, most);
+}
+
+/*
+ * A string copied with its NUL; `to`.
+ *
+ * Vector 23 (LVO -192).
+ */
+static inline char *libc_strcpy(struct LibCBase *_base, uint8_t *to, const char *from)
+{
+    return ((char *(*)(struct LibCBase *, uint8_t *, const char *))POWEROS_VECTOR(_base, -192))(_base, to, from);
+}
+
+/*
+ * At most `count` bytes of a string copied, the rest of `count` filled with NULs; `to`. No NUL when the string is longer.
+ *
+ * Vector 24 (LVO -200).
+ */
+static inline uint8_t *libc_strncpy(struct LibCBase *_base, uint8_t *to, const char *from, uintptr_t count)
+{
+    return ((uint8_t *(*)(struct LibCBase *, uint8_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -200))(_base, to, from, count);
+}
+
+/*
+ * A string added to the end of another; `to`.
+ *
+ * Vector 25 (LVO -208).
+ */
+static inline char *libc_strcat(struct LibCBase *_base, char *to, const char *from)
+{
+    return ((char *(*)(struct LibCBase *, char *, const char *))POWEROS_VECTOR(_base, -208))(_base, to, from);
+}
+
+/*
+ * At most `count` bytes of a string added to the end of another, and a NUL; `to`.
+ *
+ * Vector 26 (LVO -216).
+ */
+static inline char *libc_strncat(struct LibCBase *_base, char *to, const uint8_t *from, uintptr_t count)
+{
+    return ((char *(*)(struct LibCBase *, char *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -216))(_base, to, from, count);
+}
+
+/*
+ * Two strings compared as unsigned bytes: below 0, 0 or above.
+ *
+ * Vector 27 (LVO -224).
+ */
+static inline int libc_strcmp(struct LibCBase *_base, const char *a, const char *b)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -224))(_base, a, b);
+}
+
+/*
+ * At most `count` bytes of two strings compared as unsigned bytes.
+ *
+ * Vector 28 (LVO -232).
+ */
+static inline int libc_strncmp(struct LibCBase *_base, const uint8_t *a, const uint8_t *b, uintptr_t count)
+{
+    return ((int (*)(struct LibCBase *, const uint8_t *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -232))(_base, a, b, count);
+}
+
+/*
+ * The first `byte` in a string, its NUL counted; null for none.
+ *
+ * Vector 29 (LVO -240).
+ */
+static inline char *libc_strchr(struct LibCBase *_base, const char *text, int byte)
+{
+    return ((char *(*)(struct LibCBase *, const char *, int))POWEROS_VECTOR(_base, -240))(_base, text, byte);
+}
+
+/*
+ * The last `byte` in a string, its NUL counted; null for none.
+ *
+ * Vector 30 (LVO -248).
+ */
+static inline char *libc_strrchr(struct LibCBase *_base, const char *text, int byte)
+{
+    return ((char *(*)(struct LibCBase *, const char *, int))POWEROS_VECTOR(_base, -248))(_base, text, byte);
+}
+
+/*
+ * The first place `part` stands in a string; null for none, the string itself for an empty part.
+ *
+ * Vector 31 (LVO -256).
+ */
+static inline char *libc_strstr(struct LibCBase *_base, const char *text, const char *part)
+{
+    return ((char *(*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -256))(_base, text, part);
+}
+
+/*
+ * How many bytes at the start of a string are all in `set`.
+ *
+ * Vector 32 (LVO -264).
+ */
+static inline uintptr_t libc_strspn(struct LibCBase *_base, const char *text, const char *set)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -264))(_base, text, set);
+}
+
+/*
+ * How many bytes at the start of a string are none of `set`.
+ *
+ * Vector 33 (LVO -272).
+ */
+static inline uintptr_t libc_strcspn(struct LibCBase *_base, const char *text, const char *set)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -272))(_base, text, set);
+}
+
+/*
+ * The first byte of a string that is in `set`; null for none.
+ *
+ * Vector 34 (LVO -280).
+ */
+static inline char *libc_strpbrk(struct LibCBase *_base, const char *text, const char *set)
+{
+    return ((char *(*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -280))(_base, text, set);
+}
+
+/*
+ * The next token of a string cut at `separators`, the place kept in `state`; null when there are no more.
+ *
+ * Vector 35 (LVO -288).
+ */
+static inline char *libc_strtok_r(struct LibCBase *_base, char *text, const char *separators, char **state)
+{
+    return ((char *(*)(struct LibCBase *, char *, const char *, char **))POWEROS_VECTOR(_base, -288))(_base, text, separators, state);
+}
+
+/*
+ * A copy of a string on the opener's heap, to be freed; null, errno ENOMEM, when there is no memory.
+ *
+ * Vector 36 (LVO -296).
+ */
+static inline char *libc_strdup(struct LibCBase *_base, const char *text)
+{
+    return ((char *(*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -296))(_base, text);
+}
+
+/*
+ * What an errno value means, in English: a text of the library's own.
+ *
+ * Vector 37 (LVO -304).
+ */
+static inline const char *libc_strerror(struct LibCBase *_base, int code)
+{
+    return ((const char *(*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -304))(_base, code);
+}
+
+/*
+ * The next token of a string cut at `separators`, the place kept in the opener's base; null when there are no more.
+ *
+ * Vector 38 (LVO -312).
+ */
+static inline char *libc_strtok(struct LibCBase *_base, char *text, const char *separators)
+{
+    return ((char *(*)(struct LibCBase *, char *, const char *))POWEROS_VECTOR(_base, -312))(_base, text, separators);
+}
+
+/*
+ * A string made into one that strcmp orders as strcoll orders the first: a copy, at most `count` bytes with the NUL; the length the whole has.
+ *
+ * Vector 39 (LVO -320).
+ */
+static inline uintptr_t libc_strxfrm(struct LibCBase *_base, uint8_t *to, const char *from, uintptr_t count)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -320))(_base, to, from, count);
+}
+
+/*
+ * Two strings compared with ASCII's capitals taken as small letters: below 0, 0 or above.
+ *
+ * Vector 40 (LVO -328).
+ */
+static inline int libc_strcasecmp(struct LibCBase *_base, const char *a, const char *b)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -328))(_base, a, b);
+}
+
+/*
+ * At most `count` bytes of two strings compared with ASCII's capitals taken as small letters.
+ *
+ * Vector 41 (LVO -336).
+ */
+static inline int libc_strncasecmp(struct LibCBase *_base, const uint8_t *a, const uint8_t *b, uintptr_t count)
+{
+    return ((int (*)(struct LibCBase *, const uint8_t *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -336))(_base, a, b, count);
+}
+
+/*
+ * A copy of at most `most` bytes of a string on the opener's heap, with a NUL, to be freed; null, errno ENOMEM, when there is no memory.
+ *
+ * Vector 42 (LVO -344).
+ */
+static inline char *libc_strndup(struct LibCBase *_base, const uint8_t *text, uintptr_t most)
+{
+    return ((char *(*)(struct LibCBase *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -344))(_base, text, most);
+}
+
+/*
+ * A string copied with its NUL; where the NUL stands in `to`.
+ *
+ * Vector 43 (LVO -352).
+ */
+static inline char *libc_stpcpy(struct LibCBase *_base, uint8_t *to, const char *from)
+{
+    return ((char *(*)(struct LibCBase *, uint8_t *, const char *))POWEROS_VECTOR(_base, -352))(_base, to, from);
+}
+
+/*
+ * At most `count` bytes of a string copied, the rest of `count` filled with NULs; where the first NUL stands in `to`, or `to` + `count`.
+ *
+ * Vector 44 (LVO -360).
+ */
+static inline uint8_t *libc_stpncpy(struct LibCBase *_base, uint8_t *to, const char *from, uintptr_t count)
+{
+    return ((uint8_t *(*)(struct LibCBase *, uint8_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -360))(_base, to, from, count);
+}
+
+/*
+ * Bytes copied up to and with the first `byte`, `length` at most; the place behind that byte in `to`, or null when it was not among them.
+ *
+ * Vector 45 (LVO -368).
+ */
+static inline void *libc_memccpy(struct LibCBase *_base, void *to, const void *from, int byte, uintptr_t length)
+{
+    return ((void *(*)(struct LibCBase *, void *, const void *, int, uintptr_t))POWEROS_VECTOR(_base, -368))(_base, to, from, byte, length);
+}
+
+/*
+ * The first place the bytes of `part` stand in a block; null for none, the block itself for an empty part.
+ *
+ * Vector 46 (LVO -376).
+ */
+static inline void *libc_memmem(struct LibCBase *_base, const void *block, uintptr_t length, const void *part, uintptr_t part_length)
+{
+    return ((void *(*)(struct LibCBase *, const void *, uintptr_t, const void *, uintptr_t))POWEROS_VECTOR(_base, -376))(_base, block, length, part, part_length);
+}
+
+/*
+ * The first place `part` stands in a string, ASCII's capitals taken as small letters; null for none, the string itself for an empty part.
+ *
+ * Vector 47 (LVO -384).
+ */
+static inline char *libc_strcasestr(struct LibCBase *_base, const char *text, const char *part)
+{
+    return ((char *(*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -384))(_base, text, part);
+}
+
+/*
+ * The next field of a string cut at the first of `separators`, `text` moved behind it; null when `text` holds null.
+ *
+ * Vector 48 (LVO -392).
+ */
+static inline char *libc_strsep(struct LibCBase *_base, char **text, const char *separators)
+{
+    return ((char *(*)(struct LibCBase *, char **, const char *))POWEROS_VECTOR(_base, -392))(_base, text, separators);
+}
+
+/*
+ * A string copied into `size` bytes, cut to fit and always with a NUL; the length of the string.
+ *
+ * Vector 49 (LVO -400).
+ */
+static inline uintptr_t libc_strlcpy(struct LibCBase *_base, uint8_t *to, const char *from, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -400))(_base, to, from, size);
+}
+
+/*
+ * A string added to the one in a buffer of `size` bytes, cut to fit and with a NUL; the length the whole would have.
+ *
+ * Vector 50 (LVO -408).
+ */
+static inline uintptr_t libc_strlcat(struct LibCBase *_base, uint8_t *to, const char *from, uintptr_t size)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -408))(_base, to, from, size);
+}
+
+/*
+ * What an errno value means, copied into `buffer`; 0, EINVAL for a number that is no errno value, ERANGE when the text was cut.
+ *
+ * Vector 51 (LVO -416).
+ */
+static inline int libc_strerror_r(struct LibCBase *_base, int code, uint8_t *buffer, uintptr_t size)
+{
+    return ((int (*)(struct LibCBase *, int, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -416))(_base, code, buffer, size);
+}
+
+/*
+ * `length` bytes set to 0.
+ *
+ * Vector 52 (LVO -424).
+ */
+static inline void libc_bzero(struct LibCBase *_base, void *block, uintptr_t length)
+{
+    ((void (*)(struct LibCBase *, void *, uintptr_t))POWEROS_VECTOR(_base, -424))(_base, block, length);
+}
+
+/*
+ * `length` bytes copied from `from` to `to`, which may overlap.
+ *
+ * Vector 53 (LVO -432).
+ */
+static inline void libc_bcopy(struct LibCBase *_base, const void *from, void *to, uintptr_t length)
+{
+    ((void (*)(struct LibCBase *, const void *, void *, uintptr_t))POWEROS_VECTOR(_base, -432))(_base, from, to, length);
+}
+
+/*
+ * Whether `length` bytes of two blocks differ: 0 when they are the same.
+ *
+ * Vector 54 (LVO -440).
+ */
+static inline int libc_bcmp(struct LibCBase *_base, const void *a, const void *b, uintptr_t length)
+{
+    return ((int (*)(struct LibCBase *, const void *, const void *, uintptr_t))POWEROS_VECTOR(_base, -440))(_base, a, b, length);
+}
+
+/*
+ * The place of the lowest bit set in a number, counted from 1; 0 for 0.
+ *
+ * Vector 55 (LVO -448).
+ */
+static inline int libc_ffs(struct LibCBase *_base, int number)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -448))(_base, number);
+}
+
+/*
+ * Whether a character is a letter or a digit of ASCII.
+ *
+ * Vector 56 (LVO -456).
+ */
+static inline int libc_isalnum(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -456))(_base, character);
+}
+
+/*
+ * Whether a character is a letter of ASCII.
+ *
+ * Vector 57 (LVO -464).
+ */
+static inline int libc_isalpha(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -464))(_base, character);
+}
+
+/*
+ * Whether a character is a space or a tab.
+ *
+ * Vector 58 (LVO -472).
+ */
+static inline int libc_isblank(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -472))(_base, character);
+}
+
+/*
+ * Whether a character is a control character of ASCII.
+ *
+ * Vector 59 (LVO -480).
+ */
+static inline int libc_iscntrl(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -480))(_base, character);
+}
+
+/*
+ * Whether a character is a decimal digit.
+ *
+ * Vector 60 (LVO -488).
+ */
+static inline int libc_isdigit(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -488))(_base, character);
+}
+
+/*
+ * Whether a character is printed and is not the space.
+ *
+ * Vector 61 (LVO -496).
+ */
+static inline int libc_isgraph(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -496))(_base, character);
+}
+
+/*
+ * Whether a character is a small letter of ASCII.
+ *
+ * Vector 62 (LVO -504).
+ */
+static inline int libc_islower(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -504))(_base, character);
+}
+
+/*
+ * Whether a character is printed, the space among them.
+ *
+ * Vector 63 (LVO -512).
+ */
+static inline int libc_isprint(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -512))(_base, character);
+}
+
+/*
+ * Whether a character is printed and is neither a letter, a digit nor the space.
+ *
+ * Vector 64 (LVO -520).
+ */
+static inline int libc_ispunct(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -520))(_base, character);
+}
+
+/*
+ * Whether a character is white space: the space, a tab, a line feed, a vertical tab, a form feed or a carriage return.
+ *
+ * Vector 65 (LVO -528).
+ */
+static inline int libc_isspace(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -528))(_base, character);
+}
+
+/*
+ * Whether a character is a capital letter of ASCII.
+ *
+ * Vector 66 (LVO -536).
+ */
+static inline int libc_isupper(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -536))(_base, character);
+}
+
+/*
+ * Whether a character is a hexadecimal digit.
+ *
+ * Vector 67 (LVO -544).
+ */
+static inline int libc_isxdigit(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -544))(_base, character);
+}
+
+/*
+ * A capital letter of ASCII as its small one; any other character as it is.
+ *
+ * Vector 68 (LVO -552).
+ */
+static inline int libc_tolower(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -552))(_base, character);
+}
+
+/*
+ * A small letter of ASCII as its capital; any other character as it is.
+ *
+ * Vector 69 (LVO -560).
+ */
+static inline int libc_toupper(struct LibCBase *_base, int character)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -560))(_base, character);
+}
+
+/*
+ * A whole number read from a string in base `radix` (0: by its prefix); `end` is told where it stopped. Out of range: the nearest limit, errno ERANGE.
+ *
+ * Vector 70 (LVO -568).
+ */
+static inline long libc_strtol(struct LibCBase *_base, const char *text, char **end, int radix)
+{
+    return ((long (*)(struct LibCBase *, const char *, char **, int))POWEROS_VECTOR(_base, -568))(_base, text, end, radix);
+}
+
+/*
+ * An unsigned whole number read from a string in base `radix` (0: by its prefix); `end` is told where it stopped.
+ *
+ * Vector 71 (LVO -576).
+ */
+static inline unsigned long libc_strtoul(struct LibCBase *_base, const char *text, char **end, int radix)
+{
+    return ((unsigned long (*)(struct LibCBase *, const char *, char **, int))POWEROS_VECTOR(_base, -576))(_base, text, end, radix);
+}
+
+/*
+ * A number read from a string to the double nearest it; `end` is told where it stopped.
+ *
+ * Vector 72 (LVO -584).
+ */
+static inline double libc_strtod(struct LibCBase *_base, const char *text, char **end)
+{
+    return ((double (*)(struct LibCBase *, const char *, char **))POWEROS_VECTOR(_base, -584))(_base, text, end);
+}
+
+/*
+ * `count` items of `size` bytes sorted in place by `compare`.
+ *
+ * Vector 73 (LVO -592).
+ */
+static inline void libc_qsort(struct LibCBase *_base, void *items, uintptr_t count, uintptr_t size, int (*compare)(const void *, const void *))
+{
+    ((void (*)(struct LibCBase *, void *, uintptr_t, uintptr_t, int (*)(const void *, const void *)))POWEROS_VECTOR(_base, -592))(_base, items, count, size, compare);
+}
+
+/*
+ * The item equal to `key` among `count` sorted items, by `compare`; null for none.
+ *
+ * Vector 74 (LVO -600).
+ */
+static inline void *libc_bsearch(struct LibCBase *_base, const void *key, const void *items, uintptr_t count, uintptr_t size, int (*compare)(const void *, const void *))
+{
+    return ((void *(*)(struct LibCBase *, const void *, const void *, uintptr_t, uintptr_t, int (*)(const void *, const void *)))POWEROS_VECTOR(_base, -600))(_base, key, items, count, size, compare);
+}
+
+/*
+ * The next number of the opener's sequence, from 0 to RAND_MAX.
+ *
+ * Vector 75 (LVO -608).
+ */
+static inline int libc_rand(struct LibCBase *_base)
+{
+    return ((int (*)(struct LibCBase *))POWEROS_VECTOR(_base, -608))(_base);
+}
+
+/*
+ * The opener's sequence begun anew from `seed`.
+ *
+ * Vector 76 (LVO -616).
+ */
+static inline void libc_srand(struct LibCBase *_base, unsigned int seed)
+{
+    ((void (*)(struct LibCBase *, unsigned int))POWEROS_VECTOR(_base, -616))(_base, seed);
+}
+
+/*
+ * A variable's value, the process's own or ENV:'s; null for none. The text is the opener's until the library is closed.
+ *
+ * Vector 77 (LVO -624).
+ */
+static inline char *libc_getenv(struct LibCBase *_base, const char *name)
+{
+    return ((char *(*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -624))(_base, name);
+}
+
+/*
+ * A number without its sign.
+ *
+ * Vector 78 (LVO -632).
+ */
+static inline int libc_abs(struct LibCBase *_base, int number)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -632))(_base, number);
+}
+
+/*
+ * A long number without its sign.
+ *
+ * Vector 79 (LVO -640).
+ */
+static inline long libc_labs(struct LibCBase *_base, long number)
+{
+    return ((long (*)(struct LibCBase *, long))POWEROS_VECTOR(_base, -640))(_base, number);
+}
+
+/*
+ * A division's quotient, cut towards zero, and its remainder.
+ *
+ * Vector 80 (LVO -648).
+ */
+static inline struct libc_div_t libc_div(struct LibCBase *_base, int numerator, int denominator)
+{
+    return ((struct libc_div_t (*)(struct LibCBase *, int, int))POWEROS_VECTOR(_base, -648))(_base, numerator, denominator);
+}
+
+/*
+ * A long division's quotient, cut towards zero, and its remainder.
+ *
+ * Vector 81 (LVO -656).
+ */
+static inline struct libc_ldiv_t libc_ldiv(struct LibCBase *_base, long numerator, long denominator)
+{
+    return ((struct libc_ldiv_t (*)(struct LibCBase *, long, long))POWEROS_VECTOR(_base, -656))(_base, numerator, denominator);
+}
+
+/*
+ * A whole number read from a string in base 10, as strtol reads it; no word of an error.
+ *
+ * Vector 82 (LVO -664).
+ */
+static inline int libc_atoi(struct LibCBase *_base, const char *text)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -664))(_base, text);
+}
+
+/*
+ * A long whole number read from a string in base 10, as strtol reads it; no word of an error.
+ *
+ * Vector 83 (LVO -672).
+ */
+static inline long libc_atol(struct LibCBase *_base, const char *text)
+{
+    return ((long (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -672))(_base, text);
+}
+
+/*
+ * A number read from a string, as strtod reads it; no word of where it stopped.
+ *
+ * Vector 84 (LVO -680).
+ */
+static inline double libc_atof(struct LibCBase *_base, const char *text)
+{
+    return ((double (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -680))(_base, text);
+}
+
+/*
+ * A number read from a string to the float nearest it; `end` is told where it stopped.
+ *
+ * Vector 85 (LVO -688).
+ */
+static inline float libc_strtof(struct LibCBase *_base, const char *text, char **end)
+{
+    return ((float (*)(struct LibCBase *, const char *, char **))POWEROS_VECTOR(_base, -688))(_base, text, end);
+}
+
+/*
+ * A number read from a string as strtod reads it, answered as a long double.
+ *
+ * Vector 86 (LVO -696).
+ */
+static inline double libc_strtold(struct LibCBase *_base, const char *text, char **end)
+{
+    return ((double (*)(struct LibCBase *, const char *, char **))POWEROS_VECTOR(_base, -696))(_base, text, end);
+}
+
+/*
+ * A command line run by a shell, and waited for; its return code, -1 with errno when no shell could be started. Null asks whether there is a shell: not 0.
+ *
+ * Vector 87 (LVO -704).
+ */
+static inline int libc_system(struct LibCBase *_base, const char *command)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -704))(_base, command);
+}
+
+/*
+ * A variable of the process set to a value, or left alone when it is there and `overwrite` is 0; 0, or -1 with errno.
+ *
+ * Vector 88 (LVO -712).
+ */
+static inline int libc_setenv(struct LibCBase *_base, const char *name, const char *value, int overwrite)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *, int))POWEROS_VECTOR(_base, -712))(_base, name, value, overwrite);
+}
+
+/*
+ * A variable taken out of the program's environment; 0, or -1 with errno.
+ *
+ * Vector 89 (LVO -720).
+ */
+static inline int libc_unsetenv(struct LibCBase *_base, const char *name)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -720))(_base, name);
+}
+
+/*
+ * A variable set from a text of the form `name=value`, or taken away by a name alone; 0, or -1 with errno.
+ *
+ * Vector 90 (LVO -728).
+ */
+static inline int libc_putenv(struct LibCBase *_base, char *text)
+{
+    return ((int (*)(struct LibCBase *, char *))POWEROS_VECTOR(_base, -728))(_base, text);
+}
+
+/*
+ * A file opened as a stream, by a mode of "r", "w" or "a", with "+" and "b"; null, errno saying why.
+ *
+ * Vector 91 (LVO -736).
+ */
+static inline struct libc_FILE *libc_fopen(struct LibCBase *_base, const char *name, const char *mode)
+{
+    return ((struct libc_FILE *(*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -736))(_base, name, mode);
+}
+
+/*
+ * A stream written out and closed; 0, or EOF when the last write failed.
+ *
+ * Vector 92 (LVO -744).
+ */
+static inline int libc_fclose(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -744))(_base, stream);
+}
+
+/*
+ * What a stream holds written out; null: every stream of the opener. 0, or EOF with errno.
+ *
+ * Vector 93 (LVO -752).
+ */
+static inline int libc_fflush(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -752))(_base, stream);
+}
+
+/*
+ * Up to `count` items of `size` bytes read; how many whole items were.
+ *
+ * Vector 94 (LVO -760).
+ */
+static inline uintptr_t libc_fread(struct LibCBase *_base, void *items, uintptr_t size, uintptr_t count, struct libc_FILE *stream)
+{
+    return ((uintptr_t (*)(struct LibCBase *, void *, uintptr_t, uintptr_t, struct libc_FILE *))POWEROS_VECTOR(_base, -760))(_base, items, size, count, stream);
+}
+
+/*
+ * `count` items of `size` bytes written; how many whole items were.
+ *
+ * Vector 95 (LVO -768).
+ */
+static inline uintptr_t libc_fwrite(struct LibCBase *_base, const void *items, uintptr_t size, uintptr_t count, struct libc_FILE *stream)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const void *, uintptr_t, uintptr_t, struct libc_FILE *))POWEROS_VECTOR(_base, -768))(_base, items, size, count, stream);
+}
+
+/*
+ * The next byte of a stream, or EOF at its end or on an error.
+ *
+ * Vector 96 (LVO -776).
+ */
+static inline int libc_fgetc(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -776))(_base, stream);
+}
+
+/*
+ * A line read into `buffer`, at most `size` - 1 bytes, its newline kept; null at the end before any byte.
+ *
+ * Vector 97 (LVO -784).
+ */
+static inline char *libc_fgets(struct LibCBase *_base, uint8_t *buffer, int size, struct libc_FILE *stream)
+{
+    return ((char *(*)(struct LibCBase *, uint8_t *, int, struct libc_FILE *))POWEROS_VECTOR(_base, -784))(_base, buffer, size, stream);
+}
+
+/*
+ * A byte written; the byte, or EOF on an error.
+ *
+ * Vector 98 (LVO -792).
+ */
+static inline int libc_fputc(struct LibCBase *_base, int byte, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_FILE *))POWEROS_VECTOR(_base, -792))(_base, byte, stream);
+}
+
+/*
+ * A string written without its NUL; 0 or above, or EOF on an error.
+ *
+ * Vector 99 (LVO -800).
+ */
+static inline int libc_fputs(struct LibCBase *_base, const char *text, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, const char *, struct libc_FILE *))POWEROS_VECTOR(_base, -800))(_base, text, stream);
+}
+
+/*
+ * A byte pushed back to be read next; the byte, or EOF when it cannot be.
+ *
+ * Vector 100 (LVO -808).
+ */
+static inline int libc_ungetc(struct LibCBase *_base, int byte, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_FILE *))POWEROS_VECTOR(_base, -808))(_base, byte, stream);
+}
+
+/*
+ * The place in a stream set, from its start (SEEK_SET), the place it is at (SEEK_CUR) or its end (SEEK_END); 0, or -1 with errno.
+ *
+ * Vector 101 (LVO -816).
+ */
+static inline int libc_fseek(struct LibCBase *_base, struct libc_FILE *stream, long offset, int whence)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, long, int))POWEROS_VECTOR(_base, -816))(_base, stream, offset, whence);
+}
+
+/*
+ * The place in a stream, in bytes from its start; -1 with errno when it has none.
+ *
+ * Vector 102 (LVO -824).
+ */
+static inline long libc_ftell(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((long (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -824))(_base, stream);
+}
+
+/*
+ * Whether a read came to the stream's end.
+ *
+ * Vector 103 (LVO -832).
+ */
+static inline int libc_feof(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -832))(_base, stream);
+}
+
+/*
+ * Whether a read or a write of the stream failed.
+ *
+ * Vector 104 (LVO -840).
+ */
+static inline int libc_ferror(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -840))(_base, stream);
+}
+
+/*
+ * The stream's end and error marks cleared.
+ *
+ * Vector 105 (LVO -848).
+ */
+static inline void libc_clearerr(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    ((void (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -848))(_base, stream);
+}
+
+/*
+ * How a stream is buffered (_IOFBF, _IOLBF, _IONBF) and with what buffer; 0, or not 0 when it cannot be.
+ *
+ * Vector 106 (LVO -856).
+ */
+static inline int libc_setvbuf(struct LibCBase *_base, struct libc_FILE *stream, uint8_t *buffer, int mode, uintptr_t size)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, uint8_t *, int, uintptr_t))POWEROS_VECTOR(_base, -856))(_base, stream, buffer, mode, size);
+}
+
+/*
+ * A file deleted; 0, or -1 with errno.
+ *
+ * Vector 107 (LVO -864).
+ */
+static inline int libc_remove(struct LibCBase *_base, const char *name)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -864))(_base, name);
+}
+
+/*
+ * A file given another name; 0, or -1 with errno.
+ *
+ * Vector 108 (LVO -872).
+ */
+static inline int libc_rename(struct LibCBase *_base, const char *from, const char *to)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -872))(_base, from, to);
+}
+
+/*
+ * Text made by a printf format and written to a stream, each argument asked of `arguments`; the bytes written, or below 0 on an error.
+ *
+ * Vector 109 (LVO -880).
+ */
+static inline int libc_print_stream(struct LibCBase *_base, struct libc_FILE *stream, const char *format, struct Arguments *arguments)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, const char *, struct Arguments *))POWEROS_VECTOR(_base, -880))(_base, stream, format, arguments);
+}
+
+/*
+ * Text made by a printf format into `buffer`, cut to `size` with a NUL, each argument asked of `arguments`; the bytes the whole text has.
+ *
+ * Vector 110 (LVO -888).
+ */
+static inline int libc_print_buffer(struct LibCBase *_base, uint8_t *buffer, uintptr_t size, const char *format, struct Arguments *arguments)
+{
+    return ((int (*)(struct LibCBase *, uint8_t *, uintptr_t, const char *, struct Arguments *))POWEROS_VECTOR(_base, -888))(_base, buffer, size, format, arguments);
+}
+
+/*
+ * A string and a newline written to the standard output; 0 or above, or EOF on an error.
+ *
+ * Vector 111 (LVO -896).
+ */
+static inline int libc_puts(struct LibCBase *_base, const char *text)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -896))(_base, text);
+}
+
+/*
+ * A byte written to the standard output; the byte, or EOF on an error.
+ *
+ * Vector 112 (LVO -904).
+ */
+static inline int libc_putchar(struct LibCBase *_base, int byte)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -904))(_base, byte);
+}
+
+/*
+ * The next byte of the standard input, or EOF at its end or on an error.
+ *
+ * Vector 113 (LVO -912).
+ */
+static inline int libc_getchar(struct LibCBase *_base)
+{
+    return ((int (*)(struct LibCBase *))POWEROS_VECTOR(_base, -912))(_base);
+}
+
+/*
+ * A stream set back to its start, its error mark cleared.
+ *
+ * Vector 114 (LVO -920).
+ */
+static inline void libc_rewind(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    ((void (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -920))(_base, stream);
+}
+
+/*
+ * What errno means written to the standard error stream, `text` and a colon in front where there is one.
+ *
+ * Vector 115 (LVO -928).
+ */
+static inline void libc_perror(struct LibCBase *_base, const char *text)
+{
+    ((void (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -928))(_base, text);
+}
+
+/*
+ * A stream closed and opened again on another file, or with a null name on its own, by a mode as fopen's; the stream, or null with errno, the stream closed.
+ *
+ * Vector 116 (LVO -936).
+ */
+static inline struct libc_FILE *libc_freopen(struct LibCBase *_base, const char *name, const char *mode, struct libc_FILE *stream)
+{
+    return ((struct libc_FILE *(*)(struct LibCBase *, const char *, const char *, struct libc_FILE *))POWEROS_VECTOR(_base, -936))(_base, name, mode, stream);
+}
+
+/*
+ * A new file in T: opened for reading and writing, deleted when its stream is closed; null with errno.
+ *
+ * Vector 117 (LVO -944).
+ */
+static inline struct libc_FILE *libc_tmpfile(struct LibCBase *_base)
+{
+    return ((struct libc_FILE *(*)(struct LibCBase *))POWEROS_VECTOR(_base, -944))(_base);
+}
+
+/*
+ * A name in T: that no file has, written into `buffer` (L_tmpnam bytes) or into the opener's own; null when none was found.
+ *
+ * Vector 118 (LVO -952).
+ */
+static inline char *libc_tmpnam(struct LibCBase *_base, uint8_t *buffer)
+{
+    return ((char *(*)(struct LibCBase *, uint8_t *))POWEROS_VECTOR(_base, -952))(_base, buffer);
+}
+
+/*
+ * A stream buffered in `buffer` (BUFSIZ bytes), or not at all for null.
+ *
+ * Vector 119 (LVO -960).
+ */
+static inline void libc_setbuf(struct LibCBase *_base, struct libc_FILE *stream, uint8_t *buffer)
+{
+    ((void (*)(struct LibCBase *, struct libc_FILE *, uint8_t *))POWEROS_VECTOR(_base, -960))(_base, stream, buffer);
+}
+
+/*
+ * The place a stream is at noted in `place`, for fsetpos; 0, or -1 with errno.
+ *
+ * Vector 120 (LVO -968).
+ */
+static inline int libc_fgetpos(struct LibCBase *_base, struct libc_FILE *stream, struct libc_fpos_t *place)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, struct libc_fpos_t *))POWEROS_VECTOR(_base, -968))(_base, stream, place);
+}
+
+/*
+ * A stream moved to a place fgetpos noted; 0, or -1 with errno.
+ *
+ * Vector 121 (LVO -976).
+ */
+static inline int libc_fsetpos(struct LibCBase *_base, struct libc_FILE *stream, const struct libc_fpos_t *place)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, const struct libc_fpos_t *))POWEROS_VECTOR(_base, -976))(_base, stream, place);
+}
+
+/*
+ * A stream taken for the calling task alone: nothing here, where one opener's streams are one task's.
+ *
+ * Vector 122 (LVO -984).
+ */
+static inline void libc_flockfile(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    ((void (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -984))(_base, stream);
+}
+
+/*
+ * A stream taken for the calling task if no other has it: always 0 here.
+ *
+ * Vector 123 (LVO -992).
+ */
+static inline int libc_ftrylockfile(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -992))(_base, stream);
+}
+
+/*
+ * A stream given up again after flockfile: nothing here.
+ *
+ * Vector 124 (LVO -1000).
+ */
+static inline void libc_funlockfile(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    ((void (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -1000))(_base, stream);
+}
+
+/*
+ * A string read by a scanf format, each item stored where the next of `arguments` points; how many were stored, or EOF when the string ended before the first.
+ *
+ * Vector 125 (LVO -1008).
+ */
+static inline int libc_scan_buffer(struct LibCBase *_base, const char *text, const char *format, struct Arguments *arguments)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *, struct Arguments *))POWEROS_VECTOR(_base, -1008))(_base, text, format, arguments);
+}
+
+/*
+ * A stream read by a scanf format, each item stored where the next of `arguments` points; how many were stored, or EOF when the stream ended or failed before the first.
+ *
+ * Vector 126 (LVO -1016).
+ */
+static inline int libc_scan_stream(struct LibCBase *_base, struct libc_FILE *stream, const char *format, struct Arguments *arguments)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, const char *, struct Arguments *))POWEROS_VECTOR(_base, -1016))(_base, stream, format, arguments);
+}
+
+/*
+ * The angle whose cosine is `x`, from 0 to pi; a NaN, errno EDOM, for an `x` beyond -1 to 1.
+ *
+ * Vector 127 (LVO -1024).
+ */
+static inline double libc_acos(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1024))(_base, x);
+}
+
+/*
+ * `acos` for a float: computed in double precision and rounded once.
+ *
+ * Vector 128 (LVO -1032).
+ */
+static inline float libc_acosf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1032))(_base, x);
+}
+
+/*
+ * `acos` for a long double, at the precision of a double.
+ *
+ * Vector 129 (LVO -1040).
+ */
+static inline double libc_acosl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1040))(_base, x);
+}
+
+/*
+ * The angle whose sine is `x`, from -pi/2 to pi/2; a NaN, errno EDOM, for an `x` beyond -1 to 1.
+ *
+ * Vector 130 (LVO -1048).
+ */
+static inline double libc_asin(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1048))(_base, x);
+}
+
+/*
+ * `asin` for a float: computed in double precision and rounded once.
+ *
+ * Vector 131 (LVO -1056).
+ */
+static inline float libc_asinf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1056))(_base, x);
+}
+
+/*
+ * `asin` for a long double, at the precision of a double.
+ *
+ * Vector 132 (LVO -1064).
+ */
+static inline double libc_asinl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1064))(_base, x);
+}
+
+/*
+ * The angle whose tangent is `x`, from -pi/2 to pi/2.
+ *
+ * Vector 133 (LVO -1072).
+ */
+static inline double libc_atan(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1072))(_base, x);
+}
+
+/*
+ * `atan` for a float: computed in double precision and rounded once.
+ *
+ * Vector 134 (LVO -1080).
+ */
+static inline float libc_atanf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1080))(_base, x);
+}
+
+/*
+ * `atan` for a long double, at the precision of a double.
+ *
+ * Vector 135 (LVO -1088).
+ */
+static inline double libc_atanl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1088))(_base, x);
+}
+
+/*
+ * The angle of the point (`x`, `y`) seen from the origin, from -pi to pi: the angle whose tangent is `y` / `x`, in the quadrant the two signs name.
+ *
+ * Vector 136 (LVO -1096).
+ */
+static inline double libc_atan2(struct LibCBase *_base, double y, double x)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1096))(_base, y, x);
+}
+
+/*
+ * `atan2` for a float: computed in double precision and rounded once.
+ *
+ * Vector 137 (LVO -1104).
+ */
+static inline float libc_atan2f(struct LibCBase *_base, float y, float x)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -1104))(_base, y, x);
+}
+
+/*
+ * `atan2` for a long double, at the precision of a double.
+ *
+ * Vector 138 (LVO -1112).
+ */
+static inline double libc_atan2l(struct LibCBase *_base, double y, double x)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1112))(_base, y, x);
+}
+
+/*
+ * The cosine of an angle in radians; a NaN, errno EDOM, for an infinity.
+ *
+ * Vector 139 (LVO -1120).
+ */
+static inline double libc_cos(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1120))(_base, x);
+}
+
+/*
+ * `cos` for a float: computed in double precision and rounded once.
+ *
+ * Vector 140 (LVO -1128).
+ */
+static inline float libc_cosf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1128))(_base, x);
+}
+
+/*
+ * `cos` for a long double, at the precision of a double.
+ *
+ * Vector 141 (LVO -1136).
+ */
+static inline double libc_cosl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1136))(_base, x);
+}
+
+/*
+ * The sine of an angle in radians; a NaN, errno EDOM, for an infinity.
+ *
+ * Vector 142 (LVO -1144).
+ */
+static inline double libc_sin(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1144))(_base, x);
+}
+
+/*
+ * `sin` for a float: computed in double precision and rounded once.
+ *
+ * Vector 143 (LVO -1152).
+ */
+static inline float libc_sinf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1152))(_base, x);
+}
+
+/*
+ * `sin` for a long double, at the precision of a double.
+ *
+ * Vector 144 (LVO -1160).
+ */
+static inline double libc_sinl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1160))(_base, x);
+}
+
+/*
+ * The tangent of an angle in radians; a NaN, errno EDOM, for an infinity.
+ *
+ * Vector 145 (LVO -1168).
+ */
+static inline double libc_tan(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1168))(_base, x);
+}
+
+/*
+ * `tan` for a float: computed in double precision and rounded once.
+ *
+ * Vector 146 (LVO -1176).
+ */
+static inline float libc_tanf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1176))(_base, x);
+}
+
+/*
+ * `tan` for a long double, at the precision of a double.
+ *
+ * Vector 147 (LVO -1184).
+ */
+static inline double libc_tanl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1184))(_base, x);
+}
+
+/*
+ * The number whose hyperbolic cosine is `x`, 0 or above; a NaN, errno EDOM, for an `x` below 1.
+ *
+ * Vector 148 (LVO -1192).
+ */
+static inline double libc_acosh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1192))(_base, x);
+}
+
+/*
+ * `acosh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 149 (LVO -1200).
+ */
+static inline float libc_acoshf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1200))(_base, x);
+}
+
+/*
+ * `acosh` for a long double, at the precision of a double.
+ *
+ * Vector 150 (LVO -1208).
+ */
+static inline double libc_acoshl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1208))(_base, x);
+}
+
+/*
+ * The number whose hyperbolic sine is `x`.
+ *
+ * Vector 151 (LVO -1216).
+ */
+static inline double libc_asinh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1216))(_base, x);
+}
+
+/*
+ * `asinh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 152 (LVO -1224).
+ */
+static inline float libc_asinhf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1224))(_base, x);
+}
+
+/*
+ * `asinh` for a long double, at the precision of a double.
+ *
+ * Vector 153 (LVO -1232).
+ */
+static inline double libc_asinhl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1232))(_base, x);
+}
+
+/*
+ * The number whose hyperbolic tangent is `x`; a NaN, errno EDOM, for an `x` beyond -1 to 1, an infinity, errno ERANGE, for -1 and 1.
+ *
+ * Vector 154 (LVO -1240).
+ */
+static inline double libc_atanh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1240))(_base, x);
+}
+
+/*
+ * `atanh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 155 (LVO -1248).
+ */
+static inline float libc_atanhf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1248))(_base, x);
+}
+
+/*
+ * `atanh` for a long double, at the precision of a double.
+ *
+ * Vector 156 (LVO -1256).
+ */
+static inline double libc_atanhl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1256))(_base, x);
+}
+
+/*
+ * The hyperbolic cosine of `x`, (e^x + e^-x) / 2; an infinity, errno ERANGE, when it is too large for the type.
+ *
+ * Vector 157 (LVO -1264).
+ */
+static inline double libc_cosh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1264))(_base, x);
+}
+
+/*
+ * `cosh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 158 (LVO -1272).
+ */
+static inline float libc_coshf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1272))(_base, x);
+}
+
+/*
+ * `cosh` for a long double, at the precision of a double.
+ *
+ * Vector 159 (LVO -1280).
+ */
+static inline double libc_coshl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1280))(_base, x);
+}
+
+/*
+ * The hyperbolic sine of `x`, (e^x - e^-x) / 2; an infinity, errno ERANGE, when it is too large for the type.
+ *
+ * Vector 160 (LVO -1288).
+ */
+static inline double libc_sinh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1288))(_base, x);
+}
+
+/*
+ * `sinh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 161 (LVO -1296).
+ */
+static inline float libc_sinhf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1296))(_base, x);
+}
+
+/*
+ * `sinh` for a long double, at the precision of a double.
+ *
+ * Vector 162 (LVO -1304).
+ */
+static inline double libc_sinhl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1304))(_base, x);
+}
+
+/*
+ * The hyperbolic tangent of `x`, sinh(x) / cosh(x), between -1 and 1.
+ *
+ * Vector 163 (LVO -1312).
+ */
+static inline double libc_tanh(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1312))(_base, x);
+}
+
+/*
+ * `tanh` for a float: computed in double precision and rounded once.
+ *
+ * Vector 164 (LVO -1320).
+ */
+static inline float libc_tanhf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1320))(_base, x);
+}
+
+/*
+ * `tanh` for a long double, at the precision of a double.
+ *
+ * Vector 165 (LVO -1328).
+ */
+static inline double libc_tanhl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1328))(_base, x);
+}
+
+/*
+ * e to the power `x`; an infinity, or a 0 for a power too small, with errno ERANGE when the type cannot hold it.
+ *
+ * Vector 166 (LVO -1336).
+ */
+static inline double libc_exp(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1336))(_base, x);
+}
+
+/*
+ * `exp` for a float: computed in double precision and rounded once.
+ *
+ * Vector 167 (LVO -1344).
+ */
+static inline float libc_expf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1344))(_base, x);
+}
+
+/*
+ * `exp` for a long double, at the precision of a double.
+ *
+ * Vector 168 (LVO -1352).
+ */
+static inline double libc_expl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1352))(_base, x);
+}
+
+/*
+ * 2 to the power `x`; an infinity, or a 0 for a power too small, with errno ERANGE when the type cannot hold it.
+ *
+ * Vector 169 (LVO -1360).
+ */
+static inline double libc_exp2(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1360))(_base, x);
+}
+
+/*
+ * `exp2` for a float: computed in double precision and rounded once.
+ *
+ * Vector 170 (LVO -1368).
+ */
+static inline float libc_exp2f(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1368))(_base, x);
+}
+
+/*
+ * `exp2` for a long double, at the precision of a double.
+ *
+ * Vector 171 (LVO -1376).
+ */
+static inline double libc_exp2l(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1376))(_base, x);
+}
+
+/*
+ * e to the power `x`, less 1, without the loss of `exp(x) - 1` near 0; an infinity, errno ERANGE, when it is too large for the type.
+ *
+ * Vector 172 (LVO -1384).
+ */
+static inline double libc_expm1(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1384))(_base, x);
+}
+
+/*
+ * `expm1` for a float: computed in double precision and rounded once.
+ *
+ * Vector 173 (LVO -1392).
+ */
+static inline float libc_expm1f(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1392))(_base, x);
+}
+
+/*
+ * `expm1` for a long double, at the precision of a double.
+ *
+ * Vector 174 (LVO -1400).
+ */
+static inline double libc_expm1l(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1400))(_base, x);
+}
+
+/*
+ * A number as a mantissa from 0.5 up to 1 and a power of two, `x` = mantissa * 2^`exponent`; the mantissa.
+ *
+ * Vector 175 (LVO -1408).
+ */
+static inline double libc_frexp(struct LibCBase *_base, double x, int *exponent)
+{
+    return ((double (*)(struct LibCBase *, double, int *))POWEROS_VECTOR(_base, -1408))(_base, x, exponent);
+}
+
+/*
+ * `frexp` for a float.
+ *
+ * Vector 176 (LVO -1416).
+ */
+static inline float libc_frexpf(struct LibCBase *_base, float x, int *exponent)
+{
+    return ((float (*)(struct LibCBase *, float, int *))POWEROS_VECTOR(_base, -1416))(_base, x, exponent);
+}
+
+/*
+ * `frexp` for a long double, at the precision of a double.
+ *
+ * Vector 177 (LVO -1424).
+ */
+static inline double libc_frexpl(struct LibCBase *_base, double x, int *exponent)
+{
+    return ((double (*)(struct LibCBase *, double, int *))POWEROS_VECTOR(_base, -1424))(_base, x, exponent);
+}
+
+/*
+ * A number's exponent of two as an int: FP_ILOGB0, INT_MAX or FP_ILOGBNAN, with errno EDOM, for 0, an infinity or a NaN.
+ *
+ * Vector 178 (LVO -1432).
+ */
+static inline int libc_ilogb(struct LibCBase *_base, double x)
+{
+    return ((int (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1432))(_base, x);
+}
+
+/*
+ * `ilogb` for a float.
+ *
+ * Vector 179 (LVO -1440).
+ */
+static inline int libc_ilogbf(struct LibCBase *_base, float x)
+{
+    return ((int (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1440))(_base, x);
+}
+
+/*
+ * `ilogb` for a long double, at the precision of a double.
+ *
+ * Vector 180 (LVO -1448).
+ */
+static inline int libc_ilogbl(struct LibCBase *_base, double x)
+{
+    return ((int (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1448))(_base, x);
+}
+
+/*
+ * The natural logarithm of `x`; a NaN, errno EDOM, below 0, minus infinity, errno ERANGE, for 0.
+ *
+ * Vector 181 (LVO -1456).
+ */
+static inline double libc_log(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1456))(_base, x);
+}
+
+/*
+ * `log` for a float: computed in double precision and rounded once.
+ *
+ * Vector 182 (LVO -1464).
+ */
+static inline float libc_logf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1464))(_base, x);
+}
+
+/*
+ * `log` for a long double, at the precision of a double.
+ *
+ * Vector 183 (LVO -1472).
+ */
+static inline double libc_logl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1472))(_base, x);
+}
+
+/*
+ * The logarithm of `x` to base 10; a NaN, errno EDOM, below 0, minus infinity, errno ERANGE, for 0.
+ *
+ * Vector 184 (LVO -1480).
+ */
+static inline double libc_log10(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1480))(_base, x);
+}
+
+/*
+ * `log10` for a float: computed in double precision and rounded once.
+ *
+ * Vector 185 (LVO -1488).
+ */
+static inline float libc_log10f(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1488))(_base, x);
+}
+
+/*
+ * `log10` for a long double, at the precision of a double.
+ *
+ * Vector 186 (LVO -1496).
+ */
+static inline double libc_log10l(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1496))(_base, x);
+}
+
+/*
+ * The logarithm of `x` to base 2; a NaN, errno EDOM, below 0, minus infinity, errno ERANGE, for 0.
+ *
+ * Vector 187 (LVO -1504).
+ */
+static inline double libc_log2(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1504))(_base, x);
+}
+
+/*
+ * `log2` for a float: computed in double precision and rounded once.
+ *
+ * Vector 188 (LVO -1512).
+ */
+static inline float libc_log2f(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1512))(_base, x);
+}
+
+/*
+ * `log2` for a long double, at the precision of a double.
+ *
+ * Vector 189 (LVO -1520).
+ */
+static inline double libc_log2l(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1520))(_base, x);
+}
+
+/*
+ * The natural logarithm of 1 + `x`, without the loss of `log(1 + x)` near 0; a NaN, errno EDOM, below -1, minus infinity, errno ERANGE, for -1.
+ *
+ * Vector 190 (LVO -1528).
+ */
+static inline double libc_log1p(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1528))(_base, x);
+}
+
+/*
+ * `log1p` for a float: computed in double precision and rounded once.
+ *
+ * Vector 191 (LVO -1536).
+ */
+static inline float libc_log1pf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1536))(_base, x);
+}
+
+/*
+ * `log1p` for a long double, at the precision of a double.
+ *
+ * Vector 192 (LVO -1544).
+ */
+static inline double libc_log1pl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1544))(_base, x);
+}
+
+/*
+ * A number's exponent of two as a floating-point number; minus infinity, errno ERANGE, for 0.
+ *
+ * Vector 193 (LVO -1552).
+ */
+static inline double libc_logb(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1552))(_base, x);
+}
+
+/*
+ * `logb` for a float.
+ *
+ * Vector 194 (LVO -1560).
+ */
+static inline float libc_logbf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1560))(_base, x);
+}
+
+/*
+ * `logb` for a long double, at the precision of a double.
+ *
+ * Vector 195 (LVO -1568).
+ */
+static inline double libc_logbl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1568))(_base, x);
+}
+
+/*
+ * A number's fraction, its whole part stored through `whole`; both have the sign of `x`.
+ *
+ * Vector 196 (LVO -1576).
+ */
+static inline double libc_modf(struct LibCBase *_base, double x, double *whole)
+{
+    return ((double (*)(struct LibCBase *, double, double *))POWEROS_VECTOR(_base, -1576))(_base, x, whole);
+}
+
+/*
+ * `modf` for a float.
+ *
+ * Vector 197 (LVO -1584).
+ */
+static inline float libc_modff(struct LibCBase *_base, float x, float *whole)
+{
+    return ((float (*)(struct LibCBase *, float, float *))POWEROS_VECTOR(_base, -1584))(_base, x, whole);
+}
+
+/*
+ * `modf` for a long double, at the precision of a double.
+ *
+ * Vector 198 (LVO -1592).
+ */
+static inline double libc_modfl(struct LibCBase *_base, double x, double *whole)
+{
+    return ((double (*)(struct LibCBase *, double, double *))POWEROS_VECTOR(_base, -1592))(_base, x, whole);
+}
+
+/*
+ * `x` times 2 to the power `n`, exactly unless the type cannot hold it: then an infinity or a 0, errno ERANGE.
+ *
+ * Vector 199 (LVO -1600).
+ */
+static inline double libc_scalbn(struct LibCBase *_base, double x, int n)
+{
+    return ((double (*)(struct LibCBase *, double, int))POWEROS_VECTOR(_base, -1600))(_base, x, n);
+}
+
+/*
+ * `scalbn` for a float.
+ *
+ * Vector 200 (LVO -1608).
+ */
+static inline float libc_scalbnf(struct LibCBase *_base, float x, int n)
+{
+    return ((float (*)(struct LibCBase *, float, int))POWEROS_VECTOR(_base, -1608))(_base, x, n);
+}
+
+/*
+ * `scalbn` for a long double, at the precision of a double.
+ *
+ * Vector 201 (LVO -1616).
+ */
+static inline double libc_scalbnl(struct LibCBase *_base, double x, int n)
+{
+    return ((double (*)(struct LibCBase *, double, int))POWEROS_VECTOR(_base, -1616))(_base, x, n);
+}
+
+/*
+ * `x` times 2 to the power `n`, a long: exactly unless the type cannot hold it, then an infinity or a 0, errno ERANGE.
+ *
+ * Vector 202 (LVO -1624).
+ */
+static inline double libc_scalbln(struct LibCBase *_base, double x, long n)
+{
+    return ((double (*)(struct LibCBase *, double, long))POWEROS_VECTOR(_base, -1624))(_base, x, n);
+}
+
+/*
+ * `scalbln` for a float.
+ *
+ * Vector 203 (LVO -1632).
+ */
+static inline float libc_scalblnf(struct LibCBase *_base, float x, long n)
+{
+    return ((float (*)(struct LibCBase *, float, long))POWEROS_VECTOR(_base, -1632))(_base, x, n);
+}
+
+/*
+ * `scalbln` for a long double, at the precision of a double.
+ *
+ * Vector 204 (LVO -1640).
+ */
+static inline double libc_scalblnl(struct LibCBase *_base, double x, long n)
+{
+    return ((double (*)(struct LibCBase *, double, long))POWEROS_VECTOR(_base, -1640))(_base, x, n);
+}
+
+/*
+ * The square root of `x`, correctly rounded; a NaN, errno EDOM, below 0.
+ *
+ * Vector 205 (LVO -1648).
+ */
+static inline double libc_sqrt(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1648))(_base, x);
+}
+
+/*
+ * `sqrt` for a float.
+ *
+ * Vector 206 (LVO -1656).
+ */
+static inline float libc_sqrtf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1656))(_base, x);
+}
+
+/*
+ * `sqrt` for a long double, at the precision of a double.
+ *
+ * Vector 207 (LVO -1664).
+ */
+static inline double libc_sqrtl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1664))(_base, x);
+}
+
+/*
+ * The cube root of `x`, with its sign.
+ *
+ * Vector 208 (LVO -1672).
+ */
+static inline double libc_cbrt(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1672))(_base, x);
+}
+
+/*
+ * `cbrt` for a float: computed in double precision and rounded once.
+ *
+ * Vector 209 (LVO -1680).
+ */
+static inline float libc_cbrtf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1680))(_base, x);
+}
+
+/*
+ * `cbrt` for a long double, at the precision of a double.
+ *
+ * Vector 210 (LVO -1688).
+ */
+static inline double libc_cbrtl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1688))(_base, x);
+}
+
+/*
+ * `x` without its sign.
+ *
+ * Vector 211 (LVO -1696).
+ */
+static inline double libc_fabs(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1696))(_base, x);
+}
+
+/*
+ * `fabs` for a float.
+ *
+ * Vector 212 (LVO -1704).
+ */
+static inline float libc_fabsf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1704))(_base, x);
+}
+
+/*
+ * `fabs` for a long double, at the precision of a double.
+ *
+ * Vector 213 (LVO -1712).
+ */
+static inline double libc_fabsl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1712))(_base, x);
+}
+
+/*
+ * The square root of `x`*`x` + `y`*`y`, without the squares overflowing; an infinity, errno ERANGE, when the root itself is too large.
+ *
+ * Vector 214 (LVO -1720).
+ */
+static inline double libc_hypot(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1720))(_base, x, y);
+}
+
+/*
+ * `hypot` for a float: computed in double precision and rounded once.
+ *
+ * Vector 215 (LVO -1728).
+ */
+static inline float libc_hypotf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -1728))(_base, x, y);
+}
+
+/*
+ * `hypot` for a long double, at the precision of a double.
+ *
+ * Vector 216 (LVO -1736).
+ */
+static inline double libc_hypotl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1736))(_base, x, y);
+}
+
+/*
+ * `x` to the power `y`; a NaN, errno EDOM, for a negative `x` with a `y` that is not whole; an infinity or a 0, errno ERANGE, when the type cannot hold the answer or `x` is 0 and `y` negative.
+ *
+ * Vector 217 (LVO -1744).
+ */
+static inline double libc_pow(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1744))(_base, x, y);
+}
+
+/*
+ * `pow` for a float: computed in double precision and rounded once.
+ *
+ * Vector 218 (LVO -1752).
+ */
+static inline float libc_powf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -1752))(_base, x, y);
+}
+
+/*
+ * `pow` for a long double, at the precision of a double.
+ *
+ * Vector 219 (LVO -1760).
+ */
+static inline double libc_powl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -1760))(_base, x, y);
+}
+
+/*
+ * The error function of `x`: 2/sqrt(pi) times the integral of e^(-t*t) from 0 to `x`, between -1 and 1.
+ *
+ * Vector 220 (LVO -1768).
+ */
+static inline double libc_erf(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1768))(_base, x);
+}
+
+/*
+ * `erf` for a float: computed in double precision and rounded once.
+ *
+ * Vector 221 (LVO -1776).
+ */
+static inline float libc_erff(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1776))(_base, x);
+}
+
+/*
+ * `erf` for a long double, at the precision of a double.
+ *
+ * Vector 222 (LVO -1784).
+ */
+static inline double libc_erfl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1784))(_base, x);
+}
+
+/*
+ * 1 - erf(`x`), without the loss of that subtraction for a large `x`, from 0 to 2; 0, errno ERANGE, when it is too small for the type.
+ *
+ * Vector 223 (LVO -1792).
+ */
+static inline double libc_erfc(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1792))(_base, x);
+}
+
+/*
+ * `erfc` for a float: computed in double precision and rounded once.
+ *
+ * Vector 224 (LVO -1800).
+ */
+static inline float libc_erfcf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1800))(_base, x);
+}
+
+/*
+ * `erfc` for a long double, at the precision of a double.
+ *
+ * Vector 225 (LVO -1808).
+ */
+static inline double libc_erfcl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1808))(_base, x);
+}
+
+/*
+ * The natural logarithm of the absolute value of the gamma function of `x`; +inf, errno ERANGE, for 0 and the negative whole numbers, and when it is too large for the type.
+ *
+ * Vector 226 (LVO -1816).
+ */
+static inline double libc_lgamma(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1816))(_base, x);
+}
+
+/*
+ * `lgamma` for a float: computed in double precision and rounded once.
+ *
+ * Vector 227 (LVO -1824).
+ */
+static inline float libc_lgammaf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1824))(_base, x);
+}
+
+/*
+ * `lgamma` for a long double, at the precision of a double.
+ *
+ * Vector 228 (LVO -1832).
+ */
+static inline double libc_lgammal(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1832))(_base, x);
+}
+
+/*
+ * The gamma function of `x`, (x - 1)! for a whole `x`; a NaN, errno EDOM, for a negative whole number; an infinity or a 0, errno ERANGE, for 0 and when the type cannot hold the answer.
+ *
+ * Vector 229 (LVO -1840).
+ */
+static inline double libc_tgamma(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1840))(_base, x);
+}
+
+/*
+ * `tgamma` for a float: computed in double precision and rounded once.
+ *
+ * Vector 230 (LVO -1848).
+ */
+static inline float libc_tgammaf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1848))(_base, x);
+}
+
+/*
+ * `tgamma` for a long double, at the precision of a double.
+ *
+ * Vector 231 (LVO -1856).
+ */
+static inline double libc_tgammal(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1856))(_base, x);
+}
+
+/*
+ * The smallest whole number that is not below `x`.
+ *
+ * Vector 232 (LVO -1864).
+ */
+static inline double libc_ceil(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1864))(_base, x);
+}
+
+/*
+ * `ceil` for a float.
+ *
+ * Vector 233 (LVO -1872).
+ */
+static inline float libc_ceilf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1872))(_base, x);
+}
+
+/*
+ * `ceil` for a long double, at the precision of a double.
+ *
+ * Vector 234 (LVO -1880).
+ */
+static inline double libc_ceill(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1880))(_base, x);
+}
+
+/*
+ * The largest whole number that is not above `x`.
+ *
+ * Vector 235 (LVO -1888).
+ */
+static inline double libc_floor(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1888))(_base, x);
+}
+
+/*
+ * `floor` for a float.
+ *
+ * Vector 236 (LVO -1896).
+ */
+static inline float libc_floorf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1896))(_base, x);
+}
+
+/*
+ * `floor` for a long double, at the precision of a double.
+ *
+ * Vector 237 (LVO -1904).
+ */
+static inline double libc_floorl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1904))(_base, x);
+}
+
+/*
+ * `x` cut to a whole number towards zero.
+ *
+ * Vector 238 (LVO -1912).
+ */
+static inline double libc_trunc(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1912))(_base, x);
+}
+
+/*
+ * `trunc` for a float.
+ *
+ * Vector 239 (LVO -1920).
+ */
+static inline float libc_truncf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1920))(_base, x);
+}
+
+/*
+ * `trunc` for a long double, at the precision of a double.
+ *
+ * Vector 240 (LVO -1928).
+ */
+static inline double libc_truncl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1928))(_base, x);
+}
+
+/*
+ * The whole number nearest `x`, a half rounded away from zero.
+ *
+ * Vector 241 (LVO -1936).
+ */
+static inline double libc_round(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1936))(_base, x);
+}
+
+/*
+ * `round` for a float.
+ *
+ * Vector 242 (LVO -1944).
+ */
+static inline float libc_roundf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1944))(_base, x);
+}
+
+/*
+ * `round` for a long double, at the precision of a double.
+ *
+ * Vector 243 (LVO -1952).
+ */
+static inline double libc_roundl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1952))(_base, x);
+}
+
+/*
+ * The whole number nearest `x`, a half rounded to the even one.
+ *
+ * Vector 244 (LVO -1960).
+ */
+static inline double libc_rint(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1960))(_base, x);
+}
+
+/*
+ * `rint` for a float.
+ *
+ * Vector 245 (LVO -1968).
+ */
+static inline float libc_rintf(struct LibCBase *_base, float x)
+{
+    return ((float (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1968))(_base, x);
+}
+
+/*
+ * `rint` for a long double, at the precision of a double.
+ *
+ * Vector 246 (LVO -1976).
+ */
+static inline double libc_rintl(struct LibCBase *_base, double x)
+{
+    return ((double (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1976))(_base, x);
+}
+
+/*
+ * The whole number nearest `x` as a long, a half rounded to the even one; the nearest limit, errno EDOM, when a long cannot hold it, 0 for a NaN.
+ *
+ * Vector 247 (LVO -1984).
+ */
+static inline long libc_lrint(struct LibCBase *_base, double x)
+{
+    return ((long (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -1984))(_base, x);
+}
+
+/*
+ * `lrint` for a float.
+ *
+ * Vector 248 (LVO -1992).
+ */
+static inline long libc_lrintf(struct LibCBase *_base, float x)
+{
+    return ((long (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -1992))(_base, x);
+}
+
+/*
+ * `lrint` for a long double, at the precision of a double.
+ *
+ * Vector 249 (LVO -2000).
+ */
+static inline long libc_lrintl(struct LibCBase *_base, double x)
+{
+    return ((long (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -2000))(_base, x);
+}
+
+/*
+ * The whole number nearest `x` as a long, a half rounded away from zero; the nearest limit, errno EDOM, when a long cannot hold it, 0 for a NaN.
+ *
+ * Vector 250 (LVO -2008).
+ */
+static inline long libc_lround(struct LibCBase *_base, double x)
+{
+    return ((long (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -2008))(_base, x);
+}
+
+/*
+ * `lround` for a float.
+ *
+ * Vector 251 (LVO -2016).
+ */
+static inline long libc_lroundf(struct LibCBase *_base, float x)
+{
+    return ((long (*)(struct LibCBase *, float))POWEROS_VECTOR(_base, -2016))(_base, x);
+}
+
+/*
+ * `lround` for a long double, at the precision of a double.
+ *
+ * Vector 252 (LVO -2024).
+ */
+static inline long libc_lroundl(struct LibCBase *_base, double x)
+{
+    return ((long (*)(struct LibCBase *, double))POWEROS_VECTOR(_base, -2024))(_base, x);
+}
+
+/*
+ * The remainder of `x` / `y` with the quotient cut towards zero: it has the sign of `x` and is smaller than `y`; a NaN, errno EDOM, for a `y` of 0 or an infinite `x`.
+ *
+ * Vector 253 (LVO -2032).
+ */
+static inline double libc_fmod(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2032))(_base, x, y);
+}
+
+/*
+ * `fmod` for a float.
+ *
+ * Vector 254 (LVO -2040).
+ */
+static inline float libc_fmodf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2040))(_base, x, y);
+}
+
+/*
+ * `fmod` for a long double, at the precision of a double.
+ *
+ * Vector 255 (LVO -2048).
+ */
+static inline double libc_fmodl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2048))(_base, x, y);
+}
+
+/*
+ * The remainder of `x` / `y` with the quotient rounded to the nearest whole number: at most half of `y`, of either sign; a NaN, errno EDOM, for a `y` of 0 or an infinite `x`.
+ *
+ * Vector 256 (LVO -2056).
+ */
+static inline double libc_remainder(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2056))(_base, x, y);
+}
+
+/*
+ * `remainder` for a float.
+ *
+ * Vector 257 (LVO -2064).
+ */
+static inline float libc_remainderf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2064))(_base, x, y);
+}
+
+/*
+ * `remainder` for a long double, at the precision of a double.
+ *
+ * Vector 258 (LVO -2072).
+ */
+static inline double libc_remainderl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2072))(_base, x, y);
+}
+
+/*
+ * The remainder as `remainder` answers it, and through `quotient` the sign and the low bits of the whole quotient.
+ *
+ * Vector 259 (LVO -2080).
+ */
+static inline double libc_remquo(struct LibCBase *_base, double x, double y, int *quotient)
+{
+    return ((double (*)(struct LibCBase *, double, double, int *))POWEROS_VECTOR(_base, -2080))(_base, x, y, quotient);
+}
+
+/*
+ * `remquo` for a float.
+ *
+ * Vector 260 (LVO -2088).
+ */
+static inline float libc_remquof(struct LibCBase *_base, float x, float y, int *quotient)
+{
+    return ((float (*)(struct LibCBase *, float, float, int *))POWEROS_VECTOR(_base, -2088))(_base, x, y, quotient);
+}
+
+/*
+ * `remquo` for a long double, at the precision of a double.
+ *
+ * Vector 261 (LVO -2096).
+ */
+static inline double libc_remquol(struct LibCBase *_base, double x, double y, int *quotient)
+{
+    return ((double (*)(struct LibCBase *, double, double, int *))POWEROS_VECTOR(_base, -2096))(_base, x, y, quotient);
+}
+
+/*
+ * The magnitude of `x` with the sign of `y`.
+ *
+ * Vector 262 (LVO -2104).
+ */
+static inline double libc_copysign(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2104))(_base, x, y);
+}
+
+/*
+ * `copysign` for a float.
+ *
+ * Vector 263 (LVO -2112).
+ */
+static inline float libc_copysignf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2112))(_base, x, y);
+}
+
+/*
+ * `copysign` for a long double, at the precision of a double.
+ *
+ * Vector 264 (LVO -2120).
+ */
+static inline double libc_copysignl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2120))(_base, x, y);
+}
+
+/*
+ * A quiet NaN; `tag` is not read.
+ *
+ * Vector 265 (LVO -2128).
+ */
+static inline double libc_nan(struct LibCBase *_base, const char *tag)
+{
+    return ((double (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -2128))(_base, tag);
+}
+
+/*
+ * `nan` for a float.
+ *
+ * Vector 266 (LVO -2136).
+ */
+static inline float libc_nanf(struct LibCBase *_base, const char *tag)
+{
+    return ((float (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -2136))(_base, tag);
+}
+
+/*
+ * `nan` for a long double, at the precision of a double.
+ *
+ * Vector 267 (LVO -2144).
+ */
+static inline double libc_nanl(struct LibCBase *_base, const char *tag)
+{
+    return ((double (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -2144))(_base, tag);
+}
+
+/*
+ * The number of the type next to `x` on the way to `y`; `y` when they are equal; an infinity, errno ERANGE, past the largest number.
+ *
+ * Vector 268 (LVO -2152).
+ */
+static inline double libc_nextafter(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2152))(_base, x, y);
+}
+
+/*
+ * `nextafter` for a float.
+ *
+ * Vector 269 (LVO -2160).
+ */
+static inline float libc_nextafterf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2160))(_base, x, y);
+}
+
+/*
+ * `nextafter` for a long double, at the precision of a double.
+ *
+ * Vector 270 (LVO -2168).
+ */
+static inline double libc_nextafterl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2168))(_base, x, y);
+}
+
+/*
+ * The number of the type next to `x` on the way to the long double `y`; an infinity, errno ERANGE, past the largest number.
+ *
+ * Vector 271 (LVO -2176).
+ */
+static inline double libc_nexttoward(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2176))(_base, x, y);
+}
+
+/*
+ * `nexttoward` for a float.
+ *
+ * Vector 272 (LVO -2184).
+ */
+static inline float libc_nexttowardf(struct LibCBase *_base, float x, double y)
+{
+    return ((float (*)(struct LibCBase *, float, double))POWEROS_VECTOR(_base, -2184))(_base, x, y);
+}
+
+/*
+ * `x` - `y` where `x` is the larger, +0 otherwise; an infinity, errno ERANGE, when the difference is too large for the type.
+ *
+ * Vector 273 (LVO -2192).
+ */
+static inline double libc_fdim(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2192))(_base, x, y);
+}
+
+/*
+ * `fdim` for a float.
+ *
+ * Vector 274 (LVO -2200).
+ */
+static inline float libc_fdimf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2200))(_base, x, y);
+}
+
+/*
+ * `fdim` for a long double, at the precision of a double.
+ *
+ * Vector 275 (LVO -2208).
+ */
+static inline double libc_fdiml(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2208))(_base, x, y);
+}
+
+/*
+ * The larger of two numbers; the other one when one is a NaN.
+ *
+ * Vector 276 (LVO -2216).
+ */
+static inline double libc_fmax(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2216))(_base, x, y);
+}
+
+/*
+ * `fmax` for a float.
+ *
+ * Vector 277 (LVO -2224).
+ */
+static inline float libc_fmaxf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2224))(_base, x, y);
+}
+
+/*
+ * `fmax` for a long double, at the precision of a double.
+ *
+ * Vector 278 (LVO -2232).
+ */
+static inline double libc_fmaxl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2232))(_base, x, y);
+}
+
+/*
+ * The smaller of two numbers; the other one when one is a NaN.
+ *
+ * Vector 279 (LVO -2240).
+ */
+static inline double libc_fmin(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2240))(_base, x, y);
+}
+
+/*
+ * `fmin` for a float.
+ *
+ * Vector 280 (LVO -2248).
+ */
+static inline float libc_fminf(struct LibCBase *_base, float x, float y)
+{
+    return ((float (*)(struct LibCBase *, float, float))POWEROS_VECTOR(_base, -2248))(_base, x, y);
+}
+
+/*
+ * `fmin` for a long double, at the precision of a double.
+ *
+ * Vector 281 (LVO -2256).
+ */
+static inline double libc_fminl(struct LibCBase *_base, double x, double y)
+{
+    return ((double (*)(struct LibCBase *, double, double))POWEROS_VECTOR(_base, -2256))(_base, x, y);
+}
+
+/*
+ * `x` * `y` + `z` rounded once, as if the product had every bit; a NaN, errno EDOM, for 0 times an infinity; an infinity, errno ERANGE, when the type cannot hold the sum.
+ *
+ * Vector 282 (LVO -2264).
+ */
+static inline double libc_fma(struct LibCBase *_base, double x, double y, double z)
+{
+    return ((double (*)(struct LibCBase *, double, double, double))POWEROS_VECTOR(_base, -2264))(_base, x, y, z);
+}
+
+/*
+ * `fma` for a float.
+ *
+ * Vector 283 (LVO -2272).
+ */
+static inline float libc_fmaf(struct LibCBase *_base, float x, float y, float z)
+{
+    return ((float (*)(struct LibCBase *, float, float, float))POWEROS_VECTOR(_base, -2272))(_base, x, y, z);
+}
+
+/*
+ * `fma` for a long double, at the precision of a double.
+ *
+ * Vector 284 (LVO -2280).
+ */
+static inline double libc_fmal(struct LibCBase *_base, double x, double y, double z)
+{
+    return ((double (*)(struct LibCBase *, double, double, double))POWEROS_VECTOR(_base, -2280))(_base, x, y, z);
+}
+
+/*
+ * The time now in seconds since 1.1.1970, 00:00 UTC; told to `result` too unless it is null.
+ *
+ * Vector 285 (LVO -2288).
+ */
+static inline long libc_time(struct LibCBase *_base, long *result)
+{
+    return ((long (*)(struct LibCBase *, long *))POWEROS_VECTOR(_base, -2288))(_base, result);
+}
+
+/*
+ * Microseconds since the opener's base was made: the time that passed, not the processor's.
+ *
+ * Vector 286 (LVO -2296).
+ */
+static inline long libc_clock(struct LibCBase *_base)
+{
+    return ((long (*)(struct LibCBase *))POWEROS_VECTOR(_base, -2296))(_base);
+}
+
+/*
+ * How many seconds `later` is after `earlier`.
+ *
+ * Vector 287 (LVO -2304).
+ */
+static inline double libc_difftime(struct LibCBase *_base, long later, long earlier)
+{
+    return ((double (*)(struct LibCBase *, long, long))POWEROS_VECTOR(_base, -2304))(_base, later, earlier);
+}
+
+/*
+ * The time a `tm` in the local zone names, its fields put right; -1, errno EOVERFLOW, beyond the calendar.
+ *
+ * Vector 288 (LVO -2312).
+ */
+static inline long libc_mktime(struct LibCBase *_base, struct libc_tm *fields)
+{
+    return ((long (*)(struct LibCBase *, struct libc_tm *))POWEROS_VECTOR(_base, -2312))(_base, fields);
+}
+
+/*
+ * A time as year, month, day and time of day in UTC, in the opener's `tm`; null, errno EOVERFLOW, for a year no int holds.
+ *
+ * Vector 289 (LVO -2320).
+ */
+static inline struct libc_tm *libc_gmtime(struct LibCBase *_base, const long *when)
+{
+    return ((struct libc_tm *(*)(struct LibCBase *, const long *))POWEROS_VECTOR(_base, -2320))(_base, when);
+}
+
+/*
+ * A time as year, month, day and time of day in the local zone, in the opener's `tm`.
+ *
+ * Vector 290 (LVO -2328).
+ */
+static inline struct libc_tm *libc_localtime(struct LibCBase *_base, const long *when)
+{
+    return ((struct libc_tm *(*)(struct LibCBase *, const long *))POWEROS_VECTOR(_base, -2328))(_base, when);
+}
+
+/*
+ * `gmtime` into the caller's `tm`.
+ *
+ * Vector 291 (LVO -2336).
+ */
+static inline struct libc_tm *libc_gmtime_r(struct LibCBase *_base, const long *when, struct libc_tm *result)
+{
+    return ((struct libc_tm *(*)(struct LibCBase *, const long *, struct libc_tm *))POWEROS_VECTOR(_base, -2336))(_base, when, result);
+}
+
+/*
+ * `localtime` into the caller's `tm`.
+ *
+ * Vector 292 (LVO -2344).
+ */
+static inline struct libc_tm *libc_localtime_r(struct LibCBase *_base, const long *when, struct libc_tm *result)
+{
+    return ((struct libc_tm *(*)(struct LibCBase *, const long *, struct libc_tm *))POWEROS_VECTOR(_base, -2344))(_base, when, result);
+}
+
+/*
+ * A `tm` as "Thu Jan  1 00:00:00 1970\n", in the opener's text; null, errno EOVERFLOW, when that takes more than 26 bytes.
+ *
+ * Vector 293 (LVO -2352).
+ */
+static inline char *libc_asctime(struct LibCBase *_base, const struct libc_tm *fields)
+{
+    return ((char *(*)(struct LibCBase *, const struct libc_tm *))POWEROS_VECTOR(_base, -2352))(_base, fields);
+}
+
+/*
+ * A time as `asctime` writes it, in the local zone, in the opener's text.
+ *
+ * Vector 294 (LVO -2360).
+ */
+static inline char *libc_ctime(struct LibCBase *_base, const long *when)
+{
+    return ((char *(*)(struct LibCBase *, const long *))POWEROS_VECTOR(_base, -2360))(_base, when);
+}
+
+/*
+ * `asctime` into the caller's 26 bytes.
+ *
+ * Vector 295 (LVO -2368).
+ */
+static inline char *libc_asctime_r(struct LibCBase *_base, const struct libc_tm *fields, uint8_t (*text)[26])
+{
+    return ((char *(*)(struct LibCBase *, const struct libc_tm *, uint8_t (*)[26]))POWEROS_VECTOR(_base, -2368))(_base, fields, text);
+}
+
+/*
+ * `ctime` into the caller's 26 bytes.
+ *
+ * Vector 296 (LVO -2376).
+ */
+static inline char *libc_ctime_r(struct LibCBase *_base, const long *when, uint8_t (*text)[26])
+{
+    return ((char *(*)(struct LibCBase *, const long *, uint8_t (*)[26]))POWEROS_VECTOR(_base, -2376))(_base, when, text);
+}
+
+/*
+ * A `tm` written as `format` says, every conversion of C99; how many bytes, or 0 when they do not fit in `size`.
+ *
+ * Vector 297 (LVO -2384).
+ */
+static inline uintptr_t libc_strftime(struct LibCBase *_base, uint8_t *text, uintptr_t size, const char *format, const struct libc_tm *fields)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, uintptr_t, const char *, const struct libc_tm *))POWEROS_VECTOR(_base, -2384))(_base, text, size, format, fields);
+}
+
+/*
+ * The time a `tm` in UTC names, its fields put right; -1, errno EOVERFLOW, beyond the calendar.
+ *
+ * Vector 298 (LVO -2392).
+ */
+static inline long libc_timegm(struct LibCBase *_base, struct libc_tm *fields)
+{
+    return ((long (*)(struct LibCBase *, struct libc_tm *))POWEROS_VECTOR(_base, -2392))(_base, fields);
+}
+
+/*
+ * The local zone read again: the variable TZ, else ENV:Sys/timezone, else the system clock's.
+ *
+ * Vector 299 (LVO -2400).
+ */
+static inline void libc_tzset(struct LibCBase *_base)
+{
+    ((void (*)(struct LibCBase *))POWEROS_VECTOR(_base, -2400))(_base);
+}
+
+/*
+ * The time now in seconds and nanoseconds since 1.1.1970 UTC; `time_base`, or 0 when it is not TIME_UTC.
+ *
+ * Vector 300 (LVO -2408).
+ */
+static inline int libc_timespec_get(struct LibCBase *_base, struct libc_timespec *now, int time_base)
+{
+    return ((int (*)(struct LibCBase *, struct libc_timespec *, int))POWEROS_VECTOR(_base, -2408))(_base, now, time_base);
+}
+
+/*
+ * CLOCK_REALTIME, the time of day, or CLOCK_MONOTONIC, the time since the machine came up; -1, errno EINVAL, for another clock.
+ *
+ * Vector 301 (LVO -2416).
+ */
+static inline int libc_clock_gettime(struct LibCBase *_base, int which, struct libc_timespec *now)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_timespec *))POWEROS_VECTOR(_base, -2416))(_base, which, now);
+}
+
+/*
+ * The smallest step of one of `clock_gettime`'s clocks.
+ *
+ * Vector 302 (LVO -2424).
+ */
+static inline int libc_clock_getres(struct LibCBase *_base, int which, struct libc_timespec *step)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_timespec *))POWEROS_VECTOR(_base, -2424))(_base, which, step);
+}
+
+/*
+ * Waits the time given; -1, errno EINTR and what was left, when Ctrl-C broke the wait off.
+ *
+ * Vector 303 (LVO -2432).
+ */
+static inline int libc_nanosleep(struct LibCBase *_base, const struct libc_timespec *wanted, struct libc_timespec *left)
+{
+    return ((int (*)(struct LibCBase *, const struct libc_timespec *, struct libc_timespec *))POWEROS_VECTOR(_base, -2432))(_base, wanted, left);
+}
+
+/*
+ * The time now in seconds and microseconds since 1.1.1970 UTC; `zone` is not looked at.
+ *
+ * Vector 304 (LVO -2440).
+ */
+static inline int libc_gettimeofday(struct LibCBase *_base, struct libc_timeval *now, void *zone)
+{
+    return ((int (*)(struct LibCBase *, struct libc_timeval *, void *))POWEROS_VECTOR(_base, -2440))(_base, now, zone);
+}
+
+/*
+ * Where the opener's `tzname`, `timezone` and `daylight` are: the same address for as long as the library is open.
+ *
+ * Vector 305 (LVO -2448).
+ */
+static inline struct TimeZone *libc_timezone(struct LibCBase *_base)
+{
+    return ((struct TimeZone *(*)(struct LibCBase *))POWEROS_VECTOR(_base, -2448))(_base);
+}
+
+/*
+ * "C" for the names "C", "POSIX" and "" and for a null name, which asks; null for any other: there is one locale.
+ *
+ * Vector 306 (LVO -2456).
+ */
+static inline const char *libc_setlocale(struct LibCBase *_base, int category, const char *name)
+{
+    return ((const char *(*)(struct LibCBase *, int, const char *))POWEROS_VECTOR(_base, -2456))(_base, category, name);
+}
+
+/*
+ * How the "C" locale writes numbers: a decimal point, and nothing about money.
+ *
+ * Vector 307 (LVO -2464).
+ */
+static inline const struct libc_lconv *libc_localeconv(struct LibCBase *_base)
+{
+    return ((const struct libc_lconv *(*)(struct LibCBase *))POWEROS_VECTOR(_base, -2464))(_base);
+}
+
+/*
+ * What a signal does from now on: a function's address, SIG_IGN or SIG_DFL. What it did before; SIG_ERR, errno EINVAL, for a number that is no signal.
+ *
+ * Vector 308 (LVO -2472).
+ */
+static inline uintptr_t libc_signal(struct LibCBase *_base, int number, uintptr_t handler)
+{
+    return ((uintptr_t (*)(struct LibCBase *, int, uintptr_t))POWEROS_VECTOR(_base, -2472))(_base, number, handler);
+}
+
+/*
+ * A signal now: its handler called, or the default action, which ends the program. 0, or -1 when it could not be raised.
+ *
+ * Vector 309 (LVO -2480).
+ */
+static inline int libc_raise(struct LibCBase *_base, int number)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -2480))(_base, number);
+}
+
+/*
+ * The function that ends the opener's program, for a signal's default action to end it through; the SDK's start hands it over.
+ *
+ * Vector 310 (LVO -2488).
+ */
+static inline void libc_way_out(struct LibCBase *_base, void (*way)(int))
+{
+    ((void (*)(struct LibCBase *, void (*)(int)))POWEROS_VECTOR(_base, -2488))(_base, way);
+}
+
+/*
+ * How many bytes the multibyte character at `text` takes, `most` looked at; 0 for the NUL, -1 with errno EILSEQ for none. Null asks whether the encoding has states: 0.
+ *
+ * Vector 311 (LVO -2496).
+ */
+static inline int libc_mblen(struct LibCBase *_base, const uint8_t *text, uintptr_t most)
+{
+    return ((int (*)(struct LibCBase *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -2496))(_base, text, most);
+}
+
+/*
+ * The multibyte character at `text` made a wide one in `to`, `most` bytes looked at; the bytes it took, 0 for the NUL, -1 with errno EILSEQ for none.
+ *
+ * Vector 312 (LVO -2504).
+ */
+static inline int libc_mbtowc(struct LibCBase *_base, uint32_t *to, const uint8_t *text, uintptr_t most)
+{
+    return ((int (*)(struct LibCBase *, uint32_t *, const uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -2504))(_base, to, text, most);
+}
+
+/*
+ * A wide character written at `to` as a multibyte one; the bytes written, -1 with errno EILSEQ for a number that is no character. Null asks whether the encoding has states: 0.
+ *
+ * Vector 313 (LVO -2512).
+ */
+static inline int libc_wctomb(struct LibCBase *_base, uint8_t *to, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -2512))(_base, to, character);
+}
+
+/*
+ * A multibyte string made a wide one, `count` wide characters at most; how many were stored without the NUL, or (size_t)-1 with errno EILSEQ. A null `to` only counts.
+ *
+ * Vector 314 (LVO -2520).
+ */
+static inline uintptr_t libc_mbstowcs(struct LibCBase *_base, uint32_t *to, const char *from, uintptr_t count)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint32_t *, const char *, uintptr_t))POWEROS_VECTOR(_base, -2520))(_base, to, from, count);
+}
+
+/*
+ * A wide string made a multibyte one, `count` bytes at most and no character in part; the bytes stored without the NUL, or (size_t)-1 with errno EILSEQ. A null `to` only counts.
+ *
+ * Vector 315 (LVO -2528).
+ */
+static inline uintptr_t libc_wcstombs(struct LibCBase *_base, uint8_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2528))(_base, to, from, count);
+}
+
+/*
+ * The wide character a single byte is, for a byte of ASCII; WEOF for EOF and for any other byte.
+ *
+ * Vector 316 (LVO -2536).
+ */
+static inline uint32_t libc_btowc(struct LibCBase *_base, int byte)
+{
+    return ((uint32_t (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -2536))(_base, byte);
+}
+
+/*
+ * The single byte a wide character is as a multibyte one, for a character of ASCII; EOF for any other.
+ *
+ * Vector 317 (LVO -2544).
+ */
+static inline int libc_wctob(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2544))(_base, character);
+}
+
+/*
+ * Whether a conversion state stands between two characters; not 0 for null too.
+ *
+ * Vector 318 (LVO -2552).
+ */
+static inline int libc_mbsinit(struct LibCBase *_base, const struct libc_mbstate_t *state)
+{
+    return ((int (*)(struct LibCBase *, const struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2552))(_base, state);
+}
+
+/*
+ * How many bytes the next multibyte character takes, gone on from `state`; 0 for the NUL, (size_t)-2 when `most` bytes end inside it, (size_t)-1 with errno EILSEQ for none.
+ *
+ * Vector 319 (LVO -2560).
+ */
+static inline uintptr_t libc_mbrlen(struct LibCBase *_base, const uint8_t *text, uintptr_t most, struct libc_mbstate_t *state)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const uint8_t *, uintptr_t, struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2560))(_base, text, most, state);
+}
+
+/*
+ * The next multibyte character made a wide one in `to`, gone on from `state`; the bytes it took, 0 for the NUL, (size_t)-2 when `most` bytes end inside it, (size_t)-1 with errno EILSEQ for none.
+ *
+ * Vector 320 (LVO -2568).
+ */
+static inline uintptr_t libc_mbrtowc(struct LibCBase *_base, uint32_t *to, const uint8_t *text, uintptr_t most, struct libc_mbstate_t *state)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint32_t *, const uint8_t *, uintptr_t, struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2568))(_base, to, text, most, state);
+}
+
+/*
+ * A wide character written at `to` as a multibyte one; the bytes written, (size_t)-1 with errno EILSEQ for a number that is no character. A null `to` writes the NUL nowhere: 1.
+ *
+ * Vector 321 (LVO -2576).
+ */
+static inline uintptr_t libc_wcrtomb(struct LibCBase *_base, uint8_t *to, uint32_t character, struct libc_mbstate_t *state)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, uint32_t, struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2576))(_base, to, character, state);
+}
+
+/*
+ * A multibyte string made a wide one, `count` wide characters at most, gone on from `state`, and `from` told where it stopped; how many were stored, or (size_t)-1 with errno EILSEQ.
+ *
+ * Vector 322 (LVO -2584).
+ */
+static inline uintptr_t libc_mbsrtowcs(struct LibCBase *_base, uint32_t *to, const char **from, uintptr_t count, struct libc_mbstate_t *state)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint32_t *, const char **, uintptr_t, struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2584))(_base, to, from, count, state);
+}
+
+/*
+ * A wide string made a multibyte one, `count` bytes at most and no character in part, and `from` told where it stopped; the bytes stored, or (size_t)-1 with errno EILSEQ.
+ *
+ * Vector 323 (LVO -2592).
+ */
+static inline uintptr_t libc_wcsrtombs(struct LibCBase *_base, uint8_t *to, const uint32_t **from, uintptr_t count, struct libc_mbstate_t *state)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint8_t *, const uint32_t **, uintptr_t, struct libc_mbstate_t *))POWEROS_VECTOR(_base, -2592))(_base, to, from, count, state);
+}
+
+/*
+ * How many wide characters a wide string has before its NUL.
+ *
+ * Vector 324 (LVO -2600).
+ */
+static inline uintptr_t libc_wcslen(struct LibCBase *_base, const uint32_t *text)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const uint32_t *))POWEROS_VECTOR(_base, -2600))(_base, text);
+}
+
+/*
+ * A wide string copied with its NUL; `to`.
+ *
+ * Vector 325 (LVO -2608).
+ */
+static inline uint32_t *libc_wcscpy(struct LibCBase *_base, uint32_t *to, const uint32_t *from)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2608))(_base, to, from);
+}
+
+/*
+ * At most `count` wide characters of a wide string copied, the rest of `count` filled with NULs; `to`. No NUL when the string is longer.
+ *
+ * Vector 326 (LVO -2616).
+ */
+static inline uint32_t *libc_wcsncpy(struct LibCBase *_base, uint32_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2616))(_base, to, from, count);
+}
+
+/*
+ * A wide string added to the end of another; `to`.
+ *
+ * Vector 327 (LVO -2624).
+ */
+static inline uint32_t *libc_wcscat(struct LibCBase *_base, uint32_t *to, const uint32_t *from)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2624))(_base, to, from);
+}
+
+/*
+ * At most `count` wide characters of a wide string added to the end of another, and a NUL; `to`.
+ *
+ * Vector 328 (LVO -2632).
+ */
+static inline uint32_t *libc_wcsncat(struct LibCBase *_base, uint32_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2632))(_base, to, from, count);
+}
+
+/*
+ * Two wide strings compared by their code points: below 0, 0 or above.
+ *
+ * Vector 329 (LVO -2640).
+ */
+static inline int libc_wcscmp(struct LibCBase *_base, const uint32_t *a, const uint32_t *b)
+{
+    return ((int (*)(struct LibCBase *, const uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2640))(_base, a, b);
+}
+
+/*
+ * At most `count` wide characters of two wide strings compared by their code points.
+ *
+ * Vector 330 (LVO -2648).
+ */
+static inline int libc_wcsncmp(struct LibCBase *_base, const uint32_t *a, const uint32_t *b, uintptr_t count)
+{
+    return ((int (*)(struct LibCBase *, const uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2648))(_base, a, b, count);
+}
+
+/*
+ * A wide string made into one that wcscmp orders as wcscoll orders the first: a copy, at most `count` wide characters with the NUL; the length the whole has.
+ *
+ * Vector 331 (LVO -2656).
+ */
+static inline uintptr_t libc_wcsxfrm(struct LibCBase *_base, uint32_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uintptr_t (*)(struct LibCBase *, uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2656))(_base, to, from, count);
+}
+
+/*
+ * The first `character` in a wide string, its NUL counted; null for none.
+ *
+ * Vector 332 (LVO -2664).
+ */
+static inline uint32_t *libc_wcschr(struct LibCBase *_base, const uint32_t *text, uint32_t character)
+{
+    return ((uint32_t *(*)(struct LibCBase *, const uint32_t *, uint32_t))POWEROS_VECTOR(_base, -2664))(_base, text, character);
+}
+
+/*
+ * The last `character` in a wide string, its NUL counted; null for none.
+ *
+ * Vector 333 (LVO -2672).
+ */
+static inline uint32_t *libc_wcsrchr(struct LibCBase *_base, const uint32_t *text, uint32_t character)
+{
+    return ((uint32_t *(*)(struct LibCBase *, const uint32_t *, uint32_t))POWEROS_VECTOR(_base, -2672))(_base, text, character);
+}
+
+/*
+ * The first place `part` stands in a wide string; null for none, the string itself for an empty part.
+ *
+ * Vector 334 (LVO -2680).
+ */
+static inline uint32_t *libc_wcsstr(struct LibCBase *_base, const uint32_t *text, const uint32_t *part)
+{
+    return ((uint32_t *(*)(struct LibCBase *, const uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2680))(_base, text, part);
+}
+
+/*
+ * How many wide characters at the start of a wide string are all in `set`.
+ *
+ * Vector 335 (LVO -2688).
+ */
+static inline uintptr_t libc_wcsspn(struct LibCBase *_base, const uint32_t *text, const uint32_t *set)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2688))(_base, text, set);
+}
+
+/*
+ * How many wide characters at the start of a wide string are none of `set`.
+ *
+ * Vector 336 (LVO -2696).
+ */
+static inline uintptr_t libc_wcscspn(struct LibCBase *_base, const uint32_t *text, const uint32_t *set)
+{
+    return ((uintptr_t (*)(struct LibCBase *, const uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2696))(_base, text, set);
+}
+
+/*
+ * The first wide character of a wide string that is in `set`; null for none.
+ *
+ * Vector 337 (LVO -2704).
+ */
+static inline uint32_t *libc_wcspbrk(struct LibCBase *_base, const uint32_t *text, const uint32_t *set)
+{
+    return ((uint32_t *(*)(struct LibCBase *, const uint32_t *, const uint32_t *))POWEROS_VECTOR(_base, -2704))(_base, text, set);
+}
+
+/*
+ * The next token of a wide string cut at `separators`, the place kept in `state`; null when there are no more.
+ *
+ * Vector 338 (LVO -2712).
+ */
+static inline uint32_t *libc_wcstok(struct LibCBase *_base, uint32_t *text, const uint32_t *separators, uint32_t **state)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *, uint32_t **))POWEROS_VECTOR(_base, -2712))(_base, text, separators, state);
+}
+
+/*
+ * The first wide character equal to `character` among `count`; null for none.
+ *
+ * Vector 339 (LVO -2720).
+ */
+static inline uint32_t *libc_wmemchr(struct LibCBase *_base, const uint32_t *block, uint32_t character, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, const uint32_t *, uint32_t, uintptr_t))POWEROS_VECTOR(_base, -2720))(_base, block, character, count);
+}
+
+/*
+ * `count` wide characters of two blocks compared by their code points: below 0, 0 or above.
+ *
+ * Vector 340 (LVO -2728).
+ */
+static inline int libc_wmemcmp(struct LibCBase *_base, const uint32_t *a, const uint32_t *b, uintptr_t count)
+{
+    return ((int (*)(struct LibCBase *, const uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2728))(_base, a, b, count);
+}
+
+/*
+ * `count` wide characters copied; `to`. The two must not overlap.
+ *
+ * Vector 341 (LVO -2736).
+ */
+static inline uint32_t *libc_wmemcpy(struct LibCBase *_base, uint32_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2736))(_base, to, from, count);
+}
+
+/*
+ * `count` wide characters copied, also when the two blocks overlap; `to`.
+ *
+ * Vector 342 (LVO -2744).
+ */
+static inline uint32_t *libc_wmemmove(struct LibCBase *_base, uint32_t *to, const uint32_t *from, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, const uint32_t *, uintptr_t))POWEROS_VECTOR(_base, -2744))(_base, to, from, count);
+}
+
+/*
+ * `count` wide characters set to `character`; `block`.
+ *
+ * Vector 343 (LVO -2752).
+ */
+static inline uint32_t *libc_wmemset(struct LibCBase *_base, uint32_t *block, uint32_t character, uintptr_t count)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, uint32_t, uintptr_t))POWEROS_VECTOR(_base, -2752))(_base, block, character, count);
+}
+
+/*
+ * A whole number read from a wide string in base `radix`, as strtol reads it; `end` told where it stopped.
+ *
+ * Vector 344 (LVO -2760).
+ */
+static inline long libc_wcstol(struct LibCBase *_base, const uint32_t *text, uint32_t **end, int radix)
+{
+    return ((long (*)(struct LibCBase *, const uint32_t *, uint32_t **, int))POWEROS_VECTOR(_base, -2760))(_base, text, end, radix);
+}
+
+/*
+ * An unsigned whole number read from a wide string in base `radix`, as strtoul reads it; `end` told where it stopped.
+ *
+ * Vector 345 (LVO -2768).
+ */
+static inline unsigned long libc_wcstoul(struct LibCBase *_base, const uint32_t *text, uint32_t **end, int radix)
+{
+    return ((unsigned long (*)(struct LibCBase *, const uint32_t *, uint32_t **, int))POWEROS_VECTOR(_base, -2768))(_base, text, end, radix);
+}
+
+/*
+ * A number read from a wide string to the double nearest it, as strtod reads it; `end` told where it stopped.
+ *
+ * Vector 346 (LVO -2776).
+ */
+static inline double libc_wcstod(struct LibCBase *_base, const uint32_t *text, uint32_t **end)
+{
+    return ((double (*)(struct LibCBase *, const uint32_t *, uint32_t **))POWEROS_VECTOR(_base, -2776))(_base, text, end);
+}
+
+/*
+ * A number read from a wide string to the float nearest it, as strtof reads it; `end` told where it stopped.
+ *
+ * Vector 347 (LVO -2784).
+ */
+static inline float libc_wcstof(struct LibCBase *_base, const uint32_t *text, uint32_t **end)
+{
+    return ((float (*)(struct LibCBase *, const uint32_t *, uint32_t **))POWEROS_VECTOR(_base, -2784))(_base, text, end);
+}
+
+/*
+ * A number read from a wide string as wcstod reads it, answered as a long double.
+ *
+ * Vector 348 (LVO -2792).
+ */
+static inline double libc_wcstold(struct LibCBase *_base, const uint32_t *text, uint32_t **end)
+{
+    return ((double (*)(struct LibCBase *, const uint32_t *, uint32_t **))POWEROS_VECTOR(_base, -2792))(_base, text, end);
+}
+
+/*
+ * The next wide character of a stream, read as UTF-8; WEOF at its end, and with errno EILSEQ for bytes that are no character.
+ *
+ * Vector 349 (LVO -2800).
+ */
+static inline uint32_t libc_fgetwc(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((uint32_t (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -2800))(_base, stream);
+}
+
+/*
+ * The next wide character of the standard input, as fgetwc reads it.
+ *
+ * Vector 350 (LVO -2808).
+ */
+static inline uint32_t libc_getwchar(struct LibCBase *_base)
+{
+    return ((uint32_t (*)(struct LibCBase *))POWEROS_VECTOR(_base, -2808))(_base);
+}
+
+/*
+ * A wide character written to a stream as UTF-8; the character, or WEOF with errno.
+ *
+ * Vector 351 (LVO -2816).
+ */
+static inline uint32_t libc_fputwc(struct LibCBase *_base, uint32_t character, struct libc_FILE *stream)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t, struct libc_FILE *))POWEROS_VECTOR(_base, -2816))(_base, character, stream);
+}
+
+/*
+ * A wide character written to the standard output, as fputwc writes it.
+ *
+ * Vector 352 (LVO -2824).
+ */
+static inline uint32_t libc_putwchar(struct LibCBase *_base, uint32_t character)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2824))(_base, character);
+}
+
+/*
+ * A line of a stream read as wide characters: at most `size` - 1 of them, up to and with the newline; `buffer`, or null at the end and on an error.
+ *
+ * Vector 353 (LVO -2832).
+ */
+static inline uint32_t *libc_fgetws(struct LibCBase *_base, uint32_t *buffer, int size, struct libc_FILE *stream)
+{
+    return ((uint32_t *(*)(struct LibCBase *, uint32_t *, int, struct libc_FILE *))POWEROS_VECTOR(_base, -2832))(_base, buffer, size, stream);
+}
+
+/*
+ * A wide string written to a stream as UTF-8, without its NUL; not below 0, or -1 with errno.
+ *
+ * Vector 354 (LVO -2840).
+ */
+static inline int libc_fputws(struct LibCBase *_base, const uint32_t *text, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, const uint32_t *, struct libc_FILE *))POWEROS_VECTOR(_base, -2840))(_base, text, stream);
+}
+
+/*
+ * A wide character pushed back onto a stream, to be read next; the character, or WEOF.
+ *
+ * Vector 355 (LVO -2848).
+ */
+static inline uint32_t libc_ungetwc(struct LibCBase *_base, uint32_t character, struct libc_FILE *stream)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t, struct libc_FILE *))POWEROS_VECTOR(_base, -2848))(_base, character, stream);
+}
+
+/*
+ * A stream's orientation asked for, and set when it has none: above 0 wide, below 0 bytes, 0 none.
+ *
+ * Vector 356 (LVO -2856).
+ */
+static inline int libc_fwide(struct LibCBase *_base, struct libc_FILE *stream, int mode)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *, int))POWEROS_VECTOR(_base, -2856))(_base, stream, mode);
+}
+
+/*
+ * Whether a wide character is a letter or a digit.
+ *
+ * Vector 357 (LVO -2864).
+ */
+static inline int libc_iswalnum(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2864))(_base, character);
+}
+
+/*
+ * Whether a wide character is a letter.
+ *
+ * Vector 358 (LVO -2872).
+ */
+static inline int libc_iswalpha(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2872))(_base, character);
+}
+
+/*
+ * Whether a wide character is a space within a line.
+ *
+ * Vector 359 (LVO -2880).
+ */
+static inline int libc_iswblank(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2880))(_base, character);
+}
+
+/*
+ * Whether a wide character is a control character.
+ *
+ * Vector 360 (LVO -2888).
+ */
+static inline int libc_iswcntrl(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2888))(_base, character);
+}
+
+/*
+ * Whether a wide character is one of the digits 0 to 9.
+ *
+ * Vector 361 (LVO -2896).
+ */
+static inline int libc_iswdigit(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2896))(_base, character);
+}
+
+/*
+ * Whether a wide character is a character that is printed and no space.
+ *
+ * Vector 362 (LVO -2904).
+ */
+static inline int libc_iswgraph(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2904))(_base, character);
+}
+
+/*
+ * Whether a wide character is a small letter.
+ *
+ * Vector 363 (LVO -2912).
+ */
+static inline int libc_iswlower(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2912))(_base, character);
+}
+
+/*
+ * Whether a wide character is a character that is printed.
+ *
+ * Vector 364 (LVO -2920).
+ */
+static inline int libc_iswprint(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2920))(_base, character);
+}
+
+/*
+ * Whether a wide character is punctuation or a symbol.
+ *
+ * Vector 365 (LVO -2928).
+ */
+static inline int libc_iswpunct(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2928))(_base, character);
+}
+
+/*
+ * Whether a wide character is white space.
+ *
+ * Vector 366 (LVO -2936).
+ */
+static inline int libc_iswspace(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2936))(_base, character);
+}
+
+/*
+ * Whether a wide character is a capital letter.
+ *
+ * Vector 367 (LVO -2944).
+ */
+static inline int libc_iswupper(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2944))(_base, character);
+}
+
+/*
+ * Whether a wide character is a hexadecimal digit.
+ *
+ * Vector 368 (LVO -2952).
+ */
+static inline int libc_iswxdigit(struct LibCBase *_base, uint32_t character)
+{
+    return ((int (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2952))(_base, character);
+}
+
+/*
+ * A wide character's small letter; the character itself when it has none.
+ *
+ * Vector 369 (LVO -2960).
+ */
+static inline uint32_t libc_towlower(struct LibCBase *_base, uint32_t character)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2960))(_base, character);
+}
+
+/*
+ * A wide character's capital; the character itself when it has none.
+ *
+ * Vector 370 (LVO -2968).
+ */
+static inline uint32_t libc_towupper(struct LibCBase *_base, uint32_t character)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -2968))(_base, character);
+}
+
+/*
+ * The number of a class of wide characters by its name ("alpha", "space" ...), for iswctype; 0 for a name that is none.
+ *
+ * Vector 371 (LVO -2976).
+ */
+static inline unsigned long libc_wctype(struct LibCBase *_base, const char *name)
+{
+    return ((unsigned long (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -2976))(_base, name);
+}
+
+/*
+ * Whether a wide character is in a class wctype answered.
+ *
+ * Vector 372 (LVO -2984).
+ */
+static inline int libc_iswctype(struct LibCBase *_base, uint32_t character, unsigned long class_)
+{
+    return ((int (*)(struct LibCBase *, uint32_t, unsigned long))POWEROS_VECTOR(_base, -2984))(_base, character, class_);
+}
+
+/*
+ * The number of a mapping of wide characters by its name ("tolower", "toupper"), for towctrans; 0 for a name that is none.
+ *
+ * Vector 373 (LVO -2992).
+ */
+static inline unsigned long libc_wctrans(struct LibCBase *_base, const char *name)
+{
+    return ((unsigned long (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -2992))(_base, name);
+}
+
+/*
+ * A wide character mapped by a mapping wctrans answered.
+ *
+ * Vector 374 (LVO -3000).
+ */
+static inline uint32_t libc_towctrans(struct LibCBase *_base, uint32_t character, unsigned long mapping)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t, unsigned long))POWEROS_VECTOR(_base, -3000))(_base, character, mapping);
+}
+
+/*
+ * Whether the opener's paths are POSIX's (not 0: /Work/dir/file, /tmp, /dev/null) or PowerOS's own (0); what they were.
+ *
+ * Vector 375 (LVO -3008).
+ */
+static inline int libc_posix_paths(struct LibCBase *_base, int on)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3008))(_base, on);
+}
+
+/*
+ * What C's open is: a file opened as a descriptor by O_* flags, `mode` the protection of one it makes; the descriptor, or -1 with errno.
+ *
+ * Vector 376 (LVO -3016).
+ */
+static inline int libc_open(struct LibCBase *_base, const char *path, int flags, unsigned int mode)
+{
+    return ((int (*)(struct LibCBase *, const char *, int, unsigned int))POWEROS_VECTOR(_base, -3016))(_base, path, flags, mode);
+}
+
+/*
+ * A file made or emptied and opened for writing; the descriptor, or -1 with errno.
+ *
+ * Vector 377 (LVO -3024).
+ */
+static inline int libc_creat(struct LibCBase *_base, const char *path, unsigned int mode)
+{
+    return ((int (*)(struct LibCBase *, const char *, unsigned int))POWEROS_VECTOR(_base, -3024))(_base, path, mode);
+}
+
+/*
+ * A descriptor closed, and what it had open with its last number; 0, or -1 with errno.
+ *
+ * Vector 378 (LVO -3032).
+ */
+static inline int libc_close(struct LibCBase *_base, int fd)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3032))(_base, fd);
+}
+
+/*
+ * Up to `count` bytes read from a descriptor; how many, 0 at the end, or -1 with errno.
+ *
+ * Vector 379 (LVO -3040).
+ */
+static inline intptr_t libc_read(struct LibCBase *_base, int fd, void *buffer, uintptr_t count)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, void *, uintptr_t))POWEROS_VECTOR(_base, -3040))(_base, fd, buffer, count);
+}
+
+/*
+ * `count` bytes written to a descriptor; how many, or -1 with errno.
+ *
+ * Vector 380 (LVO -3048).
+ */
+static inline intptr_t libc_write(struct LibCBase *_base, int fd, const void *buffer, uintptr_t count)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, const void *, uintptr_t))POWEROS_VECTOR(_base, -3048))(_base, fd, buffer, count);
+}
+
+/*
+ * A descriptor moved in its file, from the start, where it stands or the end; the place, or -1 with errno.
+ *
+ * Vector 381 (LVO -3056).
+ */
+static inline int64_t libc_lseek(struct LibCBase *_base, int fd, int64_t offset, int whence)
+{
+    return ((int64_t (*)(struct LibCBase *, int, int64_t, int))POWEROS_VECTOR(_base, -3056))(_base, fd, offset, whence);
+}
+
+/*
+ * Up to `count` bytes read at `offset` of a file, the descriptor left where it stands.
+ *
+ * Vector 382 (LVO -3064).
+ */
+static inline intptr_t libc_pread(struct LibCBase *_base, int fd, void *buffer, uintptr_t count, int64_t offset)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, void *, uintptr_t, int64_t))POWEROS_VECTOR(_base, -3064))(_base, fd, buffer, count, offset);
+}
+
+/*
+ * `count` bytes written at `offset` of a file, the descriptor left where it stands.
+ *
+ * Vector 383 (LVO -3072).
+ */
+static inline intptr_t libc_pwrite(struct LibCBase *_base, int fd, const void *buffer, uintptr_t count, int64_t offset)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, const void *, uintptr_t, int64_t))POWEROS_VECTOR(_base, -3072))(_base, fd, buffer, count, offset);
+}
+
+/*
+ * A second descriptor for what `fd` has open: the lowest free number, or -1 with errno.
+ *
+ * Vector 384 (LVO -3080).
+ */
+static inline int libc_dup(struct LibCBase *_base, int fd)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3080))(_base, fd);
+}
+
+/*
+ * `to` made a descriptor for what `fd` has open, what it named before closed; `to`, or -1 with errno.
+ *
+ * Vector 385 (LVO -3088).
+ */
+static inline int libc_dup2(struct LibCBase *_base, int fd, int to)
+{
+    return ((int (*)(struct LibCBase *, int, int))POWEROS_VECTOR(_base, -3088))(_base, fd, to);
+}
+
+/*
+ * What C's fcntl is: a descriptor's flags asked or set, another number for it, record locks; `argument` is an int or a struct flock's address.
+ *
+ * Vector 386 (LVO -3096).
+ */
+static inline int libc_fcntl(struct LibCBase *_base, int fd, int command, uintptr_t argument)
+{
+    return ((int (*)(struct LibCBase *, int, int, uintptr_t))POWEROS_VECTOR(_base, -3096))(_base, fd, command, argument);
+}
+
+/*
+ * 1 when a descriptor is a console; 0 with errno ENOTTY or EBADF.
+ *
+ * Vector 387 (LVO -3104).
+ */
+static inline int libc_isatty(struct LibCBase *_base, int fd)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3104))(_base, fd);
+}
+
+/*
+ * What was written to a descriptor's file handed to its handler and written out by it; 0, or -1 with errno.
+ *
+ * Vector 388 (LVO -3112).
+ */
+static inline int libc_fsync(struct LibCBase *_base, int fd)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3112))(_base, fd);
+}
+
+/*
+ * An open file made `length` bytes long, grown with zeros; 0, or -1 with errno.
+ *
+ * Vector 389 (LVO -3120).
+ */
+static inline int libc_ftruncate(struct LibCBase *_base, int fd, int64_t length)
+{
+    return ((int (*)(struct LibCBase *, int, int64_t))POWEROS_VECTOR(_base, -3120))(_base, fd, length);
+}
+
+/*
+ * A file made `length` bytes long, by its name; 0, or -1 with errno.
+ *
+ * Vector 390 (LVO -3128).
+ */
+static inline int libc_truncate(struct LibCBase *_base, const char *path, int64_t length)
+{
+    return ((int (*)(struct LibCBase *, const char *, int64_t))POWEROS_VECTOR(_base, -3128))(_base, path, length);
+}
+
+/*
+ * The descriptor of a stream, made at the first asking for one fopen opened; -1 with errno.
+ *
+ * Vector 391 (LVO -3136).
+ */
+static inline int libc_fileno(struct LibCBase *_base, struct libc_FILE *stream)
+{
+    return ((int (*)(struct LibCBase *, struct libc_FILE *))POWEROS_VECTOR(_base, -3136))(_base, stream);
+}
+
+/*
+ * A stream on an open file's descriptor, which fclose closes with it; null with errno.
+ *
+ * Vector 392 (LVO -3144).
+ */
+static inline struct libc_FILE *libc_fdopen(struct LibCBase *_base, int fd, const char *mode)
+{
+    return ((struct libc_FILE *(*)(struct LibCBase *, int, const char *))POWEROS_VECTOR(_base, -3144))(_base, fd, mode);
+}
+
+/*
+ * Whether a file is there (F_OK) and its protection allows reading, writing, executing; 0, or -1 with errno.
+ *
+ * Vector 393 (LVO -3152).
+ */
+static inline int libc_access(struct LibCBase *_base, const char *path, int mode)
+{
+    return ((int (*)(struct LibCBase *, const char *, int))POWEROS_VECTOR(_base, -3152))(_base, path, mode);
+}
+
+/*
+ * A file deleted - one the opener's descriptors have open when the last of them is closed; 0, or -1 with errno.
+ *
+ * Vector 394 (LVO -3160).
+ */
+static inline int libc_unlink(struct LibCBase *_base, const char *path)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3160))(_base, path);
+}
+
+/*
+ * An empty directory deleted; 0, or -1 with errno.
+ *
+ * Vector 395 (LVO -3168).
+ */
+static inline int libc_rmdir(struct LibCBase *_base, const char *path)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3168))(_base, path);
+}
+
+/*
+ * A directory made; 0, or -1 with errno.
+ *
+ * Vector 396 (LVO -3176).
+ */
+static inline int libc_mkdir(struct LibCBase *_base, const char *path, unsigned int mode)
+{
+    return ((int (*)(struct LibCBase *, const char *, unsigned int))POWEROS_VECTOR(_base, -3176))(_base, path, mode);
+}
+
+/*
+ * A directory made the process's current one, until the library is closed; 0, or -1 with errno.
+ *
+ * Vector 397 (LVO -3184).
+ */
+static inline int libc_chdir(struct LibCBase *_base, const char *path)
+{
+    return ((int (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3184))(_base, path);
+}
+
+/*
+ * The directory a descriptor has open made the process's current one; 0, or -1 with errno.
+ *
+ * Vector 398 (LVO -3192).
+ */
+static inline int libc_fchdir(struct LibCBase *_base, int fd)
+{
+    return ((int (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3192))(_base, fd);
+}
+
+/*
+ * The current directory's whole name, in `buffer` or in a block of the heap's for null; null with errno.
+ *
+ * Vector 399 (LVO -3200).
+ */
+static inline char *libc_getcwd(struct LibCBase *_base, uint8_t *buffer, uintptr_t size)
+{
+    return ((char *(*)(struct LibCBase *, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -3200))(_base, buffer, size);
+}
+
+/*
+ * A second name for a file, where the file system has hard links; 0, or -1 with errno.
+ *
+ * Vector 400 (LVO -3208).
+ */
+static inline int libc_link(struct LibCBase *_base, const char *from, const char *to)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -3208))(_base, from, to);
+}
+
+/*
+ * A soft link `path` that leads to `target`, where the file system has them; 0, or -1 with errno.
+ *
+ * Vector 401 (LVO -3216).
+ */
+static inline int libc_symlink(struct LibCBase *_base, const char *target, const char *path)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *))POWEROS_VECTOR(_base, -3216))(_base, target, path);
+}
+
+/*
+ * The path a soft link holds, without a NUL; its length, or -1 with errno.
+ *
+ * Vector 402 (LVO -3224).
+ */
+static inline intptr_t libc_readlink(struct LibCBase *_base, const char *path, uint8_t *buffer, uintptr_t size)
+{
+    return ((intptr_t (*)(struct LibCBase *, const char *, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -3224))(_base, path, buffer, size);
+}
+
+/*
+ * What dos says of a file, by its name: kind, protection as mode bits, size, date; 0, or -1 with errno.
+ *
+ * Vector 403 (LVO -3232).
+ */
+static inline int interface_libc_stat(struct LibCBase *_base, const char *path, struct libs_libc_stat *info)
+{
+    return ((int (*)(struct LibCBase *, const char *, struct libs_libc_stat *))POWEROS_VECTOR(_base, -3232))(_base, path, info);
+}
+
+/*
+ * What dos says of the file a descriptor has open; 0, or -1 with errno.
+ *
+ * Vector 404 (LVO -3240).
+ */
+static inline int libc_fstat(struct LibCBase *_base, int fd, struct libs_libc_stat *info)
+{
+    return ((int (*)(struct LibCBase *, int, struct libs_libc_stat *))POWEROS_VECTOR(_base, -3240))(_base, fd, info);
+}
+
+/*
+ * A file's protection set from the user's mode bits; 0, or -1 with errno.
+ *
+ * Vector 405 (LVO -3248).
+ */
+static inline int libc_chmod(struct LibCBase *_base, const char *path, unsigned int mode)
+{
+    return ((int (*)(struct LibCBase *, const char *, unsigned int))POWEROS_VECTOR(_base, -3248))(_base, path, mode);
+}
+
+/*
+ * An open file's protection set from the user's mode bits; 0, or -1 with errno.
+ *
+ * Vector 406 (LVO -3256).
+ */
+static inline int libc_fchmod(struct LibCBase *_base, int fd, unsigned int mode)
+{
+    return ((int (*)(struct LibCBase *, int, unsigned int))POWEROS_VECTOR(_base, -3256))(_base, fd, mode);
+}
+
+/*
+ * The bits a new file's mode is made without, set; what they were.
+ *
+ * Vector 407 (LVO -3264).
+ */
+static inline unsigned int libc_umask(struct LibCBase *_base, unsigned int mask)
+{
+    return ((unsigned int (*)(struct LibCBase *, unsigned int))POWEROS_VECTOR(_base, -3264))(_base, mask);
+}
+
+/*
+ * A file's date set to `times.modtime`, or to now for null; 0, or -1 with errno.
+ *
+ * Vector 408 (LVO -3272).
+ */
+static inline int libc_utime(struct LibCBase *_base, const char *path, const struct libc_utimbuf *times)
+{
+    return ((int (*)(struct LibCBase *, const char *, const struct libc_utimbuf *))POWEROS_VECTOR(_base, -3272))(_base, path, times);
+}
+
+/*
+ * A file's date set to the second of two times, or to now for null; 0, or -1 with errno.
+ *
+ * Vector 409 (LVO -3280).
+ */
+static inline int libc_utimes(struct LibCBase *_base, const char *path, const struct libc_timeval *times)
+{
+    return ((int (*)(struct LibCBase *, const char *, const struct libc_timeval *))POWEROS_VECTOR(_base, -3280))(_base, path, times);
+}
+
+/*
+ * A directory opened to have its names read; null with errno.
+ *
+ * Vector 410 (LVO -3288).
+ */
+static inline struct libc_DIR *libc_opendir(struct LibCBase *_base, const char *path)
+{
+    return ((struct libc_DIR *(*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3288))(_base, path);
+}
+
+/*
+ * The next entry of a directory, the directory's own; null after the last.
+ *
+ * Vector 411 (LVO -3296).
+ */
+static inline struct libc_dirent *libc_readdir(struct LibCBase *_base, struct libc_DIR *dir)
+{
+    return ((struct libc_dirent *(*)(struct LibCBase *, struct libc_DIR *))POWEROS_VECTOR(_base, -3296))(_base, dir);
+}
+
+/*
+ * A directory set back to its first entry, and listed anew.
+ *
+ * Vector 412 (LVO -3304).
+ */
+static inline void libc_rewinddir(struct LibCBase *_base, struct libc_DIR *dir)
+{
+    ((void (*)(struct LibCBase *, struct libc_DIR *))POWEROS_VECTOR(_base, -3304))(_base, dir);
+}
+
+/*
+ * A directory of opendir's closed; 0, or -1 with errno EBADF.
+ *
+ * Vector 413 (LVO -3312).
+ */
+static inline int libc_closedir(struct LibCBase *_base, struct libc_DIR *dir)
+{
+    return ((int (*)(struct LibCBase *, struct libc_DIR *))POWEROS_VECTOR(_base, -3312))(_base, dir);
+}
+
+/*
+ * The descriptor of a directory of opendir's, which closedir closes; -1 with errno.
+ *
+ * Vector 414 (LVO -3320).
+ */
+static inline int libc_dirfd(struct LibCBase *_base, struct libc_DIR *dir)
+{
+    return ((int (*)(struct LibCBase *, struct libc_DIR *))POWEROS_VECTOR(_base, -3320))(_base, dir);
+}
+
+/*
+ * A file made and opened under a name made from a template that ends in XXXXXX; the descriptor, or -1 with errno.
+ *
+ * Vector 415 (LVO -3328).
+ */
+static inline int libc_mkstemp(struct LibCBase *_base, char *template_)
+{
+    return ((int (*)(struct LibCBase *, char *))POWEROS_VECTOR(_base, -3328))(_base, template_);
+}
+
+/*
+ * The whole name of a file that is there, from its volume down, in `resolved` or in a block of the heap's; null with errno.
+ *
+ * Vector 416 (LVO -3336).
+ */
+static inline char *libc_realpath(struct LibCBase *_base, const char *path, uint8_t *resolved)
+{
+    return ((char *(*)(struct LibCBase *, const char *, uint8_t *))POWEROS_VECTOR(_base, -3336))(_base, path, resolved);
+}
+
+/*
+ * The one user there is, for number 0; null for any other.
+ *
+ * Vector 417 (LVO -3344).
+ */
+static inline struct libc_passwd *libc_getpwuid(struct LibCBase *_base, unsigned int uid)
+{
+    return ((struct libc_passwd *(*)(struct LibCBase *, unsigned int))POWEROS_VECTOR(_base, -3344))(_base, uid);
+}
+
+/*
+ * The one user there is, by its name; null for any other.
+ *
+ * Vector 418 (LVO -3352).
+ */
+static inline struct libc_passwd *libc_getpwnam(struct LibCBase *_base, const char *name)
+{
+    return ((struct libc_passwd *(*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3352))(_base, name);
+}
+
+/*
+ * A number that stands for the process: its CLI number, or one made from its address.
+ *
+ * Vector 419 (LVO -3360).
+ */
+static inline int libc_getpid(struct LibCBase *_base)
+{
+    return ((int (*)(struct LibCBase *))POWEROS_VECTOR(_base, -3360))(_base);
+}
+
+/*
+ * The user's number: 0, which geteuid, getgid and getegid answer as well.
+ *
+ * Vector 420 (LVO -3368).
+ */
+static inline unsigned int libc_getuid(struct LibCBase *_base)
+{
+    return ((unsigned int (*)(struct LibCBase *))POWEROS_VECTOR(_base, -3368))(_base);
+}
+
+/*
+ * The caller waits `seconds` seconds; 0.
+ *
+ * Vector 421 (LVO -3376).
+ */
+static inline unsigned int libc_sleep(struct LibCBase *_base, unsigned int seconds)
+{
+    return ((unsigned int (*)(struct LibCBase *, unsigned int))POWEROS_VECTOR(_base, -3376))(_base, seconds);
+}
+
+/*
+ * The caller waits at least `microseconds` millionths of a second, to dos's tick of 20 ms; 0.
+ *
+ * Vector 422 (LVO -3384).
+ */
+static inline int libc_usleep(struct LibCBase *_base, unsigned int microseconds)
+{
+    return ((int (*)(struct LibCBase *, unsigned int))POWEROS_VECTOR(_base, -3384))(_base, microseconds);
+}
+
+/*
+ * One of the system's limits or sizes by its _SC_* name; -1 for one that has none.
+ *
+ * Vector 423 (LVO -3392).
+ */
+static inline long libc_sysconf(struct LibCBase *_base, int name)
+{
+    return ((long (*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3392))(_base, name);
+}
+
+/*
+ * The user and group numbers a file system keeps with a file set, -1 for the one it has; 0, or -1 with errno.
+ *
+ * Vector 424 (LVO -3400).
+ */
+static inline int libc_chown(struct LibCBase *_base, const char *path, unsigned int owner, unsigned int group)
+{
+    return ((int (*)(struct LibCBase *, const char *, unsigned int, unsigned int))POWEROS_VECTOR(_base, -3400))(_base, path, owner, group);
+}
+
+/*
+ * The user and group numbers kept with an open file set; 0, or -1 with errno.
+ *
+ * Vector 425 (LVO -3408).
+ */
+static inline int libc_fchown(struct LibCBase *_base, int fd, unsigned int owner, unsigned int group)
+{
+    return ((int (*)(struct LibCBase *, int, unsigned int, unsigned int))POWEROS_VECTOR(_base, -3408))(_base, fd, owner, group);
+}
+
+/*
+ * A socket made, bsdsocket.library opened for the opener by the first; its descriptor, or -1 with errno.
+ *
+ * Vector 426 (LVO -3416).
+ */
+static inline int libc_socket(struct LibCBase *_base, int domain, int kind, int protocol)
+{
+    return ((int (*)(struct LibCBase *, int, int, int))POWEROS_VECTOR(_base, -3416))(_base, domain, kind, protocol);
+}
+
+/*
+ * A socket connected to an address; 0, or -1 with errno - EINPROGRESS for one with O_NONBLOCK.
+ *
+ * Vector 427 (LVO -3424).
+ */
+static inline int libc_connect(struct LibCBase *_base, int fd, const struct bsdsocket_sockaddr *address, unsigned int length)
+{
+    return ((int (*)(struct LibCBase *, int, const struct bsdsocket_sockaddr *, unsigned int))POWEROS_VECTOR(_base, -3424))(_base, fd, address, length);
+}
+
+/*
+ * A socket given its own address and port; 0, or -1 with errno.
+ *
+ * Vector 428 (LVO -3432).
+ */
+static inline int libc_bind(struct LibCBase *_base, int fd, const struct bsdsocket_sockaddr *address, unsigned int length)
+{
+    return ((int (*)(struct LibCBase *, int, const struct bsdsocket_sockaddr *, unsigned int))POWEROS_VECTOR(_base, -3432))(_base, fd, address, length);
+}
+
+/*
+ * A bound stream socket made to take connections; 0, or -1 with errno.
+ *
+ * Vector 429 (LVO -3440).
+ */
+static inline int libc_listen(struct LibCBase *_base, int fd, int backlog)
+{
+    return ((int (*)(struct LibCBase *, int, int))POWEROS_VECTOR(_base, -3440))(_base, fd, backlog);
+}
+
+/*
+ * The next connection waiting at a listener, under a descriptor of its own; -1 with errno.
+ *
+ * Vector 430 (LVO -3448).
+ */
+static inline int libc_accept(struct LibCBase *_base, int fd, struct bsdsocket_sockaddr *address, unsigned int *length)
+{
+    return ((int (*)(struct LibCBase *, int, struct bsdsocket_sockaddr *, unsigned int *))POWEROS_VECTOR(_base, -3448))(_base, fd, address, length);
+}
+
+/*
+ * Bytes sent to a connected socket's peer; how many were taken, or -1 with errno.
+ *
+ * Vector 431 (LVO -3456).
+ */
+static inline intptr_t libc_send(struct LibCBase *_base, int fd, const void *buffer, uintptr_t length, int flags)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, const void *, uintptr_t, int))POWEROS_VECTOR(_base, -3456))(_base, fd, buffer, length, flags);
+}
+
+/*
+ * Bytes received from a socket; how many, 0 at a stream's end, or -1 with errno.
+ *
+ * Vector 432 (LVO -3464).
+ */
+static inline intptr_t libc_recv(struct LibCBase *_base, int fd, void *buffer, uintptr_t length, int flags)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, void *, uintptr_t, int))POWEROS_VECTOR(_base, -3464))(_base, fd, buffer, length, flags);
+}
+
+/*
+ * A datagram sent to an address, or bytes to the peer with a null one; how many were taken, or -1 with errno.
+ *
+ * Vector 433 (LVO -3472).
+ */
+static inline intptr_t libc_sendto(struct LibCBase *_base, int fd, const void *buffer, uintptr_t length, int flags, const struct bsdsocket_sockaddr *to, unsigned int to_length)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, const void *, uintptr_t, int, const struct bsdsocket_sockaddr *, unsigned int))POWEROS_VECTOR(_base, -3472))(_base, fd, buffer, length, flags, to, to_length);
+}
+
+/*
+ * Bytes received and their sender's address; how many, or -1 with errno.
+ *
+ * Vector 434 (LVO -3480).
+ */
+static inline intptr_t libc_recvfrom(struct LibCBase *_base, int fd, void *buffer, uintptr_t length, int flags, struct bsdsocket_sockaddr *from, unsigned int *from_length)
+{
+    return ((intptr_t (*)(struct LibCBase *, int, void *, uintptr_t, int, struct bsdsocket_sockaddr *, unsigned int *))POWEROS_VECTOR(_base, -3480))(_base, fd, buffer, length, flags, from, from_length);
+}
+
+/*
+ * The receiving, the sending or both of a socket ended, the descriptor kept; 0, or -1 with errno.
+ *
+ * Vector 435 (LVO -3488).
+ */
+static inline int libc_shutdown(struct LibCBase *_base, int fd, int how)
+{
+    return ((int (*)(struct LibCBase *, int, int))POWEROS_VECTOR(_base, -3488))(_base, fd, how);
+}
+
+/*
+ * An option of a socket read; 0, or -1 with errno.
+ *
+ * Vector 436 (LVO -3496).
+ */
+static inline int libc_getsockopt(struct LibCBase *_base, int fd, int level, int option, void *value, unsigned int *length)
+{
+    return ((int (*)(struct LibCBase *, int, int, int, void *, unsigned int *))POWEROS_VECTOR(_base, -3496))(_base, fd, level, option, value, length);
+}
+
+/*
+ * An option of a socket set; 0, or -1 with errno.
+ *
+ * Vector 437 (LVO -3504).
+ */
+static inline int libc_setsockopt(struct LibCBase *_base, int fd, int level, int option, const void *value, unsigned int length)
+{
+    return ((int (*)(struct LibCBase *, int, int, int, const void *, unsigned int))POWEROS_VECTOR(_base, -3504))(_base, fd, level, option, value, length);
+}
+
+/*
+ * The address and port a socket is bound to; 0, or -1 with errno.
+ *
+ * Vector 438 (LVO -3512).
+ */
+static inline int libc_getsockname(struct LibCBase *_base, int fd, struct bsdsocket_sockaddr *address, unsigned int *length)
+{
+    return ((int (*)(struct LibCBase *, int, struct bsdsocket_sockaddr *, unsigned int *))POWEROS_VECTOR(_base, -3512))(_base, fd, address, length);
+}
+
+/*
+ * The address and port of a connected socket's peer; 0, or -1 with errno.
+ *
+ * Vector 439 (LVO -3520).
+ */
+static inline int libc_getpeername(struct LibCBase *_base, int fd, struct bsdsocket_sockaddr *address, unsigned int *length)
+{
+    return ((int (*)(struct LibCBase *, int, struct bsdsocket_sockaddr *, unsigned int *))POWEROS_VECTOR(_base, -3520))(_base, fd, address, length);
+}
+
+/*
+ * 32 bits from the machine's byte order to the network's, and back under the name ntohl.
+ *
+ * Vector 440 (LVO -3528).
+ */
+static inline uint32_t libc_htonl(struct LibCBase *_base, uint32_t value)
+{
+    return ((uint32_t (*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -3528))(_base, value);
+}
+
+/*
+ * 16 bits from the machine's byte order to the network's, and back under the name ntohs.
+ *
+ * Vector 441 (LVO -3536).
+ */
+static inline uint16_t libc_htons(struct LibCBase *_base, uint16_t value)
+{
+    return ((uint16_t (*)(struct LibCBase *, uint16_t))POWEROS_VECTOR(_base, -3536))(_base, value);
+}
+
+/*
+ * An IPv4 or IPv6 address read from text; 1, 0 for text that is none, -1 with errno.
+ *
+ * Vector 442 (LVO -3544).
+ */
+static inline int libc_inet_pton(struct LibCBase *_base, int family, const char *text, void *address)
+{
+    return ((int (*)(struct LibCBase *, int, const char *, void *))POWEROS_VECTOR(_base, -3544))(_base, family, text, address);
+}
+
+/*
+ * An IPv4 or IPv6 address written as text into the caller's buffer; the buffer, or null with errno.
+ *
+ * Vector 443 (LVO -3552).
+ */
+static inline const char *libc_inet_ntop(struct LibCBase *_base, int family, const void *address, uint8_t *text, unsigned int size)
+{
+    return ((const char *(*)(struct LibCBase *, int, const void *, uint8_t *, unsigned int))POWEROS_VECTOR(_base, -3552))(_base, family, address, text, size);
+}
+
+/*
+ * An IPv4 address read from dotted text, in network order; INADDR_NONE for text that is none.
+ *
+ * Vector 444 (LVO -3560).
+ */
+static inline uint32_t libc_inet_addr(struct LibCBase *_base, const char *text)
+{
+    return ((uint32_t (*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3560))(_base, text);
+}
+
+/*
+ * inet_ntoa's work, the address taken out of its struct by sdk/libc/variadic.c: dotted text in a buffer of the stack's for the opener.
+ *
+ * Vector 445 (LVO -3568).
+ */
+static inline const char *libc_inet_ntoa(struct LibCBase *_base, uint32_t address)
+{
+    return ((const char *(*)(struct LibCBase *, uint32_t))POWEROS_VECTOR(_base, -3568))(_base, address);
+}
+
+/*
+ * A host's addresses and a service's port, as a list for connect or bind; 0, or an EAI_* code.
+ *
+ * Vector 446 (LVO -3576).
+ */
+static inline int libc_getaddrinfo(struct LibCBase *_base, const char *node, const char *service, const struct bsdsocket_addrinfo *hints, struct bsdsocket_addrinfo **result)
+{
+    return ((int (*)(struct LibCBase *, const char *, const char *, const struct bsdsocket_addrinfo *, struct bsdsocket_addrinfo **))POWEROS_VECTOR(_base, -3576))(_base, node, service, hints, result);
+}
+
+/*
+ * A list of getaddrinfo's given back whole; null does nothing.
+ *
+ * Vector 447 (LVO -3584).
+ */
+static inline void libc_freeaddrinfo(struct LibCBase *_base, struct bsdsocket_addrinfo *list)
+{
+    ((void (*)(struct LibCBase *, struct bsdsocket_addrinfo *))POWEROS_VECTOR(_base, -3584))(_base, list);
+}
+
+/*
+ * What an EAI_* code means, in words of the library's own.
+ *
+ * Vector 448 (LVO -3592).
+ */
+static inline const char *libc_gai_strerror(struct LibCBase *_base, int code)
+{
+    return ((const char *(*)(struct LibCBase *, int))POWEROS_VECTOR(_base, -3592))(_base, code);
+}
+
+/*
+ * The name of an address's host and of its port's service, or both as numbers; 0, or an EAI_* code.
+ *
+ * Vector 449 (LVO -3600).
+ */
+static inline int libc_getnameinfo(struct LibCBase *_base, const struct bsdsocket_sockaddr *address, unsigned int length, uint8_t *host, unsigned int host_size, uint8_t *service, unsigned int service_size, int flags)
+{
+    return ((int (*)(struct LibCBase *, const struct bsdsocket_sockaddr *, unsigned int, uint8_t *, unsigned int, uint8_t *, unsigned int, int))POWEROS_VECTOR(_base, -3600))(_base, address, length, host, host_size, service, service_size, flags);
+}
+
+/*
+ * A host's IPv4 addresses by its name, in a hostent of the stack's; null with h_errno.
+ *
+ * Vector 450 (LVO -3608).
+ */
+static inline struct bsdsocket_hostent *libc_gethostbyname(struct LibCBase *_base, const char *name)
+{
+    return ((struct bsdsocket_hostent *(*)(struct LibCBase *, const char *))POWEROS_VECTOR(_base, -3608))(_base, name);
+}
+
+/*
+ * Where the opener's h_errno is: netdb.h's h_errno is this, followed.
+ *
+ * Vector 451 (LVO -3616).
+ */
+static inline int *libc_h_errno(struct LibCBase *_base)
+{
+    return ((int *(*)(struct LibCBase *))POWEROS_VECTOR(_base, -3616))(_base);
+}
+
+/*
+ * The machine's host name written into the caller's buffer; 0, or -1 with errno ENAMETOOLONG.
+ *
+ * Vector 452 (LVO -3624).
+ */
+static inline int libc_gethostname(struct LibCBase *_base, uint8_t *name, uintptr_t size)
+{
+    return ((int (*)(struct LibCBase *, uint8_t *, uintptr_t))POWEROS_VECTOR(_base, -3624))(_base, name, size);
+}
+
+/*
+ * Waits until a descriptor in the three sets is ready or the time passed; how many are, 0, or -1 with errno.
+ *
+ * Vector 453 (LVO -3632).
+ */
+static inline int libc_select(struct LibCBase *_base, int count, struct libc_fd_set *readers, struct libc_fd_set *writers, struct libc_fd_set *exceptions, struct libc_timeval *timeout)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_fd_set *, struct libc_fd_set *, struct libc_fd_set *, struct libc_timeval *))POWEROS_VECTOR(_base, -3632))(_base, count, readers, writers, exceptions, timeout);
+}
+
+/*
+ * Waits until a descriptor of the list is ready or `timeout` thousandths of a second passed; how many are, 0, or -1 with errno.
+ *
+ * Vector 454 (LVO -3640).
+ */
+static inline int libc_poll(struct LibCBase *_base, struct libc_pollfd *fds, unsigned long count, int timeout)
+{
+    return ((int (*)(struct LibCBase *, struct libc_pollfd *, unsigned long, int))POWEROS_VECTOR(_base, -3640))(_base, fds, count, timeout);
+}
+
+/*
+ * ioctl's work, its argument read by sdk/libc/variadic.c: FIONBIO and FIONREAD on any descriptor, the stack's requests on a socket; 0, or -1 with errno.
+ *
+ * Vector 455 (LVO -3648).
+ */
+static inline int libc_ioctl(struct LibCBase *_base, int fd, unsigned long request, void *argument)
+{
+    return ((int (*)(struct LibCBase *, int, unsigned long, void *))POWEROS_VECTOR(_base, -3648))(_base, fd, request, argument);
+}
+
+/*
+ * What the program or the programs it waited for used of the machine: the time gone by as user time, the rest zeros; 0, or -1 with errno.
+ *
+ * Vector 456 (LVO -3656).
+ */
+static inline int libc_getrusage(struct LibCBase *_base, int who, struct libc_rusage *usage)
+{
+    return ((int (*)(struct LibCBase *, int, struct libc_rusage *))POWEROS_VECTOR(_base, -3656))(_base, who, usage);
+}
+
+/* --- sqlite --- */
+
+/*
+ * A database file opened, or made with SQLITE_OPEN_CREATE; null, with SQLite's code in `code`, when it cannot be.
+ *
+ * Vector 4 (LVO -40).
+ */
+static inline struct Database *OpenSQLDatabase(struct SQLiteBase *_base, const char *name, uint32_t flags, int32_t *code)
+{
+    return ((struct Database *(*)(struct SQLiteBase *, const char *, uint32_t, int32_t *))POWEROS_VECTOR(_base, -40))(_base, name, flags, code);
+}
+
+/*
+ * A database closed, its statements disposed of. Null does nothing.
+ *
+ * Vector 5 (LVO -48).
+ */
+static inline void CloseSQLDatabase(struct SQLiteBase *_base, struct Database *database)
+{
+    ((void (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -48))(_base, database);
+}
+
+/*
+ * The code of the database's last call that failed, its text in `message`; SQLITE_OK after one that did not.
+ *
+ * Vector 6 (LVO -56).
+ */
+static inline int32_t SQLError(struct SQLiteBase *_base, struct Database *database, const char **message)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char **))POWEROS_VECTOR(_base, -56))(_base, database, message);
+}
+
+/*
+ * The row ID of the row the database last inserted; 0 before any.
+ *
+ * Vector 7 (LVO -64).
+ */
+static inline int64_t LastSQLRowID(struct SQLiteBase *_base, struct Database *database)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -64))(_base, database);
+}
+
+/*
+ * How many rows the database's last INSERT, UPDATE or DELETE changed.
+ *
+ * Vector 8 (LVO -72).
+ */
+static inline int64_t CountSQLChanges(struct SQLiteBase *_base, struct Database *database)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -72))(_base, database);
+}
+
+/*
+ * How long a call waits for a database locked by another before it answers SQLITE_BUSY: `milliseconds`, 0 not at all.
+ *
+ * Vector 9 (LVO -80).
+ */
+static inline int32_t SetSQLBusyTime(struct SQLiteBase *_base, struct Database *database, uint32_t milliseconds)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, uint32_t))POWEROS_VECTOR(_base, -80))(_base, database, milliseconds);
+}
+
+/*
+ * The first statement of `text` compiled into `statement`; null there for text without one. `rest` is set past it.
+ *
+ * Vector 10 (LVO -88).
+ */
+static inline int32_t PrepareSQL(struct SQLiteBase *_base, struct Database *database, const uint8_t *text, int32_t length, struct Statement **statement, const uint8_t **rest)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int32_t, struct Statement **, const uint8_t **))POWEROS_VECTOR(_base, -88))(_base, database, text, length, statement, rest);
+}
+
+/*
+ * A statement run to its next row (SQLITE_ROW), to its end (SQLITE_DONE), or to an error.
+ *
+ * Vector 11 (LVO -96).
+ */
+static inline int32_t StepSQL(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -96))(_base, statement);
+}
+
+/*
+ * A statement made ready to run again from its start, its parameters kept.
+ *
+ * Vector 12 (LVO -104).
+ */
+static inline int32_t ResetSQL(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -104))(_base, statement);
+}
+
+/*
+ * A statement's parameters all made NULL.
+ *
+ * Vector 13 (LVO -112).
+ */
+static inline int32_t ClearSQLBindings(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -112))(_base, statement);
+}
+
+/*
+ * A statement given back. Null does nothing.
+ *
+ * Vector 14 (LVO -120).
+ */
+static inline void DisposeSQLStatement(struct SQLiteBase *_base, struct Statement *statement)
+{
+    ((void (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -120))(_base, statement);
+}
+
+/*
+ * The parameter `index`, from 1, given a whole number.
+ *
+ * Vector 15 (LVO -128).
+ */
+static inline int32_t BindSQLInteger(struct SQLiteBase *_base, struct Statement *statement, int32_t index, int64_t value)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t, int64_t))POWEROS_VECTOR(_base, -128))(_base, statement, index, value);
+}
+
+/*
+ * The parameter `index`, from 1, given a floating-point number.
+ *
+ * Vector 16 (LVO -136).
+ */
+static inline int32_t BindSQLNumber(struct SQLiteBase *_base, struct Statement *statement, int32_t index, double value)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t, double))POWEROS_VECTOR(_base, -136))(_base, statement, index, value);
+}
+
+/*
+ * The parameter `index`, from 1, given `length` bytes of UTF-8 (SQL_TERMINATED: up to its NUL), copied.
+ *
+ * Vector 17 (LVO -144).
+ */
+static inline int32_t BindSQLText(struct SQLiteBase *_base, struct Statement *statement, int32_t index, const uint8_t *text, int32_t length)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t, const uint8_t *, int32_t))POWEROS_VECTOR(_base, -144))(_base, statement, index, text, length);
+}
+
+/*
+ * The parameter `index`, from 1, given `length` bytes as a blob, copied.
+ *
+ * Vector 18 (LVO -152).
+ */
+static inline int32_t BindSQLBlob(struct SQLiteBase *_base, struct Statement *statement, int32_t index, const void *data, int32_t length)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t, const void *, int32_t))POWEROS_VECTOR(_base, -152))(_base, statement, index, data, length);
+}
+
+/*
+ * The parameter `index`, from 1, made NULL.
+ *
+ * Vector 19 (LVO -160).
+ */
+static inline int32_t BindSQLNull(struct SQLiteBase *_base, struct Statement *statement, int32_t index)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t))POWEROS_VECTOR(_base, -160))(_base, statement, index);
+}
+
+/*
+ * The number of the parameter called `name` (":name", "@name", "$name", "?7"); 0 for none.
+ *
+ * Vector 20 (LVO -168).
+ */
+static inline int32_t FindSQLParameter(struct SQLiteBase *_base, struct Statement *statement, const char *name)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, const char *))POWEROS_VECTOR(_base, -168))(_base, statement, name);
+}
+
+/*
+ * The largest number of a statement's parameters.
+ *
+ * Vector 21 (LVO -176).
+ */
+static inline int32_t CountSQLParameters(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -176))(_base, statement);
+}
+
+/*
+ * How many columns a statement's rows have.
+ *
+ * Vector 22 (LVO -184).
+ */
+static inline int32_t CountSQLColumns(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -184))(_base, statement);
+}
+
+/*
+ * The name of the column `column`, from 0; null past the last.
+ *
+ * Vector 23 (LVO -192).
+ */
+static inline const char *GetSQLColumnName(struct SQLiteBase *_base, struct Statement *statement, int32_t column)
+{
+    return ((const char *(*)(struct SQLiteBase *, struct Statement *, int32_t))POWEROS_VECTOR(_base, -192))(_base, statement, column);
+}
+
+/*
+ * What the row's column `column` holds: SQLITE_INTEGER, _FLOAT, _TEXT, _BLOB or _NULL.
+ *
+ * Vector 24 (LVO -200).
+ */
+static inline int32_t GetSQLColumnType(struct SQLiteBase *_base, struct Statement *statement, int32_t column)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Statement *, int32_t))POWEROS_VECTOR(_base, -200))(_base, statement, column);
+}
+
+/*
+ * The row's column `column` as a whole number.
+ *
+ * Vector 25 (LVO -208).
+ */
+static inline int64_t GetSQLInteger(struct SQLiteBase *_base, struct Statement *statement, int32_t column)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Statement *, int32_t))POWEROS_VECTOR(_base, -208))(_base, statement, column);
+}
+
+/*
+ * The row's column `column` as a floating-point number.
+ *
+ * Vector 26 (LVO -216).
+ */
+static inline double GetSQLNumber(struct SQLiteBase *_base, struct Statement *statement, int32_t column)
+{
+    return ((double (*)(struct SQLiteBase *, struct Statement *, int32_t))POWEROS_VECTOR(_base, -216))(_base, statement, column);
+}
+
+/*
+ * The row's column `column` as UTF-8 text, its length in bytes into `length`; null for NULL.
+ *
+ * Vector 27 (LVO -224).
+ */
+static inline const char *GetSQLText(struct SQLiteBase *_base, struct Statement *statement, int32_t column, int32_t *length)
+{
+    return ((const char *(*)(struct SQLiteBase *, struct Statement *, int32_t, int32_t *))POWEROS_VECTOR(_base, -224))(_base, statement, column, length);
+}
+
+/*
+ * The row's column `column` as bytes, their count into `length`; null for NULL or none.
+ *
+ * Vector 28 (LVO -232).
+ */
+static inline const void *GetSQLBlob(struct SQLiteBase *_base, struct Statement *statement, int32_t column, int32_t *length)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Statement *, int32_t, int32_t *))POWEROS_VECTOR(_base, -232))(_base, statement, column, length);
+}
+
+/*
+ * Every statement of `text` run, `hook` called with each row's statement; SQLITE_OK, or the first failure.
+ *
+ * Vector 29 (LVO -240).
+ */
+static inline int32_t ExecuteSQL(struct SQLiteBase *_base, struct Database *database, const char *text, struct Hook *hook)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char *, struct Hook *))POWEROS_VECTOR(_base, -240))(_base, database, text, hook);
+}
+
+/*
+ * The version of SQLite in the library, "3.49.1" for instance.
+ *
+ * Vector 30 (LVO -248).
+ */
+static inline const char *GetSQLiteVersion(struct SQLiteBase *_base)
+{
+    return ((const char *(*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -248))(_base);
+}
+
+/*
+ * An SQL function of the caller's made, or replaced, for one database: `hook` called with each call - or each row and the end, for an SQL_AGGREGATE -, a Context as its object and a FunctionMessage; a null hook takes the function away.
+ *
+ * Vector 31 (LVO -256).
+ */
+static inline int32_t CreateSQLFunction(struct SQLiteBase *_base, struct Database *database, const char *name, int32_t arguments, uint32_t flags, struct Hook *hook)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char *, int32_t, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -256))(_base, database, name, arguments, flags, hook);
+}
+
+/*
+ * Memory of `bytes` bytes, zeroed, kept for one aggregate's run from its first step to its end; null without memory.
+ *
+ * Vector 32 (LVO -264).
+ */
+static inline void *GetSQLAggregate(struct SQLiteBase *_base, struct Context *context, int32_t bytes)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Context *, int32_t))POWEROS_VECTOR(_base, -264))(_base, context, bytes);
+}
+
+/*
+ * What a value holds: SQLITE_INTEGER, SQLITE_FLOAT, SQLITE_TEXT, SQLITE_BLOB or SQLITE_NULL.
+ *
+ * Vector 33 (LVO -272).
+ */
+static inline int32_t GetSQLValueType(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -272))(_base, value);
+}
+
+/*
+ * A value as a whole number.
+ *
+ * Vector 34 (LVO -280).
+ */
+static inline int64_t GetSQLValueInteger(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -280))(_base, value);
+}
+
+/*
+ * A value as a floating-point number.
+ *
+ * Vector 35 (LVO -288).
+ */
+static inline double GetSQLValueNumber(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((double (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -288))(_base, value);
+}
+
+/*
+ * A value as text, its bytes into `length`; null for NULL.
+ *
+ * Vector 36 (LVO -296).
+ */
+static inline const char *GetSQLValueText(struct SQLiteBase *_base, struct sqlite_Value *value, int32_t *length)
+{
+    return ((const char *(*)(struct SQLiteBase *, struct sqlite_Value *, int32_t *))POWEROS_VECTOR(_base, -296))(_base, value, length);
+}
+
+/*
+ * A value as bytes, their count into `length`; null for NULL or none.
+ *
+ * Vector 37 (LVO -304).
+ */
+static inline const void *GetSQLValueBlob(struct SQLiteBase *_base, struct sqlite_Value *value, int32_t *length)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct sqlite_Value *, int32_t *))POWEROS_VECTOR(_base, -304))(_base, value, length);
+}
+
+/*
+ * A function's answer: a whole number.
+ *
+ * Vector 38 (LVO -312).
+ */
+static inline void SetSQLResultInteger(struct SQLiteBase *_base, struct Context *context, int64_t value)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int64_t))POWEROS_VECTOR(_base, -312))(_base, context, value);
+}
+
+/*
+ * A function's answer: a floating-point number.
+ *
+ * Vector 39 (LVO -320).
+ */
+static inline void SetSQLResultNumber(struct SQLiteBase *_base, struct Context *context, double value)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, double))POWEROS_VECTOR(_base, -320))(_base, context, value);
+}
+
+/*
+ * A function's answer: text, `length` bytes or SQL_TERMINATED, copied.
+ *
+ * Vector 40 (LVO -328).
+ */
+static inline void SetSQLResultText(struct SQLiteBase *_base, struct Context *context, const uint8_t *text, int32_t length)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const uint8_t *, int32_t))POWEROS_VECTOR(_base, -328))(_base, context, text, length);
+}
+
+/*
+ * A function's answer: `length` bytes, copied; null for that many zero bytes.
+ *
+ * Vector 41 (LVO -336).
+ */
+static inline void SetSQLResultBlob(struct SQLiteBase *_base, struct Context *context, const void *data, int32_t length)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int32_t))POWEROS_VECTOR(_base, -336))(_base, context, data, length);
+}
+
+/*
+ * A function's answer: NULL.
+ *
+ * Vector 42 (LVO -344).
+ */
+static inline void SetSQLResultNull(struct SQLiteBase *_base, struct Context *context)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -344))(_base, context);
+}
+
+/*
+ * A function's answer: a failure with `message` and `code` (SQLITE_ERROR when 0), which the statement stops with.
+ *
+ * Vector 43 (LVO -352).
+ */
+static inline void SetSQLResultError(struct SQLiteBase *_base, struct Context *context, const char *message, int32_t code)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const char *, int32_t))POWEROS_VECTOR(_base, -352))(_base, context, message, code);
+}
+
+/*
+ * A collation of the caller's made, or replaced, for one database: `hook` called with a CollationMessage to order two texts; a null hook takes it away.
+ *
+ * Vector 44 (LVO -360).
+ */
+static inline int32_t CreateSQLCollation(struct SQLiteBase *_base, struct Database *database, const char *name, struct Hook *hook)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char *, struct Hook *))POWEROS_VECTOR(_base, -360))(_base, database, name, hook);
+}
+
+/*
+ * One database copied whole into another, page by page: `source_name` of `source` over `name` of `database` ("main" for null).
+ *
+ * Vector 45 (LVO -368).
+ */
+static inline int32_t BackupSQLDatabase(struct SQLiteBase *_base, struct Database *database, const char *name, struct Database *source, const char *source_name)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char *, struct Database *, const char *))POWEROS_VECTOR(_base, -368))(_base, database, name, source, source_name);
+}
+
+/*
+ * A blob of a row opened to be read, and written with SQL_BLOB_WRITE, in place; SQLITE_OK, the blob in `blob`.
+ *
+ * Vector 46 (LVO -376).
+ */
+static inline int32_t OpenSQLBlob(struct SQLiteBase *_base, struct Database *database, const char *schema, const char *table, const char *column, int64_t row, uint32_t flags, struct Blob **blob)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Database *, const char *, const char *, const char *, int64_t, uint32_t, struct Blob **))POWEROS_VECTOR(_base, -376))(_base, database, schema, table, column, row, flags, blob);
+}
+
+/*
+ * `length` bytes of a blob from `offset` read into `buffer`.
+ *
+ * Vector 47 (LVO -384).
+ */
+static inline int32_t ReadSQLBlob(struct SQLiteBase *_base, struct Blob *blob, void *buffer, int32_t length, int32_t offset)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Blob *, void *, int32_t, int32_t))POWEROS_VECTOR(_base, -384))(_base, blob, buffer, length, offset);
+}
+
+/*
+ * `length` bytes written into a blob at `offset`; its size stays.
+ *
+ * Vector 48 (LVO -392).
+ */
+static inline int32_t WriteSQLBlob(struct SQLiteBase *_base, struct Blob *blob, const void *data, int32_t length, int32_t offset)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Blob *, const void *, int32_t, int32_t))POWEROS_VECTOR(_base, -392))(_base, blob, data, length, offset);
+}
+
+/*
+ * How many bytes a blob has.
+ *
+ * Vector 49 (LVO -400).
+ */
+static inline int32_t GetSQLBlobSize(struct SQLiteBase *_base, struct Blob *blob)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Blob *))POWEROS_VECTOR(_base, -400))(_base, blob);
+}
+
+/*
+ * A blob moved to the same column of another row.
+ *
+ * Vector 50 (LVO -408).
+ */
+static inline int32_t MoveSQLBlob(struct SQLiteBase *_base, struct Blob *blob, int64_t row)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Blob *, int64_t))POWEROS_VECTOR(_base, -408))(_base, blob, row);
+}
+
+/*
+ * A blob closed; SQLITE_OK, or the failure of a write it held back.
+ *
+ * Vector 51 (LVO -416).
+ */
+static inline int32_t CloseSQLBlob(struct SQLiteBase *_base, struct Blob *blob)
+{
+    return ((int32_t (*)(struct SQLiteBase *, struct Blob *))POWEROS_VECTOR(_base, -416))(_base, blob);
+}
+
+/*
+ * SQLite's sqlite3_libversion: Run-Time Library Version Numbers.
+ *
+ * Vector 52 (LVO -424).
+ */
+static inline const uint8_t *sqlite3_libversion(struct SQLiteBase *_base)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -424))(_base);
+}
+
+/*
+ * SQLite's sqlite3_sourceid: Run-Time Library Version Numbers.
+ *
+ * Vector 53 (LVO -432).
+ */
+static inline const uint8_t *sqlite3_sourceid(struct SQLiteBase *_base)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -432))(_base);
+}
+
+/*
+ * SQLite's sqlite3_libversion_number: Run-Time Library Version Numbers.
+ *
+ * Vector 54 (LVO -440).
+ */
+static inline int sqlite3_libversion_number(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -440))(_base);
+}
+
+/*
+ * SQLite's sqlite3_compileoption_used: Run-Time Library Compilation Options Diagnostics.
+ *
+ * Vector 55 (LVO -448).
+ */
+static inline int sqlite3_compileoption_used(struct SQLiteBase *_base, const uint8_t *zOptName)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -448))(_base, zOptName);
+}
+
+/*
+ * SQLite's sqlite3_compileoption_get: Run-Time Library Compilation Options Diagnostics.
+ *
+ * Vector 56 (LVO -456).
+ */
+static inline const uint8_t *sqlite3_compileoption_get(struct SQLiteBase *_base, int N)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -456))(_base, N);
+}
+
+/*
+ * SQLite's sqlite3_threadsafe: Test To See If The Library Is Threadsafe.
+ *
+ * Vector 57 (LVO -464).
+ */
+static inline int sqlite3_threadsafe(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -464))(_base);
+}
+
+/*
+ * SQLite's sqlite3_close: Closing A Database Connection.
+ *
+ * Vector 58 (LVO -472).
+ */
+static inline int sqlite3_close(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -472))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_close_v2: Closing A Database Connection.
+ *
+ * Vector 59 (LVO -480).
+ */
+static inline int sqlite3_close_v2(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -480))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_exec: One-Step Query Execution Interface.
+ *
+ * Vector 60 (LVO -488).
+ */
+static inline int sqlite3_exec(struct SQLiteBase *_base, struct Database *db, const uint8_t *sql, int (*callback)(void *, int, uint8_t **, uint8_t **), void *data, uint8_t **errmsg)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int (*)(void *, int, uint8_t **, uint8_t **), void *, uint8_t **))POWEROS_VECTOR(_base, -488))(_base, db, sql, callback, data, errmsg);
+}
+
+/*
+ * SQLite's sqlite3_initialize: Initialize The SQLite Library.
+ *
+ * Vector 61 (LVO -496).
+ */
+static inline int sqlite3_initialize(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -496))(_base);
+}
+
+/*
+ * SQLite's sqlite3_shutdown: Initialize The SQLite Library.
+ *
+ * Vector 62 (LVO -504).
+ */
+static inline int sqlite3_shutdown(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -504))(_base);
+}
+
+/*
+ * SQLite's sqlite3_extended_result_codes: Enable Or Disable Extended Result Codes.
+ *
+ * Vector 63 (LVO -512).
+ */
+static inline int sqlite3_extended_result_codes(struct SQLiteBase *_base, struct Database *db, int onoff)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int))POWEROS_VECTOR(_base, -512))(_base, db, onoff);
+}
+
+/*
+ * SQLite's sqlite3_last_insert_rowid: Last Insert Rowid.
+ *
+ * Vector 64 (LVO -520).
+ */
+static inline int64_t sqlite3_last_insert_rowid(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -520))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_set_last_insert_rowid: Set the Last Insert Rowid value.
+ *
+ * Vector 65 (LVO -528).
+ */
+static inline void sqlite3_set_last_insert_rowid(struct SQLiteBase *_base, struct Database *db, int64_t number)
+{
+    ((void (*)(struct SQLiteBase *, struct Database *, int64_t))POWEROS_VECTOR(_base, -528))(_base, db, number);
+}
+
+/*
+ * SQLite's sqlite3_changes: Count The Number Of Rows Modified.
+ *
+ * Vector 66 (LVO -536).
+ */
+static inline int sqlite3_changes(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -536))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_changes64: Count The Number Of Rows Modified.
+ *
+ * Vector 67 (LVO -544).
+ */
+static inline int64_t sqlite3_changes64(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -544))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_total_changes: Total Number Of Rows Modified.
+ *
+ * Vector 68 (LVO -552).
+ */
+static inline int sqlite3_total_changes(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -552))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_total_changes64: Total Number Of Rows Modified.
+ *
+ * Vector 69 (LVO -560).
+ */
+static inline int64_t sqlite3_total_changes64(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -560))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_interrupt: Interrupt A Long-Running Query.
+ *
+ * Vector 70 (LVO -568).
+ */
+static inline void sqlite3_interrupt(struct SQLiteBase *_base, struct Database *db)
+{
+    ((void (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -568))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_is_interrupted: Interrupt A Long-Running Query.
+ *
+ * Vector 71 (LVO -576).
+ */
+static inline int sqlite3_is_interrupted(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -576))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_complete: Determine If An SQL Statement Is Complete.
+ *
+ * Vector 72 (LVO -584).
+ */
+static inline int sqlite3_complete(struct SQLiteBase *_base, const uint8_t *sql)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -584))(_base, sql);
+}
+
+/*
+ * SQLite's sqlite3_complete16: Determine If An SQL Statement Is Complete.
+ *
+ * Vector 73 (LVO -592).
+ */
+static inline int sqlite3_complete16(struct SQLiteBase *_base, const void *sql)
+{
+    return ((int (*)(struct SQLiteBase *, const void *))POWEROS_VECTOR(_base, -592))(_base, sql);
+}
+
+/*
+ * SQLite's sqlite3_busy_handler: Register A Callback To Handle SQLITE_BUSY Errors.
+ *
+ * Vector 74 (LVO -600).
+ */
+static inline int sqlite3_busy_handler(struct SQLiteBase *_base, struct Database *db, int (*callback)(void *, int), void *data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int (*)(void *, int), void *))POWEROS_VECTOR(_base, -600))(_base, db, callback, data);
+}
+
+/*
+ * SQLite's sqlite3_busy_timeout: Set A Busy Timeout.
+ *
+ * Vector 75 (LVO -608).
+ */
+static inline int sqlite3_busy_timeout(struct SQLiteBase *_base, struct Database *db, int ms)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int))POWEROS_VECTOR(_base, -608))(_base, db, ms);
+}
+
+/*
+ * SQLite's sqlite3_get_table: Convenience Routines For Running Queries.
+ *
+ * Vector 76 (LVO -616).
+ */
+static inline int sqlite3_get_table(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSql, uint8_t ***pazResult, int *pnRow, int *pnColumn, uint8_t **pzErrmsg)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, uint8_t ***, int *, int *, uint8_t **))POWEROS_VECTOR(_base, -616))(_base, db, zSql, pazResult, pnRow, pnColumn, pzErrmsg);
+}
+
+/*
+ * SQLite's sqlite3_free_table: Convenience Routines For Running Queries.
+ *
+ * Vector 77 (LVO -624).
+ */
+static inline void sqlite3_free_table(struct SQLiteBase *_base, uint8_t **result)
+{
+    ((void (*)(struct SQLiteBase *, uint8_t **))POWEROS_VECTOR(_base, -624))(_base, result);
+}
+
+/*
+ * SQLite's sqlite3_malloc: Memory Allocation Subsystem.
+ *
+ * Vector 78 (LVO -632).
+ */
+static inline void *sqlite3_malloc(struct SQLiteBase *_base, int n)
+{
+    return ((void *(*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -632))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_malloc64: Memory Allocation Subsystem.
+ *
+ * Vector 79 (LVO -640).
+ */
+static inline void *sqlite3_malloc64(struct SQLiteBase *_base, uint64_t number)
+{
+    return ((void *(*)(struct SQLiteBase *, uint64_t))POWEROS_VECTOR(_base, -640))(_base, number);
+}
+
+/*
+ * SQLite's sqlite3_realloc: Memory Allocation Subsystem.
+ *
+ * Vector 80 (LVO -648).
+ */
+static inline void *sqlite3_realloc(struct SQLiteBase *_base, void *data, int n)
+{
+    return ((void *(*)(struct SQLiteBase *, void *, int))POWEROS_VECTOR(_base, -648))(_base, data, n);
+}
+
+/*
+ * SQLite's sqlite3_realloc64: Memory Allocation Subsystem.
+ *
+ * Vector 81 (LVO -656).
+ */
+static inline void *sqlite3_realloc64(struct SQLiteBase *_base, void *data, uint64_t number)
+{
+    return ((void *(*)(struct SQLiteBase *, void *, uint64_t))POWEROS_VECTOR(_base, -656))(_base, data, number);
+}
+
+/*
+ * SQLite's sqlite3_free: Memory Allocation Subsystem.
+ *
+ * Vector 82 (LVO -664).
+ */
+static inline void sqlite3_free(struct SQLiteBase *_base, void *data)
+{
+    ((void (*)(struct SQLiteBase *, void *))POWEROS_VECTOR(_base, -664))(_base, data);
+}
+
+/*
+ * SQLite's sqlite3_msize: Memory Allocation Subsystem.
+ *
+ * Vector 83 (LVO -672).
+ */
+static inline uint64_t sqlite3_msize(struct SQLiteBase *_base, void *data)
+{
+    return ((uint64_t (*)(struct SQLiteBase *, void *))POWEROS_VECTOR(_base, -672))(_base, data);
+}
+
+/*
+ * SQLite's sqlite3_memory_used: Memory Allocator Statistics.
+ *
+ * Vector 84 (LVO -680).
+ */
+static inline int64_t sqlite3_memory_used(struct SQLiteBase *_base)
+{
+    return ((int64_t (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -680))(_base);
+}
+
+/*
+ * SQLite's sqlite3_memory_highwater: Memory Allocator Statistics.
+ *
+ * Vector 85 (LVO -688).
+ */
+static inline int64_t sqlite3_memory_highwater(struct SQLiteBase *_base, int resetFlag)
+{
+    return ((int64_t (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -688))(_base, resetFlag);
+}
+
+/*
+ * SQLite's sqlite3_randomness: Pseudo-Random Number Generator.
+ *
+ * Vector 86 (LVO -696).
+ */
+static inline void sqlite3_randomness(struct SQLiteBase *_base, int N, void *P)
+{
+    ((void (*)(struct SQLiteBase *, int, void *))POWEROS_VECTOR(_base, -696))(_base, N, P);
+}
+
+/*
+ * SQLite's sqlite3_set_authorizer: Compile-Time Authorization Callbacks.
+ *
+ * Vector 87 (LVO -704).
+ */
+static inline int sqlite3_set_authorizer(struct SQLiteBase *_base, struct Database *db, int (*xAuth)(void *, int, const uint8_t *, const uint8_t *, const uint8_t *, const uint8_t *), void *pUserData)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int (*)(void *, int, const uint8_t *, const uint8_t *, const uint8_t *, const uint8_t *), void *))POWEROS_VECTOR(_base, -704))(_base, db, xAuth, pUserData);
+}
+
+/*
+ * SQLite's sqlite3_trace: Deprecated Tracing And Profiling Functions.
+ *
+ * Vector 88 (LVO -712).
+ */
+static inline void *sqlite3_trace(struct SQLiteBase *_base, struct Database *db, void (*xTrace)(void *, const uint8_t *), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, void (*)(void *, const uint8_t *), void *))POWEROS_VECTOR(_base, -712))(_base, db, xTrace, data);
+}
+
+/*
+ * SQLite's sqlite3_profile: Deprecated Tracing And Profiling Functions.
+ *
+ * Vector 89 (LVO -720).
+ */
+static inline void *sqlite3_profile(struct SQLiteBase *_base, struct Database *db, void (*xProfile)(void *, const uint8_t *, uint64_t), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, void (*)(void *, const uint8_t *, uint64_t), void *))POWEROS_VECTOR(_base, -720))(_base, db, xProfile, data);
+}
+
+/*
+ * SQLite's sqlite3_trace_v2: SQL Trace Hook.
+ *
+ * Vector 90 (LVO -728).
+ */
+static inline int sqlite3_trace_v2(struct SQLiteBase *_base, struct Database *db, unsigned int uMask, int (*xCallback)(unsigned int, void *, void *, void *), void *pCtx)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, unsigned int, int (*)(unsigned int, void *, void *, void *), void *))POWEROS_VECTOR(_base, -728))(_base, db, uMask, xCallback, pCtx);
+}
+
+/*
+ * SQLite's sqlite3_progress_handler: Query Progress Callbacks.
+ *
+ * Vector 91 (LVO -736).
+ */
+static inline void sqlite3_progress_handler(struct SQLiteBase *_base, struct Database *db, int n, int (*callback)(void *), void *data)
+{
+    ((void (*)(struct SQLiteBase *, struct Database *, int, int (*)(void *), void *))POWEROS_VECTOR(_base, -736))(_base, db, n, callback, data);
+}
+
+/*
+ * SQLite's sqlite3_open: Opening A New Database Connection.
+ *
+ * Vector 92 (LVO -744).
+ */
+static inline int sqlite3_open(struct SQLiteBase *_base, const uint8_t *filename, struct Database **ppDb)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, struct Database **))POWEROS_VECTOR(_base, -744))(_base, filename, ppDb);
+}
+
+/*
+ * SQLite's sqlite3_open16: Opening A New Database Connection.
+ *
+ * Vector 93 (LVO -752).
+ */
+static inline int sqlite3_open16(struct SQLiteBase *_base, const void *filename, struct Database **ppDb)
+{
+    return ((int (*)(struct SQLiteBase *, const void *, struct Database **))POWEROS_VECTOR(_base, -752))(_base, filename, ppDb);
+}
+
+/*
+ * SQLite's sqlite3_open_v2: Opening A New Database Connection.
+ *
+ * Vector 94 (LVO -760).
+ */
+static inline int sqlite3_open_v2(struct SQLiteBase *_base, const uint8_t *filename, struct Database **ppDb, int flags, const uint8_t *zVfs)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, struct Database **, int, const uint8_t *))POWEROS_VECTOR(_base, -760))(_base, filename, ppDb, flags, zVfs);
+}
+
+/*
+ * SQLite's sqlite3_uri_parameter: Obtain Values For URI Parameters.
+ *
+ * Vector 95 (LVO -768).
+ */
+static inline const uint8_t *sqlite3_uri_parameter(struct SQLiteBase *_base, const uint8_t *z, const uint8_t *zParam)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *, const uint8_t *))POWEROS_VECTOR(_base, -768))(_base, z, zParam);
+}
+
+/*
+ * SQLite's sqlite3_uri_boolean: Obtain Values For URI Parameters.
+ *
+ * Vector 96 (LVO -776).
+ */
+static inline int sqlite3_uri_boolean(struct SQLiteBase *_base, const uint8_t *z, const uint8_t *zParam, int bDefault)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *, int))POWEROS_VECTOR(_base, -776))(_base, z, zParam, bDefault);
+}
+
+/*
+ * SQLite's sqlite3_uri_int64: Obtain Values For URI Parameters.
+ *
+ * Vector 97 (LVO -784).
+ */
+static inline int64_t sqlite3_uri_int64(struct SQLiteBase *_base, const uint8_t *filename, const uint8_t *text, int64_t number)
+{
+    return ((int64_t (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *, int64_t))POWEROS_VECTOR(_base, -784))(_base, filename, text, number);
+}
+
+/*
+ * SQLite's sqlite3_uri_key: Obtain Values For URI Parameters.
+ *
+ * Vector 98 (LVO -792).
+ */
+static inline const uint8_t *sqlite3_uri_key(struct SQLiteBase *_base, const uint8_t *z, int N)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *, int))POWEROS_VECTOR(_base, -792))(_base, z, N);
+}
+
+/*
+ * SQLite's sqlite3_filename_database: Translate filenames.
+ *
+ * Vector 99 (LVO -800).
+ */
+static inline const uint8_t *sqlite3_filename_database(struct SQLiteBase *_base, const uint8_t *filename)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -800))(_base, filename);
+}
+
+/*
+ * SQLite's sqlite3_filename_journal: Translate filenames.
+ *
+ * Vector 100 (LVO -808).
+ */
+static inline const uint8_t *sqlite3_filename_journal(struct SQLiteBase *_base, const uint8_t *filename)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -808))(_base, filename);
+}
+
+/*
+ * SQLite's sqlite3_filename_wal: Translate filenames.
+ *
+ * Vector 101 (LVO -816).
+ */
+static inline const uint8_t *sqlite3_filename_wal(struct SQLiteBase *_base, const uint8_t *filename)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -816))(_base, filename);
+}
+
+/*
+ * SQLite's sqlite3_database_file_object: Database File Corresponding To A Journal.
+ *
+ * Vector 102 (LVO -824).
+ */
+static inline struct File *sqlite3_database_file_object(struct SQLiteBase *_base, const uint8_t *text)
+{
+    return ((struct File *(*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -824))(_base, text);
+}
+
+/*
+ * SQLite's sqlite3_create_filename: Create and Destroy VFS Filenames.
+ *
+ * Vector 103 (LVO -832).
+ */
+static inline const uint8_t *sqlite3_create_filename(struct SQLiteBase *_base, const uint8_t *zDatabase, const uint8_t *zJournal, const uint8_t *zWal, int nParam, const uint8_t **azParam)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, const uint8_t *, const uint8_t *, const uint8_t *, int, const uint8_t **))POWEROS_VECTOR(_base, -832))(_base, zDatabase, zJournal, zWal, nParam, azParam);
+}
+
+/*
+ * SQLite's sqlite3_free_filename: Create and Destroy VFS Filenames.
+ *
+ * Vector 104 (LVO -840).
+ */
+static inline void sqlite3_free_filename(struct SQLiteBase *_base, const uint8_t *filename)
+{
+    ((void (*)(struct SQLiteBase *, const uint8_t *))POWEROS_VECTOR(_base, -840))(_base, filename);
+}
+
+/*
+ * SQLite's sqlite3_errcode: Error Codes And Messages.
+ *
+ * Vector 105 (LVO -848).
+ */
+static inline int sqlite3_errcode(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -848))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_extended_errcode: Error Codes And Messages.
+ *
+ * Vector 106 (LVO -856).
+ */
+static inline int sqlite3_extended_errcode(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -856))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_errmsg: Error Codes And Messages.
+ *
+ * Vector 107 (LVO -864).
+ */
+static inline const uint8_t *sqlite3_errmsg(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -864))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_errmsg16: Error Codes And Messages.
+ *
+ * Vector 108 (LVO -872).
+ */
+static inline const void *sqlite3_errmsg16(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -872))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_errstr: Error Codes And Messages.
+ *
+ * Vector 109 (LVO -880).
+ */
+static inline const uint8_t *sqlite3_errstr(struct SQLiteBase *_base, int n)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -880))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_error_offset: Error Codes And Messages.
+ *
+ * Vector 110 (LVO -888).
+ */
+static inline int sqlite3_error_offset(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -888))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_limit: Run-time Limits.
+ *
+ * Vector 111 (LVO -896).
+ */
+static inline int sqlite3_limit(struct SQLiteBase *_base, struct Database *db, int id, int newVal)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int, int))POWEROS_VECTOR(_base, -896))(_base, db, id, newVal);
+}
+
+/*
+ * SQLite's sqlite3_prepare: Compiling An SQL Statement.
+ *
+ * Vector 112 (LVO -904).
+ */
+static inline int sqlite3_prepare(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSql, int nByte, struct Statement **ppStmt, const uint8_t **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, struct Statement **, const uint8_t **))POWEROS_VECTOR(_base, -904))(_base, db, zSql, nByte, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_prepare_v2: Compiling An SQL Statement.
+ *
+ * Vector 113 (LVO -912).
+ */
+static inline int sqlite3_prepare_v2(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSql, int nByte, struct Statement **ppStmt, const uint8_t **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, struct Statement **, const uint8_t **))POWEROS_VECTOR(_base, -912))(_base, db, zSql, nByte, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_prepare_v3: Compiling An SQL Statement.
+ *
+ * Vector 114 (LVO -920).
+ */
+static inline int sqlite3_prepare_v3(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSql, int nByte, unsigned int prepFlags, struct Statement **ppStmt, const uint8_t **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, unsigned int, struct Statement **, const uint8_t **))POWEROS_VECTOR(_base, -920))(_base, db, zSql, nByte, prepFlags, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_prepare16: Compiling An SQL Statement.
+ *
+ * Vector 115 (LVO -928).
+ */
+static inline int sqlite3_prepare16(struct SQLiteBase *_base, struct Database *db, const void *zSql, int nByte, struct Statement **ppStmt, const void **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const void *, int, struct Statement **, const void **))POWEROS_VECTOR(_base, -928))(_base, db, zSql, nByte, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_prepare16_v2: Compiling An SQL Statement.
+ *
+ * Vector 116 (LVO -936).
+ */
+static inline int sqlite3_prepare16_v2(struct SQLiteBase *_base, struct Database *db, const void *zSql, int nByte, struct Statement **ppStmt, const void **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const void *, int, struct Statement **, const void **))POWEROS_VECTOR(_base, -936))(_base, db, zSql, nByte, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_prepare16_v3: Compiling An SQL Statement.
+ *
+ * Vector 117 (LVO -944).
+ */
+static inline int sqlite3_prepare16_v3(struct SQLiteBase *_base, struct Database *db, const void *zSql, int nByte, unsigned int prepFlags, struct Statement **ppStmt, const void **pzTail)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const void *, int, unsigned int, struct Statement **, const void **))POWEROS_VECTOR(_base, -944))(_base, db, zSql, nByte, prepFlags, ppStmt, pzTail);
+}
+
+/*
+ * SQLite's sqlite3_sql: Retrieving Statement SQL.
+ *
+ * Vector 118 (LVO -952).
+ */
+static inline const uint8_t *sqlite3_sql(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -952))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_expanded_sql: Retrieving Statement SQL.
+ *
+ * Vector 119 (LVO -960).
+ */
+static inline uint8_t *sqlite3_expanded_sql(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -960))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_stmt_readonly: Determine If An SQL Statement Writes The Database.
+ *
+ * Vector 120 (LVO -968).
+ */
+static inline int sqlite3_stmt_readonly(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -968))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_stmt_isexplain: Query The EXPLAIN Setting For A Prepared Statement.
+ *
+ * Vector 121 (LVO -976).
+ */
+static inline int sqlite3_stmt_isexplain(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -976))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_stmt_explain: Change The EXPLAIN Setting For A Prepared Statement.
+ *
+ * Vector 122 (LVO -984).
+ */
+static inline int sqlite3_stmt_explain(struct SQLiteBase *_base, struct Statement *pStmt, int eMode)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -984))(_base, pStmt, eMode);
+}
+
+/*
+ * SQLite's sqlite3_stmt_busy: Determine If A Prepared Statement Has Been Reset.
+ *
+ * Vector 123 (LVO -992).
+ */
+static inline int sqlite3_stmt_busy(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -992))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_bind_blob: Binding Values To Prepared Statements.
+ *
+ * Vector 124 (LVO -1000).
+ */
+static inline int sqlite3_bind_blob(struct SQLiteBase *_base, struct Statement *statement, int index, const void *data, int n, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1000))(_base, statement, index, data, n, destructor);
+}
+
+/*
+ * SQLite's sqlite3_bind_blob64: Binding Values To Prepared Statements.
+ *
+ * Vector 125 (LVO -1008).
+ */
+static inline int sqlite3_bind_blob64(struct SQLiteBase *_base, struct Statement *statement, int index, const void *data, uint64_t length, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const void *, uint64_t, void (*)(void *)))POWEROS_VECTOR(_base, -1008))(_base, statement, index, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_bind_double: Binding Values To Prepared Statements.
+ *
+ * Vector 126 (LVO -1016).
+ */
+static inline int sqlite3_bind_double(struct SQLiteBase *_base, struct Statement *statement, int index, double data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, double))POWEROS_VECTOR(_base, -1016))(_base, statement, index, data);
+}
+
+/*
+ * SQLite's sqlite3_bind_int: Binding Values To Prepared Statements.
+ *
+ * Vector 127 (LVO -1024).
+ */
+static inline int sqlite3_bind_int(struct SQLiteBase *_base, struct Statement *statement, int index, int data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, int))POWEROS_VECTOR(_base, -1024))(_base, statement, index, data);
+}
+
+/*
+ * SQLite's sqlite3_bind_int64: Binding Values To Prepared Statements.
+ *
+ * Vector 128 (LVO -1032).
+ */
+static inline int sqlite3_bind_int64(struct SQLiteBase *_base, struct Statement *statement, int index, int64_t data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, int64_t))POWEROS_VECTOR(_base, -1032))(_base, statement, index, data);
+}
+
+/*
+ * SQLite's sqlite3_bind_null: Binding Values To Prepared Statements.
+ *
+ * Vector 129 (LVO -1040).
+ */
+static inline int sqlite3_bind_null(struct SQLiteBase *_base, struct Statement *statement, int index)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1040))(_base, statement, index);
+}
+
+/*
+ * SQLite's sqlite3_bind_text: Binding Values To Prepared Statements.
+ *
+ * Vector 130 (LVO -1048).
+ */
+static inline int sqlite3_bind_text(struct SQLiteBase *_base, struct Statement *statement, int index, const uint8_t *data, int length, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const uint8_t *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1048))(_base, statement, index, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_bind_text16: Binding Values To Prepared Statements.
+ *
+ * Vector 131 (LVO -1056).
+ */
+static inline int sqlite3_bind_text16(struct SQLiteBase *_base, struct Statement *statement, int index, const void *data, int length, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1056))(_base, statement, index, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_bind_text64: Binding Values To Prepared Statements.
+ *
+ * Vector 132 (LVO -1064).
+ */
+static inline int sqlite3_bind_text64(struct SQLiteBase *_base, struct Statement *statement, int index, const uint8_t *data, uint64_t length, void (*destructor)(void *), uint8_t encoding)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const uint8_t *, uint64_t, void (*)(void *), uint8_t))POWEROS_VECTOR(_base, -1064))(_base, statement, index, data, length, destructor, encoding);
+}
+
+/*
+ * SQLite's sqlite3_bind_value: Binding Values To Prepared Statements.
+ *
+ * Vector 133 (LVO -1072).
+ */
+static inline int sqlite3_bind_value(struct SQLiteBase *_base, struct Statement *statement, int index, const struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, const struct sqlite_Value *))POWEROS_VECTOR(_base, -1072))(_base, statement, index, value);
+}
+
+/*
+ * SQLite's sqlite3_bind_pointer: Binding Values To Prepared Statements.
+ *
+ * Vector 134 (LVO -1080).
+ */
+static inline int sqlite3_bind_pointer(struct SQLiteBase *_base, struct Statement *statement, int index, void *data, const uint8_t *text, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, void *, const uint8_t *, void (*)(void *)))POWEROS_VECTOR(_base, -1080))(_base, statement, index, data, text, destructor);
+}
+
+/*
+ * SQLite's sqlite3_bind_zeroblob: Binding Values To Prepared Statements.
+ *
+ * Vector 135 (LVO -1088).
+ */
+static inline int sqlite3_bind_zeroblob(struct SQLiteBase *_base, struct Statement *statement, int index, int n)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, int))POWEROS_VECTOR(_base, -1088))(_base, statement, index, n);
+}
+
+/*
+ * SQLite's sqlite3_bind_zeroblob64: Binding Values To Prepared Statements.
+ *
+ * Vector 136 (LVO -1096).
+ */
+static inline int sqlite3_bind_zeroblob64(struct SQLiteBase *_base, struct Statement *statement, int index, uint64_t data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, uint64_t))POWEROS_VECTOR(_base, -1096))(_base, statement, index, data);
+}
+
+/*
+ * SQLite's sqlite3_bind_parameter_count: Number Of SQL Parameters.
+ *
+ * Vector 137 (LVO -1104).
+ */
+static inline int sqlite3_bind_parameter_count(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1104))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_bind_parameter_name: Name Of A Host Parameter.
+ *
+ * Vector 138 (LVO -1112).
+ */
+static inline const uint8_t *sqlite3_bind_parameter_name(struct SQLiteBase *_base, struct Statement *statement, int index)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1112))(_base, statement, index);
+}
+
+/*
+ * SQLite's sqlite3_bind_parameter_index: Index Of A Parameter With A Given Name.
+ *
+ * Vector 139 (LVO -1120).
+ */
+static inline int sqlite3_bind_parameter_index(struct SQLiteBase *_base, struct Statement *statement, const uint8_t *zName)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, const uint8_t *))POWEROS_VECTOR(_base, -1120))(_base, statement, zName);
+}
+
+/*
+ * SQLite's sqlite3_clear_bindings: Reset All Bindings On A Prepared Statement.
+ *
+ * Vector 140 (LVO -1128).
+ */
+static inline int sqlite3_clear_bindings(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1128))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_column_count: Number Of Columns In A Result Set.
+ *
+ * Vector 141 (LVO -1136).
+ */
+static inline int sqlite3_column_count(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1136))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_column_name: Column Names In A Result Set.
+ *
+ * Vector 142 (LVO -1144).
+ */
+static inline const uint8_t *sqlite3_column_name(struct SQLiteBase *_base, struct Statement *statement, int N)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1144))(_base, statement, N);
+}
+
+/*
+ * SQLite's sqlite3_column_name16: Column Names In A Result Set.
+ *
+ * Vector 143 (LVO -1152).
+ */
+static inline const void *sqlite3_column_name16(struct SQLiteBase *_base, struct Statement *statement, int N)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1152))(_base, statement, N);
+}
+
+/*
+ * SQLite's sqlite3_column_decltype: Declared Datatype Of A Query Result.
+ *
+ * Vector 144 (LVO -1160).
+ */
+static inline const uint8_t *sqlite3_column_decltype(struct SQLiteBase *_base, struct Statement *statement, int column)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1160))(_base, statement, column);
+}
+
+/*
+ * SQLite's sqlite3_column_decltype16: Declared Datatype Of A Query Result.
+ *
+ * Vector 145 (LVO -1168).
+ */
+static inline const void *sqlite3_column_decltype16(struct SQLiteBase *_base, struct Statement *statement, int column)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1168))(_base, statement, column);
+}
+
+/*
+ * SQLite's sqlite3_step: Evaluate An SQL Statement.
+ *
+ * Vector 146 (LVO -1176).
+ */
+static inline int sqlite3_step(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1176))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_data_count: Number of columns in a result set.
+ *
+ * Vector 147 (LVO -1184).
+ */
+static inline int sqlite3_data_count(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1184))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_column_blob: Result Values From A Query.
+ *
+ * Vector 148 (LVO -1192).
+ */
+static inline const void *sqlite3_column_blob(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1192))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_double: Result Values From A Query.
+ *
+ * Vector 149 (LVO -1200).
+ */
+static inline double sqlite3_column_double(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((double (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1200))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_int: Result Values From A Query.
+ *
+ * Vector 150 (LVO -1208).
+ */
+static inline int sqlite3_column_int(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1208))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_int64: Result Values From A Query.
+ *
+ * Vector 151 (LVO -1216).
+ */
+static inline int64_t sqlite3_column_int64(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1216))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_text: Result Values From A Query.
+ *
+ * Vector 152 (LVO -1224).
+ */
+static inline const uint8_t *sqlite3_column_text(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1224))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_text16: Result Values From A Query.
+ *
+ * Vector 153 (LVO -1232).
+ */
+static inline const void *sqlite3_column_text16(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1232))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_value: Result Values From A Query.
+ *
+ * Vector 154 (LVO -1240).
+ */
+static inline struct sqlite_Value *sqlite3_column_value(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((struct sqlite_Value *(*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1240))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_bytes: Result Values From A Query.
+ *
+ * Vector 155 (LVO -1248).
+ */
+static inline int sqlite3_column_bytes(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1248))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_bytes16: Result Values From A Query.
+ *
+ * Vector 156 (LVO -1256).
+ */
+static inline int sqlite3_column_bytes16(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1256))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_column_type: Result Values From A Query.
+ *
+ * Vector 157 (LVO -1264).
+ */
+static inline int sqlite3_column_type(struct SQLiteBase *_base, struct Statement *statement, int iCol)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int))POWEROS_VECTOR(_base, -1264))(_base, statement, iCol);
+}
+
+/*
+ * SQLite's sqlite3_finalize: Destroy A Prepared Statement Object.
+ *
+ * Vector 158 (LVO -1272).
+ */
+static inline int sqlite3_finalize(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1272))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_reset: Reset A Prepared Statement Object.
+ *
+ * Vector 159 (LVO -1280).
+ */
+static inline int sqlite3_reset(struct SQLiteBase *_base, struct Statement *pStmt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1280))(_base, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_create_function: Create Or Redefine SQL Functions.
+ *
+ * Vector 160 (LVO -1288).
+ */
+static inline int sqlite3_create_function(struct SQLiteBase *_base, struct Database *db, const uint8_t *zFunctionName, int nArg, int eTextRep, void *pApp, void (*xFunc)(struct Context *, int, struct sqlite_Value **), void (*xStep)(struct Context *, int, struct sqlite_Value **), void (*xFinal)(struct Context *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, int, void *, void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *)))POWEROS_VECTOR(_base, -1288))(_base, db, zFunctionName, nArg, eTextRep, pApp, xFunc, xStep, xFinal);
+}
+
+/*
+ * SQLite's sqlite3_create_function16: Create Or Redefine SQL Functions.
+ *
+ * Vector 161 (LVO -1296).
+ */
+static inline int sqlite3_create_function16(struct SQLiteBase *_base, struct Database *db, const void *zFunctionName, int nArg, int eTextRep, void *pApp, void (*xFunc)(struct Context *, int, struct sqlite_Value **), void (*xStep)(struct Context *, int, struct sqlite_Value **), void (*xFinal)(struct Context *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const void *, int, int, void *, void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *)))POWEROS_VECTOR(_base, -1296))(_base, db, zFunctionName, nArg, eTextRep, pApp, xFunc, xStep, xFinal);
+}
+
+/*
+ * SQLite's sqlite3_create_function_v2: Create Or Redefine SQL Functions.
+ *
+ * Vector 162 (LVO -1304).
+ */
+static inline int sqlite3_create_function_v2(struct SQLiteBase *_base, struct Database *db, const uint8_t *zFunctionName, int nArg, int eTextRep, void *pApp, void (*xFunc)(struct Context *, int, struct sqlite_Value **), void (*xStep)(struct Context *, int, struct sqlite_Value **), void (*xFinal)(struct Context *), void (*xDestroy)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, int, void *, void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *), void (*)(void *)))POWEROS_VECTOR(_base, -1304))(_base, db, zFunctionName, nArg, eTextRep, pApp, xFunc, xStep, xFinal, xDestroy);
+}
+
+/*
+ * SQLite's sqlite3_create_window_function: Create Or Redefine SQL Functions.
+ *
+ * Vector 163 (LVO -1312).
+ */
+static inline int sqlite3_create_window_function(struct SQLiteBase *_base, struct Database *db, const uint8_t *zFunctionName, int nArg, int eTextRep, void *pApp, void (*xStep)(struct Context *, int, struct sqlite_Value **), void (*xFinal)(struct Context *), void (*xValue)(struct Context *), void (*xInverse)(struct Context *, int, struct sqlite_Value **), void (*xDestroy)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, int, void *, void (*)(struct Context *, int, struct sqlite_Value **), void (*)(struct Context *), void (*)(struct Context *), void (*)(struct Context *, int, struct sqlite_Value **), void (*)(void *)))POWEROS_VECTOR(_base, -1312))(_base, db, zFunctionName, nArg, eTextRep, pApp, xStep, xFinal, xValue, xInverse, xDestroy);
+}
+
+/*
+ * SQLite's sqlite3_aggregate_count: Deprecated Functions.
+ *
+ * Vector 164 (LVO -1320).
+ */
+static inline int sqlite3_aggregate_count(struct SQLiteBase *_base, struct Context *context)
+{
+    return ((int (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1320))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_expired: Deprecated Functions.
+ *
+ * Vector 165 (LVO -1328).
+ */
+static inline int sqlite3_expired(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1328))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_transfer_bindings: Deprecated Functions.
+ *
+ * Vector 166 (LVO -1336).
+ */
+static inline int sqlite3_transfer_bindings(struct SQLiteBase *_base, struct Statement *statement, struct Statement *statement2)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, struct Statement *))POWEROS_VECTOR(_base, -1336))(_base, statement, statement2);
+}
+
+/*
+ * SQLite's sqlite3_global_recover: Deprecated Functions.
+ *
+ * Vector 167 (LVO -1344).
+ */
+static inline int sqlite3_global_recover(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -1344))(_base);
+}
+
+/*
+ * SQLite's sqlite3_thread_cleanup: Deprecated Functions.
+ *
+ * Vector 168 (LVO -1352).
+ */
+static inline void sqlite3_thread_cleanup(struct SQLiteBase *_base)
+{
+    ((void (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -1352))(_base);
+}
+
+/*
+ * SQLite's sqlite3_memory_alarm: Deprecated Functions.
+ *
+ * Vector 169 (LVO -1360).
+ */
+static inline int sqlite3_memory_alarm(struct SQLiteBase *_base, void (*callback)(void *, int64_t, int), void *data, int64_t number)
+{
+    return ((int (*)(struct SQLiteBase *, void (*)(void *, int64_t, int), void *, int64_t))POWEROS_VECTOR(_base, -1360))(_base, callback, data, number);
+}
+
+/*
+ * SQLite's sqlite3_value_blob: Obtaining SQL Values.
+ *
+ * Vector 170 (LVO -1368).
+ */
+static inline const void *sqlite3_value_blob(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1368))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_double: Obtaining SQL Values.
+ *
+ * Vector 171 (LVO -1376).
+ */
+static inline double sqlite3_value_double(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((double (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1376))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_int: Obtaining SQL Values.
+ *
+ * Vector 172 (LVO -1384).
+ */
+static inline int sqlite3_value_int(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1384))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_int64: Obtaining SQL Values.
+ *
+ * Vector 173 (LVO -1392).
+ */
+static inline int64_t sqlite3_value_int64(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int64_t (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1392))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_pointer: Obtaining SQL Values.
+ *
+ * Vector 174 (LVO -1400).
+ */
+static inline void *sqlite3_value_pointer(struct SQLiteBase *_base, struct sqlite_Value *value, const uint8_t *text)
+{
+    return ((void *(*)(struct SQLiteBase *, struct sqlite_Value *, const uint8_t *))POWEROS_VECTOR(_base, -1400))(_base, value, text);
+}
+
+/*
+ * SQLite's sqlite3_value_text: Obtaining SQL Values.
+ *
+ * Vector 175 (LVO -1408).
+ */
+static inline const uint8_t *sqlite3_value_text(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1408))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_text16: Obtaining SQL Values.
+ *
+ * Vector 176 (LVO -1416).
+ */
+static inline const void *sqlite3_value_text16(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1416))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_text16le: Obtaining SQL Values.
+ *
+ * Vector 177 (LVO -1424).
+ */
+static inline const void *sqlite3_value_text16le(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1424))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_text16be: Obtaining SQL Values.
+ *
+ * Vector 178 (LVO -1432).
+ */
+static inline const void *sqlite3_value_text16be(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((const void *(*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1432))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_bytes: Obtaining SQL Values.
+ *
+ * Vector 179 (LVO -1440).
+ */
+static inline int sqlite3_value_bytes(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1440))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_bytes16: Obtaining SQL Values.
+ *
+ * Vector 180 (LVO -1448).
+ */
+static inline int sqlite3_value_bytes16(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1448))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_type: Obtaining SQL Values.
+ *
+ * Vector 181 (LVO -1456).
+ */
+static inline int sqlite3_value_type(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1456))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_numeric_type: Obtaining SQL Values.
+ *
+ * Vector 182 (LVO -1464).
+ */
+static inline int sqlite3_value_numeric_type(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1464))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_nochange: Obtaining SQL Values.
+ *
+ * Vector 183 (LVO -1472).
+ */
+static inline int sqlite3_value_nochange(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1472))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_frombind: Obtaining SQL Values.
+ *
+ * Vector 184 (LVO -1480).
+ */
+static inline int sqlite3_value_frombind(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1480))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_encoding: Report the internal text encoding state of an sqlite3_value object.
+ *
+ * Vector 185 (LVO -1488).
+ */
+static inline int sqlite3_value_encoding(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1488))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_subtype: Finding The Subtype Of SQL Values.
+ *
+ * Vector 186 (LVO -1496).
+ */
+static inline unsigned int sqlite3_value_subtype(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    return ((unsigned int (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1496))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_dup: Copy And Free SQL Values.
+ *
+ * Vector 187 (LVO -1504).
+ */
+static inline struct sqlite_Value *sqlite3_value_dup(struct SQLiteBase *_base, const struct sqlite_Value *value)
+{
+    return ((struct sqlite_Value *(*)(struct SQLiteBase *, const struct sqlite_Value *))POWEROS_VECTOR(_base, -1504))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_value_free: Copy And Free SQL Values.
+ *
+ * Vector 188 (LVO -1512).
+ */
+static inline void sqlite3_value_free(struct SQLiteBase *_base, struct sqlite_Value *value)
+{
+    ((void (*)(struct SQLiteBase *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1512))(_base, value);
+}
+
+/*
+ * SQLite's sqlite3_aggregate_context: Obtain Aggregate Function Context.
+ *
+ * Vector 189 (LVO -1520).
+ */
+static inline void *sqlite3_aggregate_context(struct SQLiteBase *_base, struct Context *context, int nBytes)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Context *, int))POWEROS_VECTOR(_base, -1520))(_base, context, nBytes);
+}
+
+/*
+ * SQLite's sqlite3_user_data: User Data For Functions.
+ *
+ * Vector 190 (LVO -1528).
+ */
+static inline void *sqlite3_user_data(struct SQLiteBase *_base, struct Context *context)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1528))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_context_db_handle: Database Connection For Functions.
+ *
+ * Vector 191 (LVO -1536).
+ */
+static inline struct Database *sqlite3_context_db_handle(struct SQLiteBase *_base, struct Context *context)
+{
+    return ((struct Database *(*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1536))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_get_auxdata: Function Auxiliary Data.
+ *
+ * Vector 192 (LVO -1544).
+ */
+static inline void *sqlite3_get_auxdata(struct SQLiteBase *_base, struct Context *context, int N)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Context *, int))POWEROS_VECTOR(_base, -1544))(_base, context, N);
+}
+
+/*
+ * SQLite's sqlite3_set_auxdata: Function Auxiliary Data.
+ *
+ * Vector 193 (LVO -1552).
+ */
+static inline void sqlite3_set_auxdata(struct SQLiteBase *_base, struct Context *context, int N, void *data, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int, void *, void (*)(void *)))POWEROS_VECTOR(_base, -1552))(_base, context, N, data, destructor);
+}
+
+/*
+ * SQLite's sqlite3_get_clientdata: Database Connection Client Data.
+ *
+ * Vector 194 (LVO -1560).
+ */
+static inline void *sqlite3_get_clientdata(struct SQLiteBase *_base, struct Database *db, const uint8_t *text)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -1560))(_base, db, text);
+}
+
+/*
+ * SQLite's sqlite3_set_clientdata: Database Connection Client Data.
+ *
+ * Vector 195 (LVO -1568).
+ */
+static inline int sqlite3_set_clientdata(struct SQLiteBase *_base, struct Database *db, const uint8_t *text, void *data, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, void *, void (*)(void *)))POWEROS_VECTOR(_base, -1568))(_base, db, text, data, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_blob: Setting The Result Of An SQL Function.
+ *
+ * Vector 196 (LVO -1576).
+ */
+static inline void sqlite3_result_blob(struct SQLiteBase *_base, struct Context *context, const void *data, int length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1576))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_blob64: Setting The Result Of An SQL Function.
+ *
+ * Vector 197 (LVO -1584).
+ */
+static inline void sqlite3_result_blob64(struct SQLiteBase *_base, struct Context *context, const void *data, uint64_t length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, uint64_t, void (*)(void *)))POWEROS_VECTOR(_base, -1584))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_double: Setting The Result Of An SQL Function.
+ *
+ * Vector 198 (LVO -1592).
+ */
+static inline void sqlite3_result_double(struct SQLiteBase *_base, struct Context *context, double number)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, double))POWEROS_VECTOR(_base, -1592))(_base, context, number);
+}
+
+/*
+ * SQLite's sqlite3_result_error: Setting The Result Of An SQL Function.
+ *
+ * Vector 199 (LVO -1600).
+ */
+static inline void sqlite3_result_error(struct SQLiteBase *_base, struct Context *context, const uint8_t *data, int length)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const uint8_t *, int))POWEROS_VECTOR(_base, -1600))(_base, context, data, length);
+}
+
+/*
+ * SQLite's sqlite3_result_error16: Setting The Result Of An SQL Function.
+ *
+ * Vector 200 (LVO -1608).
+ */
+static inline void sqlite3_result_error16(struct SQLiteBase *_base, struct Context *context, const void *data, int length)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int))POWEROS_VECTOR(_base, -1608))(_base, context, data, length);
+}
+
+/*
+ * SQLite's sqlite3_result_error_toobig: Setting The Result Of An SQL Function.
+ *
+ * Vector 201 (LVO -1616).
+ */
+static inline void sqlite3_result_error_toobig(struct SQLiteBase *_base, struct Context *context)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1616))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_result_error_nomem: Setting The Result Of An SQL Function.
+ *
+ * Vector 202 (LVO -1624).
+ */
+static inline void sqlite3_result_error_nomem(struct SQLiteBase *_base, struct Context *context)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1624))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_result_error_code: Setting The Result Of An SQL Function.
+ *
+ * Vector 203 (LVO -1632).
+ */
+static inline void sqlite3_result_error_code(struct SQLiteBase *_base, struct Context *context, int number)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int))POWEROS_VECTOR(_base, -1632))(_base, context, number);
+}
+
+/*
+ * SQLite's sqlite3_result_int: Setting The Result Of An SQL Function.
+ *
+ * Vector 204 (LVO -1640).
+ */
+static inline void sqlite3_result_int(struct SQLiteBase *_base, struct Context *context, int number)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int))POWEROS_VECTOR(_base, -1640))(_base, context, number);
+}
+
+/*
+ * SQLite's sqlite3_result_int64: Setting The Result Of An SQL Function.
+ *
+ * Vector 205 (LVO -1648).
+ */
+static inline void sqlite3_result_int64(struct SQLiteBase *_base, struct Context *context, int64_t number)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int64_t))POWEROS_VECTOR(_base, -1648))(_base, context, number);
+}
+
+/*
+ * SQLite's sqlite3_result_null: Setting The Result Of An SQL Function.
+ *
+ * Vector 206 (LVO -1656).
+ */
+static inline void sqlite3_result_null(struct SQLiteBase *_base, struct Context *context)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -1656))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_result_text: Setting The Result Of An SQL Function.
+ *
+ * Vector 207 (LVO -1664).
+ */
+static inline void sqlite3_result_text(struct SQLiteBase *_base, struct Context *context, const uint8_t *data, int length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const uint8_t *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1664))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_text64: Setting The Result Of An SQL Function.
+ *
+ * Vector 208 (LVO -1672).
+ */
+static inline void sqlite3_result_text64(struct SQLiteBase *_base, struct Context *context, const uint8_t *data, uint64_t length, void (*destructor)(void *), uint8_t encoding)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const uint8_t *, uint64_t, void (*)(void *), uint8_t))POWEROS_VECTOR(_base, -1672))(_base, context, data, length, destructor, encoding);
+}
+
+/*
+ * SQLite's sqlite3_result_text16: Setting The Result Of An SQL Function.
+ *
+ * Vector 209 (LVO -1680).
+ */
+static inline void sqlite3_result_text16(struct SQLiteBase *_base, struct Context *context, const void *data, int length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1680))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_text16le: Setting The Result Of An SQL Function.
+ *
+ * Vector 210 (LVO -1688).
+ */
+static inline void sqlite3_result_text16le(struct SQLiteBase *_base, struct Context *context, const void *data, int length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1688))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_text16be: Setting The Result Of An SQL Function.
+ *
+ * Vector 211 (LVO -1696).
+ */
+static inline void sqlite3_result_text16be(struct SQLiteBase *_base, struct Context *context, const void *data, int length, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, const void *, int, void (*)(void *)))POWEROS_VECTOR(_base, -1696))(_base, context, data, length, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_value: Setting The Result Of An SQL Function.
+ *
+ * Vector 212 (LVO -1704).
+ */
+static inline void sqlite3_result_value(struct SQLiteBase *_base, struct Context *context, struct sqlite_Value *value)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, struct sqlite_Value *))POWEROS_VECTOR(_base, -1704))(_base, context, value);
+}
+
+/*
+ * SQLite's sqlite3_result_pointer: Setting The Result Of An SQL Function.
+ *
+ * Vector 213 (LVO -1712).
+ */
+static inline void sqlite3_result_pointer(struct SQLiteBase *_base, struct Context *context, void *data, const uint8_t *text, void (*destructor)(void *))
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, void *, const uint8_t *, void (*)(void *)))POWEROS_VECTOR(_base, -1712))(_base, context, data, text, destructor);
+}
+
+/*
+ * SQLite's sqlite3_result_zeroblob: Setting The Result Of An SQL Function.
+ *
+ * Vector 214 (LVO -1720).
+ */
+static inline void sqlite3_result_zeroblob(struct SQLiteBase *_base, struct Context *context, int n)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, int))POWEROS_VECTOR(_base, -1720))(_base, context, n);
+}
+
+/*
+ * SQLite's sqlite3_result_zeroblob64: Setting The Result Of An SQL Function.
+ *
+ * Vector 215 (LVO -1728).
+ */
+static inline int sqlite3_result_zeroblob64(struct SQLiteBase *_base, struct Context *context, uint64_t n)
+{
+    return ((int (*)(struct SQLiteBase *, struct Context *, uint64_t))POWEROS_VECTOR(_base, -1728))(_base, context, n);
+}
+
+/*
+ * SQLite's sqlite3_result_subtype: Setting The Subtype Of An SQL Function.
+ *
+ * Vector 216 (LVO -1736).
+ */
+static inline void sqlite3_result_subtype(struct SQLiteBase *_base, struct Context *context, unsigned int number)
+{
+    ((void (*)(struct SQLiteBase *, struct Context *, unsigned int))POWEROS_VECTOR(_base, -1736))(_base, context, number);
+}
+
+/*
+ * SQLite's sqlite3_create_collation: Define New Collating Sequences.
+ *
+ * Vector 217 (LVO -1744).
+ */
+static inline int sqlite3_create_collation(struct SQLiteBase *_base, struct Database *db, const uint8_t *zName, int eTextRep, void *pArg, int (*xCompare)(void *, int, const void *, int, const void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, void *, int (*)(void *, int, const void *, int, const void *)))POWEROS_VECTOR(_base, -1744))(_base, db, zName, eTextRep, pArg, xCompare);
+}
+
+/*
+ * SQLite's sqlite3_create_collation_v2: Define New Collating Sequences.
+ *
+ * Vector 218 (LVO -1752).
+ */
+static inline int sqlite3_create_collation_v2(struct SQLiteBase *_base, struct Database *db, const uint8_t *zName, int eTextRep, void *pArg, int (*xCompare)(void *, int, const void *, int, const void *), void (*xDestroy)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, void *, int (*)(void *, int, const void *, int, const void *), void (*)(void *)))POWEROS_VECTOR(_base, -1752))(_base, db, zName, eTextRep, pArg, xCompare, xDestroy);
+}
+
+/*
+ * SQLite's sqlite3_create_collation16: Define New Collating Sequences.
+ *
+ * Vector 219 (LVO -1760).
+ */
+static inline int sqlite3_create_collation16(struct SQLiteBase *_base, struct Database *db, const void *zName, int eTextRep, void *pArg, int (*xCompare)(void *, int, const void *, int, const void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const void *, int, void *, int (*)(void *, int, const void *, int, const void *)))POWEROS_VECTOR(_base, -1760))(_base, db, zName, eTextRep, pArg, xCompare);
+}
+
+/*
+ * SQLite's sqlite3_collation_needed: Collation Needed Callbacks.
+ *
+ * Vector 220 (LVO -1768).
+ */
+static inline int sqlite3_collation_needed(struct SQLiteBase *_base, struct Database *db, void *data, void (*callback)(void *, struct Database *, int, const uint8_t *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, void *, void (*)(void *, struct Database *, int, const uint8_t *)))POWEROS_VECTOR(_base, -1768))(_base, db, data, callback);
+}
+
+/*
+ * SQLite's sqlite3_collation_needed16: Collation Needed Callbacks.
+ *
+ * Vector 221 (LVO -1776).
+ */
+static inline int sqlite3_collation_needed16(struct SQLiteBase *_base, struct Database *db, void *data, void (*callback)(void *, struct Database *, int, const void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, void *, void (*)(void *, struct Database *, int, const void *)))POWEROS_VECTOR(_base, -1776))(_base, db, data, callback);
+}
+
+/*
+ * SQLite's sqlite3_sleep: Suspend Execution For A Short Time.
+ *
+ * Vector 222 (LVO -1784).
+ */
+static inline int sqlite3_sleep(struct SQLiteBase *_base, int n)
+{
+    return ((int (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -1784))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_get_autocommit: Test For Auto-Commit Mode.
+ *
+ * Vector 223 (LVO -1792).
+ */
+static inline int sqlite3_get_autocommit(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -1792))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_db_handle: Find The Database Handle Of A Prepared Statement.
+ *
+ * Vector 224 (LVO -1800).
+ */
+static inline struct Database *sqlite3_db_handle(struct SQLiteBase *_base, struct Statement *statement)
+{
+    return ((struct Database *(*)(struct SQLiteBase *, struct Statement *))POWEROS_VECTOR(_base, -1800))(_base, statement);
+}
+
+/*
+ * SQLite's sqlite3_db_name: Return The Schema Name For A Database Connection.
+ *
+ * Vector 225 (LVO -1808).
+ */
+static inline const uint8_t *sqlite3_db_name(struct SQLiteBase *_base, struct Database *db, int N)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Database *, int))POWEROS_VECTOR(_base, -1808))(_base, db, N);
+}
+
+/*
+ * SQLite's sqlite3_db_filename: Return The Filename For A Database Connection.
+ *
+ * Vector 226 (LVO -1816).
+ */
+static inline const uint8_t *sqlite3_db_filename(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDbName)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -1816))(_base, db, zDbName);
+}
+
+/*
+ * SQLite's sqlite3_db_readonly: Determine if a database is read-only.
+ *
+ * Vector 227 (LVO -1824).
+ */
+static inline int sqlite3_db_readonly(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDbName)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -1824))(_base, db, zDbName);
+}
+
+/*
+ * SQLite's sqlite3_txn_state: Determine the transaction state of a database.
+ *
+ * Vector 228 (LVO -1832).
+ */
+static inline int sqlite3_txn_state(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSchema)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -1832))(_base, db, zSchema);
+}
+
+/*
+ * SQLite's sqlite3_next_stmt: Find the next prepared statement.
+ *
+ * Vector 229 (LVO -1840).
+ */
+static inline struct Statement *sqlite3_next_stmt(struct SQLiteBase *_base, struct Database *pDb, struct Statement *pStmt)
+{
+    return ((struct Statement *(*)(struct SQLiteBase *, struct Database *, struct Statement *))POWEROS_VECTOR(_base, -1840))(_base, pDb, pStmt);
+}
+
+/*
+ * SQLite's sqlite3_commit_hook: Commit And Rollback Notification Callbacks.
+ *
+ * Vector 230 (LVO -1848).
+ */
+static inline void *sqlite3_commit_hook(struct SQLiteBase *_base, struct Database *db, int (*callback)(void *), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, int (*)(void *), void *))POWEROS_VECTOR(_base, -1848))(_base, db, callback, data);
+}
+
+/*
+ * SQLite's sqlite3_rollback_hook: Commit And Rollback Notification Callbacks.
+ *
+ * Vector 231 (LVO -1856).
+ */
+static inline void *sqlite3_rollback_hook(struct SQLiteBase *_base, struct Database *db, void (*destructor)(void *), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, void (*)(void *), void *))POWEROS_VECTOR(_base, -1856))(_base, db, destructor, data);
+}
+
+/*
+ * SQLite's sqlite3_autovacuum_pages: Autovacuum Compaction Amount Callback.
+ *
+ * Vector 232 (LVO -1864).
+ */
+static inline int sqlite3_autovacuum_pages(struct SQLiteBase *_base, struct Database *db, unsigned int (*callback)(void *, const uint8_t *, unsigned int, unsigned int, unsigned int), void *data, void (*destructor)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, unsigned int (*)(void *, const uint8_t *, unsigned int, unsigned int, unsigned int), void *, void (*)(void *)))POWEROS_VECTOR(_base, -1864))(_base, db, callback, data, destructor);
+}
+
+/*
+ * SQLite's sqlite3_update_hook: Data Change Notification Callbacks.
+ *
+ * Vector 233 (LVO -1872).
+ */
+static inline void *sqlite3_update_hook(struct SQLiteBase *_base, struct Database *db, void (*callback)(void *, int, const uint8_t *, const uint8_t *, int64_t), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, void (*)(void *, int, const uint8_t *, const uint8_t *, int64_t), void *))POWEROS_VECTOR(_base, -1872))(_base, db, callback, data);
+}
+
+/*
+ * SQLite's sqlite3_enable_shared_cache: Enable Or Disable Shared Pager Cache.
+ *
+ * Vector 234 (LVO -1880).
+ */
+static inline int sqlite3_enable_shared_cache(struct SQLiteBase *_base, int n)
+{
+    return ((int (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -1880))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_release_memory: Attempt To Free Heap Memory.
+ *
+ * Vector 235 (LVO -1888).
+ */
+static inline int sqlite3_release_memory(struct SQLiteBase *_base, int n)
+{
+    return ((int (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -1888))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_db_release_memory: Free Memory Used By A Database Connection.
+ *
+ * Vector 236 (LVO -1896).
+ */
+static inline int sqlite3_db_release_memory(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -1896))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_soft_heap_limit64: Impose A Limit On Heap Size.
+ *
+ * Vector 237 (LVO -1904).
+ */
+static inline int64_t sqlite3_soft_heap_limit64(struct SQLiteBase *_base, int64_t N)
+{
+    return ((int64_t (*)(struct SQLiteBase *, int64_t))POWEROS_VECTOR(_base, -1904))(_base, N);
+}
+
+/*
+ * SQLite's sqlite3_hard_heap_limit64: Impose A Limit On Heap Size.
+ *
+ * Vector 238 (LVO -1912).
+ */
+static inline int64_t sqlite3_hard_heap_limit64(struct SQLiteBase *_base, int64_t N)
+{
+    return ((int64_t (*)(struct SQLiteBase *, int64_t))POWEROS_VECTOR(_base, -1912))(_base, N);
+}
+
+/*
+ * SQLite's sqlite3_soft_heap_limit: Deprecated Soft Heap Limit Interface.
+ *
+ * Vector 239 (LVO -1920).
+ */
+static inline void sqlite3_soft_heap_limit(struct SQLiteBase *_base, int N)
+{
+    ((void (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -1920))(_base, N);
+}
+
+/*
+ * SQLite's sqlite3_table_column_metadata: Extract Metadata About A Column Of A Table.
+ *
+ * Vector 240 (LVO -1928).
+ */
+static inline int sqlite3_table_column_metadata(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDbName, const uint8_t *zTableName, const uint8_t *zColumnName, const uint8_t **pzDataType, const uint8_t **pzCollSeq, int *pNotNull, int *pPrimaryKey, int *pAutoinc)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, const uint8_t *, const uint8_t *, const uint8_t **, const uint8_t **, int *, int *, int *))POWEROS_VECTOR(_base, -1928))(_base, db, zDbName, zTableName, zColumnName, pzDataType, pzCollSeq, pNotNull, pPrimaryKey, pAutoinc);
+}
+
+/*
+ * SQLite's sqlite3_create_module: Register A Virtual Table Implementation.
+ *
+ * Vector 241 (LVO -1936).
+ */
+static inline int sqlite3_create_module(struct SQLiteBase *_base, struct Database *db, const uint8_t *zName, const void *p, void *pClientData)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, const void *, void *))POWEROS_VECTOR(_base, -1936))(_base, db, zName, p, pClientData);
+}
+
+/*
+ * SQLite's sqlite3_create_module_v2: Register A Virtual Table Implementation.
+ *
+ * Vector 242 (LVO -1944).
+ */
+static inline int sqlite3_create_module_v2(struct SQLiteBase *_base, struct Database *db, const uint8_t *zName, const void *p, void *pClientData, void (*xDestroy)(void *))
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, const void *, void *, void (*)(void *)))POWEROS_VECTOR(_base, -1944))(_base, db, zName, p, pClientData, xDestroy);
+}
+
+/*
+ * SQLite's sqlite3_drop_modules: Remove Unnecessary Virtual Table Implementations.
+ *
+ * Vector 243 (LVO -1952).
+ */
+static inline int sqlite3_drop_modules(struct SQLiteBase *_base, struct Database *db, const uint8_t **azKeep)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t **))POWEROS_VECTOR(_base, -1952))(_base, db, azKeep);
+}
+
+/*
+ * SQLite's sqlite3_declare_vtab: Declare The Schema Of A Virtual Table.
+ *
+ * Vector 244 (LVO -1960).
+ */
+static inline int sqlite3_declare_vtab(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSQL)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -1960))(_base, db, zSQL);
+}
+
+/*
+ * SQLite's sqlite3_overload_function: Overload A Function For A Virtual Table.
+ *
+ * Vector 245 (LVO -1968).
+ */
+static inline int sqlite3_overload_function(struct SQLiteBase *_base, struct Database *db, const uint8_t *zFuncName, int nArg)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int))POWEROS_VECTOR(_base, -1968))(_base, db, zFuncName, nArg);
+}
+
+/*
+ * SQLite's sqlite3_blob_open: Open A BLOB For Incremental I/O.
+ *
+ * Vector 246 (LVO -1976).
+ */
+static inline int sqlite3_blob_open(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDb, const uint8_t *zTable, const uint8_t *zColumn, int64_t iRow, int flags, struct Blob **ppBlob)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, const uint8_t *, const uint8_t *, int64_t, int, struct Blob **))POWEROS_VECTOR(_base, -1976))(_base, db, zDb, zTable, zColumn, iRow, flags, ppBlob);
+}
+
+/*
+ * SQLite's sqlite3_blob_reopen: Move a BLOB Handle to a New Row.
+ *
+ * Vector 247 (LVO -1984).
+ */
+static inline int sqlite3_blob_reopen(struct SQLiteBase *_base, struct Blob *blob, int64_t number)
+{
+    return ((int (*)(struct SQLiteBase *, struct Blob *, int64_t))POWEROS_VECTOR(_base, -1984))(_base, blob, number);
+}
+
+/*
+ * SQLite's sqlite3_blob_close: Close A BLOB Handle.
+ *
+ * Vector 248 (LVO -1992).
+ */
+static inline int sqlite3_blob_close(struct SQLiteBase *_base, struct Blob *blob)
+{
+    return ((int (*)(struct SQLiteBase *, struct Blob *))POWEROS_VECTOR(_base, -1992))(_base, blob);
+}
+
+/*
+ * SQLite's sqlite3_blob_bytes: Return The Size Of An Open BLOB.
+ *
+ * Vector 249 (LVO -2000).
+ */
+static inline int sqlite3_blob_bytes(struct SQLiteBase *_base, struct Blob *blob)
+{
+    return ((int (*)(struct SQLiteBase *, struct Blob *))POWEROS_VECTOR(_base, -2000))(_base, blob);
+}
+
+/*
+ * SQLite's sqlite3_blob_read: Read Data From A BLOB Incrementally.
+ *
+ * Vector 250 (LVO -2008).
+ */
+static inline int sqlite3_blob_read(struct SQLiteBase *_base, struct Blob *blob, void *Z, int N, int iOffset)
+{
+    return ((int (*)(struct SQLiteBase *, struct Blob *, void *, int, int))POWEROS_VECTOR(_base, -2008))(_base, blob, Z, N, iOffset);
+}
+
+/*
+ * SQLite's sqlite3_blob_write: Write Data Into A BLOB Incrementally.
+ *
+ * Vector 251 (LVO -2016).
+ */
+static inline int sqlite3_blob_write(struct SQLiteBase *_base, struct Blob *blob, const void *z, int n, int iOffset)
+{
+    return ((int (*)(struct SQLiteBase *, struct Blob *, const void *, int, int))POWEROS_VECTOR(_base, -2016))(_base, blob, z, n, iOffset);
+}
+
+/*
+ * SQLite's sqlite3_mutex_alloc: Mutexes.
+ *
+ * Vector 252 (LVO -2024).
+ */
+static inline struct Mutex *sqlite3_mutex_alloc(struct SQLiteBase *_base, int n)
+{
+    return ((struct Mutex *(*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -2024))(_base, n);
+}
+
+/*
+ * SQLite's sqlite3_mutex_free: Mutexes.
+ *
+ * Vector 253 (LVO -2032).
+ */
+static inline void sqlite3_mutex_free(struct SQLiteBase *_base, struct Mutex *mutex)
+{
+    ((void (*)(struct SQLiteBase *, struct Mutex *))POWEROS_VECTOR(_base, -2032))(_base, mutex);
+}
+
+/*
+ * SQLite's sqlite3_mutex_enter: Mutexes.
+ *
+ * Vector 254 (LVO -2040).
+ */
+static inline void sqlite3_mutex_enter(struct SQLiteBase *_base, struct Mutex *mutex)
+{
+    ((void (*)(struct SQLiteBase *, struct Mutex *))POWEROS_VECTOR(_base, -2040))(_base, mutex);
+}
+
+/*
+ * SQLite's sqlite3_mutex_try: Mutexes.
+ *
+ * Vector 255 (LVO -2048).
+ */
+static inline int sqlite3_mutex_try(struct SQLiteBase *_base, struct Mutex *mutex)
+{
+    return ((int (*)(struct SQLiteBase *, struct Mutex *))POWEROS_VECTOR(_base, -2048))(_base, mutex);
+}
+
+/*
+ * SQLite's sqlite3_mutex_leave: Mutexes.
+ *
+ * Vector 256 (LVO -2056).
+ */
+static inline void sqlite3_mutex_leave(struct SQLiteBase *_base, struct Mutex *mutex)
+{
+    ((void (*)(struct SQLiteBase *, struct Mutex *))POWEROS_VECTOR(_base, -2056))(_base, mutex);
+}
+
+/*
+ * SQLite's sqlite3_db_mutex: Retrieve the mutex for a database connection.
+ *
+ * Vector 257 (LVO -2064).
+ */
+static inline struct Mutex *sqlite3_db_mutex(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((struct Mutex *(*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -2064))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_file_control: Low-Level Control Of Database Files.
+ *
+ * Vector 258 (LVO -2072).
+ */
+static inline int sqlite3_file_control(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDbName, int op, void *data)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, void *))POWEROS_VECTOR(_base, -2072))(_base, db, zDbName, op, data);
+}
+
+/*
+ * SQLite's sqlite3_keyword_count: SQL Keyword Checking.
+ *
+ * Vector 259 (LVO -2080).
+ */
+static inline int sqlite3_keyword_count(struct SQLiteBase *_base)
+{
+    return ((int (*)(struct SQLiteBase *))POWEROS_VECTOR(_base, -2080))(_base);
+}
+
+/*
+ * SQLite's sqlite3_keyword_name: SQL Keyword Checking.
+ *
+ * Vector 260 (LVO -2088).
+ */
+static inline int sqlite3_keyword_name(struct SQLiteBase *_base, int n, const uint8_t **arg2, int *arg3)
+{
+    return ((int (*)(struct SQLiteBase *, int, const uint8_t **, int *))POWEROS_VECTOR(_base, -2088))(_base, n, arg2, arg3);
+}
+
+/*
+ * SQLite's sqlite3_keyword_check: SQL Keyword Checking.
+ *
+ * Vector 261 (LVO -2096).
+ */
+static inline int sqlite3_keyword_check(struct SQLiteBase *_base, const uint8_t *text, int n)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, int))POWEROS_VECTOR(_base, -2096))(_base, text, n);
+}
+
+/*
+ * SQLite's sqlite3_str_new: Create A New Dynamic String Object.
+ *
+ * Vector 262 (LVO -2104).
+ */
+static inline struct Str *sqlite3_str_new(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((struct Str *(*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -2104))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_str_finish: Finalize A Dynamic String.
+ *
+ * Vector 263 (LVO -2112).
+ */
+static inline uint8_t *sqlite3_str_finish(struct SQLiteBase *_base, struct Str *str)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, struct Str *))POWEROS_VECTOR(_base, -2112))(_base, str);
+}
+
+/*
+ * SQLite's sqlite3_str_append: Add Content To A Dynamic String.
+ *
+ * Vector 264 (LVO -2120).
+ */
+static inline void sqlite3_str_append(struct SQLiteBase *_base, struct Str *str, const uint8_t *zIn, int N)
+{
+    ((void (*)(struct SQLiteBase *, struct Str *, const uint8_t *, int))POWEROS_VECTOR(_base, -2120))(_base, str, zIn, N);
+}
+
+/*
+ * SQLite's sqlite3_str_appendall: Add Content To A Dynamic String.
+ *
+ * Vector 265 (LVO -2128).
+ */
+static inline void sqlite3_str_appendall(struct SQLiteBase *_base, struct Str *str, const uint8_t *zIn)
+{
+    ((void (*)(struct SQLiteBase *, struct Str *, const uint8_t *))POWEROS_VECTOR(_base, -2128))(_base, str, zIn);
+}
+
+/*
+ * SQLite's sqlite3_str_appendchar: Add Content To A Dynamic String.
+ *
+ * Vector 266 (LVO -2136).
+ */
+static inline void sqlite3_str_appendchar(struct SQLiteBase *_base, struct Str *str, int N, uint8_t C)
+{
+    ((void (*)(struct SQLiteBase *, struct Str *, int, uint8_t))POWEROS_VECTOR(_base, -2136))(_base, str, N, C);
+}
+
+/*
+ * SQLite's sqlite3_str_reset: Add Content To A Dynamic String.
+ *
+ * Vector 267 (LVO -2144).
+ */
+static inline void sqlite3_str_reset(struct SQLiteBase *_base, struct Str *str)
+{
+    ((void (*)(struct SQLiteBase *, struct Str *))POWEROS_VECTOR(_base, -2144))(_base, str);
+}
+
+/*
+ * SQLite's sqlite3_str_errcode: Status Of A Dynamic String.
+ *
+ * Vector 268 (LVO -2152).
+ */
+static inline int sqlite3_str_errcode(struct SQLiteBase *_base, struct Str *str)
+{
+    return ((int (*)(struct SQLiteBase *, struct Str *))POWEROS_VECTOR(_base, -2152))(_base, str);
+}
+
+/*
+ * SQLite's sqlite3_str_length: Status Of A Dynamic String.
+ *
+ * Vector 269 (LVO -2160).
+ */
+static inline int sqlite3_str_length(struct SQLiteBase *_base, struct Str *str)
+{
+    return ((int (*)(struct SQLiteBase *, struct Str *))POWEROS_VECTOR(_base, -2160))(_base, str);
+}
+
+/*
+ * SQLite's sqlite3_str_value: Status Of A Dynamic String.
+ *
+ * Vector 270 (LVO -2168).
+ */
+static inline uint8_t *sqlite3_str_value(struct SQLiteBase *_base, struct Str *str)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, struct Str *))POWEROS_VECTOR(_base, -2168))(_base, str);
+}
+
+/*
+ * SQLite's sqlite3_status: SQLite Runtime Status.
+ *
+ * Vector 271 (LVO -2176).
+ */
+static inline int sqlite3_status(struct SQLiteBase *_base, int op, int *pCurrent, int *pHighwater, int resetFlag)
+{
+    return ((int (*)(struct SQLiteBase *, int, int *, int *, int))POWEROS_VECTOR(_base, -2176))(_base, op, pCurrent, pHighwater, resetFlag);
+}
+
+/*
+ * SQLite's sqlite3_status64: SQLite Runtime Status.
+ *
+ * Vector 272 (LVO -2184).
+ */
+static inline int sqlite3_status64(struct SQLiteBase *_base, int op, int64_t *pCurrent, int64_t *pHighwater, int resetFlag)
+{
+    return ((int (*)(struct SQLiteBase *, int, int64_t *, int64_t *, int))POWEROS_VECTOR(_base, -2184))(_base, op, pCurrent, pHighwater, resetFlag);
+}
+
+/*
+ * SQLite's sqlite3_db_status: Database Connection Status.
+ *
+ * Vector 273 (LVO -2192).
+ */
+static inline int sqlite3_db_status(struct SQLiteBase *_base, struct Database *db, int op, int *pCur, int *pHiwtr, int resetFlg)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int, int *, int *, int))POWEROS_VECTOR(_base, -2192))(_base, db, op, pCur, pHiwtr, resetFlg);
+}
+
+/*
+ * SQLite's sqlite3_stmt_status: Prepared Statement Status.
+ *
+ * Vector 274 (LVO -2200).
+ */
+static inline int sqlite3_stmt_status(struct SQLiteBase *_base, struct Statement *statement, int op, int resetFlg)
+{
+    return ((int (*)(struct SQLiteBase *, struct Statement *, int, int))POWEROS_VECTOR(_base, -2200))(_base, statement, op, resetFlg);
+}
+
+/*
+ * SQLite's sqlite3_backup_init: Online Backup API.
+ *
+ * Vector 275 (LVO -2208).
+ */
+static inline struct Backup *sqlite3_backup_init(struct SQLiteBase *_base, struct Database *pDest, const uint8_t *zDestName, struct Database *pSource, const uint8_t *zSourceName)
+{
+    return ((struct Backup *(*)(struct SQLiteBase *, struct Database *, const uint8_t *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -2208))(_base, pDest, zDestName, pSource, zSourceName);
+}
+
+/*
+ * SQLite's sqlite3_backup_step: Online Backup API.
+ *
+ * Vector 276 (LVO -2216).
+ */
+static inline int sqlite3_backup_step(struct SQLiteBase *_base, struct Backup *p, int nPage)
+{
+    return ((int (*)(struct SQLiteBase *, struct Backup *, int))POWEROS_VECTOR(_base, -2216))(_base, p, nPage);
+}
+
+/*
+ * SQLite's sqlite3_backup_finish: Online Backup API.
+ *
+ * Vector 277 (LVO -2224).
+ */
+static inline int sqlite3_backup_finish(struct SQLiteBase *_base, struct Backup *p)
+{
+    return ((int (*)(struct SQLiteBase *, struct Backup *))POWEROS_VECTOR(_base, -2224))(_base, p);
+}
+
+/*
+ * SQLite's sqlite3_backup_remaining: Online Backup API.
+ *
+ * Vector 278 (LVO -2232).
+ */
+static inline int sqlite3_backup_remaining(struct SQLiteBase *_base, struct Backup *p)
+{
+    return ((int (*)(struct SQLiteBase *, struct Backup *))POWEROS_VECTOR(_base, -2232))(_base, p);
+}
+
+/*
+ * SQLite's sqlite3_backup_pagecount: Online Backup API.
+ *
+ * Vector 279 (LVO -2240).
+ */
+static inline int sqlite3_backup_pagecount(struct SQLiteBase *_base, struct Backup *p)
+{
+    return ((int (*)(struct SQLiteBase *, struct Backup *))POWEROS_VECTOR(_base, -2240))(_base, p);
+}
+
+/*
+ * SQLite's sqlite3_stricmp: String Comparison.
+ *
+ * Vector 280 (LVO -2248).
+ */
+static inline int sqlite3_stricmp(struct SQLiteBase *_base, const uint8_t *text, const uint8_t *text2)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *))POWEROS_VECTOR(_base, -2248))(_base, text, text2);
+}
+
+/*
+ * SQLite's sqlite3_strnicmp: String Comparison.
+ *
+ * Vector 281 (LVO -2256).
+ */
+static inline int sqlite3_strnicmp(struct SQLiteBase *_base, const uint8_t *text, const uint8_t *text2, int n)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *, int))POWEROS_VECTOR(_base, -2256))(_base, text, text2, n);
+}
+
+/*
+ * SQLite's sqlite3_strglob: String Globbing.
+ *
+ * Vector 282 (LVO -2264).
+ */
+static inline int sqlite3_strglob(struct SQLiteBase *_base, const uint8_t *zGlob, const uint8_t *zStr)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *))POWEROS_VECTOR(_base, -2264))(_base, zGlob, zStr);
+}
+
+/*
+ * SQLite's sqlite3_strlike: String LIKE Matching.
+ *
+ * Vector 283 (LVO -2272).
+ */
+static inline int sqlite3_strlike(struct SQLiteBase *_base, const uint8_t *zGlob, const uint8_t *zStr, unsigned int cEsc)
+{
+    return ((int (*)(struct SQLiteBase *, const uint8_t *, const uint8_t *, unsigned int))POWEROS_VECTOR(_base, -2272))(_base, zGlob, zStr, cEsc);
+}
+
+/*
+ * SQLite's sqlite3_wal_hook: Write-Ahead Log Commit Hook.
+ *
+ * Vector 284 (LVO -2280).
+ */
+static inline void *sqlite3_wal_hook(struct SQLiteBase *_base, struct Database *db, int (*callback)(void *, struct Database *, const uint8_t *, int), void *data)
+{
+    return ((void *(*)(struct SQLiteBase *, struct Database *, int (*)(void *, struct Database *, const uint8_t *, int), void *))POWEROS_VECTOR(_base, -2280))(_base, db, callback, data);
+}
+
+/*
+ * SQLite's sqlite3_wal_autocheckpoint: Configure an auto-checkpoint.
+ *
+ * Vector 285 (LVO -2288).
+ */
+static inline int sqlite3_wal_autocheckpoint(struct SQLiteBase *_base, struct Database *db, int N)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int))POWEROS_VECTOR(_base, -2288))(_base, db, N);
+}
+
+/*
+ * SQLite's sqlite3_wal_checkpoint: Checkpoint a database.
+ *
+ * Vector 286 (LVO -2296).
+ */
+static inline int sqlite3_wal_checkpoint(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDb)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *))POWEROS_VECTOR(_base, -2296))(_base, db, zDb);
+}
+
+/*
+ * SQLite's sqlite3_wal_checkpoint_v2: Checkpoint a database.
+ *
+ * Vector 287 (LVO -2304).
+ */
+static inline int sqlite3_wal_checkpoint_v2(struct SQLiteBase *_base, struct Database *db, const uint8_t *zDb, int eMode, int *pnLog, int *pnCkpt)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, int, int *, int *))POWEROS_VECTOR(_base, -2304))(_base, db, zDb, eMode, pnLog, pnCkpt);
+}
+
+/*
+ * SQLite's sqlite3_vtab_on_conflict: Determine The Virtual Table Conflict Policy.
+ *
+ * Vector 288 (LVO -2312).
+ */
+static inline int sqlite3_vtab_on_conflict(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -2312))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_vtab_nochange: Determine If Virtual Table Column Access Is For UPDATE.
+ *
+ * Vector 289 (LVO -2320).
+ */
+static inline int sqlite3_vtab_nochange(struct SQLiteBase *_base, struct Context *context)
+{
+    return ((int (*)(struct SQLiteBase *, struct Context *))POWEROS_VECTOR(_base, -2320))(_base, context);
+}
+
+/*
+ * SQLite's sqlite3_vtab_collation: Determine The Collation For a Virtual Table Constraint.
+ *
+ * Vector 290 (LVO -2328).
+ */
+static inline const uint8_t *sqlite3_vtab_collation(struct SQLiteBase *_base, void *arg1, int n)
+{
+    return ((const uint8_t *(*)(struct SQLiteBase *, void *, int))POWEROS_VECTOR(_base, -2328))(_base, arg1, n);
+}
+
+/*
+ * SQLite's sqlite3_vtab_distinct: Determine if a virtual table query is DISTINCT.
+ *
+ * Vector 291 (LVO -2336).
+ */
+static inline int sqlite3_vtab_distinct(struct SQLiteBase *_base, void *arg1)
+{
+    return ((int (*)(struct SQLiteBase *, void *))POWEROS_VECTOR(_base, -2336))(_base, arg1);
+}
+
+/*
+ * SQLite's sqlite3_vtab_in: Identify and handle IN constraints in xBestIndex.
+ *
+ * Vector 292 (LVO -2344).
+ */
+static inline int sqlite3_vtab_in(struct SQLiteBase *_base, void *arg1, int iCons, int bHandle)
+{
+    return ((int (*)(struct SQLiteBase *, void *, int, int))POWEROS_VECTOR(_base, -2344))(_base, arg1, iCons, bHandle);
+}
+
+/*
+ * SQLite's sqlite3_vtab_in_first: Find all elements on the right-hand side of an IN constraint.
+ *
+ * Vector 293 (LVO -2352).
+ */
+static inline int sqlite3_vtab_in_first(struct SQLiteBase *_base, struct sqlite_Value *pVal, struct sqlite_Value **ppOut)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *, struct sqlite_Value **))POWEROS_VECTOR(_base, -2352))(_base, pVal, ppOut);
+}
+
+/*
+ * SQLite's sqlite3_vtab_in_next: Find all elements on the right-hand side of an IN constraint.
+ *
+ * Vector 294 (LVO -2360).
+ */
+static inline int sqlite3_vtab_in_next(struct SQLiteBase *_base, struct sqlite_Value *pVal, struct sqlite_Value **ppOut)
+{
+    return ((int (*)(struct SQLiteBase *, struct sqlite_Value *, struct sqlite_Value **))POWEROS_VECTOR(_base, -2360))(_base, pVal, ppOut);
+}
+
+/*
+ * SQLite's sqlite3_vtab_rhs_value: Constraint values in xBestIndex().
+ *
+ * Vector 295 (LVO -2368).
+ */
+static inline int sqlite3_vtab_rhs_value(struct SQLiteBase *_base, void *arg1, int n, struct sqlite_Value **ppVal)
+{
+    return ((int (*)(struct SQLiteBase *, void *, int, struct sqlite_Value **))POWEROS_VECTOR(_base, -2368))(_base, arg1, n, ppVal);
+}
+
+/*
+ * SQLite's sqlite3_db_cacheflush: Flush caches to disk mid-transaction.
+ *
+ * Vector 296 (LVO -2376).
+ */
+static inline int sqlite3_db_cacheflush(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -2376))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_system_errno: Low-level system error code.
+ *
+ * Vector 297 (LVO -2384).
+ */
+static inline int sqlite3_system_errno(struct SQLiteBase *_base, struct Database *db)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *))POWEROS_VECTOR(_base, -2384))(_base, db);
+}
+
+/*
+ * SQLite's sqlite3_serialize: Serialize a database.
+ *
+ * Vector 298 (LVO -2392).
+ */
+static inline uint8_t *sqlite3_serialize(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSchema, int64_t *piSize, unsigned int mFlags)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, struct Database *, const uint8_t *, int64_t *, unsigned int))POWEROS_VECTOR(_base, -2392))(_base, db, zSchema, piSize, mFlags);
+}
+
+/*
+ * SQLite's sqlite3_deserialize: Deserialize a database.
+ *
+ * Vector 299 (LVO -2400).
+ */
+static inline int sqlite3_deserialize(struct SQLiteBase *_base, struct Database *db, const uint8_t *zSchema, uint8_t *pData, int64_t szDb, int64_t szBuf, unsigned int mFlags)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, const uint8_t *, uint8_t *, int64_t, int64_t, unsigned int))POWEROS_VECTOR(_base, -2400))(_base, db, zSchema, pData, szDb, szBuf, mFlags);
+}
+
+/*
+ * Text written by `format` and the arguments a `va_list` holds, in memory of `sqlite3_malloc`'s; for `sqlite3_mprintf` and `sqlite3_vmprintf`.
+ *
+ * Vector 300 (LVO -2408).
+ */
+static inline uint8_t *sqlite_vmprintf(struct SQLiteBase *_base, const uint8_t *format, void *arguments)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, const uint8_t *, void *))POWEROS_VECTOR(_base, -2408))(_base, format, arguments);
+}
+
+/*
+ * Text written by `format` and a `va_list` into `buffer`, `size` bytes with its NUL; for `sqlite3_snprintf` and `sqlite3_vsnprintf`.
+ *
+ * Vector 301 (LVO -2416).
+ */
+static inline uint8_t *sqlite_vsnprintf(struct SQLiteBase *_base, int size, uint8_t *buffer, const uint8_t *format, void *arguments)
+{
+    return ((uint8_t *(*)(struct SQLiteBase *, int, uint8_t *, const uint8_t *, void *))POWEROS_VECTOR(_base, -2416))(_base, size, buffer, format, arguments);
+}
+
+/*
+ * Text written by `format` and a `va_list` onto the end of a string; for `sqlite3_str_appendf` and `sqlite3_str_vappendf`.
+ *
+ * Vector 302 (LVO -2424).
+ */
+static inline void sqlite_str_vappendf(struct SQLiteBase *_base, struct Str *str, const uint8_t *format, void *arguments)
+{
+    ((void (*)(struct SQLiteBase *, struct Str *, const uint8_t *, void *))POWEROS_VECTOR(_base, -2424))(_base, str, format, arguments);
+}
+
+/*
+ * A line written by `format` and a `va_list` to SQLite's log; for `sqlite3_log`.
+ *
+ * Vector 303 (LVO -2432).
+ */
+static inline void sqlite_vlog(struct SQLiteBase *_base, int code, const uint8_t *format, void *arguments)
+{
+    ((void (*)(struct SQLiteBase *, int, const uint8_t *, void *))POWEROS_VECTOR(_base, -2432))(_base, code, format, arguments);
+}
+
+/*
+ * A setting of a database, its values in a `va_list` as `op` wants them; for `sqlite3_db_config`.
+ *
+ * Vector 304 (LVO -2440).
+ */
+static inline int sqlite_db_vconfig(struct SQLiteBase *_base, struct Database *db, int op, void *arguments)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int, void *))POWEROS_VECTOR(_base, -2440))(_base, db, op, arguments);
+}
+
+/*
+ * A setting of the virtual table being made, its values in a `va_list`; for `sqlite3_vtab_config`.
+ *
+ * Vector 305 (LVO -2448).
+ */
+static inline int sqlite_vtab_vconfig(struct SQLiteBase *_base, struct Database *db, int op, void *arguments)
+{
+    return ((int (*)(struct SQLiteBase *, struct Database *, int, void *))POWEROS_VECTOR(_base, -2448))(_base, db, op, arguments);
+}
+
+/*
+ * SQLITE_MISUSE: SQLite is configured once, by the library, for every program; for `sqlite3_config`.
+ *
+ * Vector 306 (LVO -2456).
+ */
+static inline int sqlite_config(struct SQLiteBase *_base, int op)
+{
+    return ((int (*)(struct SQLiteBase *, int))POWEROS_VECTOR(_base, -2456))(_base, op);
 }
 
 /* --- bluetooth --- */

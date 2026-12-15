@@ -60,8 +60,9 @@ pub struct AudioInfo {
     pub overruns: u32,
     pub preferred_id: u32,
     pub muted: u32,
+    pub mix_overruns: u32,
 }
-const _: () = assert!(::core::mem::size_of::<AudioInfo>() == 88);
+const _: () = assert!(::core::mem::size_of::<AudioInfo>() == 96);
 const _: () = assert!(::core::mem::align_of::<AudioInfo>() == 8);
 const _: () = assert!(::core::mem::offset_of!(AudioInfo, rate) == 0);
 const _: () = assert!(::core::mem::offset_of!(AudioInfo, channels) == 4);
@@ -83,9 +84,10 @@ const _: () = assert!(::core::mem::offset_of!(AudioInfo, input_rate) == 72);
 const _: () = assert!(::core::mem::offset_of!(AudioInfo, overruns) == 76);
 const _: () = assert!(::core::mem::offset_of!(AudioInfo, preferred_id) == 80);
 const _: () = assert!(::core::mem::offset_of!(AudioInfo, muted) == 84);
+const _: () = assert!(::core::mem::offset_of!(AudioInfo, mix_overruns) == 88);
 impl ::core::default::Default for AudioInfo {
     fn default() -> Self {
-        crate::sys::devices::audio::AudioInfo { rate: 0, channels: 0, bits: 0, latency: 0, streams: 0, max_streams: 16, master: 65536, has_input: 0, output: ::core::ptr::null(), underruns: 0, output_id: 0, triggers: 0, max_triggers: 8, input: ::core::ptr::null(), input_id: 0, input_channels: 0, input_rate: 0, overruns: 0, preferred_id: 0, muted: 0, }
+        crate::sys::devices::audio::AudioInfo { rate: 0, channels: 0, bits: 0, latency: 0, streams: 0, max_streams: 16, master: 65536, has_input: 0, output: ::core::ptr::null(), underruns: 0, output_id: 0, triggers: 0, max_triggers: 8, input: ::core::ptr::null(), input_id: 0, input_channels: 0, input_rate: 0, overruns: 0, preferred_id: 0, muted: 0, mix_overruns: 0, }
     }
 }
 
@@ -122,6 +124,8 @@ impl ::core::default::Default for AudioOutputInfo {
 pub const AUDIONAME: &::core::ffi::CStr = c"audio.device";
 pub const AUDIO_UNIT_PLAY: u32 = 0;
 pub const AUDIO_UNIT_RECORD: u32 = 1;
+pub const AUDIO_UNIT_MIX: u32 = 2;
+pub const AUDIO_MAX_MIX_READERS: u32 = 4;
 pub const AUDIO_MAX_STREAMS: u32 = 16;
 pub const AUDIO_MAX_RATE: u32 = 192000;
 pub const AUDIO_S8: u8 = 1;
@@ -141,6 +145,7 @@ pub const AUDIOCMD_PREFEROUTPUT: u16 = 16;
 pub const AUDIOCMD_EQUALIZER: u16 = 17;
 pub const AUDIOCMD_MUTE: u16 = 18;
 pub const AUDIOF_TRIGGER: u32 = 1;
+pub const AUDIOF_FLAT: u32 = 2;
 pub const AUDIO_MAX_TRIGGERS: u32 = 8;
 pub const AUDIO_MAX_VOLUMES: u32 = 16;
 pub const AUDIO_EQ_BANDS: u32 = 10;

@@ -136,4 +136,15 @@ impl crate::sys::interface::compression::CompressionBase {
             f(self as *const Self as *mut Self, adler, data, length)
         }
     }
+    /// `crc` carried on over `length` bytes of `data` (the CRC-32 an Ogg page carries, start with 0).
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn Crc32Ogg(&self, crc: u32, data: *const ::core::ffi::c_void, length: u32) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::compression::CompressionBase, u32, *const ::core::ffi::c_void, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, crc, data, length)
+        }
+    }
 }

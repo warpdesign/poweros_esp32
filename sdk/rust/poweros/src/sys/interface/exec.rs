@@ -1378,7 +1378,8 @@ impl crate::sys::interface::exec::ExecBase {
     /// Wait until one of `count` waitables (at most WAIT_MAX) is signalled, or
     /// `timeout_us` has gone by: the first one signalled, by its place in
     /// `waitables`, or WAIT_TIMEOUT. 0 only looks; WAIT_FOREVER has no limit.
-    /// The time is kept to the system tick. Not from interrupts.
+    /// The limit is kept to its own time by core 0's timer, never short of
+    /// it (SINCE 1.54; to the system tick before). Not from interrupts.
     ///
     /// Vector 142 (LVO -1144).
     #[inline(always)]
@@ -1590,7 +1591,7 @@ impl crate::sys::interface::exec::ExecBase {
         }
     }
     /// `byte_size` bytes of address space with no memory behind it (SINCE
-    /// 1.53), a multiple of VM_GRANULE, on a boundary of its size when that is
+    /// 1.55), a multiple of VM_GRANULE, on a boundary of its size when that is
     /// a power of two: its address, or null where there is no room or the
     /// machine reserves none. No page of it may be used until
     /// SetAddressAccess gives it access.
@@ -1604,7 +1605,7 @@ impl crate::sys::interface::exec::ExecBase {
             f(self as *const Self as *mut Self, byte_size, flags)
         }
     }
-    /// Address space ReserveAddress gave, given back (SINCE 1.53): all of a
+    /// Address space ReserveAddress gave, given back (SINCE 1.55): all of a
     /// reservation or a part of it, on VM_GRANULE, with whatever memory its
     /// pages had. False for a range that is not reserved.
     ///
@@ -1617,7 +1618,7 @@ impl crate::sys::interface::exec::ExecBase {
             f(self as *const Self as *mut Self, address, byte_size)
         }
     }
-    /// What pages of a reservation may be used for (SINCE 1.53), VMA_* - and
+    /// What pages of a reservation may be used for (SINCE 1.55), VMA_* - and
     /// with VMF_POPULATE their memory at once, not as each is first touched.
     /// VMA_NONE takes their memory back. False for a range not reserved, or no
     /// memory for VMF_POPULATE.
@@ -1632,7 +1633,7 @@ impl crate::sys::interface::exec::ExecBase {
         }
     }
     /// The memory of pages of a reservation taken back, their access kept
-    /// (SINCE 1.53): touched again, a page is zeroed memory. False for a range
+    /// (SINCE 1.55): touched again, a page is zeroed memory. False for a range
     /// not reserved.
     ///
     /// Vector 160 (LVO -1288).
@@ -1644,7 +1645,7 @@ impl crate::sys::interface::exec::ExecBase {
             f(self as *const Self as *mut Self, address, byte_size)
         }
     }
-    /// Pages of a reservation given memory the caller has (SINCE 1.54): the
+    /// Pages of a reservation given memory the caller has (SINCE 1.56): the
     /// same bytes seen at a second address, with `access` (VMA_*). `memory`
     /// is a block of the caller's, on a page boundary, which the pages show
     /// from its start; it stays the caller's, and must stay until no

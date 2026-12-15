@@ -7,3 +7,4 @@ pub const HTMLDTCLASS: &::core::ffi::CStr = c"html.datatype";
 pub const HDTA_Dummy: u32 = 2147488844;
 pub const HDTA_Document: u32 = 2147488845;
 pub const HDTA_Page: u32 = 2147488846;
+pub const HTMLDTA_PrefsChanged: u32 = 2147488847;

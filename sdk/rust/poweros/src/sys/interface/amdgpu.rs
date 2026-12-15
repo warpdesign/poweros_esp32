@@ -383,4 +383,17 @@ impl crate::sys::interface::amdgpu::AMDGPUBase {
             f(self as *const Self as *mut Self, job, flags)
         }
     }
+    /// How many bytes of the device's own memory AllocGPUMemory has free:
+    /// in all, or the largest piece (`GPUAVAIL_LARGEST`), or how many it
+    /// hands out of, free or not (`GPUAVAIL_TOTAL`); 0 without a device.
+    ///
+    /// Vector 28 (LVO -232).
+    #[inline(always)]
+    pub unsafe fn AvailGPUMemory(&self, flags: u32) -> u64 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::amdgpu::AMDGPUBase, u32) -> u64 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -232);
+            f(self as *const Self as *mut Self, flags)
+        }
+    }
 }

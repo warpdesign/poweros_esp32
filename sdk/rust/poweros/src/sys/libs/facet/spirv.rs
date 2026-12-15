@@ -343,6 +343,8 @@ impl BuiltIn {
     pub const point_size: BuiltIn = BuiltIn(1);
     pub const clip_distance: BuiltIn = BuiltIn(3);
     pub const cull_distance: BuiltIn = BuiltIn(4);
+    pub const primitive_id: BuiltIn = BuiltIn(7);
+    pub const layer: BuiltIn = BuiltIn(9);
     pub const frag_coord: BuiltIn = BuiltIn(15);
     pub const point_coord: BuiltIn = BuiltIn(16);
     pub const front_facing: BuiltIn = BuiltIn(17);

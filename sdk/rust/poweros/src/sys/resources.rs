@@ -17,5 +17,5 @@ pub mod power;
 pub mod thermal;
 pub mod usbport;
 pub mod vchiq;
-pub mod videodec;
+pub mod video;
 pub mod watchdog;

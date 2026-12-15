@@ -13,3 +13,4 @@ pub type Compress = unsafe extern "C" fn(*mut crate::sys::interface::compression
 pub type CompressBound = unsafe extern "C" fn(*mut crate::sys::interface::compression::CompressionBase, u32, u32) -> u32;
 pub type Crc32 = unsafe extern "C" fn(*mut crate::sys::interface::compression::CompressionBase, u32, *const ::core::ffi::c_void, u32) -> u32;
 pub type Adler32 = unsafe extern "C" fn(*mut crate::sys::interface::compression::CompressionBase, u32, *const ::core::ffi::c_void, u32) -> u32;
+pub type Crc32Ogg = unsafe extern "C" fn(*mut crate::sys::interface::compression::CompressionBase, u32, *const ::core::ffi::c_void, u32) -> u32;

@@ -39,3 +39,5 @@ pub const SourceBuffer: isize = -304;
 pub const StartAudioTransportInput: isize = -312;
 pub const StopAudioTransportInput: isize = -320;
 pub const AudioTransportInput: isize = -328;
+pub const SetSourcePri: isize = -336;
+pub const SetSourcePlugged: isize = -344;

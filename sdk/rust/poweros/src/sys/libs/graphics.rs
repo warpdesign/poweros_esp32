@@ -153,8 +153,9 @@ pub struct ShapeRequest {
     pub glyphs: *mut crate::sys::libs::graphics::PlacedGlyph,
     pub room: u32,
     pub count: u32,
+    pub flags: u32,
 }
-const _: () = assert!(::core::mem::size_of::<ShapeRequest>() == 32);
+const _: () = assert!(::core::mem::size_of::<ShapeRequest>() == 40);
 const _: () = assert!(::core::mem::align_of::<ShapeRequest>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ShapeRequest, text) == 0);
 const _: () = assert!(::core::mem::offset_of!(ShapeRequest, length) == 8);
@@ -162,6 +163,7 @@ const _: () = assert!(::core::mem::offset_of!(ShapeRequest, direction) == 12);
 const _: () = assert!(::core::mem::offset_of!(ShapeRequest, glyphs) == 16);
 const _: () = assert!(::core::mem::offset_of!(ShapeRequest, room) == 24);
 const _: () = assert!(::core::mem::offset_of!(ShapeRequest, count) == 28);
+const _: () = assert!(::core::mem::offset_of!(ShapeRequest, flags) == 32);
 
 /// `libs.graphics.graphics.PlacedGlyph`.
 #[repr(C)]
@@ -368,6 +370,27 @@ pub struct RastPort {
     _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
 }
 
+/// `libs.graphics.graphics.TextContext`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TextContext {
+    pub before: *const u8,
+    pub before_len: u32,
+    pub after: *const u8,
+    pub after_len: u32,
+}
+const _: () = assert!(::core::mem::size_of::<TextContext>() == 32);
+const _: () = assert!(::core::mem::align_of::<TextContext>() == 8);
+const _: () = assert!(::core::mem::offset_of!(TextContext, before) == 0);
+const _: () = assert!(::core::mem::offset_of!(TextContext, before_len) == 8);
+const _: () = assert!(::core::mem::offset_of!(TextContext, after) == 16);
+const _: () = assert!(::core::mem::offset_of!(TextContext, after_len) == 24);
+impl ::core::default::Default for TextContext {
+    fn default() -> Self {
+        crate::sys::libs::graphics::TextContext { before: ::core::ptr::null(), before_len: 0, after: ::core::ptr::null(), after_len: 0, }
+    }
+}
+
 /// `libs.graphics.graphics.BackFillMsg`.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -391,10 +414,14 @@ pub const GERR_LAST: i32 = -5;
 pub const FONT_FALLBACKS: u32 = 8;
 pub const GLYPHREQ_NUMBER: u32 = 1;
 pub const GLYPHREQ_SPACE: u32 = 2;
+pub const GLYPHREQ_TURNED_RIGHT: u32 = 4;
+pub const GLYPHREQ_TURNED_LEFT: u32 = 8;
 pub const GLYPH_OK: usize = 0;
 pub const GLYPH_NONE: usize = 1;
 pub const GLYPH_ROOM: usize = 2;
 pub const GLYPH_LATER: usize = 3;
+pub const SHAPEREQ_64THS: u32 = 1;
+pub const SHAPEREQ_IN_64THS: u32 = 2;
 pub const SHAPE_OK: usize = 0;
 pub const SHAPE_ROOM: usize = 1;
 pub const SHAPE_LATER: usize = 2;
@@ -448,8 +475,19 @@ pub const RPTAG_Lock: u32 = 2147488674;
 pub const RPTAG_TextDirection: u32 = 2147488675;
 pub const TEXTDIR_LEFT_TO_RIGHT: u32 = 0;
 pub const TEXTDIR_RIGHT_TO_LEFT: u32 = 1;
+pub const TEXTDIR_TOP_TO_BOTTOM: u32 = 2;
 pub const RPTAG_LetterSpacing: u32 = 2147488676;
 pub const RPTAG_WordSpacing: u32 = 2147488677;
+pub const RPTAG_TextOrientation: u32 = 2147488678;
+pub const RPTAG_FractionalText: u32 = 2147488679;
+pub const RPTAG_TextFraction: u32 = 2147488680;
+pub const TEXTORIENT_HORIZONTAL: u32 = 0;
+pub const TEXTORIENT_MIXED: u32 = 1;
+pub const TEXTORIENT_UPRIGHT: u32 = 2;
+pub const TEXTORIENT_SIDEWAYS: u32 = 3;
+pub const TEXTORIENT_SIDEWAYS_LEFT: u32 = 4;
+pub const RPTAG_TextContext: u32 = 2147488681;
+pub const RPTAG_InkOverflow: u32 = 2147488682;
 pub const RPTAG_LastError: u32 = 2147488659;
 pub const RPTAG_ErrorPtr: u32 = 2147488660;
 pub const BMTAG_Dummy: u32 = 2147488748;

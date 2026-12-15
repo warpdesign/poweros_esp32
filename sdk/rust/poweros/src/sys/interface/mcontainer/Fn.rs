@@ -6,3 +6,7 @@ pub type OpenContainer = unsafe extern "C" fn(*mut crate::sys::interface::mconta
 pub type CloseContainer = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerFile);
 pub type ReadContainerPacket = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerFile, u32, *mut crate::sys::libs::media::MediaPacket) -> i32;
 pub type SeekContainer = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerFile, u32, i64) -> i32;
+pub type OpenContainerWriter = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32;
+pub type AddContainerTrack = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, u32) -> i32;
+pub type WriteContainerPacket = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, u32, *const crate::sys::libs::media::MediaPacket) -> i32;
+pub type CloseContainerWriter = unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32;

@@ -18,4 +18,7 @@ pub const VDTA_SoundChannels: u32 = 2147488554;
 pub const VDTA_Volume: u32 = 2147488555;
 pub const VDTA_Seekable: u32 = 2147488556;
 pub const VDTA_Playing: u32 = 2147488557;
+pub const VDTA_Picture: u32 = 2147488558;
+pub const VDTA_Fill: u32 = 2147488559;
+pub const VDTA_PlaybackRate: u32 = 2147488560;
 pub const VDTM_Dummy: u32 = 1840;

@@ -12,6 +12,13 @@ pub struct AudioStream {
     _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
 }
 
+/// `libs.audiocodec.audiocodec.AudioEncoder`, only ever behind a pointer.
+#[repr(C)]
+pub struct AudioEncoder {
+    _opaque: [u8; 0],
+    _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
+}
+
 /// `libs.audiocodec.audiocodec.AudioChapter`.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -41,6 +48,13 @@ const _: () = assert!(::core::mem::offset_of!(AudioPicture, data) == 0);
 const _: () = assert!(::core::mem::offset_of!(AudioPicture, size) == 8);
 const _: () = assert!(::core::mem::offset_of!(AudioPicture, kind) == 12);
 const _: () = assert!(::core::mem::offset_of!(AudioPicture, mime) == 16);
+
+/// `libs.audiocodec.audiocodec.Resampler`, only ever behind a pointer.
+#[repr(C)]
+pub struct Resampler {
+    _opaque: [u8; 0],
+    _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
+}
 
 /// `libs.audiocodec.audiocodec.AudioStreamInfo`.
 #[repr(C)]
@@ -74,6 +88,78 @@ impl ::core::default::Default for AudioStreamInfo {
         crate::sys::libs::audiocodec::AudioStreamInfo { codec: 0, rate: 0, channels: 0, frames: 0, bitrate: 0, bits: 0, seekable: 0, title: [0; 64], artist: [0; 64], album: [0; 64], }
     }
 }
+
+/// `libs.audiocodec.audiocodec.AudioEncoderInfo`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AudioEncoderInfo {
+    pub codec: u32,
+    pub rate: u32,
+    pub channels: u32,
+    pub bitrate: u32,
+    pub frame_size: u32,
+    pub delay: u32,
+    pub max_packet: u32,
+    pub config: *const u8,
+    pub config_size: u32,
+}
+const _: () = assert!(::core::mem::size_of::<AudioEncoderInfo>() == 48);
+const _: () = assert!(::core::mem::align_of::<AudioEncoderInfo>() == 8);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, codec) == 0);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, rate) == 4);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, channels) == 8);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, bitrate) == 12);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, frame_size) == 16);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, delay) == 20);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, max_packet) == 24);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, config) == 32);
+const _: () = assert!(::core::mem::offset_of!(AudioEncoderInfo, config_size) == 40);
+impl ::core::default::Default for AudioEncoderInfo {
+    fn default() -> Self {
+        crate::sys::libs::audiocodec::AudioEncoderInfo { codec: 0, rate: 0, channels: 0, bitrate: 0, frame_size: 0, delay: 0, max_packet: 0, config: ::core::ptr::null(), config_size: 0, }
+    }
+}
+
+/// `libs.audiocodec.audiocodec.ResamplerInfo`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct ResamplerInfo {
+    pub rate: u32,
+    pub to_rate: u32,
+    pub channels: u32,
+    pub form: u32,
+    pub to_form: u32,
+    pub quality: u32,
+    pub passband: u32,
+    pub stopband: u32,
+    pub attenuation: u32,
+    pub taps: u32,
+    pub latency: u32,
+    pub memory: u32,
+    pub frames_in: crate::sys::Align4<u64>,
+    pub frames_out: crate::sys::Align4<u64>,
+}
+const _: () = assert!(::core::mem::size_of::<ResamplerInfo>() == 64);
+const _: () = assert!(::core::mem::align_of::<ResamplerInfo>() == 4);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, rate) == 0);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, to_rate) == 4);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, channels) == 8);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, form) == 12);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, to_form) == 16);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, quality) == 20);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, passband) == 24);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, stopband) == 28);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, attenuation) == 32);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, taps) == 36);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, latency) == 40);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, memory) == 44);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, frames_in) == 48);
+const _: () = assert!(::core::mem::offset_of!(ResamplerInfo, frames_out) == 56);
+impl ::core::default::Default for ResamplerInfo {
+    fn default() -> Self {
+        crate::sys::libs::audiocodec::ResamplerInfo { rate: 0, to_rate: 0, channels: 0, form: 0, to_form: 0, quality: 0, passband: 0, stopband: 0, attenuation: 0, taps: 0, latency: 0, memory: 0, frames_in: crate::sys::Align4(0), frames_out: crate::sys::Align4(0), }
+    }
+}
 pub const AUDIOCODECNAME: &::core::ffi::CStr = c"audiocodec.library";
 pub const ACODEC_UNKNOWN: u32 = 0;
 pub const ACODEC_WAV: u32 = 1;
@@ -96,6 +182,26 @@ pub const ACA_Codec: u32 = 2147878405;
 pub const ACA_KeepPicture: u32 = 2147878406;
 pub const ACA_Media: u32 = 2147878407;
 pub const ACA_MediaTrack: u32 = 2147878408;
+pub const ACA_Memory: u32 = 2147878412;
+pub const ACA_MemorySize: u32 = 2147878413;
+pub const ACA_Rate: u32 = 2147878409;
+pub const ACA_Channels: u32 = 2147878410;
+pub const ACA_BitRate: u32 = 2147878411;
+pub const ACA_RateControl: u32 = 2147878418;
+pub const ACA_FrameDuration: u32 = 2147878419;
+pub const ACA_Complexity: u32 = 2147878420;
+pub const ACA_Application: u32 = 2147878421;
+pub const ACA_Bandwidth: u32 = 2147878422;
+pub const ACRATE_VBR: u32 = 0;
+pub const ACRATE_CVBR: u32 = 1;
+pub const ACRATE_CBR: u32 = 2;
+pub const ACAPP_AUDIO: u32 = 0;
+pub const ACAPP_VOICE: u32 = 1;
+pub const ACAPP_LOWDELAY: u32 = 2;
+pub const ACA_ToRate: u32 = 2147878414;
+pub const ACA_Form: u32 = 2147878415;
+pub const ACA_ToForm: u32 = 2147878416;
+pub const ACA_Quality: u32 = 2147878417;
 pub const ACA_Title: u32 = 2147878432;
 pub const ACA_Artist: u32 = 2147878433;
 pub const ACA_Album: u32 = 2147878434;
@@ -111,6 +217,8 @@ pub const ACA_Chapters: u32 = 2147878443;
 pub const ACA_ChapterList: u32 = 2147878444;
 pub const ACA_Link: u32 = 2147878445;
 pub const ACA_Codecs: u32 = 2147878446;
+pub const ACA_Encoders: u32 = 2147878447;
+pub const ACA_Container: u32 = 2147878448;
 pub const ACODEC_DIR: &::core::ffi::CStr = c"LIBS:codecs";
 pub const ACPIC_OTHER: u32 = 0;
 pub const ACPIC_FRONTCOVER: u32 = 3;
@@ -124,3 +232,11 @@ pub const ACERR_UNSUPPORTED: i32 = -4;
 pub const ACERR_READ: i32 = -5;
 pub const ACERR_CORRUPT: i32 = -6;
 pub const ACERR_NOSEEK: i32 = -7;
+pub const ACERR_NEED_DATA: i32 = -8;
+pub const ACERR_END: i32 = -9;
+pub const ACFORM_S16: u32 = 2;
+pub const ACFORM_S32: u32 = 3;
+pub const ACFORM_F32: u32 = 4;
+pub const ACRS_FAST: u32 = 0;
+pub const ACRS_GOOD: u32 = 1;
+pub const ACRS_BEST: u32 = 2;

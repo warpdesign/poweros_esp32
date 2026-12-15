@@ -444,4 +444,30 @@ impl crate::sys::interface::rta::RtaBase {
             f(self as *const Self as *mut Self, io)
         }
     }
+    /// Move a source to where `pri` places it on the list, after those of the
+    /// same priority; the priority it had back. Its driver's, as what is
+    /// plugged into its part changes.
+    ///
+    /// Vector 41 (LVO -336).
+    #[inline(always)]
+    pub unsafe fn SetSourcePri(&self, source: *mut crate::sys::libs::rta::sources::AudioSource, pri: i8) -> i8 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::sources::AudioSource, i8) -> i8 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -336);
+            f(self as *const Self as *mut Self, source, pri)
+        }
+    }
+    /// Say whether something is plugged into the jack a source is on:
+    /// AUDIOSRCF_UNPLUGGED cleared or set. Whether it was before back. Its
+    /// driver's.
+    ///
+    /// Vector 42 (LVO -344).
+    #[inline(always)]
+    pub unsafe fn SetSourcePlugged(&self, source: *mut crate::sys::libs::rta::sources::AudioSource, plugged: bool) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::sources::AudioSource, bool) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -344);
+            f(self as *const Self as *mut Self, source, plugged)
+        }
+    }
 }

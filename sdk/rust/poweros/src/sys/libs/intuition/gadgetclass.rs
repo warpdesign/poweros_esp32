@@ -229,18 +229,20 @@ pub struct GpKey {
     pub method_id: u32,
     pub gadget_info: *mut crate::sys::libs::intuition::classusr::GadgetInfo,
     pub key: u32,
+    pub folded: u32,
     pub qualifier: u32,
     pub termination: *mut i32,
     pub gadget: *mut crate::sys::libs::intuition::classes::Object,
 }
-const _: () = assert!(::core::mem::size_of::<GpKey>() == 40);
+const _: () = assert!(::core::mem::size_of::<GpKey>() == 48);
 const _: () = assert!(::core::mem::align_of::<GpKey>() == 8);
 const _: () = assert!(::core::mem::offset_of!(GpKey, method_id) == 0);
 const _: () = assert!(::core::mem::offset_of!(GpKey, gadget_info) == 8);
 const _: () = assert!(::core::mem::offset_of!(GpKey, key) == 16);
-const _: () = assert!(::core::mem::offset_of!(GpKey, qualifier) == 20);
-const _: () = assert!(::core::mem::offset_of!(GpKey, termination) == 24);
-const _: () = assert!(::core::mem::offset_of!(GpKey, gadget) == 32);
+const _: () = assert!(::core::mem::offset_of!(GpKey, folded) == 20);
+const _: () = assert!(::core::mem::offset_of!(GpKey, qualifier) == 24);
+const _: () = assert!(::core::mem::offset_of!(GpKey, termination) == 32);
+const _: () = assert!(::core::mem::offset_of!(GpKey, gadget) == 40);
 
 /// `libs.intuition.gadgetclass.GpLayout`.
 #[repr(C)]

@@ -6,3 +6,7 @@ pub const OpenContainer: isize = -40;
 pub const CloseContainer: isize = -48;
 pub const ReadContainerPacket: isize = -56;
 pub const SeekContainer: isize = -64;
+pub const OpenContainerWriter: isize = -72;
+pub const AddContainerTrack: isize = -80;
+pub const WriteContainerPacket: isize = -88;
+pub const CloseContainerWriter: isize = -96;

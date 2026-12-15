@@ -37,3 +37,7 @@ pub type StateEffects = unsafe extern "C" fn(*mut crate::sys::interface::css::CS
 pub type RestartCascade = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade);
 pub type StartTransitions = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *mut crate::sys::libs::css::Element, *const crate::sys::libs::css::Style, *const crate::sys::libs::css::Style) -> bool;
 pub type FreeTransitions = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *mut crate::sys::libs::css::Transitions);
+pub type GatherElement = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::css::Element) -> bool;
+pub type StyleAheadTagList = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::utility::tagitem::TagItem) -> u32;
+pub type StyleCue = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const crate::sys::libs::css::Element, *const crate::sys::libs::css::Style) -> *const crate::sys::libs::css::Style;
+pub type AttachCueSheets = unsafe extern "C" fn(*mut crate::sys::interface::css::CSSBase, *mut crate::sys::libs::css::Cascade, *const *mut crate::sys::libs::css::Sheet, u32) -> bool;

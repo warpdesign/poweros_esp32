@@ -90,4 +90,158 @@ impl crate::sys::interface::videoparse::VideoParseBase {
             f(self as *const Self as *mut Self, parser)
         }
     }
+    /// An H.264 sequence parameter set's RBSP written at `bits`, its trailing
+    /// bits with it: VPERR_OK, VPERR_CORRUPT for a value the syntax cannot
+    /// hold, VPERR_OVERFLOW. Since 1.5; the same for each Write call after it.
+    ///
+    /// Vector 10 (LVO -88).
+    #[inline(always)]
+    pub unsafe fn WriteH264Sps(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, sps: *const crate::sys::libs::videoparse::h264::H264Sps) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::h264::H264Sps) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -88);
+            f(self as *const Self as *mut Self, bits, sps)
+        }
+    }
+    /// An H.264 picture parameter set's RBSP, with the SPS it names.
+    ///
+    /// Vector 11 (LVO -96).
+    #[inline(always)]
+    pub unsafe fn WriteH264Pps(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, pps: *const crate::sys::libs::videoparse::h264::H264Pps, sps: *const crate::sys::libs::videoparse::h264::H264Sps) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::h264::H264Pps, *const crate::sys::libs::videoparse::h264::H264Sps) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -96);
+            f(self as *const Self as *mut Self, bits, pps, sps)
+        }
+    }
+    /// An H.264 slice header, up to where the slice data goes on; where
+    /// first_mb_in_slice and slice_qp_delta went into `marks`.
+    ///
+    /// Vector 12 (LVO -104).
+    #[inline(always)]
+    pub unsafe fn WriteH264Slice(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, header: *const crate::sys::libs::videoparse::h264::H264SliceHeader, sps: *const crate::sys::libs::videoparse::h264::H264Sps, pps: *const crate::sys::libs::videoparse::h264::H264Pps, marks: *mut crate::sys::libs::videoparse::h264::H264SliceMarks) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::h264::H264SliceHeader, *const crate::sys::libs::videoparse::h264::H264Sps, *const crate::sys::libs::videoparse::h264::H264Pps, *mut crate::sys::libs::videoparse::h264::H264SliceMarks) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -104);
+            f(self as *const Self as *mut Self, bits, header, sps, pps, marks)
+        }
+    }
+    /// An HEVC video parameter set's RBSP, of a stream of one layer.
+    ///
+    /// Vector 13 (LVO -112).
+    #[inline(always)]
+    pub unsafe fn WriteHevcVps(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, vps: *const crate::sys::libs::videoparse::hevc::HevcVps) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::hevc::HevcVps) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -112);
+            f(self as *const Self as *mut Self, bits, vps)
+        }
+    }
+    /// An HEVC sequence parameter set's RBSP.
+    ///
+    /// Vector 14 (LVO -120).
+    #[inline(always)]
+    pub unsafe fn WriteHevcSps(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, sps: *const crate::sys::libs::videoparse::hevc::HevcSps) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::hevc::HevcSps) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -120);
+            f(self as *const Self as *mut Self, bits, sps)
+        }
+    }
+    /// An HEVC picture parameter set's RBSP.
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn WriteHevcPps(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, pps: *const crate::sys::libs::videoparse::hevc::HevcPps) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::hevc::HevcPps) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, bits, pps)
+        }
+    }
+    /// An HEVC slice segment header, up to the byte its data starts on;
+    /// where the fields an encoder fills in went into `marks`.
+    ///
+    /// Vector 16 (LVO -136).
+    #[inline(always)]
+    pub unsafe fn WriteHevcSlice(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, header: *const crate::sys::libs::videoparse::hevc::HevcSliceHeader, sps: *const crate::sys::libs::videoparse::hevc::HevcSps, pps: *const crate::sys::libs::videoparse::hevc::HevcPps, marks: *mut crate::sys::libs::videoparse::hevc::HevcSliceMarks) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::hevc::HevcSliceHeader, *const crate::sys::libs::videoparse::hevc::HevcSps, *const crate::sys::libs::videoparse::hevc::HevcPps, *mut crate::sys::libs::videoparse::hevc::HevcSliceMarks) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -136);
+            f(self as *const Self as *mut Self, bits, header, sps, pps, marks)
+        }
+    }
+    /// An AV1 sequence header OBU's payload, its trailing bits with it.
+    ///
+    /// Vector 17 (LVO -144).
+    #[inline(always)]
+    pub unsafe fn WriteAv1Sequence(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, seq: *const crate::sys::libs::videoparse::av1::Av1Sequence) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::av1::Av1Sequence) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -144);
+            f(self as *const Self as *mut Self, bits, seq)
+        }
+    }
+    /// An AV1 frame's uncompressed header, said against `primary`, the
+    /// header of its primary reference frame; where its parts went into
+    /// `marks`. VPERR_UNSUPPORTED for timed decoder models.
+    ///
+    /// Vector 18 (LVO -152).
+    #[inline(always)]
+    pub unsafe fn WriteAv1Frame(&self, bits: *mut crate::sys::libs::videoparse::VideoBits, header: *const crate::sys::libs::videoparse::av1::Av1FrameHeader, seq: *const crate::sys::libs::videoparse::av1::Av1Sequence, primary: *const crate::sys::libs::videoparse::av1::Av1FrameHeader, marks: *mut crate::sys::libs::videoparse::av1::Av1FrameMarks) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, *const crate::sys::libs::videoparse::av1::Av1FrameHeader, *const crate::sys::libs::videoparse::av1::Av1Sequence, *const crate::sys::libs::videoparse::av1::Av1FrameHeader, *mut crate::sys::libs::videoparse::av1::Av1FrameMarks) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -152);
+            f(self as *const Self as *mut Self, bits, header, seq, primary, marks)
+        }
+    }
+    /// An RBSP made an H.264 or HEVC NAL unit of `nal_type` - nal_ref_idc or
+    /// TemporalId `level` - at `out`, on a byte: its header, its emulation
+    /// prevention, and a start code or length as `flags` (VPNAL_*) say.
+    ///
+    /// Vector 19 (LVO -160).
+    #[inline(always)]
+    pub unsafe fn WriteNalUnit(&self, out: *mut crate::sys::libs::videoparse::VideoBits, codec: u32, nal_type: u32, level: u32, rbsp: *const u8, bytes: u32, flags: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, u32, u32, u32, *const u8, u32, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -160);
+            f(self as *const Self as *mut Self, out, codec, nal_type, level, rbsp, bytes, flags)
+        }
+    }
+    /// A payload made an AV1 OBU at `out`, on a byte: its header, with the
+    /// extension where `flags` has VPOBU_EXTENSION, and its size.
+    ///
+    /// Vector 20 (LVO -168).
+    #[inline(always)]
+    pub unsafe fn WriteObu(&self, out: *mut crate::sys::libs::videoparse::VideoBits, obu_type: u32, temporal_id: u32, spatial_id: u32, payload: *const u8, bytes: u32, flags: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, u32, u32, u32, *const u8, u32, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -168);
+            f(self as *const Self as *mut Self, out, obu_type, temporal_id, spatial_id, payload, bytes, flags)
+        }
+    }
+    /// An access unit delimiter of H.264 or HEVC, or AV1's temporal
+    /// delimiter, at `out`.
+    ///
+    /// Vector 21 (LVO -176).
+    #[inline(always)]
+    pub unsafe fn WriteVideoDelimiter(&self, out: *mut crate::sys::libs::videoparse::VideoBits, codec: u32, pic_type: u32, flags: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, u32, u32, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -176);
+            f(self as *const Self as *mut Self, out, codec, pic_type, flags)
+        }
+    }
+    /// A track's avcC, hvcC or av1C at `out`, made of its headers: NAL units
+    /// in Annex B, or OBUs. VPERR_NOMEMORY too.
+    ///
+    /// Vector 22 (LVO -184).
+    #[inline(always)]
+    pub unsafe fn WriteVideoConfig(&self, out: *mut crate::sys::libs::videoparse::VideoBits, codec: u32, headers: *const u8, bytes: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videoparse::VideoParseBase, *mut crate::sys::libs::videoparse::VideoBits, u32, *const u8, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -184);
+            f(self as *const Self as *mut Self, out, codec, headers, bytes)
+        }
+    }
 }

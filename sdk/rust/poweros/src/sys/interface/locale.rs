@@ -317,4 +317,20 @@ impl crate::sys::interface::locale::LocaleBase {
             f(self as *const Self as *mut Self, language)
         }
     }
+    /// Where `word` (UTF-8, `length` bytes) may break with a hyphen in
+    /// `language` (a BCP 47 tag, `de-CH`): `points[i]` set to 1 where it may
+    /// before byte `i`, the others of the `length` to 0; at least `before`
+    /// letters before a hyphen and `after` after it, the language's own for
+    /// 0. The number of places; 0 where the language has no patterns. Since
+    /// 1.10.
+    ///
+    /// Vector 30 (LVO -248).
+    #[inline(always)]
+    pub unsafe fn Hyphenate(&self, language: *const u8, word: *const u8, length: u32, points: *mut u8, before: u32, after: u32) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::locale::LocaleBase, *const u8, *const u8, u32, *mut u8, u32, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -248);
+            f(self as *const Self as *mut Self, language, word, length, points, before, after)
+        }
+    }
 }

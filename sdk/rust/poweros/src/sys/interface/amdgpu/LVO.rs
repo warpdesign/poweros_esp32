@@ -30,3 +30,4 @@ pub const FindGPUKernel: isize = -200;
 pub const FreeGPUCode: isize = -208;
 pub const GetGPUClock: isize = -216;
 pub const ResetGPUCompute: isize = -224;
+pub const AvailGPUMemory: isize = -232;

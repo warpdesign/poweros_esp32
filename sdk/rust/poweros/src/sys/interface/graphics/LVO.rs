@@ -92,3 +92,4 @@ pub const BlendBitMapPixels: isize = -728;
 pub const BlendBitMapRect: isize = -736;
 pub const TilePixelArray: isize = -744;
 pub const TextGlyphs: isize = -752;
+pub const TextLength64: isize = -760;

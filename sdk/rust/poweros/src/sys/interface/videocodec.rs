@@ -182,4 +182,92 @@ impl crate::sys::interface::videocodec::VideoCodecBase {
             f(self as *const Self as *mut Self, stream, info)
         }
     }
+    /// A film opened to be written - its container, its codec, size, rate
+    /// and quality - and an encoder found for its pictures (SINCE 1.15).
+    /// Null, and why in `err` (VCERR_*), when it failed.
+    ///
+    /// Vector 18 (LVO -152).
+    #[inline(always)]
+    pub unsafe fn OpenVideoWriter(&self, tags: *const crate::sys::libs::utility::tagitem::TagItem, err: *mut i32) -> *mut crate::sys::libs::videocodec::VideoWriter {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut i32) -> *mut crate::sys::libs::videocodec::VideoWriter = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -152);
+            f(self as *const Self as *mut Self, tags, err)
+        }
+    }
+    /// A frame encoded and written, NV12 or I420 as DecodeVideoFrame hands
+    /// one out: 0, or a VCERR_* (SINCE 1.15).
+    ///
+    /// Vector 19 (LVO -160).
+    #[inline(always)]
+    pub unsafe fn WriteVideoFrame(&self, writer: *mut crate::sys::libs::videocodec::VideoWriter, frame: *const crate::sys::libs::videocodec::VideoFrame) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *mut crate::sys::libs::videocodec::VideoWriter, *const crate::sys::libs::videocodec::VideoFrame) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -160);
+            f(self as *const Self as *mut Self, writer, frame)
+        }
+    }
+    /// A picture of red, green and blue - a buffer's surface, the film's
+    /// size - converted, encoded and written, shown at `time` microseconds
+    /// where the writer takes the frames' times: 0, or a VCERR_* (SINCE
+    /// 1.15).
+    ///
+    /// Vector 20 (LVO -168).
+    #[inline(always)]
+    pub unsafe fn WriteVideoPicture(&self, writer: *mut crate::sys::libs::videocodec::VideoWriter, picture: *const crate::sys::libs::rtg::bitmaps::Surface, time: i64) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *mut crate::sys::libs::videocodec::VideoWriter, *const crate::sys::libs::rtg::bitmaps::Surface, i64) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -168);
+            f(self as *const Self as *mut Self, writer, picture, time)
+        }
+    }
+    /// What encodes the film and what was written so far, into `info`
+    /// (SINCE 1.15).
+    ///
+    /// Vector 21 (LVO -176).
+    #[inline(always)]
+    pub unsafe fn GetVideoWriterInfo(&self, writer: *mut crate::sys::libs::videocodec::VideoWriter, info: *mut crate::sys::libs::videocodec::VideoWriterInfo) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *mut crate::sys::libs::videocodec::VideoWriter, *mut crate::sys::libs::videocodec::VideoWriterInfo) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -176);
+            f(self as *const Self as *mut Self, writer, info)
+        }
+    }
+    /// What the encoder held back written, the file finished and closed, the
+    /// writer freed: 0, or the first VCERR_* the writing met (SINCE 1.15).
+    ///
+    /// Vector 22 (LVO -184).
+    #[inline(always)]
+    pub unsafe fn CloseVideoWriter(&self, writer: *mut crate::sys::libs::videocodec::VideoWriter) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *mut crate::sys::libs::videocodec::VideoWriter) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -184);
+            f(self as *const Self as *mut Self, writer)
+        }
+    }
+    /// Up to `frames` frames of 16-bit samples, the channels interleaved, as
+    /// DecodeVideoSound hands them out, coded into the film's sound track -
+    /// or the sound's end (null): 0, or a VCERR_* (SINCE 1.16).
+    ///
+    /// Vector 23 (LVO -192).
+    #[inline(always)]
+    pub unsafe fn WriteVideoSound(&self, writer: *mut crate::sys::libs::videocodec::VideoWriter, samples: *const i16, frames: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, *mut crate::sys::libs::videocodec::VideoWriter, *const i16, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -192);
+            f(self as *const Self as *mut Self, writer, samples, frames)
+        }
+    }
+    /// A stream's level said as its codec names it - "4.1", "1b" - from
+    /// the number the stream carries (SINCE 1.17).
+    ///
+    /// Vector 24 (LVO -200).
+    #[inline(always)]
+    pub unsafe fn VideoLevelName(&self, codec: u32, level: u32) -> *const u8 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::videocodec::VideoCodecBase, u32, u32) -> *const u8 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -200);
+            f(self as *const Self as *mut Self, codec, level)
+        }
+    }
 }

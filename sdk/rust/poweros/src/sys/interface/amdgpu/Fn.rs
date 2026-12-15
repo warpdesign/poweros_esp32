@@ -30,3 +30,4 @@ pub type FindGPUKernel = unsafe extern "C" fn(*mut crate::sys::interface::amdgpu
 pub type FreeGPUCode = unsafe extern "C" fn(*mut crate::sys::interface::amdgpu::AMDGPUBase, *mut crate::sys::resources::amdgpu::GPUCode);
 pub type GetGPUClock = unsafe extern "C" fn(*mut crate::sys::interface::amdgpu::AMDGPUBase, u32) -> u32;
 pub type ResetGPUCompute = unsafe extern "C" fn(*mut crate::sys::interface::amdgpu::AMDGPUBase, u32, u32) -> u32;
+pub type AvailGPUMemory = unsafe extern "C" fn(*mut crate::sys::interface::amdgpu::AMDGPUBase, u32) -> u64;

@@ -163,6 +163,7 @@ impl ActionCode {
     pub const stack: ActionCode = ActionCode(2002);
     pub const queue: ActionCode = ActionCode(2003);
     pub const drop: ActionCode = ActionCode(2004);
+    pub const abort: ActionCode = ActionCode(2010);
     pub const lock_record: ActionCode = ActionCode(2008);
     pub const free_record: ActionCode = ActionCode(2009);
     pub const add_notify: ActionCode = ActionCode(4097);

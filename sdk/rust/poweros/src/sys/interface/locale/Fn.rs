@@ -28,3 +28,4 @@ pub type OpenCatalogA = unsafe extern "C" fn(*mut crate::sys::interface::locale:
 pub type CloseCatalog = unsafe extern "C" fn(*mut crate::sys::interface::locale::LocaleBase, *mut crate::sys::libs::locale::Catalog);
 pub type GetCatalogStr = unsafe extern "C" fn(*mut crate::sys::interface::locale::LocaleBase, *const crate::sys::libs::locale::Catalog, i32, *const u8) -> *const u8;
 pub type LanguageCode = unsafe extern "C" fn(*mut crate::sys::interface::locale::LocaleBase, *const u8) -> *const u8;
+pub type Hyphenate = unsafe extern "C" fn(*mut crate::sys::interface::locale::LocaleBase, *const u8, *const u8, u32, *mut u8, u32, u32) -> u32;

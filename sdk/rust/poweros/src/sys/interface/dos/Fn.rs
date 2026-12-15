@@ -160,3 +160,4 @@ pub type DeleteTree = unsafe extern "C" fn(*mut crate::sys::interface::dos::DosB
 pub type ReadPassword = unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, *mut crate::sys::libs::dos::dosextens::FileHandle, *mut u8, usize) -> isize;
 pub type FindSegResident = unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, *mut crate::sys::libs::dos::dosextens::SegList, *const crate::sys::libs::exec::resident::Resident, crate::sys::libs::exec::nodes::NodeType) -> *const crate::sys::libs::exec::resident::Resident;
 pub type FindLoadedCode = unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, usize, *mut u8, u32, *mut usize) -> bool;
+pub type DropArgStr = unsafe extern "C" fn(*mut crate::sys::interface::dos::DosBase, *mut crate::sys::libs::dos::dosextens::FileHandle) -> bool;

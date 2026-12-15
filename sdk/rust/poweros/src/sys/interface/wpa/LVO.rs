@@ -10,3 +10,7 @@ pub const DeleteHandshake: isize = -72;
 pub const HandshakeFrame: isize = -80;
 pub const HandshakeSent: isize = -88;
 pub const HandshakeStatus: isize = -96;
+pub const StartAuthentication: isize = -104;
+pub const AuthenticationFrame: isize = -112;
+pub const AssociationElements: isize = -120;
+pub const AssociationResponse: isize = -128;

@@ -4,19 +4,12 @@
 
 pub mod date;
 pub mod hooks;
-pub mod linebreak;
 pub mod name;
 pub mod pack;
 pub mod pattern;
 pub mod setting;
 pub mod tagitem;
 pub mod text;
-pub mod unicode;
-pub mod unicode_class;
-pub mod unicode_cluster;
-pub mod unicode_emoji;
-pub mod unicode_linebreak;
-pub mod unicode_word;
 pub mod url;
 pub mod utf8;
 

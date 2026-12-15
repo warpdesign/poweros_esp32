@@ -39,3 +39,5 @@ pub type SourceBuffer = unsafe extern "C" fn(*mut crate::sys::interface::rta::Rt
 pub type StartAudioTransportInput = unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::transport::AudioTransport, *const crate::sys::libs::rta::sinks::AudioMode, *mut crate::sys::libs::exec::tasks::Task, u32) -> i32;
 pub type StopAudioTransportInput = unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::transport::AudioTransport);
 pub type AudioTransportInput = unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::transport::AudioTransport) -> *const i16;
+pub type SetSourcePri = unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::sources::AudioSource, i8) -> i8;
+pub type SetSourcePlugged = unsafe extern "C" fn(*mut crate::sys::interface::rta::RtaBase, *mut crate::sys::libs::rta::sources::AudioSource, bool) -> bool;

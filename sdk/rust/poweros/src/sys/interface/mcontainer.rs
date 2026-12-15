@@ -66,4 +66,56 @@ impl crate::sys::interface::mcontainer::MContainerBase {
             f(self as *const Self as *mut Self, file, track, time)
         }
     }
+    /// A file to be written taken (SINCE media 1.13): what the module keeps of
+    /// it made, nothing written yet. 0, or MERR_* with nothing kept;
+    /// MERR_UNSUPPORTED from a module that does not write `writer.kind`.
+    ///
+    /// Vector 8 (LVO -72).
+    #[inline(always)]
+    pub unsafe fn OpenContainerWriter(&self, writer: *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -72);
+            f(self as *const Self as *mut Self, writer)
+        }
+    }
+    /// Track `track` of the writer, as the library filled it in, taken before
+    /// the first packet: 0, or MERR_UNSUPPORTED for a codec the kind cannot
+    /// carry or a setup it lacks.
+    ///
+    /// Vector 9 (LVO -80).
+    #[inline(always)]
+    pub unsafe fn AddContainerTrack(&self, writer: *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, track: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -80);
+            f(self as *const Self as *mut Self, writer, track)
+        }
+    }
+    /// A packet of track `track` written, or held to be written with the
+    /// others of its fragment or cluster: 0, or MERR_*. The packet's bytes
+    /// are the caller's again when it returns.
+    ///
+    /// Vector 10 (LVO -88).
+    #[inline(always)]
+    pub unsafe fn WriteContainerPacket(&self, writer: *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, track: u32, packet: *const crate::sys::libs::media::MediaPacket) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter, u32, *const crate::sys::libs::media::MediaPacket) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -88);
+            f(self as *const Self as *mut Self, writer, track, packet)
+        }
+    }
+    /// The file finished - what is held written, then its index - and what
+    /// the module keeps of it given back: 0, or MERR_*. The library hands on
+    /// what is still in its buffer after it.
+    ///
+    /// Vector 11 (LVO -96).
+    #[inline(always)]
+    pub unsafe fn CloseContainerWriter(&self, writer: *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::mcontainer::MContainerBase, *mut crate::sys::libs::media::mcontainer::MediaContainerWriter) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -96);
+            f(self as *const Self as *mut Self, writer)
+        }
+    }
 }

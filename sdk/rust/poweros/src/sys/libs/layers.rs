@@ -50,6 +50,7 @@ pub const LATAG_GetScroll: u32 = 2147488869;
 pub const LATAG_GetLastError: u32 = 2147488868;
 pub const LATAG_GetInFront: u32 = 2147488870;
 pub const LATAG_GetComposed: u32 = 2147488871;
+pub const LATAG_GetBitMap: u32 = 2147488872;
 pub const LERR_OK: i32 = 0;
 pub const LERR_NO_MEMORY: i32 = -1;
 pub const LERR_BAD_BOUNDS: i32 = -2;

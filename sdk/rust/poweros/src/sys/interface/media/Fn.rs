@@ -11,3 +11,7 @@ pub type SeekMedia = unsafe extern "C" fn(*mut crate::sys::interface::media::Med
 pub type IdentifyMedia = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *const u8, u32) -> u32;
 pub type MediaErrorText = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, i32) -> *const u8;
 pub type GetMediaAttrs = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaFile, *const crate::sys::libs::utility::tagitem::TagItem) -> u32;
+pub type OpenMediaWriter = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut i32) -> *mut crate::sys::libs::media::MediaWriter;
+pub type AddMediaTrack = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter, *const crate::sys::libs::media::MediaTrack) -> i32;
+pub type WriteMediaPacket = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter, u32, *const crate::sys::libs::media::MediaPacket) -> i32;
+pub type CloseMediaWriter = unsafe extern "C" fn(*mut crate::sys::interface::media::MediaBase, *mut crate::sys::libs::media::MediaWriter) -> i32;

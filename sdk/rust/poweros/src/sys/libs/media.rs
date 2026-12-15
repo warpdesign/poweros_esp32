@@ -12,6 +12,13 @@ pub struct MediaFile {
     _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
 }
 
+/// `libs.media.media.MediaWriter`, only ever behind a pointer.
+#[repr(C)]
+pub struct MediaWriter {
+    _opaque: [u8; 0],
+    _pinned: ::core::marker::PhantomData<(*mut u8, ::core::marker::PhantomPinned)>,
+}
+
 /// `libs.media.media.MediaTrack`.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -41,8 +48,12 @@ pub struct MediaTrack {
     pub config_size: u32,
     pub language: [u8; 4],
     pub name: [u8; 64],
+    pub crop_left: u32,
+    pub crop_top: u32,
+    pub crop_right: u32,
+    pub crop_bottom: u32,
 }
-const _: () = assert!(::core::mem::size_of::<MediaTrack>() == 160);
+const _: () = assert!(::core::mem::size_of::<MediaTrack>() == 176);
 const _: () = assert!(::core::mem::align_of::<MediaTrack>() == 8);
 const _: () = assert!(::core::mem::offset_of!(MediaTrack, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(MediaTrack, codec) == 4);
@@ -69,9 +80,13 @@ const _: () = assert!(::core::mem::offset_of!(MediaTrack, config) == 80);
 const _: () = assert!(::core::mem::offset_of!(MediaTrack, config_size) == 88);
 const _: () = assert!(::core::mem::offset_of!(MediaTrack, language) == 92);
 const _: () = assert!(::core::mem::offset_of!(MediaTrack, name) == 96);
+const _: () = assert!(::core::mem::offset_of!(MediaTrack, crop_left) == 160);
+const _: () = assert!(::core::mem::offset_of!(MediaTrack, crop_top) == 164);
+const _: () = assert!(::core::mem::offset_of!(MediaTrack, crop_right) == 168);
+const _: () = assert!(::core::mem::offset_of!(MediaTrack, crop_bottom) == 172);
 impl ::core::default::Default for MediaTrack {
     fn default() -> Self {
-        crate::sys::libs::media::MediaTrack { kind: 0, codec: 0, id: 0, packets: 0, timescale: 0, delay: 0, length: crate::sys::Align4(0), duration: crate::sys::Align4(0), width: 0, height: 0, frame_rate: 0, matrix: 2, transfer: 2, primaries: 2, range: 0, peak: 0, rate: 0, channels: 0, bits: 0, bitrate: 0, max_packet: 0, config: ::core::ptr::null(), config_size: 0, language: [0; 4], name: [0; 64], }
+        crate::sys::libs::media::MediaTrack { kind: 0, codec: 0, id: 0, packets: 0, timescale: 0, delay: 0, length: crate::sys::Align4(0), duration: crate::sys::Align4(0), width: 0, height: 0, frame_rate: 0, matrix: 2, transfer: 2, primaries: 2, range: 0, peak: 0, rate: 0, channels: 0, bits: 0, bitrate: 0, max_packet: 0, config: ::core::ptr::null(), config_size: 0, language: [0; 4], name: [0; 64], crop_left: 0, crop_top: 0, crop_right: 0, crop_bottom: 0, }
     }
 }
 
@@ -170,6 +185,8 @@ pub const MEDIANAME: &::core::ffi::CStr = c"media.library";
 pub const MEDIA_UNKNOWN: u32 = 0;
 pub const MEDIA_MP4: u32 = 1;
 pub const MEDIA_MKV: u32 = 2;
+pub const MEDIA_WEBM: u32 = 3;
+pub const MEDIA_OGG: u32 = 4;
 pub const MEDIA_IDENTIFY_BYTES: u32 = 64;
 pub const MTRACK_OTHER: u32 = 0;
 pub const MTRACK_VIDEO: u32 = 1;
@@ -204,6 +221,10 @@ pub const MDA_ReadFunc: u32 = 2147879939;
 pub const MDA_ReadData: u32 = 2147879940;
 pub const MDA_Kind: u32 = 2147879941;
 pub const MDA_KeepPicture: u32 = 2147879942;
+pub const MDA_WriteFunc: u32 = 2147879943;
+pub const MDA_WriteData: u32 = 2147879944;
+pub const MDA_Memory: u32 = 2147879945;
+pub const MDA_MemorySize: u32 = 2147879946;
 pub const MDA_Title: u32 = 2147879968;
 pub const MDA_Artist: u32 = 2147879969;
 pub const MDA_Album: u32 = 2147879970;
@@ -219,6 +240,7 @@ pub const MDA_Chapters: u32 = 2147879979;
 pub const MDA_ChapterList: u32 = 2147879980;
 pub const MDA_Subtitles: u32 = 2147879981;
 pub type ReadFn = unsafe extern "C" fn(*mut ::core::ffi::c_void, *mut u8, u32) -> i32;
+pub type WriteFn = unsafe extern "C" fn(*mut ::core::ffi::c_void, *const u8, u32) -> i32;
 pub const MERR_OK: i32 = 0;
 pub const MERR_NOMEMORY: i32 = -1;
 pub const MERR_OPEN: i32 = -2;
@@ -229,3 +251,4 @@ pub const MERR_CORRUPT: i32 = -6;
 pub const MERR_NOSEEK: i32 = -7;
 pub const MERR_END: i32 = -8;
 pub const MERR_NOTRACK: i32 = -9;
+pub const MERR_WRITE: i32 = -10;

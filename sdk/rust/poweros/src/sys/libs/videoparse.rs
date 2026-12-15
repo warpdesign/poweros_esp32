@@ -279,6 +279,44 @@ impl ::core::default::Default for VideoPacket {
         crate::sys::libs::videoparse::VideoPacket { data: ::core::ptr::null(), bytes: 0, flags: 0, time: crate::sys::Align4(0), }
     }
 }
+
+/// `libs.videoparse.videoparse.VideoBits`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct VideoBits {
+    pub buffer: *mut u8,
+    pub size: u32,
+    pub bit_pos: u32,
+    pub overflow: bool,
+}
+const _: () = assert!(::core::mem::size_of::<VideoBits>() == 24);
+const _: () = assert!(::core::mem::align_of::<VideoBits>() == 8);
+const _: () = assert!(::core::mem::offset_of!(VideoBits, buffer) == 0);
+const _: () = assert!(::core::mem::offset_of!(VideoBits, size) == 8);
+const _: () = assert!(::core::mem::offset_of!(VideoBits, bit_pos) == 12);
+const _: () = assert!(::core::mem::offset_of!(VideoBits, overflow) == 16);
+impl ::core::default::Default for VideoBits {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::VideoBits { buffer: ::core::ptr::null_mut(), size: 0, bit_pos: 0, overflow: false, }
+    }
+}
+
+/// `libs.videoparse.videoparse.VideoMark`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct VideoMark {
+    pub bit: u32,
+    pub bits: u32,
+}
+const _: () = assert!(::core::mem::size_of::<VideoMark>() == 8);
+const _: () = assert!(::core::mem::align_of::<VideoMark>() == 4);
+const _: () = assert!(::core::mem::offset_of!(VideoMark, bit) == 0);
+const _: () = assert!(::core::mem::offset_of!(VideoMark, bits) == 4);
+impl ::core::default::Default for VideoMark {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }
+    }
+}
 pub const VIDEOPARSENAME: &::core::ffi::CStr = c"videoparse.library";
 pub const VPCODEC_H264: u32 = 1;
 pub const VPCODEC_HEVC: u32 = 2;
@@ -310,3 +348,8 @@ pub const VPERR_CORRUPT: i32 = -6;
 pub const VPERR_END: i32 = -8;
 pub const VPERR_NEED_DATA: i32 = -12;
 pub const VPERR_FULL: i32 = -13;
+pub const VPERR_OVERFLOW: i32 = -14;
+pub const VPNAL_START_CODE: u32 = 1;
+pub const VPNAL_SHORT_START_CODE: u32 = 2;
+pub const VPNAL_LENGTH: u32 = 4;
+pub const VPOBU_EXTENSION: u32 = 1;

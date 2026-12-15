@@ -57,8 +57,18 @@ pub struct Av1Sequence {
     pub chroma_sample_position: u8,
     pub separate_uv_delta_q: bool,
     pub film_grain_params_present: bool,
+    pub seq_tier: [bool; 32],
+    pub initial_display_delay_present_flag: bool,
+    pub initial_display_delay_present_for_this_op: [bool; 32],
+    pub initial_display_delay: [u8; 32],
+    pub buffer_delay_length: u8,
+    pub num_units_in_decoding_tick: u32,
+    pub decoder_buffer_delay: [u32; 32],
+    pub encoder_buffer_delay: [u32; 32],
+    pub low_delay_mode_flag: [bool; 32],
+    pub color_description_present_flag: bool,
 }
-const _: () = assert!(::core::mem::size_of::<Av1Sequence>() == 196);
+const _: () = assert!(::core::mem::size_of::<Av1Sequence>() == 588);
 const _: () = assert!(::core::mem::align_of::<Av1Sequence>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Av1Sequence, seq_profile) == 0);
 const _: () = assert!(::core::mem::offset_of!(Av1Sequence, still_picture) == 1);
@@ -110,9 +120,50 @@ const _: () = assert!(::core::mem::offset_of!(Av1Sequence, subsampling_y) == 190
 const _: () = assert!(::core::mem::offset_of!(Av1Sequence, chroma_sample_position) == 191);
 const _: () = assert!(::core::mem::offset_of!(Av1Sequence, separate_uv_delta_q) == 192);
 const _: () = assert!(::core::mem::offset_of!(Av1Sequence, film_grain_params_present) == 193);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, seq_tier) == 194);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, initial_display_delay_present_flag) == 226);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, initial_display_delay_present_for_this_op) == 227);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, initial_display_delay) == 259);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, buffer_delay_length) == 291);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, num_units_in_decoding_tick) == 292);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, decoder_buffer_delay) == 296);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, encoder_buffer_delay) == 424);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, low_delay_mode_flag) == 552);
+const _: () = assert!(::core::mem::offset_of!(Av1Sequence, color_description_present_flag) == 584);
 impl ::core::default::Default for Av1Sequence {
     fn default() -> Self {
-        crate::sys::libs::videoparse::av1::Av1Sequence { seq_profile: 0, still_picture: false, reduced_still_picture_header: false, timing_info_present_flag: false, num_units_in_display_tick: 0, time_scale: 0, equal_picture_interval: false, num_ticks_per_picture: 0, decoder_model_info_present_flag: false, buffer_removal_time_length: 0, frame_presentation_time_length: 0, operating_points: 1, operating_point_idc: [0; 32], seq_level_idx: [0; 32], decoder_model_present_for_this_op: [false; 32], chosen_operating_point_idc: 0, frame_width_bits: 0, frame_height_bits: 0, max_frame_width: 0, max_frame_height: 0, frame_id_numbers_present_flag: false, delta_frame_id_length: 0, frame_id_length: 0, use_128x128_superblock: false, enable_filter_intra: false, enable_intra_edge_filter: false, enable_interintra_compound: false, enable_masked_compound: false, enable_warped_motion: false, enable_dual_filter: false, enable_order_hint: false, enable_jnt_comp: false, enable_ref_frame_mvs: false, seq_force_screen_content_tools: 2, seq_force_integer_mv: 2, order_hint_bits: 0, enable_superres: false, enable_cdef: false, enable_restoration: false, bit_depth: 8, mono_chrome: false, color_primaries: 2, transfer_characteristics: 2, matrix_coefficients: 2, color_range: false, subsampling_x: 1, subsampling_y: 1, chroma_sample_position: 0, separate_uv_delta_q: false, film_grain_params_present: false, }
+        crate::sys::libs::videoparse::av1::Av1Sequence { seq_profile: 0, still_picture: false, reduced_still_picture_header: false, timing_info_present_flag: false, num_units_in_display_tick: 0, time_scale: 0, equal_picture_interval: false, num_ticks_per_picture: 0, decoder_model_info_present_flag: false, buffer_removal_time_length: 0, frame_presentation_time_length: 0, operating_points: 1, operating_point_idc: [0; 32], seq_level_idx: [0; 32], decoder_model_present_for_this_op: [false; 32], chosen_operating_point_idc: 0, frame_width_bits: 0, frame_height_bits: 0, max_frame_width: 0, max_frame_height: 0, frame_id_numbers_present_flag: false, delta_frame_id_length: 0, frame_id_length: 0, use_128x128_superblock: false, enable_filter_intra: false, enable_intra_edge_filter: false, enable_interintra_compound: false, enable_masked_compound: false, enable_warped_motion: false, enable_dual_filter: false, enable_order_hint: false, enable_jnt_comp: false, enable_ref_frame_mvs: false, seq_force_screen_content_tools: 2, seq_force_integer_mv: 2, order_hint_bits: 0, enable_superres: false, enable_cdef: false, enable_restoration: false, bit_depth: 8, mono_chrome: false, color_primaries: 2, transfer_characteristics: 2, matrix_coefficients: 2, color_range: false, subsampling_x: 1, subsampling_y: 1, chroma_sample_position: 0, separate_uv_delta_q: false, film_grain_params_present: false, seq_tier: [false; 32], initial_display_delay_present_flag: false, initial_display_delay_present_for_this_op: [false; 32], initial_display_delay: [0; 32], buffer_delay_length: 0, num_units_in_decoding_tick: 0, decoder_buffer_delay: [0; 32], encoder_buffer_delay: [0; 32], low_delay_mode_flag: [false; 32], color_description_present_flag: false, }
+    }
+}
+
+/// `libs.videoparse.av1.Av1FrameMarks`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Av1FrameMarks {
+    pub allow_high_precision_mv: crate::sys::libs::videoparse::VideoMark,
+    pub interpolation_filter: crate::sys::libs::videoparse::VideoMark,
+    pub tile_info: crate::sys::libs::videoparse::VideoMark,
+    pub quantization_params: crate::sys::libs::videoparse::VideoMark,
+    pub delta_q_params: crate::sys::libs::videoparse::VideoMark,
+    pub delta_lf_params: crate::sys::libs::videoparse::VideoMark,
+    pub loop_filter_params: crate::sys::libs::videoparse::VideoMark,
+    pub cdef_params: crate::sys::libs::videoparse::VideoMark,
+    pub tx_mode: crate::sys::libs::videoparse::VideoMark,
+}
+const _: () = assert!(::core::mem::size_of::<Av1FrameMarks>() == 72);
+const _: () = assert!(::core::mem::align_of::<Av1FrameMarks>() == 4);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, allow_high_precision_mv) == 0);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, interpolation_filter) == 8);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, tile_info) == 16);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, quantization_params) == 24);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, delta_q_params) == 32);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, delta_lf_params) == 40);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, loop_filter_params) == 48);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, cdef_params) == 56);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameMarks, tx_mode) == 64);
+impl ::core::default::Default for Av1FrameMarks {
+    fn default() -> Self {
+        crate::sys::libs::videoparse::av1::Av1FrameMarks { allow_high_precision_mv: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, interpolation_filter: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, tile_info: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, quantization_params: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, delta_q_params: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, delta_lf_params: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, loop_filter_params: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, cdef_params: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, tx_mode: crate::sys::libs::videoparse::VideoMark { bit: 0, bits: 0, }, }
     }
 }
 
@@ -281,8 +332,10 @@ pub struct Av1FrameHeader {
     pub gm_type: [u8; 8],
     pub gm_params: [[i32; 6]; 8],
     pub film_grain: crate::sys::libs::videoparse::av1::Av1FilmGrain,
+    pub display_frame_id: u32,
+    pub delta_frame_id: [u32; 7],
 }
-const _: () = assert!(::core::mem::size_of::<Av1FrameHeader>() == 1404);
+const _: () = assert!(::core::mem::size_of::<Av1FrameHeader>() == 1436);
 const _: () = assert!(::core::mem::align_of::<Av1FrameHeader>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, show_existing_frame) == 0);
 const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, frame_to_show_map_idx) == 1);
@@ -378,11 +431,21 @@ const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, reduced_tx_set) ==
 const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, gm_type) == 1012);
 const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, gm_params) == 1020);
 const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, film_grain) == 1212);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, display_frame_id) == 1404);
+const _: () = assert!(::core::mem::offset_of!(Av1FrameHeader, delta_frame_id) == 1408);
 impl ::core::default::Default for Av1FrameHeader {
     fn default() -> Self {
-        crate::sys::libs::videoparse::av1::Av1FrameHeader { show_existing_frame: false, frame_to_show_map_idx: 0, frame_type: 0, frame_is_intra: false, show_frame: false, showable_frame: false, error_resilient_mode: false, disable_cdf_update: false, allow_screen_content_tools: false, force_integer_mv: false, current_frame_id: 0, frame_size_override_flag: false, order_hint: 0, primary_ref_frame: 7, refresh_frame_flags: 0, allow_intrabc: false, ref_frame_idx: [0; 7], allow_high_precision_mv: false, interpolation_filter: 0, is_motion_mode_switchable: false, use_ref_frame_mvs: false, disable_frame_end_update_cdf: true, order_hints: [0; 8], ref_frame_sign_bias: [false; 8], ref_order_hint: [0; 8], frame_width: 0, frame_height: 0, upscaled_width: 0, render_width: 0, render_height: 0, use_superres: false, superres_denom: 8, mi_cols: 0, mi_rows: 0, tile_cols: 1, tile_rows: 1, tile_cols_log2: 0, tile_rows_log2: 0, mi_col_starts: [0; 65], mi_row_starts: [0; 65], context_update_tile_id: 0, tile_size_bytes: 4, base_q_idx: 0, delta_q_y_dc: 0, delta_q_u_dc: 0, delta_q_u_ac: 0, delta_q_v_dc: 0, delta_q_v_ac: 0, using_qmatrix: false, qm_y: 15, qm_u: 15, qm_v: 15, delta_q_present: false, delta_q_res: 0, delta_lf_present: false, delta_lf_res: 0, delta_lf_multi: false, lossless: [false; 8], coded_lossless: false, all_lossless: false, seg_qm_level: [[15; 8]; 3], segmentation_enabled: false, segmentation_update_map: false, segmentation_temporal_update: false, segmentation_update_data: false, feature_enabled: [[false; 8]; 8], feature_data: [[0; 8]; 8], seg_id_pre_skip: false, last_active_seg_id: 0, loop_filter_level: [0; 4], loop_filter_sharpness: 0, loop_filter_delta_enabled: false, loop_filter_delta_update: false, loop_filter_ref_deltas: [1, 0, 0, 0, -1, 0, -1, -1], loop_filter_mode_deltas: [0; 2], cdef_damping: 3, cdef_bits: 0, cdef_y_pri_strength: [0; 8], cdef_y_sec_strength: [0; 8], cdef_uv_pri_strength: [0; 8], cdef_uv_sec_strength: [0; 8], enable_cdef: false, frame_restoration_type: [0; 3], loop_restoration_size: [64; 3], uses_lr: false, tx_mode: 0, reference_select: false, skip_mode_present: false, skip_mode_frame: [0; 2], allow_warped_motion: false, reduced_tx_set: false, gm_type: [0; 8], gm_params: [[0, 0, 65536, 0, 0, 65536]; 8], film_grain: crate::sys::libs::videoparse::av1::Av1FilmGrain { apply_grain: false, grain_seed: 0, num_y_points: 0, point_y_value: [0; 16], point_y_scaling: [0; 16], chroma_scaling_from_luma: false, num_cb_points: 0, point_cb_value: [0; 16], point_cb_scaling: [0; 16], num_cr_points: 0, point_cr_value: [0; 16], point_cr_scaling: [0; 16], grain_scaling_minus_8: 0, ar_coeff_lag: 0, ar_coeffs_y_plus_128: [0; 24], ar_coeffs_cb_plus_128: [0; 25], ar_coeffs_cr_plus_128: [0; 25], ar_coeff_shift_minus_6: 0, grain_scale_shift: 0, cb_mult: 0, cb_luma_mult: 0, cb_offset: 0, cr_mult: 0, cr_luma_mult: 0, cr_offset: 0, overlap_flag: false, clip_to_restricted_range: false, }, }
+        crate::sys::libs::videoparse::av1::Av1FrameHeader { show_existing_frame: false, frame_to_show_map_idx: 0, frame_type: 0, frame_is_intra: false, show_frame: false, showable_frame: false, error_resilient_mode: false, disable_cdf_update: false, allow_screen_content_tools: false, force_integer_mv: false, current_frame_id: 0, frame_size_override_flag: false, order_hint: 0, primary_ref_frame: 7, refresh_frame_flags: 0, allow_intrabc: false, ref_frame_idx: [0; 7], allow_high_precision_mv: false, interpolation_filter: 0, is_motion_mode_switchable: false, use_ref_frame_mvs: false, disable_frame_end_update_cdf: true, order_hints: [0; 8], ref_frame_sign_bias: [false; 8], ref_order_hint: [0; 8], frame_width: 0, frame_height: 0, upscaled_width: 0, render_width: 0, render_height: 0, use_superres: false, superres_denom: 8, mi_cols: 0, mi_rows: 0, tile_cols: 1, tile_rows: 1, tile_cols_log2: 0, tile_rows_log2: 0, mi_col_starts: [0; 65], mi_row_starts: [0; 65], context_update_tile_id: 0, tile_size_bytes: 4, base_q_idx: 0, delta_q_y_dc: 0, delta_q_u_dc: 0, delta_q_u_ac: 0, delta_q_v_dc: 0, delta_q_v_ac: 0, using_qmatrix: false, qm_y: 15, qm_u: 15, qm_v: 15, delta_q_present: false, delta_q_res: 0, delta_lf_present: false, delta_lf_res: 0, delta_lf_multi: false, lossless: [false; 8], coded_lossless: false, all_lossless: false, seg_qm_level: [[15; 8]; 3], segmentation_enabled: false, segmentation_update_map: false, segmentation_temporal_update: false, segmentation_update_data: false, feature_enabled: [[false; 8]; 8], feature_data: [[0; 8]; 8], seg_id_pre_skip: false, last_active_seg_id: 0, loop_filter_level: [0; 4], loop_filter_sharpness: 0, loop_filter_delta_enabled: false, loop_filter_delta_update: false, loop_filter_ref_deltas: [1, 0, 0, 0, -1, 0, -1, -1], loop_filter_mode_deltas: [0; 2], cdef_damping: 3, cdef_bits: 0, cdef_y_pri_strength: [0; 8], cdef_y_sec_strength: [0; 8], cdef_uv_pri_strength: [0; 8], cdef_uv_sec_strength: [0; 8], enable_cdef: false, frame_restoration_type: [0; 3], loop_restoration_size: [64; 3], uses_lr: false, tx_mode: 0, reference_select: false, skip_mode_present: false, skip_mode_frame: [0; 2], allow_warped_motion: false, reduced_tx_set: false, gm_type: [0; 8], gm_params: [[0, 0, 65536, 0, 0, 65536]; 8], film_grain: crate::sys::libs::videoparse::av1::Av1FilmGrain { apply_grain: false, grain_seed: 0, num_y_points: 0, point_y_value: [0; 16], point_y_scaling: [0; 16], chroma_scaling_from_luma: false, num_cb_points: 0, point_cb_value: [0; 16], point_cb_scaling: [0; 16], num_cr_points: 0, point_cr_value: [0; 16], point_cr_scaling: [0; 16], grain_scaling_minus_8: 0, ar_coeff_lag: 0, ar_coeffs_y_plus_128: [0; 24], ar_coeffs_cb_plus_128: [0; 25], ar_coeffs_cr_plus_128: [0; 25], ar_coeff_shift_minus_6: 0, grain_scale_shift: 0, cb_mult: 0, cb_luma_mult: 0, cb_offset: 0, cr_mult: 0, cr_luma_mult: 0, cr_offset: 0, overlap_flag: false, clip_to_restricted_range: false, }, display_frame_id: 0, delta_frame_id: [0; 7], }
     }
 }
+pub const OBU_SEQUENCE_HEADER: u32 = 1;
+pub const OBU_TEMPORAL_DELIMITER: u32 = 2;
+pub const OBU_FRAME_HEADER: u32 = 3;
+pub const OBU_TILE_GROUP: u32 = 4;
+pub const OBU_METADATA: u32 = 5;
+pub const OBU_FRAME: u32 = 6;
+pub const OBU_REDUNDANT_FRAME_HEADER: u32 = 7;
+pub const OBU_PADDING: u32 = 15;
 pub const KEY_FRAME: u8 = 0;
 pub const INTER_FRAME: u8 = 1;
 pub const INTRA_ONLY_FRAME: u8 = 2;

@@ -7,3 +7,6 @@ pub type OpenACodecTrack = unsafe extern "C" fn(*mut crate::sys::interface::acod
 pub type CloseACodec = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecStream);
 pub type DecodeACodec = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecStream, *mut i16, u32) -> i32;
 pub type SeekACodec = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecStream, u32) -> i32;
+pub type OpenACodecEncoder = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder) -> i32;
+pub type CloseACodecEncoder = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder);
+pub type EncodeACodec = unsafe extern "C" fn(*mut crate::sys::interface::acodec::ACodecBase, *mut crate::sys::libs::audiocodec::acodec::ACodecEncoder, *const i16, *mut u8, u32) -> i32;

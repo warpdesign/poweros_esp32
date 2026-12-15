@@ -67,3 +67,5 @@ impl ::core::default::Default for AudioSourceOps {
     }
 }
 pub const AUDIOSRCF_RUNNING: u32 = 1;
+pub const AUDIOSRCF_GONE: u32 = 2;
+pub const AUDIOSRCF_UNPLUGGED: u32 = 4;

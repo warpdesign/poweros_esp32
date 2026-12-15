@@ -107,4 +107,114 @@ impl crate::sys::interface::audiocodec::AudioCodecBase {
             f(self as *const Self as *mut Self, stream, tags)
         }
     }
+    /// An encoder of sound: its kind, rate, channels and bit rate from `tags`
+    /// (ACA_*), its module the one whose tag says it encodes the kind. Null,
+    /// and why in `err` (ACERR_*), when it failed.
+    ///
+    /// Vector 12 (LVO -104).
+    #[inline(always)]
+    pub unsafe fn OpenAudioEncoder(&self, tags: *const crate::sys::libs::utility::tagitem::TagItem, err: *mut i32) -> *mut crate::sys::libs::audiocodec::AudioEncoder {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut i32) -> *mut crate::sys::libs::audiocodec::AudioEncoder = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -104);
+            f(self as *const Self as *mut Self, tags, err)
+        }
+    }
+    /// The encoder closed and freed, with what it held.
+    ///
+    /// Vector 13 (LVO -112).
+    #[inline(always)]
+    pub unsafe fn CloseAudioEncoder(&self, encoder: *mut crate::sys::libs::audiocodec::AudioEncoder) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::AudioEncoder) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -112);
+            f(self as *const Self as *mut Self, encoder)
+        }
+    }
+    /// What the encoder makes: its kind, rate, channels and bit rate, the
+    /// frames a packet and of priming, the largest packet, the setup a
+    /// decoder wants.
+    ///
+    /// Vector 14 (LVO -120).
+    #[inline(always)]
+    pub unsafe fn GetAudioEncoderInfo(&self, encoder: *mut crate::sys::libs::audiocodec::AudioEncoder, info: *mut crate::sys::libs::audiocodec::AudioEncoderInfo) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::AudioEncoder, *mut crate::sys::libs::audiocodec::AudioEncoderInfo) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -120);
+            f(self as *const Self as *mut Self, encoder, info)
+        }
+    }
+    /// Up to `frames` frames of 16-bit samples, the channels interleaved,
+    /// handed in, or the end (null): how many it took - fewer while packets
+    /// wait to be received - or ACERR_* below 0.
+    ///
+    /// Vector 15 (LVO -128).
+    #[inline(always)]
+    pub unsafe fn EncodeAudio(&self, encoder: *mut crate::sys::libs::audiocodec::AudioEncoder, samples: *const i16, frames: u32) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::AudioEncoder, *const i16, u32) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -128);
+            f(self as *const Self as *mut Self, encoder, samples, frames)
+        }
+    }
+    /// The next packet into `packet`, as WriteMediaPacket takes it: 0;
+    /// ACERR_NEED_DATA when it wants samples first; ACERR_END after the last.
+    ///
+    /// Vector 16 (LVO -136).
+    #[inline(always)]
+    pub unsafe fn ReceiveAudioPacket(&self, encoder: *mut crate::sys::libs::audiocodec::AudioEncoder, packet: *mut crate::sys::libs::media::MediaPacket) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::AudioEncoder, *mut crate::sys::libs::media::MediaPacket) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -136);
+            f(self as *const Self as *mut Self, encoder, packet)
+        }
+    }
+    /// A converter of sound from one rate to another: the rates, channels,
+    /// forms and quality from `tags` (ACA_*). Null, and why in `err`
+    /// (ACERR_*), when it failed.
+    ///
+    /// Vector 17 (LVO -144).
+    #[inline(always)]
+    pub unsafe fn OpenResampler(&self, tags: *const crate::sys::libs::utility::tagitem::TagItem, err: *mut i32) -> *mut crate::sys::libs::audiocodec::Resampler {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *const crate::sys::libs::utility::tagitem::TagItem, *mut i32) -> *mut crate::sys::libs::audiocodec::Resampler = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -144);
+            f(self as *const Self as *mut Self, tags, err)
+        }
+    }
+    /// The resampler closed and freed, with the frames it held.
+    ///
+    /// Vector 18 (LVO -152).
+    #[inline(always)]
+    pub unsafe fn CloseResampler(&self, resampler: *mut crate::sys::libs::audiocodec::Resampler) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::Resampler) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -152);
+            f(self as *const Self as *mut Self, resampler)
+        }
+    }
+    /// Up to `frames` frames from `samples`, or the end (null), into as many
+    /// frames out as `room` holds: how many were made; `frames` how many
+    /// were taken.
+    ///
+    /// Vector 19 (LVO -160).
+    #[inline(always)]
+    pub unsafe fn Resample(&self, resampler: *mut crate::sys::libs::audiocodec::Resampler, samples: *const ::core::ffi::c_void, frames: *mut u32, out: *mut ::core::ffi::c_void, room: u32) -> u32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::Resampler, *const ::core::ffi::c_void, *mut u32, *mut ::core::ffi::c_void, u32) -> u32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -160);
+            f(self as *const Self as *mut Self, resampler, samples, frames, out, room)
+        }
+    }
+    /// What the resampler converts: its rates, forms, band and latency.
+    ///
+    /// Vector 20 (LVO -168).
+    #[inline(always)]
+    pub unsafe fn GetResamplerInfo(&self, resampler: *mut crate::sys::libs::audiocodec::Resampler, info: *mut crate::sys::libs::audiocodec::ResamplerInfo) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::audiocodec::AudioCodecBase, *mut crate::sys::libs::audiocodec::Resampler, *mut crate::sys::libs::audiocodec::ResamplerInfo) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -168);
+            f(self as *const Self as *mut Self, resampler, info)
+        }
+    }
 }

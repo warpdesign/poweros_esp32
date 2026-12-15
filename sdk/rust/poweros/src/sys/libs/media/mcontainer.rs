@@ -11,6 +11,7 @@ pub struct ResidentMContainer {
     pub magic: u32,
     pub kinds: u32,
     pub priority: i32,
+    pub writes: u32,
 }
 const _: () = assert!(::core::mem::size_of::<ResidentMContainer>() == 72);
 const _: () = assert!(::core::mem::align_of::<ResidentMContainer>() == 8);
@@ -18,6 +19,7 @@ const _: () = assert!(::core::mem::offset_of!(ResidentMContainer, resident) == 0
 const _: () = assert!(::core::mem::offset_of!(ResidentMContainer, magic) == 56);
 const _: () = assert!(::core::mem::offset_of!(ResidentMContainer, kinds) == 60);
 const _: () = assert!(::core::mem::offset_of!(ResidentMContainer, priority) == 64);
+const _: () = assert!(::core::mem::offset_of!(ResidentMContainer, writes) == 68);
 
 /// `libs.media.mcontainer.MContainerLibs`.
 #[repr(C)]
@@ -82,14 +84,14 @@ pub struct MContainerTrack {
     pub cached_at: crate::sys::Align4<u64>,
     pub cached: u32,
 }
-const _: () = assert!(::core::mem::size_of::<MContainerTrack>() == 192);
+const _: () = assert!(::core::mem::size_of::<MContainerTrack>() == 208);
 const _: () = assert!(::core::mem::align_of::<MContainerTrack>() == 8);
 const _: () = assert!(::core::mem::offset_of!(MContainerTrack, info) == 0);
-const _: () = assert!(::core::mem::offset_of!(MContainerTrack, own) == 160);
-const _: () = assert!(::core::mem::offset_of!(MContainerTrack, buffer) == 168);
-const _: () = assert!(::core::mem::offset_of!(MContainerTrack, buffer_size) == 176);
-const _: () = assert!(::core::mem::offset_of!(MContainerTrack, cached_at) == 180);
-const _: () = assert!(::core::mem::offset_of!(MContainerTrack, cached) == 188);
+const _: () = assert!(::core::mem::offset_of!(MContainerTrack, own) == 176);
+const _: () = assert!(::core::mem::offset_of!(MContainerTrack, buffer) == 184);
+const _: () = assert!(::core::mem::offset_of!(MContainerTrack, buffer_size) == 192);
+const _: () = assert!(::core::mem::offset_of!(MContainerTrack, cached_at) == 196);
+const _: () = assert!(::core::mem::offset_of!(MContainerTrack, cached) == 204);
 
 /// `libs.media.mcontainer.MediaContainerFile`.
 #[repr(C)]
@@ -117,8 +119,10 @@ pub struct MediaContainerFile {
     pub tags: crate::sys::libs::media::mcontainer::MContainerTags,
     pub module: *mut crate::sys::libs::exec::libraries::Library,
     pub state: *mut ::core::ffi::c_void,
+    pub memory: *const u8,
+    pub memory_size: crate::sys::Align4<u64>,
 }
-const _: () = assert!(::core::mem::size_of::<MediaContainerFile>() == 4640);
+const _: () = assert!(::core::mem::size_of::<MediaContainerFile>() == 4912);
 const _: () = assert!(::core::mem::align_of::<MediaContainerFile>() == 8);
 const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, layout) == 0);
 const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, base) == 8);
@@ -137,15 +141,75 @@ const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, info) == 264);
 const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, index) == 488);
 const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, index_size) == 496);
 const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, tracks) == 504);
-const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, track_count) == 3576);
-const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, subtitles) == 3580);
-const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, tags) == 3584);
-const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, module) == 4624);
-const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, state) == 4632);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, track_count) == 3832);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, subtitles) == 3836);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, tags) == 3840);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, module) == 4880);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, state) == 4888);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, memory) == 4896);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerFile, memory_size) == 4904);
+
+/// `libs.media.mcontainer.MContainerWriterTrack`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MContainerWriterTrack {
+    pub info: crate::sys::libs::media::MediaTrack,
+    pub own: *mut ::core::ffi::c_void,
+}
+const _: () = assert!(::core::mem::size_of::<MContainerWriterTrack>() == 184);
+const _: () = assert!(::core::mem::align_of::<MContainerWriterTrack>() == 8);
+const _: () = assert!(::core::mem::offset_of!(MContainerWriterTrack, info) == 0);
+const _: () = assert!(::core::mem::offset_of!(MContainerWriterTrack, own) == 176);
+
+/// `libs.media.mcontainer.MediaContainerWriter`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MediaContainerWriter {
+    pub layout: u32,
+    pub base: crate::sys::libs::media::mcontainer::MContainerLibs,
+    pub kind: u32,
+    pub file: *mut crate::sys::libs::dos::dosextens::FileHandle,
+    pub owns_file: bool,
+    pub write_fn: ::core::option::Option<unsafe extern "C" fn(*mut ::core::ffi::c_void, *const u8, u32) -> i32>,
+    pub write_data: *mut ::core::ffi::c_void,
+    pub origin: crate::sys::Align4<u64>,
+    pub position: crate::sys::Align4<u64>,
+    pub buffer: *mut u8,
+    pub buffer_size: u32,
+    pub buffered: u32,
+    pub failed: i32,
+    pub tracks: [crate::sys::libs::media::mcontainer::MContainerWriterTrack; 16],
+    pub track_count: u32,
+    pub started: bool,
+    pub tags: crate::sys::libs::media::mcontainer::MContainerTags,
+    pub module: *mut crate::sys::libs::exec::libraries::Library,
+    pub state: *mut ::core::ffi::c_void,
+}
+const _: () = assert!(::core::mem::size_of::<MediaContainerWriter>() == 4120);
+const _: () = assert!(::core::mem::align_of::<MediaContainerWriter>() == 8);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, layout) == 0);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, base) == 8);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, kind) == 32);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, file) == 40);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, owns_file) == 48);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, write_fn) == 56);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, write_data) == 64);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, origin) == 72);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, position) == 80);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, buffer) == 88);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, buffer_size) == 96);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, buffered) == 100);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, failed) == 104);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, tracks) == 112);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, track_count) == 3056);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, started) == 3060);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, tags) == 3064);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, module) == 4104);
+const _: () = assert!(::core::mem::offset_of!(MediaContainerWriter, state) == 4112);
 pub const MCONTAINER_PREFIX: &::core::ffi::CStr = c"codecs/";
 pub const MCONTAINER_DIR: &::core::ffi::CStr = c"LIBS:codecs";
 pub const MCONTAINER_MAGIC: u32 = 1296256846;
-pub const MCONTAINER_LAYOUT: u32 = 2;
+pub const MCONTAINER_LAYOUT: u32 = 4;
 pub const MCONTAINER_MOST_TRACKS: u32 = 16;
 pub const MCONTAINER_NAME_BYTES: u32 = 128;
 pub const MCONTAINER_COMMENT_BYTES: u32 = 256;

@@ -91,17 +91,39 @@ pub struct FontMetrics {
     pub cap_height: f32,
     pub zero_advance: f32,
     pub ideograph_advance: f32,
+    pub zero_upright: f32,
+    pub script_scale_down: f32,
+    pub script_script_scale_down: f32,
+    pub line_spacing: f32,
+    pub script: crate::sys::libs::css::FontScript,
 }
-const _: () = assert!(::core::mem::size_of::<FontMetrics>() == 16);
+const _: () = assert!(::core::mem::size_of::<FontMetrics>() == 36);
 const _: () = assert!(::core::mem::align_of::<FontMetrics>() == 4);
 const _: () = assert!(::core::mem::offset_of!(FontMetrics, x_height) == 0);
 const _: () = assert!(::core::mem::offset_of!(FontMetrics, cap_height) == 4);
 const _: () = assert!(::core::mem::offset_of!(FontMetrics, zero_advance) == 8);
 const _: () = assert!(::core::mem::offset_of!(FontMetrics, ideograph_advance) == 12);
+const _: () = assert!(::core::mem::offset_of!(FontMetrics, zero_upright) == 16);
+const _: () = assert!(::core::mem::offset_of!(FontMetrics, script_scale_down) == 20);
+const _: () = assert!(::core::mem::offset_of!(FontMetrics, script_script_scale_down) == 24);
+const _: () = assert!(::core::mem::offset_of!(FontMetrics, line_spacing) == 28);
+const _: () = assert!(::core::mem::offset_of!(FontMetrics, script) == 32);
 impl ::core::default::Default for FontMetrics {
     fn default() -> Self {
-        crate::sys::libs::css::FontMetrics { x_height: 0e0_f32, cap_height: 0e0_f32, zero_advance: 0e0_f32, ideograph_advance: 0e0_f32, }
+        crate::sys::libs::css::FontMetrics { x_height: 0e0_f32, cap_height: 0e0_f32, zero_advance: 0e0_f32, ideograph_advance: 0e0_f32, zero_upright: 0e0_f32, script_scale_down: 0e0_f32, script_script_scale_down: 0e0_f32, line_spacing: 0e0_f32, script: crate::sys::libs::css::FontScript(0), }
     }
+}
+
+/// `libs.css.css.FontScript`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct FontScript(pub u8);
+impl FontScript {
+    pub const none: FontScript = FontScript(0);
+    pub const ja: FontScript = FontScript(1);
+    pub const ko: FontScript = FontScript(2);
+    pub const zh_hans: FontScript = FontScript(3);
+    pub const zh_hant: FontScript = FontScript(4);
 }
 
 /// `libs.css.css.FontHook`.
@@ -173,8 +195,10 @@ impl ElementState {
     pub const volume_locked: ElementState = ElementState(0x800000000);
     pub const defined: ElementState = ElementState(0x1000000000);
     pub const host: ElementState = ElementState(0x2000000000);
-    pub const __shift: u32 = 38;
-    pub const __mask: u64 = 0xffffffc000000000;
+    pub const past: ElementState = ElementState(0x4000000000);
+    pub const future: ElementState = ElementState(0x8000000000);
+    pub const __shift: u32 = 40;
+    pub const __mask: u64 = 0xffffff0000000000;
 }
 impl ::core::default::Default for ElementState {
     fn default() -> Self {
@@ -212,8 +236,10 @@ pub struct Element {
     pub animation_time_count: u32,
     pub animation_times: *const f64,
     pub transitions: *mut crate::sys::libs::css::Transitions,
+    pub shadow_tree: u32,
+    pub order: u32,
 }
-const _: () = assert!(::core::mem::size_of::<Element>() == 160);
+const _: () = assert!(::core::mem::size_of::<Element>() == 168);
 const _: () = assert!(::core::mem::align_of::<Element>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Element, name) == 0);
 const _: () = assert!(::core::mem::offset_of!(Element, namespace) == 8);
@@ -240,6 +266,8 @@ const _: () = assert!(::core::mem::offset_of!(Element, time) == 128);
 const _: () = assert!(::core::mem::offset_of!(Element, animation_time_count) == 136);
 const _: () = assert!(::core::mem::offset_of!(Element, animation_times) == 144);
 const _: () = assert!(::core::mem::offset_of!(Element, transitions) == 152);
+const _: () = assert!(::core::mem::offset_of!(Element, shadow_tree) == 160);
+const _: () = assert!(::core::mem::offset_of!(Element, order) == 164);
 
 /// `libs.css.css.Transitions`, only ever behind a pointer.
 #[repr(C)]
@@ -259,8 +287,10 @@ impl ElementFlags {
     pub const rtl: ElementFlags = ElementFlags(0x8);
     pub const container_laid: ElementFlags = ElementFlags(0x10);
     pub const starting_style: ElementFlags = ElementFlags(0x20);
-    pub const __shift: u32 = 6;
-    pub const __mask: u32 = 0xffffffc0;
+    pub const slotted: ElementFlags = ElementFlags(0x40);
+    pub const ordered: ElementFlags = ElementFlags(0x80);
+    pub const __shift: u32 = 8;
+    pub const __mask: u32 = 0xffffff00;
 }
 impl ::core::default::Default for ElementFlags {
     fn default() -> Self {
@@ -287,6 +317,7 @@ impl Pseudo {
     pub const target_text: Pseudo = Pseudo(10);
     pub const spelling_error: Pseudo = Pseudo(11);
     pub const grammar_error: Pseudo = Pseudo(12);
+    pub const cue: Pseudo = Pseudo(13);
 }
 
 /// `libs.css.css.SystemColour`: an enum, its tag; the values Zig names are its constants.
@@ -350,8 +381,10 @@ pub struct Colour {
     pub none: u8,
     pub legacy: bool,
     pub current: bool,
+    pub via_current: bool,
+    pub made: u32,
 }
-const _: () = assert!(::core::mem::size_of::<Colour>() == 24);
+const _: () = assert!(::core::mem::size_of::<Colour>() == 32);
 const _: () = assert!(::core::mem::align_of::<Colour>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Colour, argb) == 0);
 const _: () = assert!(::core::mem::offset_of!(Colour, c) == 4);
@@ -360,9 +393,11 @@ const _: () = assert!(::core::mem::offset_of!(Colour, space) == 20);
 const _: () = assert!(::core::mem::offset_of!(Colour, none) == 21);
 const _: () = assert!(::core::mem::offset_of!(Colour, legacy) == 22);
 const _: () = assert!(::core::mem::offset_of!(Colour, current) == 23);
+const _: () = assert!(::core::mem::offset_of!(Colour, via_current) == 24);
+const _: () = assert!(::core::mem::offset_of!(Colour, made) == 28);
 impl ::core::default::Default for Colour {
     fn default() -> Self {
-        crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }
+        crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }
     }
 }
 
@@ -613,7 +648,7 @@ impl FontMetric {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct FontSizeAdjust {
-    pub kind: crate::sys::libs::css::FontSizeAdjust__enum_112300,
+    pub kind: crate::sys::libs::css::FontSizeAdjust__enum_120859,
     pub metric: crate::sys::libs::css::FontMetric,
     pub value: f32,
 }
@@ -624,7 +659,7 @@ const _: () = assert!(::core::mem::offset_of!(FontSizeAdjust, metric) == 1);
 const _: () = assert!(::core::mem::offset_of!(FontSizeAdjust, value) == 4);
 impl ::core::default::Default for FontSizeAdjust {
     fn default() -> Self {
-        crate::sys::libs::css::FontSizeAdjust { kind: crate::sys::libs::css::FontSizeAdjust__enum_112300(0), metric: crate::sys::libs::css::FontMetric(0), value: 0e0_f32, }
+        crate::sys::libs::css::FontSizeAdjust { kind: crate::sys::libs::css::FontSizeAdjust__enum_120859(0), metric: crate::sys::libs::css::FontMetric(0), value: 0e0_f32, }
     }
 }
 
@@ -754,6 +789,17 @@ impl OnOff {
     pub const none: OnOff = OnOff(2);
 }
 
+/// `libs.css.css.VariantEmoji`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct VariantEmoji(pub u8);
+impl VariantEmoji {
+    pub const normal: VariantEmoji = VariantEmoji(0);
+    pub const text: VariantEmoji = VariantEmoji(1);
+    pub const emoji: VariantEmoji = VariantEmoji(2);
+    pub const unicode: VariantEmoji = VariantEmoji(3);
+}
+
 /// `libs.css.css.Font`.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -786,8 +832,10 @@ pub struct Font {
     pub features: *const crate::sys::libs::css::FeatureSetting,
     pub language_override: *const u8,
     pub palette: crate::sys::libs::css::FontPalette,
+    pub variant_emoji: crate::sys::libs::css::VariantEmoji,
+    pub script: crate::sys::libs::css::FontScript,
 }
-const _: () = assert!(::core::mem::size_of::<Font>() == 168);
+const _: () = assert!(::core::mem::size_of::<Font>() == 176);
 const _: () = assert!(::core::mem::align_of::<Font>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Font, families) == 0);
 const _: () = assert!(::core::mem::offset_of!(Font, family_count) == 8);
@@ -817,6 +865,8 @@ const _: () = assert!(::core::mem::offset_of!(Font, feature_count) == 100);
 const _: () = assert!(::core::mem::offset_of!(Font, features) == 104);
 const _: () = assert!(::core::mem::offset_of!(Font, language_override) == 112);
 const _: () = assert!(::core::mem::offset_of!(Font, palette) == 120);
+const _: () = assert!(::core::mem::offset_of!(Font, variant_emoji) == 168);
+const _: () = assert!(::core::mem::offset_of!(Font, script) == 169);
 
 /// `libs.css.css.FeatureSetting`.
 #[repr(C)]
@@ -861,7 +911,7 @@ pub struct PaletteColour {
     pub index: u32,
     pub colour: crate::sys::libs::css::Colour,
 }
-const _: () = assert!(::core::mem::size_of::<PaletteColour>() == 28);
+const _: () = assert!(::core::mem::size_of::<PaletteColour>() == 36);
 const _: () = assert!(::core::mem::align_of::<PaletteColour>() == 4);
 const _: () = assert!(::core::mem::offset_of!(PaletteColour, index) == 0);
 const _: () = assert!(::core::mem::offset_of!(PaletteColour, colour) == 4);
@@ -938,6 +988,9 @@ impl TextAlign {
     pub const center: TextAlign = TextAlign(4);
     pub const justify: TextAlign = TextAlign(5);
     pub const match_parent: TextAlign = TextAlign(6);
+    pub const webkit_left: TextAlign = TextAlign(7);
+    pub const webkit_right: TextAlign = TextAlign(8);
+    pub const webkit_center: TextAlign = TextAlign(9);
 }
 
 /// `libs.css.css.TextAlignLast`: an enum, its tag; the values Zig names are its constants.
@@ -1198,7 +1251,7 @@ impl ::core::default::Default for ColorScheme {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Quotes {
-    pub kind: crate::sys::libs::css::Quotes__enum_113831,
+    pub kind: crate::sys::libs::css::Quotes__enum_122413,
     pub count: u32,
     pub strings: *const *const u8,
 }
@@ -1209,7 +1262,139 @@ const _: () = assert!(::core::mem::offset_of!(Quotes, count) == 4);
 const _: () = assert!(::core::mem::offset_of!(Quotes, strings) == 8);
 impl ::core::default::Default for Quotes {
     fn default() -> Self {
-        crate::sys::libs::css::Quotes { kind: crate::sys::libs::css::Quotes__enum_113831(0), count: 0, strings: ::core::ptr::null(), }
+        crate::sys::libs::css::Quotes { kind: crate::sys::libs::css::Quotes__enum_122413(0), count: 0, strings: ::core::ptr::null(), }
+    }
+}
+
+/// `libs.css.css.TextCombineUpright`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct TextCombineUpright(pub u8);
+impl TextCombineUpright {
+    pub const none: TextCombineUpright = TextCombineUpright(0);
+    pub const all: TextCombineUpright = TextCombineUpright(1);
+}
+
+/// `libs.css.css.RubyPosition`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct RubyPosition(pub u8);
+impl RubyPosition {
+    pub const over: RubyPosition = RubyPosition(0);
+    pub const under: RubyPosition = RubyPosition(1);
+    pub const inter_character: RubyPosition = RubyPosition(2);
+}
+
+/// `libs.css.css.RubyAlign`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct RubyAlign(pub u8);
+impl RubyAlign {
+    pub const space_around: RubyAlign = RubyAlign(0);
+    pub const start: RubyAlign = RubyAlign(1);
+    pub const center: RubyAlign = RubyAlign(2);
+    pub const space_between: RubyAlign = RubyAlign(3);
+}
+
+/// `libs.css.css.RubyOverhang`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct RubyOverhang(pub u8);
+impl RubyOverhang {
+    pub const auto: RubyOverhang = RubyOverhang(0);
+    pub const none: RubyOverhang = RubyOverhang(1);
+    pub const spaces: RubyOverhang = RubyOverhang(2);
+}
+
+/// `libs.css.css.TextSpacingTrim`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct TextSpacingTrim(pub u8);
+impl TextSpacingTrim {
+    pub const normal: TextSpacingTrim = TextSpacingTrim(0);
+    pub const space_all: TextSpacingTrim = TextSpacingTrim(1);
+    pub const space_first: TextSpacingTrim = TextSpacingTrim(2);
+    pub const trim_start: TextSpacingTrim = TextSpacingTrim(3);
+}
+
+/// `libs.css.css.TextJustify`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct TextJustify(pub u8);
+impl TextJustify {
+    pub const auto: TextJustify = TextJustify(0);
+    pub const none: TextJustify = TextJustify(1);
+    pub const inter_word: TextJustify = TextJustify(2);
+    pub const inter_character: TextJustify = TextJustify(3);
+}
+
+/// `libs.css.css.EmphasisShape`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct EmphasisShape(pub u8);
+impl EmphasisShape {
+    pub const none: EmphasisShape = EmphasisShape(0);
+    pub const dot: EmphasisShape = EmphasisShape(1);
+    pub const circle: EmphasisShape = EmphasisShape(2);
+    pub const double_circle: EmphasisShape = EmphasisShape(3);
+    pub const triangle: EmphasisShape = EmphasisShape(4);
+    pub const sesame: EmphasisShape = EmphasisShape(5);
+    pub const string: EmphasisShape = EmphasisShape(6);
+}
+
+/// `libs.css.css.EmphasisStyle`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct EmphasisStyle {
+    pub shape: crate::sys::libs::css::EmphasisShape,
+    pub open: bool,
+    pub string: *const u8,
+}
+const _: () = assert!(::core::mem::size_of::<EmphasisStyle>() == 16);
+const _: () = assert!(::core::mem::align_of::<EmphasisStyle>() == 8);
+const _: () = assert!(::core::mem::offset_of!(EmphasisStyle, shape) == 0);
+const _: () = assert!(::core::mem::offset_of!(EmphasisStyle, open) == 1);
+const _: () = assert!(::core::mem::offset_of!(EmphasisStyle, string) == 8);
+impl ::core::default::Default for EmphasisStyle {
+    fn default() -> Self {
+        crate::sys::libs::css::EmphasisStyle { shape: crate::sys::libs::css::EmphasisShape(0), open: false, string: ::core::ptr::null(), }
+    }
+}
+
+/// `libs.css.css.EmphasisPosition`: a packed struct, its 8 bits.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct EmphasisPosition(pub u8);
+impl EmphasisPosition {
+    pub const auto: EmphasisPosition = EmphasisPosition(0x1);
+    pub const under: EmphasisPosition = EmphasisPosition(0x2);
+    pub const left: EmphasisPosition = EmphasisPosition(0x4);
+    pub const __shift: u32 = 3;
+    pub const __mask: u8 = 0xf8;
+}
+impl ::core::default::Default for EmphasisPosition {
+    fn default() -> Self {
+        EmphasisPosition(0)
+    }
+}
+const _: () = assert!(::core::mem::size_of::<EmphasisPosition>() == 1);
+
+/// `libs.css.css.HyphenateLimitChars`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HyphenateLimitChars {
+    pub word: u16,
+    pub before: u16,
+    pub after: u16,
+}
+const _: () = assert!(::core::mem::size_of::<HyphenateLimitChars>() == 6);
+const _: () = assert!(::core::mem::align_of::<HyphenateLimitChars>() == 2);
+const _: () = assert!(::core::mem::offset_of!(HyphenateLimitChars, word) == 0);
+const _: () = assert!(::core::mem::offset_of!(HyphenateLimitChars, before) == 2);
+const _: () = assert!(::core::mem::offset_of!(HyphenateLimitChars, after) == 4);
+impl ::core::default::Default for HyphenateLimitChars {
+    fn default() -> Self {
+        crate::sys::libs::css::HyphenateLimitChars { word: 0, before: 0, after: 0, }
     }
 }
 
@@ -1239,43 +1424,87 @@ pub struct Text {
     pub text_rendering: crate::sys::libs::css::TextRendering,
     pub text_underline_position: crate::sys::libs::css::UnderlinePosition,
     pub text_underline_offset: crate::sys::libs::css::OffsetOrAuto,
-    pub text_decoration_skip_ink: crate::sys::libs::css::Text__enum_113865,
+    pub text_decoration_skip_ink: crate::sys::libs::css::Text__enum_122776,
     pub visibility: crate::sys::libs::css::Visibility,
     pub color_scheme: crate::sys::libs::css::ColorScheme,
     pub quotes: crate::sys::libs::css::Quotes,
+    pub text_combine_upright: crate::sys::libs::css::TextCombineUpright,
+    pub ruby_position: crate::sys::libs::css::RubyPosition,
+    pub ruby_align: crate::sys::libs::css::RubyAlign,
+    pub ruby_overhang: crate::sys::libs::css::RubyOverhang,
+    pub text_emphasis_style: crate::sys::libs::css::EmphasisStyle,
+    pub text_emphasis_colour: crate::sys::libs::css::Colour,
+    pub text_emphasis_position: crate::sys::libs::css::EmphasisPosition,
+    pub hyphenate_limit_chars: crate::sys::libs::css::HyphenateLimitChars,
+    pub math_depth: i32,
+    pub math_style: crate::sys::libs::css::MathStyle,
+    pub math_shift: crate::sys::libs::css::MathShift,
+    pub text_spacing_trim: crate::sys::libs::css::TextSpacingTrim,
+    pub text_justify: crate::sys::libs::css::TextJustify,
 }
-const _: () = assert!(::core::mem::size_of::<Text>() == 224);
+const _: () = assert!(::core::mem::size_of::<Text>() == 304);
 const _: () = assert!(::core::mem::align_of::<Text>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Text, color) == 0);
-const _: () = assert!(::core::mem::offset_of!(Text, direction) == 24);
-const _: () = assert!(::core::mem::offset_of!(Text, writing_mode) == 25);
-const _: () = assert!(::core::mem::offset_of!(Text, text_orientation) == 26);
-const _: () = assert!(::core::mem::offset_of!(Text, text_align) == 27);
-const _: () = assert!(::core::mem::offset_of!(Text, text_align_last) == 28);
-const _: () = assert!(::core::mem::offset_of!(Text, text_transform) == 29);
-const _: () = assert!(::core::mem::offset_of!(Text, text_indent) == 32);
-const _: () = assert!(::core::mem::offset_of!(Text, letter_spacing) == 64);
-const _: () = assert!(::core::mem::offset_of!(Text, word_spacing) == 96);
-const _: () = assert!(::core::mem::offset_of!(Text, white_space_collapse) == 120);
-const _: () = assert!(::core::mem::offset_of!(Text, text_wrap_mode) == 121);
-const _: () = assert!(::core::mem::offset_of!(Text, text_wrap_style) == 122);
-const _: () = assert!(::core::mem::offset_of!(Text, tab_size) == 124);
-const _: () = assert!(::core::mem::offset_of!(Text, word_break) == 132);
-const _: () = assert!(::core::mem::offset_of!(Text, overflow_wrap) == 133);
-const _: () = assert!(::core::mem::offset_of!(Text, line_break) == 134);
-const _: () = assert!(::core::mem::offset_of!(Text, hyphens) == 135);
-const _: () = assert!(::core::mem::offset_of!(Text, hyphenate_character) == 136);
-const _: () = assert!(::core::mem::offset_of!(Text, text_rendering) == 144);
-const _: () = assert!(::core::mem::offset_of!(Text, text_underline_position) == 145);
-const _: () = assert!(::core::mem::offset_of!(Text, text_underline_offset) == 152);
-const _: () = assert!(::core::mem::offset_of!(Text, text_decoration_skip_ink) == 184);
-const _: () = assert!(::core::mem::offset_of!(Text, visibility) == 185);
-const _: () = assert!(::core::mem::offset_of!(Text, color_scheme) == 192);
-const _: () = assert!(::core::mem::offset_of!(Text, quotes) == 208);
+const _: () = assert!(::core::mem::offset_of!(Text, direction) == 32);
+const _: () = assert!(::core::mem::offset_of!(Text, writing_mode) == 33);
+const _: () = assert!(::core::mem::offset_of!(Text, text_orientation) == 34);
+const _: () = assert!(::core::mem::offset_of!(Text, text_align) == 35);
+const _: () = assert!(::core::mem::offset_of!(Text, text_align_last) == 36);
+const _: () = assert!(::core::mem::offset_of!(Text, text_transform) == 37);
+const _: () = assert!(::core::mem::offset_of!(Text, text_indent) == 40);
+const _: () = assert!(::core::mem::offset_of!(Text, letter_spacing) == 72);
+const _: () = assert!(::core::mem::offset_of!(Text, word_spacing) == 104);
+const _: () = assert!(::core::mem::offset_of!(Text, white_space_collapse) == 128);
+const _: () = assert!(::core::mem::offset_of!(Text, text_wrap_mode) == 129);
+const _: () = assert!(::core::mem::offset_of!(Text, text_wrap_style) == 130);
+const _: () = assert!(::core::mem::offset_of!(Text, tab_size) == 132);
+const _: () = assert!(::core::mem::offset_of!(Text, word_break) == 140);
+const _: () = assert!(::core::mem::offset_of!(Text, overflow_wrap) == 141);
+const _: () = assert!(::core::mem::offset_of!(Text, line_break) == 142);
+const _: () = assert!(::core::mem::offset_of!(Text, hyphens) == 143);
+const _: () = assert!(::core::mem::offset_of!(Text, hyphenate_character) == 144);
+const _: () = assert!(::core::mem::offset_of!(Text, text_rendering) == 152);
+const _: () = assert!(::core::mem::offset_of!(Text, text_underline_position) == 153);
+const _: () = assert!(::core::mem::offset_of!(Text, text_underline_offset) == 160);
+const _: () = assert!(::core::mem::offset_of!(Text, text_decoration_skip_ink) == 192);
+const _: () = assert!(::core::mem::offset_of!(Text, visibility) == 193);
+const _: () = assert!(::core::mem::offset_of!(Text, color_scheme) == 200);
+const _: () = assert!(::core::mem::offset_of!(Text, quotes) == 216);
+const _: () = assert!(::core::mem::offset_of!(Text, text_combine_upright) == 232);
+const _: () = assert!(::core::mem::offset_of!(Text, ruby_position) == 233);
+const _: () = assert!(::core::mem::offset_of!(Text, ruby_align) == 234);
+const _: () = assert!(::core::mem::offset_of!(Text, ruby_overhang) == 235);
+const _: () = assert!(::core::mem::offset_of!(Text, text_emphasis_style) == 240);
+const _: () = assert!(::core::mem::offset_of!(Text, text_emphasis_colour) == 256);
+const _: () = assert!(::core::mem::offset_of!(Text, text_emphasis_position) == 288);
+const _: () = assert!(::core::mem::offset_of!(Text, hyphenate_limit_chars) == 290);
+const _: () = assert!(::core::mem::offset_of!(Text, math_depth) == 296);
+const _: () = assert!(::core::mem::offset_of!(Text, math_style) == 300);
+const _: () = assert!(::core::mem::offset_of!(Text, math_shift) == 301);
+const _: () = assert!(::core::mem::offset_of!(Text, text_spacing_trim) == 302);
+const _: () = assert!(::core::mem::offset_of!(Text, text_justify) == 303);
 impl ::core::default::Default for Text {
     fn default() -> Self {
-        crate::sys::libs::css::Text { color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, direction: crate::sys::libs::css::Direction(0), writing_mode: crate::sys::libs::css::WritingMode(0), text_orientation: crate::sys::libs::css::TextOrientation(0), text_align: crate::sys::libs::css::TextAlign(0), text_align_last: crate::sys::libs::css::TextAlignLast(0), text_transform: crate::sys::libs::css::TextTransform { kind: crate::sys::libs::css::TextTransformKind(0), full_width: false, full_size_kana: false, }, text_indent: crate::sys::libs::css::TextIndent { value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, hanging: false, each_line: false, }, letter_spacing: crate::sys::libs::css::Spacing { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, word_spacing: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, white_space_collapse: crate::sys::libs::css::WhiteSpaceCollapse(0), text_wrap_mode: crate::sys::libs::css::TextWrapMode(0), text_wrap_style: crate::sys::libs::css::TextWrapStyle(0), tab_size: crate::sys::libs::css::TabSize { is_length: false, value: 8e0_f32, }, word_break: crate::sys::libs::css::WordBreak(0), overflow_wrap: crate::sys::libs::css::OverflowWrap(0), line_break: crate::sys::libs::css::LineBreak(0), hyphens: crate::sys::libs::css::Hyphens(1), hyphenate_character: ::core::ptr::null(), text_rendering: crate::sys::libs::css::TextRendering(0), text_underline_position: crate::sys::libs::css::UnderlinePosition(0), text_underline_offset: crate::sys::libs::css::OffsetOrAuto { auto: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, text_decoration_skip_ink: crate::sys::libs::css::Text__enum_113865(0), visibility: crate::sys::libs::css::Visibility(0), color_scheme: crate::sys::libs::css::ColorScheme { light: false, dark: false, only: false, names: ::core::ptr::null(), }, quotes: crate::sys::libs::css::Quotes { kind: crate::sys::libs::css::Quotes__enum_113831(0), count: 0, strings: ::core::ptr::null(), }, }
+        crate::sys::libs::css::Text { color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, direction: crate::sys::libs::css::Direction(0), writing_mode: crate::sys::libs::css::WritingMode(0), text_orientation: crate::sys::libs::css::TextOrientation(0), text_align: crate::sys::libs::css::TextAlign(0), text_align_last: crate::sys::libs::css::TextAlignLast(0), text_transform: crate::sys::libs::css::TextTransform { kind: crate::sys::libs::css::TextTransformKind(0), full_width: false, full_size_kana: false, }, text_indent: crate::sys::libs::css::TextIndent { value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, hanging: false, each_line: false, }, letter_spacing: crate::sys::libs::css::Spacing { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, word_spacing: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, white_space_collapse: crate::sys::libs::css::WhiteSpaceCollapse(0), text_wrap_mode: crate::sys::libs::css::TextWrapMode(0), text_wrap_style: crate::sys::libs::css::TextWrapStyle(0), tab_size: crate::sys::libs::css::TabSize { is_length: false, value: 8e0_f32, }, word_break: crate::sys::libs::css::WordBreak(0), overflow_wrap: crate::sys::libs::css::OverflowWrap(0), line_break: crate::sys::libs::css::LineBreak(0), hyphens: crate::sys::libs::css::Hyphens(1), hyphenate_character: ::core::ptr::null(), text_rendering: crate::sys::libs::css::TextRendering(0), text_underline_position: crate::sys::libs::css::UnderlinePosition(0), text_underline_offset: crate::sys::libs::css::OffsetOrAuto { auto: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, text_decoration_skip_ink: crate::sys::libs::css::Text__enum_122776(0), visibility: crate::sys::libs::css::Visibility(0), color_scheme: crate::sys::libs::css::ColorScheme { light: false, dark: false, only: false, names: ::core::ptr::null(), }, quotes: crate::sys::libs::css::Quotes { kind: crate::sys::libs::css::Quotes__enum_122413(0), count: 0, strings: ::core::ptr::null(), }, text_combine_upright: crate::sys::libs::css::TextCombineUpright(0), ruby_position: crate::sys::libs::css::RubyPosition(0), ruby_align: crate::sys::libs::css::RubyAlign(0), ruby_overhang: crate::sys::libs::css::RubyOverhang(0), text_emphasis_style: crate::sys::libs::css::EmphasisStyle { shape: crate::sys::libs::css::EmphasisShape(0), open: false, string: ::core::ptr::null(), }, text_emphasis_colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, text_emphasis_position: crate::sys::libs::css::EmphasisPosition(0), hyphenate_limit_chars: crate::sys::libs::css::HyphenateLimitChars { word: 0, before: 0, after: 0, }, math_depth: 0, math_style: crate::sys::libs::css::MathStyle(0), math_shift: crate::sys::libs::css::MathShift(0), text_spacing_trim: crate::sys::libs::css::TextSpacingTrim(0), text_justify: crate::sys::libs::css::TextJustify(0), }
     }
+}
+
+/// `libs.css.css.MathStyle`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct MathStyle(pub u8);
+impl MathStyle {
+    pub const normal: MathStyle = MathStyle(0);
+    pub const compact: MathStyle = MathStyle(1);
+}
+
+/// `libs.css.css.MathShift`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct MathShift(pub u8);
+impl MathShift {
+    pub const normal: MathShift = MathShift(0);
+    pub const compact: MathShift = MathShift(1);
 }
 
 /// `libs.css.css.BoxSizing`: an enum, its tag; the values Zig names are its constants.
@@ -1330,6 +1559,8 @@ impl AlignContent {
     pub const space_around: AlignContent = AlignContent(10);
     pub const space_evenly: AlignContent = AlignContent(11);
     pub const stretch: AlignContent = AlignContent(12);
+    pub const flow_start: AlignContent = AlignContent(13);
+    pub const flow_end: AlignContent = AlignContent(14);
 }
 
 /// `libs.css.css.BlendMode`: an enum, its tag; the values Zig names are its constants.
@@ -1455,7 +1686,7 @@ impl DecorationStyle {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DecorationThickness {
-    pub kind: crate::sys::libs::css::DecorationThickness__enum_114580,
+    pub kind: crate::sys::libs::css::DecorationThickness__enum_123651,
     pub value: crate::sys::libs::css::LengthPercentage,
 }
 const _: () = assert!(::core::mem::size_of::<DecorationThickness>() == 32);
@@ -1464,7 +1695,7 @@ const _: () = assert!(::core::mem::offset_of!(DecorationThickness, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(DecorationThickness, value) == 8);
 impl ::core::default::Default for DecorationThickness {
     fn default() -> Self {
-        crate::sys::libs::css::DecorationThickness { kind: crate::sys::libs::css::DecorationThickness__enum_114580(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
+        crate::sys::libs::css::DecorationThickness { kind: crate::sys::libs::css::DecorationThickness__enum_123651(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
     }
 }
 
@@ -1550,7 +1781,7 @@ pub struct Filter {
     pub colour: crate::sys::libs::css::Colour,
     pub url: *const u8,
 }
-const _: () = assert!(::core::mem::size_of::<Filter>() == 56);
+const _: () = assert!(::core::mem::size_of::<Filter>() == 64);
 const _: () = assert!(::core::mem::align_of::<Filter>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Filter, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(Filter, amount) == 4);
@@ -1558,7 +1789,7 @@ const _: () = assert!(::core::mem::offset_of!(Filter, x) == 8);
 const _: () = assert!(::core::mem::offset_of!(Filter, y) == 12);
 const _: () = assert!(::core::mem::offset_of!(Filter, blur) == 16);
 const _: () = assert!(::core::mem::offset_of!(Filter, colour) == 20);
-const _: () = assert!(::core::mem::offset_of!(Filter, url) == 48);
+const _: () = assert!(::core::mem::offset_of!(Filter, url) == 56);
 
 /// `libs.css.css.Box`.
 #[repr(C)]
@@ -1575,6 +1806,7 @@ pub struct Box {
     pub aspect_ratio: crate::sys::libs::css::AspectRatio,
     pub zoom: f32,
     pub align_content: crate::sys::libs::css::AlignContent,
+    pub effective_zoom: f32,
     pub vertical_align: crate::sys::libs::css::VerticalAlign,
     pub overflow_x: crate::sys::libs::css::Overflow,
     pub overflow_y: crate::sys::libs::css::Overflow,
@@ -1591,13 +1823,13 @@ pub struct Box {
     pub filters: *const crate::sys::libs::css::Filter,
     pub clip_path: *const u8,
     pub mask_image: *const u8,
-    pub mask_type: crate::sys::libs::css::Box__enum_114822,
+    pub mask_type: crate::sys::libs::css::Box__enum_123888,
     pub view_transition_name: *const u8,
     pub view_transition_class: *const u8,
     pub transform_count: u32,
     pub transforms: *const crate::sys::libs::css::Transform,
 }
-const _: () = assert!(::core::mem::size_of::<Box>() == 456);
+const _: () = assert!(::core::mem::size_of::<Box>() == 464);
 const _: () = assert!(::core::mem::align_of::<Box>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Box, display) == 0);
 const _: () = assert!(::core::mem::offset_of!(Box, box_sizing) == 5);
@@ -1610,6 +1842,7 @@ const _: () = assert!(::core::mem::offset_of!(Box, max_height) == 168);
 const _: () = assert!(::core::mem::offset_of!(Box, aspect_ratio) == 200);
 const _: () = assert!(::core::mem::offset_of!(Box, zoom) == 212);
 const _: () = assert!(::core::mem::offset_of!(Box, align_content) == 216);
+const _: () = assert!(::core::mem::offset_of!(Box, effective_zoom) == 220);
 const _: () = assert!(::core::mem::offset_of!(Box, vertical_align) == 224);
 const _: () = assert!(::core::mem::offset_of!(Box, overflow_x) == 256);
 const _: () = assert!(::core::mem::offset_of!(Box, overflow_y) == 257);
@@ -1620,20 +1853,20 @@ const _: () = assert!(::core::mem::offset_of!(Box, mix_blend_mode) == 266);
 const _: () = assert!(::core::mem::offset_of!(Box, text_decoration_line) == 267);
 const _: () = assert!(::core::mem::offset_of!(Box, text_decoration_style) == 268);
 const _: () = assert!(::core::mem::offset_of!(Box, text_decoration_color) == 272);
-const _: () = assert!(::core::mem::offset_of!(Box, text_decoration_thickness) == 296);
-const _: () = assert!(::core::mem::offset_of!(Box, transform_origin) == 328);
-const _: () = assert!(::core::mem::offset_of!(Box, filter_count) == 384);
-const _: () = assert!(::core::mem::offset_of!(Box, filters) == 392);
-const _: () = assert!(::core::mem::offset_of!(Box, clip_path) == 400);
-const _: () = assert!(::core::mem::offset_of!(Box, mask_image) == 408);
-const _: () = assert!(::core::mem::offset_of!(Box, mask_type) == 416);
-const _: () = assert!(::core::mem::offset_of!(Box, view_transition_name) == 424);
-const _: () = assert!(::core::mem::offset_of!(Box, view_transition_class) == 432);
-const _: () = assert!(::core::mem::offset_of!(Box, transform_count) == 440);
-const _: () = assert!(::core::mem::offset_of!(Box, transforms) == 448);
+const _: () = assert!(::core::mem::offset_of!(Box, text_decoration_thickness) == 304);
+const _: () = assert!(::core::mem::offset_of!(Box, transform_origin) == 336);
+const _: () = assert!(::core::mem::offset_of!(Box, filter_count) == 392);
+const _: () = assert!(::core::mem::offset_of!(Box, filters) == 400);
+const _: () = assert!(::core::mem::offset_of!(Box, clip_path) == 408);
+const _: () = assert!(::core::mem::offset_of!(Box, mask_image) == 416);
+const _: () = assert!(::core::mem::offset_of!(Box, mask_type) == 424);
+const _: () = assert!(::core::mem::offset_of!(Box, view_transition_name) == 432);
+const _: () = assert!(::core::mem::offset_of!(Box, view_transition_class) == 440);
+const _: () = assert!(::core::mem::offset_of!(Box, transform_count) == 448);
+const _: () = assert!(::core::mem::offset_of!(Box, transforms) == 456);
 impl ::core::default::Default for Box {
     fn default() -> Self {
-        crate::sys::libs::css::Box { display: crate::sys::libs::css::Display { outside: crate::sys::libs::css::DisplayOutside(1), inside: crate::sys::libs::css::DisplayInside(0), list_item: false, internal: crate::sys::libs::css::DisplayInternal(0), r#box: crate::sys::libs::css::DisplayBox(0), }, box_sizing: crate::sys::libs::css::BoxSizing(0), width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, min_width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, min_height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, max_width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(1), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, max_height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(1), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, aspect_ratio: crate::sys::libs::css::AspectRatio { auto: true, width: 0e0_f32, height: 0e0_f32, }, zoom: 1e0_f32, align_content: crate::sys::libs::css::AlignContent(0), vertical_align: crate::sys::libs::css::VerticalAlign { kind: crate::sys::libs::css::VerticalAlignKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, overflow_x: crate::sys::libs::css::Overflow(0), overflow_y: crate::sys::libs::css::Overflow(0), opacity: 1e0_f32, unicode_bidi: crate::sys::libs::css::UnicodeBidi(0), isolation: crate::sys::libs::css::Isolation(0), mix_blend_mode: crate::sys::libs::css::BlendMode(0), text_decoration_line: crate::sys::libs::css::DecorationLine(0), text_decoration_style: crate::sys::libs::css::DecorationStyle(0), text_decoration_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, text_decoration_thickness: crate::sys::libs::css::DecorationThickness { kind: crate::sys::libs::css::DecorationThickness__enum_114580(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, transform_origin: crate::sys::libs::css::TransformOrigin { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, z: 0e0_f32, }, filter_count: 0, filters: ::core::ptr::null(), clip_path: ::core::ptr::null(), mask_image: ::core::ptr::null(), mask_type: crate::sys::libs::css::Box__enum_114822(0), view_transition_name: ::core::ptr::null(), view_transition_class: ::core::ptr::null(), transform_count: 0, transforms: ::core::ptr::null(), }
+        crate::sys::libs::css::Box { display: crate::sys::libs::css::Display { outside: crate::sys::libs::css::DisplayOutside(1), inside: crate::sys::libs::css::DisplayInside(0), list_item: false, internal: crate::sys::libs::css::DisplayInternal(0), r#box: crate::sys::libs::css::DisplayBox(0), }, box_sizing: crate::sys::libs::css::BoxSizing(0), width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, min_width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, min_height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, max_width: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(1), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, max_height: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(1), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, aspect_ratio: crate::sys::libs::css::AspectRatio { auto: true, width: 0e0_f32, height: 0e0_f32, }, zoom: 1e0_f32, align_content: crate::sys::libs::css::AlignContent(0), effective_zoom: 1e0_f32, vertical_align: crate::sys::libs::css::VerticalAlign { kind: crate::sys::libs::css::VerticalAlignKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, overflow_x: crate::sys::libs::css::Overflow(0), overflow_y: crate::sys::libs::css::Overflow(0), opacity: 1e0_f32, unicode_bidi: crate::sys::libs::css::UnicodeBidi(0), isolation: crate::sys::libs::css::Isolation(0), mix_blend_mode: crate::sys::libs::css::BlendMode(0), text_decoration_line: crate::sys::libs::css::DecorationLine(0), text_decoration_style: crate::sys::libs::css::DecorationStyle(0), text_decoration_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, text_decoration_thickness: crate::sys::libs::css::DecorationThickness { kind: crate::sys::libs::css::DecorationThickness__enum_123651(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, transform_origin: crate::sys::libs::css::TransformOrigin { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, z: 0e0_f32, }, filter_count: 0, filters: ::core::ptr::null(), clip_path: ::core::ptr::null(), mask_image: ::core::ptr::null(), mask_type: crate::sys::libs::css::Box__enum_123888(0), view_transition_name: ::core::ptr::null(), view_transition_class: ::core::ptr::null(), transform_count: 0, transforms: ::core::ptr::null(), }
     }
 }
 
@@ -1681,18 +1914,20 @@ pub struct Edges {
     pub border_style: [crate::sys::libs::css::BorderStyle; 4],
     pub border_color: [crate::sys::libs::css::Colour; 4],
     pub radius: [crate::sys::libs::css::Radius; 4],
+    pub border_three_d: [u32; 4],
 }
-const _: () = assert!(::core::mem::size_of::<Edges>() == 536);
+const _: () = assert!(::core::mem::size_of::<Edges>() == 584);
 const _: () = assert!(::core::mem::align_of::<Edges>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Edges, margin) == 0);
 const _: () = assert!(::core::mem::offset_of!(Edges, padding) == 128);
 const _: () = assert!(::core::mem::offset_of!(Edges, border_width) == 224);
 const _: () = assert!(::core::mem::offset_of!(Edges, border_style) == 240);
 const _: () = assert!(::core::mem::offset_of!(Edges, border_color) == 244);
-const _: () = assert!(::core::mem::offset_of!(Edges, radius) == 344);
+const _: () = assert!(::core::mem::offset_of!(Edges, radius) == 376);
+const _: () = assert!(::core::mem::offset_of!(Edges, border_three_d) == 568);
 impl ::core::default::Default for Edges {
     fn default() -> Self {
-        crate::sys::libs::css::Edges { margin: [crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(2), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], border_width: [0e0_f32; 4], border_style: [crate::sys::libs::css::BorderStyle(0); 4], border_color: [crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }; 4], radius: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], }
+        crate::sys::libs::css::Edges { margin: [crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(2), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], border_width: [0e0_f32; 4], border_style: [crate::sys::libs::css::BorderStyle(0); 4], border_color: [crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }; 4], radius: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], border_three_d: [4293848814; 4], }
     }
 }
 
@@ -1827,28 +2062,28 @@ pub struct Background {
     pub clip_count: u32,
     pub clips: *const crate::sys::libs::css::VisualBox,
 }
-const _: () = assert!(::core::mem::size_of::<Background>() == 152);
+const _: () = assert!(::core::mem::size_of::<Background>() == 160);
 const _: () = assert!(::core::mem::align_of::<Background>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Background, color) == 0);
-const _: () = assert!(::core::mem::offset_of!(Background, image_count) == 24);
-const _: () = assert!(::core::mem::offset_of!(Background, images) == 32);
-const _: () = assert!(::core::mem::offset_of!(Background, position_x_count) == 40);
-const _: () = assert!(::core::mem::offset_of!(Background, positions_x) == 48);
-const _: () = assert!(::core::mem::offset_of!(Background, position_y_count) == 56);
-const _: () = assert!(::core::mem::offset_of!(Background, positions_y) == 64);
-const _: () = assert!(::core::mem::offset_of!(Background, size_count) == 72);
-const _: () = assert!(::core::mem::offset_of!(Background, sizes) == 80);
-const _: () = assert!(::core::mem::offset_of!(Background, repeat_count) == 88);
-const _: () = assert!(::core::mem::offset_of!(Background, repeats) == 96);
-const _: () = assert!(::core::mem::offset_of!(Background, attachment_count) == 104);
-const _: () = assert!(::core::mem::offset_of!(Background, attachments) == 112);
-const _: () = assert!(::core::mem::offset_of!(Background, origin_count) == 120);
-const _: () = assert!(::core::mem::offset_of!(Background, origins) == 128);
-const _: () = assert!(::core::mem::offset_of!(Background, clip_count) == 136);
-const _: () = assert!(::core::mem::offset_of!(Background, clips) == 144);
+const _: () = assert!(::core::mem::offset_of!(Background, image_count) == 32);
+const _: () = assert!(::core::mem::offset_of!(Background, images) == 40);
+const _: () = assert!(::core::mem::offset_of!(Background, position_x_count) == 48);
+const _: () = assert!(::core::mem::offset_of!(Background, positions_x) == 56);
+const _: () = assert!(::core::mem::offset_of!(Background, position_y_count) == 64);
+const _: () = assert!(::core::mem::offset_of!(Background, positions_y) == 72);
+const _: () = assert!(::core::mem::offset_of!(Background, size_count) == 80);
+const _: () = assert!(::core::mem::offset_of!(Background, sizes) == 88);
+const _: () = assert!(::core::mem::offset_of!(Background, repeat_count) == 96);
+const _: () = assert!(::core::mem::offset_of!(Background, repeats) == 104);
+const _: () = assert!(::core::mem::offset_of!(Background, attachment_count) == 112);
+const _: () = assert!(::core::mem::offset_of!(Background, attachments) == 120);
+const _: () = assert!(::core::mem::offset_of!(Background, origin_count) == 128);
+const _: () = assert!(::core::mem::offset_of!(Background, origins) == 136);
+const _: () = assert!(::core::mem::offset_of!(Background, clip_count) == 144);
+const _: () = assert!(::core::mem::offset_of!(Background, clips) == 152);
 impl ::core::default::Default for Background {
     fn default() -> Self {
-        crate::sys::libs::css::Background { color: crate::sys::libs::css::Colour { argb: 0, c: [0e0_f32; 3], alpha: 0e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, image_count: 0, images: ::core::ptr::null(), position_x_count: 0, positions_x: ::core::ptr::null(), position_y_count: 0, positions_y: ::core::ptr::null(), size_count: 0, sizes: ::core::ptr::null(), repeat_count: 0, repeats: ::core::ptr::null(), attachment_count: 0, attachments: ::core::ptr::null(), origin_count: 0, origins: ::core::ptr::null(), clip_count: 0, clips: ::core::ptr::null(), }
+        crate::sys::libs::css::Background { color: crate::sys::libs::css::Colour { argb: 0, c: [0e0_f32; 3], alpha: 0e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, image_count: 0, images: ::core::ptr::null(), position_x_count: 0, positions_x: ::core::ptr::null(), position_y_count: 0, positions_y: ::core::ptr::null(), size_count: 0, sizes: ::core::ptr::null(), repeat_count: 0, repeats: ::core::ptr::null(), attachment_count: 0, attachments: ::core::ptr::null(), origin_count: 0, origins: ::core::ptr::null(), clip_count: 0, clips: ::core::ptr::null(), }
     }
 }
 
@@ -1871,17 +2106,17 @@ pub struct Paint {
     pub kind: crate::sys::libs::css::PaintKind,
     pub colour: crate::sys::libs::css::Colour,
     pub url: *const u8,
-    pub fallback: crate::sys::libs::css::Paint__enum_115636,
+    pub fallback: crate::sys::libs::css::Paint__enum_124715,
 }
-const _: () = assert!(::core::mem::size_of::<Paint>() == 48);
+const _: () = assert!(::core::mem::size_of::<Paint>() == 56);
 const _: () = assert!(::core::mem::align_of::<Paint>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Paint, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(Paint, colour) == 4);
-const _: () = assert!(::core::mem::offset_of!(Paint, url) == 32);
-const _: () = assert!(::core::mem::offset_of!(Paint, fallback) == 40);
+const _: () = assert!(::core::mem::offset_of!(Paint, url) == 40);
+const _: () = assert!(::core::mem::offset_of!(Paint, fallback) == 48);
 impl ::core::default::Default for Paint {
     fn default() -> Self {
-        crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(0), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_115636(0), }
+        crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(0), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_124715(0), }
     }
 }
 
@@ -2016,35 +2251,35 @@ pub struct Painting {
     pub image_rendering: crate::sys::libs::css::ImageRendering,
     pub clip_rule: crate::sys::libs::css::FillRule,
 }
-const _: () = assert!(::core::mem::size_of::<Painting>() == 216);
+const _: () = assert!(::core::mem::size_of::<Painting>() == 232);
 const _: () = assert!(::core::mem::align_of::<Painting>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Painting, fill) == 0);
-const _: () = assert!(::core::mem::offset_of!(Painting, fill_opacity) == 48);
-const _: () = assert!(::core::mem::offset_of!(Painting, fill_rule) == 52);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke) == 56);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_width) == 104);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_opacity) == 128);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_linecap) == 132);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_linejoin) == 133);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_miterlimit) == 136);
-const _: () = assert!(::core::mem::offset_of!(Painting, dash_count) == 140);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_dasharray) == 144);
-const _: () = assert!(::core::mem::offset_of!(Painting, stroke_dashoffset) == 152);
-const _: () = assert!(::core::mem::offset_of!(Painting, marker_start) == 176);
-const _: () = assert!(::core::mem::offset_of!(Painting, marker_mid) == 184);
-const _: () = assert!(::core::mem::offset_of!(Painting, marker_end) == 192);
-const _: () = assert!(::core::mem::offset_of!(Painting, paint_order) == 200);
-const _: () = assert!(::core::mem::offset_of!(Painting, paint_order_normal) == 203);
-const _: () = assert!(::core::mem::offset_of!(Painting, text_anchor) == 204);
-const _: () = assert!(::core::mem::offset_of!(Painting, dominant_baseline) == 205);
-const _: () = assert!(::core::mem::offset_of!(Painting, color_interpolation) == 206);
-const _: () = assert!(::core::mem::offset_of!(Painting, color_interpolation_filters) == 207);
-const _: () = assert!(::core::mem::offset_of!(Painting, shape_rendering) == 208);
-const _: () = assert!(::core::mem::offset_of!(Painting, image_rendering) == 209);
-const _: () = assert!(::core::mem::offset_of!(Painting, clip_rule) == 210);
+const _: () = assert!(::core::mem::offset_of!(Painting, fill_opacity) == 56);
+const _: () = assert!(::core::mem::offset_of!(Painting, fill_rule) == 60);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke) == 64);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_width) == 120);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_opacity) == 144);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_linecap) == 148);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_linejoin) == 149);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_miterlimit) == 152);
+const _: () = assert!(::core::mem::offset_of!(Painting, dash_count) == 156);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_dasharray) == 160);
+const _: () = assert!(::core::mem::offset_of!(Painting, stroke_dashoffset) == 168);
+const _: () = assert!(::core::mem::offset_of!(Painting, marker_start) == 192);
+const _: () = assert!(::core::mem::offset_of!(Painting, marker_mid) == 200);
+const _: () = assert!(::core::mem::offset_of!(Painting, marker_end) == 208);
+const _: () = assert!(::core::mem::offset_of!(Painting, paint_order) == 216);
+const _: () = assert!(::core::mem::offset_of!(Painting, paint_order_normal) == 219);
+const _: () = assert!(::core::mem::offset_of!(Painting, text_anchor) == 220);
+const _: () = assert!(::core::mem::offset_of!(Painting, dominant_baseline) == 221);
+const _: () = assert!(::core::mem::offset_of!(Painting, color_interpolation) == 222);
+const _: () = assert!(::core::mem::offset_of!(Painting, color_interpolation_filters) == 223);
+const _: () = assert!(::core::mem::offset_of!(Painting, shape_rendering) == 224);
+const _: () = assert!(::core::mem::offset_of!(Painting, image_rendering) == 225);
+const _: () = assert!(::core::mem::offset_of!(Painting, clip_rule) == 226);
 impl ::core::default::Default for Painting {
     fn default() -> Self {
-        crate::sys::libs::css::Painting { fill: crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(1), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_115636(0), }, fill_opacity: 1e0_f32, fill_rule: crate::sys::libs::css::FillRule(0), stroke: crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(0), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_115636(0), }, stroke_width: crate::sys::libs::css::LengthPercentage { px: 1e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, stroke_opacity: 1e0_f32, stroke_linecap: crate::sys::libs::css::LineCap(0), stroke_linejoin: crate::sys::libs::css::LineJoin(0), stroke_miterlimit: 4e0_f32, dash_count: 0, stroke_dasharray: ::core::ptr::null(), stroke_dashoffset: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, marker_start: ::core::ptr::null(), marker_mid: ::core::ptr::null(), marker_end: ::core::ptr::null(), paint_order: [crate::sys::libs::css::PaintOrderPart(0), crate::sys::libs::css::PaintOrderPart(1), crate::sys::libs::css::PaintOrderPart(2)], paint_order_normal: true, text_anchor: crate::sys::libs::css::TextAnchor(0), dominant_baseline: crate::sys::libs::css::DominantBaseline(0), color_interpolation: crate::sys::libs::css::ColorInterpolation(1), color_interpolation_filters: crate::sys::libs::css::ColorInterpolation(2), shape_rendering: crate::sys::libs::css::ShapeRendering(0), image_rendering: crate::sys::libs::css::ImageRendering(0), clip_rule: crate::sys::libs::css::FillRule(0), }
+        crate::sys::libs::css::Painting { fill: crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(1), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_124715(0), }, fill_opacity: 1e0_f32, fill_rule: crate::sys::libs::css::FillRule(0), stroke: crate::sys::libs::css::Paint { kind: crate::sys::libs::css::PaintKind(0), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, url: ::core::ptr::null(), fallback: crate::sys::libs::css::Paint__enum_124715(0), }, stroke_width: crate::sys::libs::css::LengthPercentage { px: 1e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, stroke_opacity: 1e0_f32, stroke_linecap: crate::sys::libs::css::LineCap(0), stroke_linejoin: crate::sys::libs::css::LineJoin(0), stroke_miterlimit: 4e0_f32, dash_count: 0, stroke_dasharray: ::core::ptr::null(), stroke_dashoffset: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, marker_start: ::core::ptr::null(), marker_mid: ::core::ptr::null(), marker_end: ::core::ptr::null(), paint_order: [crate::sys::libs::css::PaintOrderPart(0), crate::sys::libs::css::PaintOrderPart(1), crate::sys::libs::css::PaintOrderPart(2)], paint_order_normal: true, text_anchor: crate::sys::libs::css::TextAnchor(0), dominant_baseline: crate::sys::libs::css::DominantBaseline(0), color_interpolation: crate::sys::libs::css::ColorInterpolation(1), color_interpolation_filters: crate::sys::libs::css::ColorInterpolation(2), shape_rendering: crate::sys::libs::css::ShapeRendering(0), image_rendering: crate::sys::libs::css::ImageRendering(0), clip_rule: crate::sys::libs::css::FillRule(0), }
     }
 }
 
@@ -2089,22 +2324,22 @@ pub struct Shape {
     pub alignment_baseline: crate::sys::libs::css::AlignmentBaseline,
     pub baseline_shift: crate::sys::libs::css::BaselineShiftKind,
     pub baseline_shift_value: crate::sys::libs::css::LengthPercentage,
-    pub vector_effect: crate::sys::libs::css::Shape__enum_116228,
+    pub vector_effect: crate::sys::libs::css::Shape__enum_125306,
 }
-const _: () = assert!(::core::mem::size_of::<Shape>() == 120);
+const _: () = assert!(::core::mem::size_of::<Shape>() == 144);
 const _: () = assert!(::core::mem::align_of::<Shape>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Shape, stop_color) == 0);
-const _: () = assert!(::core::mem::offset_of!(Shape, stop_opacity) == 24);
-const _: () = assert!(::core::mem::offset_of!(Shape, flood_color) == 28);
-const _: () = assert!(::core::mem::offset_of!(Shape, flood_opacity) == 52);
-const _: () = assert!(::core::mem::offset_of!(Shape, lighting_color) == 56);
-const _: () = assert!(::core::mem::offset_of!(Shape, alignment_baseline) == 80);
-const _: () = assert!(::core::mem::offset_of!(Shape, baseline_shift) == 81);
-const _: () = assert!(::core::mem::offset_of!(Shape, baseline_shift_value) == 88);
-const _: () = assert!(::core::mem::offset_of!(Shape, vector_effect) == 112);
+const _: () = assert!(::core::mem::offset_of!(Shape, stop_opacity) == 32);
+const _: () = assert!(::core::mem::offset_of!(Shape, flood_color) == 36);
+const _: () = assert!(::core::mem::offset_of!(Shape, flood_opacity) == 68);
+const _: () = assert!(::core::mem::offset_of!(Shape, lighting_color) == 72);
+const _: () = assert!(::core::mem::offset_of!(Shape, alignment_baseline) == 104);
+const _: () = assert!(::core::mem::offset_of!(Shape, baseline_shift) == 105);
+const _: () = assert!(::core::mem::offset_of!(Shape, baseline_shift_value) == 112);
+const _: () = assert!(::core::mem::offset_of!(Shape, vector_effect) == 136);
 impl ::core::default::Default for Shape {
     fn default() -> Self {
-        crate::sys::libs::css::Shape { stop_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, stop_opacity: 1e0_f32, flood_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, flood_opacity: 1e0_f32, lighting_color: crate::sys::libs::css::Colour { argb: 4294967295, c: [1e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, alignment_baseline: crate::sys::libs::css::AlignmentBaseline(0), baseline_shift: crate::sys::libs::css::BaselineShiftKind(0), baseline_shift_value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vector_effect: crate::sys::libs::css::Shape__enum_116228(0), }
+        crate::sys::libs::css::Shape { stop_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, stop_opacity: 1e0_f32, flood_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, flood_opacity: 1e0_f32, lighting_color: crate::sys::libs::css::Colour { argb: 4294967295, c: [1e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, alignment_baseline: crate::sys::libs::css::AlignmentBaseline(0), baseline_shift: crate::sys::libs::css::BaselineShiftKind(0), baseline_shift_value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vector_effect: crate::sys::libs::css::Shape__enum_125306(0), }
     }
 }
 
@@ -2112,7 +2347,7 @@ impl ::core::default::Default for Shape {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ListStyleType {
-    pub kind: crate::sys::libs::css::ListStyleType__enum_116311,
+    pub kind: crate::sys::libs::css::ListStyleType__enum_125389,
     pub name: *const u8,
 }
 const _: () = assert!(::core::mem::size_of::<ListStyleType>() == 16);
@@ -2125,7 +2360,7 @@ const _: () = assert!(::core::mem::offset_of!(ListStyleType, name) == 8);
 #[derive(Clone, Copy)]
 pub struct List {
     pub list_style_type: crate::sys::libs::css::ListStyleType,
-    pub list_style_position: crate::sys::libs::css::List__enum_116339,
+    pub list_style_position: crate::sys::libs::css::List__enum_125417,
     pub list_style_image: *const u8,
 }
 const _: () = assert!(::core::mem::size_of::<List>() == 32);
@@ -2186,7 +2421,7 @@ const _: () = assert!(::core::mem::offset_of!(ContentItem, style) == 24);
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Generated {
-    pub content: crate::sys::libs::css::Generated__enum_116508,
+    pub content: crate::sys::libs::css::Generated__enum_125583,
     pub content_count: u32,
     pub content_items: *const crate::sys::libs::css::ContentItem,
     pub content_alt: *const u8,
@@ -2211,7 +2446,7 @@ const _: () = assert!(::core::mem::offset_of!(Generated, set_count) == 56);
 const _: () = assert!(::core::mem::offset_of!(Generated, counter_set) == 64);
 impl ::core::default::Default for Generated {
     fn default() -> Self {
-        crate::sys::libs::css::Generated { content: crate::sys::libs::css::Generated__enum_116508(0), content_count: 0, content_items: ::core::ptr::null(), content_alt: ::core::ptr::null(), reset_count: 0, counter_reset: ::core::ptr::null(), increment_count: 0, counter_increment: ::core::ptr::null(), set_count: 0, counter_set: ::core::ptr::null(), }
+        crate::sys::libs::css::Generated { content: crate::sys::libs::css::Generated__enum_125583(0), content_count: 0, content_items: ::core::ptr::null(), content_alt: ::core::ptr::null(), reset_count: 0, counter_reset: ::core::ptr::null(), increment_count: 0, counter_increment: ::core::ptr::null(), set_count: 0, counter_set: ::core::ptr::null(), }
     }
 }
 
@@ -2362,6 +2597,8 @@ impl AlignKind {
     pub const right: AlignKind = AlignKind(16);
     pub const anchor_center: AlignKind = AlignKind(17);
     pub const legacy: AlignKind = AlignKind(18);
+    pub const flow_start: AlignKind = AlignKind(19);
+    pub const flow_end: AlignKind = AlignKind(20);
 }
 
 /// `libs.css.css.OverflowPosition`: an enum, its tag; the values Zig names are its constants.
@@ -2736,8 +2973,13 @@ pub struct Layout {
     pub shape_image_threshold: f32,
     pub align_content_overflow: crate::sys::libs::css::OverflowPosition,
     pub display_before: crate::sys::libs::css::Display,
+    pub webkit_box_reverse: bool,
+    pub webkit_box_pack: crate::sys::libs::css::Layout_WebkitBoxPack,
+    pub webkit_box_align: crate::sys::libs::css::Layout_WebkitBoxAlign,
+    pub webkit_box_flex: f32,
+    pub webkit_box_ordinal_group: u32,
 }
-const _: () = assert!(::core::mem::size_of::<Layout>() == 768);
+const _: () = assert!(::core::mem::size_of::<Layout>() == 792);
 const _: () = assert!(::core::mem::align_of::<Layout>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Layout, position) == 0);
 const _: () = assert!(::core::mem::offset_of!(Layout, float) == 1);
@@ -2779,15 +3021,20 @@ const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_width) == 256);
 const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_gutter) == 257);
 const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_color_auto) == 259);
 const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_thumb) == 260);
-const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_track) == 284);
-const _: () = assert!(::core::mem::offset_of!(Layout, shape_outside) == 312);
-const _: () = assert!(::core::mem::offset_of!(Layout, shape_margin) == 728);
-const _: () = assert!(::core::mem::offset_of!(Layout, shape_image_threshold) == 752);
-const _: () = assert!(::core::mem::offset_of!(Layout, align_content_overflow) == 756);
-const _: () = assert!(::core::mem::offset_of!(Layout, display_before) == 757);
+const _: () = assert!(::core::mem::offset_of!(Layout, scrollbar_track) == 292);
+const _: () = assert!(::core::mem::offset_of!(Layout, shape_outside) == 328);
+const _: () = assert!(::core::mem::offset_of!(Layout, shape_margin) == 744);
+const _: () = assert!(::core::mem::offset_of!(Layout, shape_image_threshold) == 768);
+const _: () = assert!(::core::mem::offset_of!(Layout, align_content_overflow) == 772);
+const _: () = assert!(::core::mem::offset_of!(Layout, display_before) == 773);
+const _: () = assert!(::core::mem::offset_of!(Layout, webkit_box_reverse) == 778);
+const _: () = assert!(::core::mem::offset_of!(Layout, webkit_box_pack) == 779);
+const _: () = assert!(::core::mem::offset_of!(Layout, webkit_box_align) == 780);
+const _: () = assert!(::core::mem::offset_of!(Layout, webkit_box_flex) == 784);
+const _: () = assert!(::core::mem::offset_of!(Layout, webkit_box_ordinal_group) == 788);
 impl ::core::default::Default for Layout {
     fn default() -> Self {
-        crate::sys::libs::css::Layout { position: crate::sys::libs::css::PositionScheme(0), float: crate::sys::libs::css::Float(0), clear: crate::sys::libs::css::Clear(0), z_index_auto: true, z_index: 0, will_change: crate::sys::libs::css::WillChange { scroll_position: false, contents: false, stacking: false, fixed_container: false, absolute_container: false, names: ::core::ptr::null(), }, pointer_events: crate::sys::libs::css::PointerEvents(0), table_layout: crate::sys::libs::css::TableLayout(0), border_collapse: crate::sys::libs::css::BorderCollapse(0), caption_side: crate::sys::libs::css::CaptionSide(0), empty_cells: crate::sys::libs::css::EmptyCells(0), border_spacing: [0e0_f32; 2], flex_direction: crate::sys::libs::css::FlexDirection(0), flex_wrap: crate::sys::libs::css::FlexWrap(0), flex_grow: 0e0_f32, flex_shrink: 1e0_f32, flex_basis: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, order: 0, justify_content: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(1), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, align_items: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(1), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, align_self: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(0), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, justify_items: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(18), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, justify_self: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(0), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, row_gap: crate::sys::libs::css::Gap { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, column_gap: crate::sys::libs::css::Gap { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, webkit_box: false, webkit_box_orient_vertical: false, text_overflow_pair: false, text_overflow: [crate::sys::libs::css::TextOverflow { kind: crate::sys::libs::css::TextOverflowKind(0), string: ::core::ptr::null(), }; 2], max_lines: 0, max_lines_auto: false, block_ellipsis: crate::sys::libs::css::BlockEllipsis { kind: crate::sys::libs::css::BlockEllipsisKind(0), string: ::core::ptr::null(), }, r#continue: crate::sys::libs::css::Continue(0), webkit_line_clamp: 0, overflow_clip_margin_box: crate::sys::libs::css::VisualBox(1), overflow_clip_margin: 0e0_f32, scrollbar_width: crate::sys::libs::css::ScrollbarWidth(0), scrollbar_gutter: crate::sys::libs::css::ScrollbarGutter { stable: false, both_edges: false, }, scrollbar_color_auto: true, scrollbar_thumb: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, scrollbar_track: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, shape_outside: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, shape_margin: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, shape_image_threshold: 0e0_f32, align_content_overflow: crate::sys::libs::css::OverflowPosition(0), display_before: crate::sys::libs::css::Display { outside: crate::sys::libs::css::DisplayOutside(1), inside: crate::sys::libs::css::DisplayInside(0), list_item: false, internal: crate::sys::libs::css::DisplayInternal(0), r#box: crate::sys::libs::css::DisplayBox(0), }, }
+        crate::sys::libs::css::Layout { position: crate::sys::libs::css::PositionScheme(0), float: crate::sys::libs::css::Float(0), clear: crate::sys::libs::css::Clear(0), z_index_auto: true, z_index: 0, will_change: crate::sys::libs::css::WillChange { scroll_position: false, contents: false, stacking: false, fixed_container: false, absolute_container: false, names: ::core::ptr::null(), }, pointer_events: crate::sys::libs::css::PointerEvents(0), table_layout: crate::sys::libs::css::TableLayout(0), border_collapse: crate::sys::libs::css::BorderCollapse(0), caption_side: crate::sys::libs::css::CaptionSide(0), empty_cells: crate::sys::libs::css::EmptyCells(0), border_spacing: [0e0_f32; 2], flex_direction: crate::sys::libs::css::FlexDirection(0), flex_wrap: crate::sys::libs::css::FlexWrap(0), flex_grow: 0e0_f32, flex_shrink: 1e0_f32, flex_basis: crate::sys::libs::css::Size { kind: crate::sys::libs::css::SizeKind(0), value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, order: 0, justify_content: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(1), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, align_items: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(1), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, align_self: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(0), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, justify_items: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(18), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, justify_self: crate::sys::libs::css::Alignment { kind: crate::sys::libs::css::AlignKind(0), overflow: crate::sys::libs::css::OverflowPosition(0), legacy: false, }, row_gap: crate::sys::libs::css::Gap { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, column_gap: crate::sys::libs::css::Gap { normal: true, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, webkit_box: false, webkit_box_orient_vertical: false, text_overflow_pair: false, text_overflow: [crate::sys::libs::css::TextOverflow { kind: crate::sys::libs::css::TextOverflowKind(0), string: ::core::ptr::null(), }; 2], max_lines: 0, max_lines_auto: false, block_ellipsis: crate::sys::libs::css::BlockEllipsis { kind: crate::sys::libs::css::BlockEllipsisKind(0), string: ::core::ptr::null(), }, r#continue: crate::sys::libs::css::Continue(0), webkit_line_clamp: 0, overflow_clip_margin_box: crate::sys::libs::css::VisualBox(1), overflow_clip_margin: 0e0_f32, scrollbar_width: crate::sys::libs::css::ScrollbarWidth(0), scrollbar_gutter: crate::sys::libs::css::ScrollbarGutter { stable: false, both_edges: false, }, scrollbar_color_auto: true, scrollbar_thumb: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, scrollbar_track: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, shape_outside: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, shape_margin: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, shape_image_threshold: 0e0_f32, align_content_overflow: crate::sys::libs::css::OverflowPosition(0), display_before: crate::sys::libs::css::Display { outside: crate::sys::libs::css::DisplayOutside(1), inside: crate::sys::libs::css::DisplayInside(0), list_item: false, internal: crate::sys::libs::css::DisplayInternal(0), r#box: crate::sys::libs::css::DisplayBox(0), }, webkit_box_reverse: false, webkit_box_pack: crate::sys::libs::css::Layout_WebkitBoxPack(0), webkit_box_align: crate::sys::libs::css::Layout_WebkitBoxAlign(0), webkit_box_flex: 0e0_f32, webkit_box_ordinal_group: 1, }
     }
 }
 
@@ -2800,15 +3047,15 @@ pub struct ColourStop {
     pub given: bool,
     pub hint: bool,
 }
-const _: () = assert!(::core::mem::size_of::<ColourStop>() == 56);
+const _: () = assert!(::core::mem::size_of::<ColourStop>() == 64);
 const _: () = assert!(::core::mem::align_of::<ColourStop>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ColourStop, colour) == 0);
-const _: () = assert!(::core::mem::offset_of!(ColourStop, position) == 24);
-const _: () = assert!(::core::mem::offset_of!(ColourStop, given) == 48);
-const _: () = assert!(::core::mem::offset_of!(ColourStop, hint) == 49);
+const _: () = assert!(::core::mem::offset_of!(ColourStop, position) == 32);
+const _: () = assert!(::core::mem::offset_of!(ColourStop, given) == 56);
+const _: () = assert!(::core::mem::offset_of!(ColourStop, hint) == 57);
 impl ::core::default::Default for ColourStop {
     fn default() -> Self {
-        crate::sys::libs::css::ColourStop { colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, position: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, given: false, hint: false, }
+        crate::sys::libs::css::ColourStop { colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, position: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, given: false, hint: false, }
     }
 }
 
@@ -2922,7 +3169,7 @@ pub struct Image {
     pub options: *const crate::sys::libs::css::ImageOption,
     pub colour: crate::sys::libs::css::Colour,
 }
-const _: () = assert!(::core::mem::size_of::<Image>() == 72);
+const _: () = assert!(::core::mem::size_of::<Image>() == 80);
 const _: () = assert!(::core::mem::align_of::<Image>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Image, kind) == 0);
 const _: () = assert!(::core::mem::offset_of!(Image, url) == 8);
@@ -2933,7 +3180,7 @@ const _: () = assert!(::core::mem::offset_of!(Image, options) == 40);
 const _: () = assert!(::core::mem::offset_of!(Image, colour) == 48);
 impl ::core::default::Default for Image {
     fn default() -> Self {
-        crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }
+        crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }
     }
 }
 
@@ -2945,14 +3192,14 @@ pub struct ImageOption {
     pub resolution: f32,
     pub r#type: *const u8,
 }
-const _: () = assert!(::core::mem::size_of::<ImageOption>() == 88);
+const _: () = assert!(::core::mem::size_of::<ImageOption>() == 96);
 const _: () = assert!(::core::mem::align_of::<ImageOption>() == 8);
 const _: () = assert!(::core::mem::offset_of!(ImageOption, image) == 0);
-const _: () = assert!(::core::mem::offset_of!(ImageOption, resolution) == 72);
-const _: () = assert!(::core::mem::offset_of!(ImageOption, r#type) == 80);
+const _: () = assert!(::core::mem::offset_of!(ImageOption, resolution) == 80);
+const _: () = assert!(::core::mem::offset_of!(ImageOption, r#type) == 88);
 impl ::core::default::Default for ImageOption {
     fn default() -> Self {
-        crate::sys::libs::css::ImageOption { image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, resolution: 1e0_f32, r#type: ::core::ptr::null(), }
+        crate::sys::libs::css::ImageOption { image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, resolution: 1e0_f32, r#type: ::core::ptr::null(), }
     }
 }
 
@@ -2967,17 +3214,17 @@ pub struct Shadow {
     pub colour: crate::sys::libs::css::Colour,
     pub inset: bool,
 }
-const _: () = assert!(::core::mem::size_of::<Shadow>() == 44);
+const _: () = assert!(::core::mem::size_of::<Shadow>() == 52);
 const _: () = assert!(::core::mem::align_of::<Shadow>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Shadow, x) == 0);
 const _: () = assert!(::core::mem::offset_of!(Shadow, y) == 4);
 const _: () = assert!(::core::mem::offset_of!(Shadow, blur) == 8);
 const _: () = assert!(::core::mem::offset_of!(Shadow, spread) == 12);
 const _: () = assert!(::core::mem::offset_of!(Shadow, colour) == 16);
-const _: () = assert!(::core::mem::offset_of!(Shadow, inset) == 40);
+const _: () = assert!(::core::mem::offset_of!(Shadow, inset) == 48);
 impl ::core::default::Default for Shadow {
     fn default() -> Self {
-        crate::sys::libs::css::Shadow { x: 0e0_f32, y: 0e0_f32, blur: 0e0_f32, spread: 0e0_f32, colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, inset: false, }
+        crate::sys::libs::css::Shadow { x: 0e0_f32, y: 0e0_f32, blur: 0e0_f32, spread: 0e0_f32, colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, inset: false, }
     }
 }
 
@@ -3036,7 +3283,7 @@ impl ::core::default::Default for NumberLength {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct BorderImageWidth {
-    pub kind: crate::sys::libs::css::BorderImageWidth__enum_118553,
+    pub kind: crate::sys::libs::css::BorderImageWidth__enum_127670,
     pub number: f32,
     pub value: crate::sys::libs::css::LengthPercentage,
 }
@@ -3047,7 +3294,7 @@ const _: () = assert!(::core::mem::offset_of!(BorderImageWidth, number) == 4);
 const _: () = assert!(::core::mem::offset_of!(BorderImageWidth, value) == 8);
 impl ::core::default::Default for BorderImageWidth {
     fn default() -> Self {
-        crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_118553(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
+        crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_127670(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
     }
 }
 
@@ -3073,17 +3320,17 @@ pub struct BorderImage {
     pub outset: [crate::sys::libs::css::NumberLength; 4],
     pub repeat: [crate::sys::libs::css::BorderImageRepeat; 2],
 }
-const _: () = assert!(::core::mem::size_of::<BorderImage>() == 280);
+const _: () = assert!(::core::mem::size_of::<BorderImage>() == 288);
 const _: () = assert!(::core::mem::align_of::<BorderImage>() == 8);
 const _: () = assert!(::core::mem::offset_of!(BorderImage, source) == 0);
-const _: () = assert!(::core::mem::offset_of!(BorderImage, slice) == 72);
-const _: () = assert!(::core::mem::offset_of!(BorderImage, fill) == 104);
-const _: () = assert!(::core::mem::offset_of!(BorderImage, width) == 112);
-const _: () = assert!(::core::mem::offset_of!(BorderImage, outset) == 240);
-const _: () = assert!(::core::mem::offset_of!(BorderImage, repeat) == 272);
+const _: () = assert!(::core::mem::offset_of!(BorderImage, slice) == 80);
+const _: () = assert!(::core::mem::offset_of!(BorderImage, fill) == 112);
+const _: () = assert!(::core::mem::offset_of!(BorderImage, width) == 120);
+const _: () = assert!(::core::mem::offset_of!(BorderImage, outset) == 248);
+const _: () = assert!(::core::mem::offset_of!(BorderImage, repeat) == 280);
 impl ::core::default::Default for BorderImage {
     fn default() -> Self {
-        crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_118553(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }
+        crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_127670(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }
     }
 }
 
@@ -3119,7 +3366,7 @@ impl GeometryBox {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ClipPath {
-    pub kind: crate::sys::libs::css::ClipPath__enum_118756,
+    pub kind: crate::sys::libs::css::ClipPath__enum_127873,
     pub url: *const u8,
     pub shape: crate::sys::libs::css::ShapeOutside,
     pub r#box: crate::sys::libs::css::GeometryBox,
@@ -3134,7 +3381,7 @@ const _: () = assert!(::core::mem::offset_of!(ClipPath, r#box) == 432);
 const _: () = assert!(::core::mem::offset_of!(ClipPath, box_given) == 433);
 impl ::core::default::Default for ClipPath {
     fn default() -> Self {
-        crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_118756(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }
+        crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_127873(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }
     }
 }
 
@@ -3261,7 +3508,7 @@ impl RaySize {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct OffsetPath {
-    pub kind: crate::sys::libs::css::OffsetPath__enum_119045,
+    pub kind: crate::sys::libs::css::OffsetPath__enum_128162,
     pub url: *const u8,
     pub shape: crate::sys::libs::css::ShapeOutside,
     pub ray_angle: f32,
@@ -3286,7 +3533,7 @@ const _: () = assert!(::core::mem::offset_of!(OffsetPath, r#box) == 488);
 const _: () = assert!(::core::mem::offset_of!(OffsetPath, box_given) == 489);
 impl ::core::default::Default for OffsetPath {
     fn default() -> Self {
-        crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_119045(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }
+        crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_128162(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }
     }
 }
 
@@ -3294,7 +3541,7 @@ impl ::core::default::Default for OffsetPath {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct OffsetPlace {
-    pub kind: crate::sys::libs::css::OffsetPlace__enum_119103,
+    pub kind: crate::sys::libs::css::OffsetPlace__enum_128220,
     pub x: crate::sys::libs::css::LengthPercentage,
     pub y: crate::sys::libs::css::LengthPercentage,
 }
@@ -3305,7 +3552,7 @@ const _: () = assert!(::core::mem::offset_of!(OffsetPlace, x) == 8);
 const _: () = assert!(::core::mem::offset_of!(OffsetPlace, y) == 32);
 impl ::core::default::Default for OffsetPlace {
     fn default() -> Self {
-        crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_119103(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
+        crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_128220(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }
     }
 }
 
@@ -3385,7 +3632,7 @@ pub struct Effects {
     pub transform_style: crate::sys::libs::css::TransformStyle,
     pub backface_visibility: crate::sys::libs::css::BackfaceVisibility,
 }
-const _: () = assert!(::core::mem::size_of::<Effects>() == 2072);
+const _: () = assert!(::core::mem::size_of::<Effects>() == 2120);
 const _: () = assert!(::core::mem::align_of::<Effects>() == 8);
 const _: () = assert!(::core::mem::offset_of!(Effects, background_image_count) == 0);
 const _: () = assert!(::core::mem::offset_of!(Effects, background_images) == 8);
@@ -3394,62 +3641,62 @@ const _: () = assert!(::core::mem::offset_of!(Effects, background_blend_modes) =
 const _: () = assert!(::core::mem::offset_of!(Effects, background_clip_count) == 32);
 const _: () = assert!(::core::mem::offset_of!(Effects, background_clips) == 40);
 const _: () = assert!(::core::mem::offset_of!(Effects, list_style_image) == 48);
-const _: () = assert!(::core::mem::offset_of!(Effects, content_image_count) == 120);
-const _: () = assert!(::core::mem::offset_of!(Effects, content_images) == 128);
-const _: () = assert!(::core::mem::offset_of!(Effects, shape_outside_image) == 136);
-const _: () = assert!(::core::mem::offset_of!(Effects, box_shadow_count) == 208);
-const _: () = assert!(::core::mem::offset_of!(Effects, box_shadows) == 216);
-const _: () = assert!(::core::mem::offset_of!(Effects, text_shadow_count) == 224);
-const _: () = assert!(::core::mem::offset_of!(Effects, text_shadows) == 232);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_style) == 240);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_width) == 244);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_color) == 248);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_color_auto) == 272);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_offset) == 276);
-const _: () = assert!(::core::mem::offset_of!(Effects, outline_offset_inset) == 280);
-const _: () = assert!(::core::mem::offset_of!(Effects, border_image) == 288);
-const _: () = assert!(::core::mem::offset_of!(Effects, object_fit) == 568);
-const _: () = assert!(::core::mem::offset_of!(Effects, object_position) == 576);
-const _: () = assert!(::core::mem::offset_of!(Effects, image_orientation_none) == 624);
-const _: () = assert!(::core::mem::offset_of!(Effects, backdrop_filter_count) == 628);
-const _: () = assert!(::core::mem::offset_of!(Effects, backdrop_filters) == 632);
-const _: () = assert!(::core::mem::offset_of!(Effects, clip_path) == 640);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_image_count) == 1080);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_images) == 1088);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_mode_count) == 1096);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_modes) == 1104);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_repeat_count) == 1112);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_repeats) == 1120);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_position_count) == 1128);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_positions) == 1136);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_clip_count) == 1144);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_clips) == 1152);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_origin_count) == 1160);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_origins) == 1168);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_size_count) == 1176);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_sizes) == 1184);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_composite_count) == 1192);
-const _: () = assert!(::core::mem::offset_of!(Effects, mask_composites) == 1200);
-const _: () = assert!(::core::mem::offset_of!(Effects, translate) == 1208);
-const _: () = assert!(::core::mem::offset_of!(Effects, rotate) == 1272);
-const _: () = assert!(::core::mem::offset_of!(Effects, scale) == 1292);
-const _: () = assert!(::core::mem::offset_of!(Effects, transform_box) == 1308);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_path) == 1312);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_distance) == 1808);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_position) == 1832);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_anchor) == 1888);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_rotate_auto) == 1944);
-const _: () = assert!(::core::mem::offset_of!(Effects, offset_rotate) == 1948);
-const _: () = assert!(::core::mem::offset_of!(Effects, text_stroke_width) == 1952);
-const _: () = assert!(::core::mem::offset_of!(Effects, text_stroke_color) == 1956);
-const _: () = assert!(::core::mem::offset_of!(Effects, text_fill_color) == 1980);
-const _: () = assert!(::core::mem::offset_of!(Effects, perspective) == 2004);
-const _: () = assert!(::core::mem::offset_of!(Effects, perspective_origin) == 2016);
-const _: () = assert!(::core::mem::offset_of!(Effects, transform_style) == 2064);
-const _: () = assert!(::core::mem::offset_of!(Effects, backface_visibility) == 2065);
+const _: () = assert!(::core::mem::offset_of!(Effects, content_image_count) == 128);
+const _: () = assert!(::core::mem::offset_of!(Effects, content_images) == 136);
+const _: () = assert!(::core::mem::offset_of!(Effects, shape_outside_image) == 144);
+const _: () = assert!(::core::mem::offset_of!(Effects, box_shadow_count) == 224);
+const _: () = assert!(::core::mem::offset_of!(Effects, box_shadows) == 232);
+const _: () = assert!(::core::mem::offset_of!(Effects, text_shadow_count) == 240);
+const _: () = assert!(::core::mem::offset_of!(Effects, text_shadows) == 248);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_style) == 256);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_width) == 260);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_color) == 264);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_color_auto) == 296);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_offset) == 300);
+const _: () = assert!(::core::mem::offset_of!(Effects, outline_offset_inset) == 304);
+const _: () = assert!(::core::mem::offset_of!(Effects, border_image) == 312);
+const _: () = assert!(::core::mem::offset_of!(Effects, object_fit) == 600);
+const _: () = assert!(::core::mem::offset_of!(Effects, object_position) == 608);
+const _: () = assert!(::core::mem::offset_of!(Effects, image_orientation_none) == 656);
+const _: () = assert!(::core::mem::offset_of!(Effects, backdrop_filter_count) == 660);
+const _: () = assert!(::core::mem::offset_of!(Effects, backdrop_filters) == 664);
+const _: () = assert!(::core::mem::offset_of!(Effects, clip_path) == 672);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_image_count) == 1112);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_images) == 1120);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_mode_count) == 1128);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_modes) == 1136);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_repeat_count) == 1144);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_repeats) == 1152);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_position_count) == 1160);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_positions) == 1168);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_clip_count) == 1176);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_clips) == 1184);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_origin_count) == 1192);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_origins) == 1200);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_size_count) == 1208);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_sizes) == 1216);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_composite_count) == 1224);
+const _: () = assert!(::core::mem::offset_of!(Effects, mask_composites) == 1232);
+const _: () = assert!(::core::mem::offset_of!(Effects, translate) == 1240);
+const _: () = assert!(::core::mem::offset_of!(Effects, rotate) == 1304);
+const _: () = assert!(::core::mem::offset_of!(Effects, scale) == 1324);
+const _: () = assert!(::core::mem::offset_of!(Effects, transform_box) == 1340);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_path) == 1344);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_distance) == 1840);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_position) == 1864);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_anchor) == 1920);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_rotate_auto) == 1976);
+const _: () = assert!(::core::mem::offset_of!(Effects, offset_rotate) == 1980);
+const _: () = assert!(::core::mem::offset_of!(Effects, text_stroke_width) == 1984);
+const _: () = assert!(::core::mem::offset_of!(Effects, text_stroke_color) == 1988);
+const _: () = assert!(::core::mem::offset_of!(Effects, text_fill_color) == 2020);
+const _: () = assert!(::core::mem::offset_of!(Effects, perspective) == 2052);
+const _: () = assert!(::core::mem::offset_of!(Effects, perspective_origin) == 2064);
+const _: () = assert!(::core::mem::offset_of!(Effects, transform_style) == 2112);
+const _: () = assert!(::core::mem::offset_of!(Effects, backface_visibility) == 2113);
 impl ::core::default::Default for Effects {
     fn default() -> Self {
-        crate::sys::libs::css::Effects { background_image_count: 0, background_images: ::core::ptr::null(), background_blend_mode_count: 0, background_blend_modes: ::core::ptr::null(), background_clip_count: 0, background_clips: ::core::ptr::null(), list_style_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, content_image_count: 0, content_images: ::core::ptr::null(), shape_outside_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, box_shadow_count: 0, box_shadows: ::core::ptr::null(), text_shadow_count: 0, text_shadows: ::core::ptr::null(), outline_style: crate::sys::libs::css::OutlineStyle(0), outline_width: 3e0_f32, outline_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, outline_color_auto: true, outline_offset: 0e0_f32, outline_offset_inset: false, border_image: crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_118553(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }, object_fit: crate::sys::libs::css::ObjectFit(0), object_position: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, image_orientation_none: false, backdrop_filter_count: 0, backdrop_filters: ::core::ptr::null(), clip_path: crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_118756(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, mask_image_count: 0, mask_images: ::core::ptr::null(), mask_mode_count: 0, mask_modes: ::core::ptr::null(), mask_repeat_count: 0, mask_repeats: ::core::ptr::null(), mask_position_count: 0, mask_positions: ::core::ptr::null(), mask_clip_count: 0, mask_clips: ::core::ptr::null(), mask_origin_count: 0, mask_origins: ::core::ptr::null(), mask_size_count: 0, mask_sizes: ::core::ptr::null(), mask_composite_count: 0, mask_composites: ::core::ptr::null(), translate: crate::sys::libs::css::Translate { none: true, x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, z: 0e0_f32, }, rotate: crate::sys::libs::css::Rotate { none: true, axis: [0e0_f32, 0e0_f32, 1e0_f32], angle: 0e0_f32, }, scale: crate::sys::libs::css::Scale { none: true, factors: [1e0_f32; 3], }, transform_box: crate::sys::libs::css::TransformBox(4), offset_path: crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_119045(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, offset_distance: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, offset_position: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_119103(0), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_anchor: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_119103(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_rotate_auto: true, offset_rotate: 0e0_f32, text_stroke_width: 0e0_f32, text_stroke_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, text_fill_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, perspective: crate::sys::libs::css::Perspective { none: true, length: 0e0_f32, }, perspective_origin: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, transform_style: crate::sys::libs::css::TransformStyle(0), backface_visibility: crate::sys::libs::css::BackfaceVisibility(0), }
+        crate::sys::libs::css::Effects { background_image_count: 0, background_images: ::core::ptr::null(), background_blend_mode_count: 0, background_blend_modes: ::core::ptr::null(), background_clip_count: 0, background_clips: ::core::ptr::null(), list_style_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, content_image_count: 0, content_images: ::core::ptr::null(), shape_outside_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, box_shadow_count: 0, box_shadows: ::core::ptr::null(), text_shadow_count: 0, text_shadows: ::core::ptr::null(), outline_style: crate::sys::libs::css::OutlineStyle(0), outline_width: 3e0_f32, outline_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, outline_color_auto: true, outline_offset: 0e0_f32, outline_offset_inset: false, border_image: crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_127670(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }, object_fit: crate::sys::libs::css::ObjectFit(0), object_position: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, image_orientation_none: false, backdrop_filter_count: 0, backdrop_filters: ::core::ptr::null(), clip_path: crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_127873(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, mask_image_count: 0, mask_images: ::core::ptr::null(), mask_mode_count: 0, mask_modes: ::core::ptr::null(), mask_repeat_count: 0, mask_repeats: ::core::ptr::null(), mask_position_count: 0, mask_positions: ::core::ptr::null(), mask_clip_count: 0, mask_clips: ::core::ptr::null(), mask_origin_count: 0, mask_origins: ::core::ptr::null(), mask_size_count: 0, mask_sizes: ::core::ptr::null(), mask_composite_count: 0, mask_composites: ::core::ptr::null(), translate: crate::sys::libs::css::Translate { none: true, x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, z: 0e0_f32, }, rotate: crate::sys::libs::css::Rotate { none: true, axis: [0e0_f32, 0e0_f32, 1e0_f32], angle: 0e0_f32, }, scale: crate::sys::libs::css::Scale { none: true, factors: [1e0_f32; 3], }, transform_box: crate::sys::libs::css::TransformBox(4), offset_path: crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_128162(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, offset_distance: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, offset_position: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_128220(0), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_anchor: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_128220(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_rotate_auto: true, offset_rotate: 0e0_f32, text_stroke_width: 0e0_f32, text_stroke_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, text_fill_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, perspective: crate::sys::libs::css::Perspective { none: true, length: 0e0_f32, }, perspective_origin: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, transform_style: crate::sys::libs::css::TransformStyle(0), backface_visibility: crate::sys::libs::css::BackfaceVisibility(0), }
     }
 }
 
@@ -3845,15 +4092,15 @@ pub struct CursorImage {
     pub x: f32,
     pub y: f32,
 }
-const _: () = assert!(::core::mem::size_of::<CursorImage>() == 88);
+const _: () = assert!(::core::mem::size_of::<CursorImage>() == 96);
 const _: () = assert!(::core::mem::align_of::<CursorImage>() == 8);
 const _: () = assert!(::core::mem::offset_of!(CursorImage, image) == 0);
-const _: () = assert!(::core::mem::offset_of!(CursorImage, hotspot) == 72);
-const _: () = assert!(::core::mem::offset_of!(CursorImage, x) == 76);
-const _: () = assert!(::core::mem::offset_of!(CursorImage, y) == 80);
+const _: () = assert!(::core::mem::offset_of!(CursorImage, hotspot) == 80);
+const _: () = assert!(::core::mem::offset_of!(CursorImage, x) == 84);
+const _: () = assert!(::core::mem::offset_of!(CursorImage, y) == 88);
 impl ::core::default::Default for CursorImage {
     fn default() -> Self {
-        crate::sys::libs::css::CursorImage { image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, hotspot: false, x: 0e0_f32, y: 0e0_f32, }
+        crate::sys::libs::css::CursorImage { image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, hotspot: false, x: 0e0_f32, y: 0e0_f32, }
     }
 }
 
@@ -3955,38 +4202,38 @@ pub struct UI {
     pub scroll_padding: [crate::sys::libs::css::LengthPercentage; 4],
     pub scroll_margin: [f32; 4],
 }
-const _: () = assert!(::core::mem::size_of::<UI>() == 248);
+const _: () = assert!(::core::mem::size_of::<UI>() == 272);
 const _: () = assert!(::core::mem::align_of::<UI>() == 8);
 const _: () = assert!(::core::mem::offset_of!(UI, appearance) == 0);
 const _: () = assert!(::core::mem::offset_of!(UI, accent_color_auto) == 1);
 const _: () = assert!(::core::mem::offset_of!(UI, accent_color) == 4);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_color_auto) == 28);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_color) == 32);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_text_auto) == 56);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_text) == 60);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_shape) == 84);
-const _: () = assert!(::core::mem::offset_of!(UI, caret_animation) == 85);
-const _: () = assert!(::core::mem::offset_of!(UI, field_sizing) == 86);
-const _: () = assert!(::core::mem::offset_of!(UI, user_select) == 87);
-const _: () = assert!(::core::mem::offset_of!(UI, interactivity) == 88);
-const _: () = assert!(::core::mem::offset_of!(UI, resize) == 89);
-const _: () = assert!(::core::mem::offset_of!(UI, cursor) == 92);
-const _: () = assert!(::core::mem::offset_of!(UI, cursor_image_count) == 96);
-const _: () = assert!(::core::mem::offset_of!(UI, cursor_images) == 104);
-const _: () = assert!(::core::mem::offset_of!(UI, touch_action) == 112);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_behavior) == 116);
-const _: () = assert!(::core::mem::offset_of!(UI, overscroll_behavior) == 117);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_type) == 119);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_mandatory) == 120);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_align) == 121);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_stop_always) == 123);
-const _: () = assert!(::core::mem::offset_of!(UI, overflow_anchor_none) == 124);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_padding_auto) == 125);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_padding) == 136);
-const _: () = assert!(::core::mem::offset_of!(UI, scroll_margin) == 232);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_color_auto) == 36);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_color) == 40);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_text_auto) == 72);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_text) == 76);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_shape) == 108);
+const _: () = assert!(::core::mem::offset_of!(UI, caret_animation) == 109);
+const _: () = assert!(::core::mem::offset_of!(UI, field_sizing) == 110);
+const _: () = assert!(::core::mem::offset_of!(UI, user_select) == 111);
+const _: () = assert!(::core::mem::offset_of!(UI, interactivity) == 112);
+const _: () = assert!(::core::mem::offset_of!(UI, resize) == 113);
+const _: () = assert!(::core::mem::offset_of!(UI, cursor) == 116);
+const _: () = assert!(::core::mem::offset_of!(UI, cursor_image_count) == 120);
+const _: () = assert!(::core::mem::offset_of!(UI, cursor_images) == 128);
+const _: () = assert!(::core::mem::offset_of!(UI, touch_action) == 136);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_behavior) == 140);
+const _: () = assert!(::core::mem::offset_of!(UI, overscroll_behavior) == 141);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_type) == 143);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_mandatory) == 144);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_align) == 145);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_snap_stop_always) == 147);
+const _: () = assert!(::core::mem::offset_of!(UI, overflow_anchor_none) == 148);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_padding_auto) == 149);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_padding) == 160);
+const _: () = assert!(::core::mem::offset_of!(UI, scroll_margin) == 256);
 impl ::core::default::Default for UI {
     fn default() -> Self {
-        crate::sys::libs::css::UI { appearance: crate::sys::libs::css::Appearance(0), accent_color_auto: true, accent_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, caret_color_auto: true, caret_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, caret_text_auto: true, caret_text: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, caret_shape: crate::sys::libs::css::CaretShape(0), caret_animation: crate::sys::libs::css::CaretAnimation(0), field_sizing: crate::sys::libs::css::FieldSizing(0), user_select: crate::sys::libs::css::UserSelect(0), interactivity: crate::sys::libs::css::Interactivity(0), resize: crate::sys::libs::css::Resize(0), cursor: crate::sys::libs::css::Cursor(0), cursor_image_count: 0, cursor_images: ::core::ptr::null(), touch_action: 0, scroll_behavior: crate::sys::libs::css::ScrollBehavior(0), overscroll_behavior: [crate::sys::libs::css::Overscroll(0); 2], scroll_snap_type: crate::sys::libs::css::SnapAxis(0), scroll_snap_mandatory: false, scroll_snap_align: [crate::sys::libs::css::SnapAlign(0); 2], scroll_snap_stop_always: false, overflow_anchor_none: false, scroll_padding_auto: [true; 4], scroll_padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], scroll_margin: [0e0_f32; 4], }
+        crate::sys::libs::css::UI { appearance: crate::sys::libs::css::Appearance(0), accent_color_auto: true, accent_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, caret_color_auto: true, caret_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, caret_text_auto: true, caret_text: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, caret_shape: crate::sys::libs::css::CaretShape(0), caret_animation: crate::sys::libs::css::CaretAnimation(0), field_sizing: crate::sys::libs::css::FieldSizing(0), user_select: crate::sys::libs::css::UserSelect(0), interactivity: crate::sys::libs::css::Interactivity(0), resize: crate::sys::libs::css::Resize(0), cursor: crate::sys::libs::css::Cursor(0), cursor_image_count: 0, cursor_images: ::core::ptr::null(), touch_action: 0, scroll_behavior: crate::sys::libs::css::ScrollBehavior(0), overscroll_behavior: [crate::sys::libs::css::Overscroll(0); 2], scroll_snap_type: crate::sys::libs::css::SnapAxis(0), scroll_snap_mandatory: false, scroll_snap_align: [crate::sys::libs::css::SnapAlign(0); 2], scroll_snap_stop_always: false, overflow_anchor_none: false, scroll_padding_auto: [true; 4], scroll_padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], scroll_margin: [0e0_f32; 4], }
     }
 }
 
@@ -4119,8 +4366,11 @@ pub struct Columns {
     pub widows: u32,
     pub orphans: u32,
     pub decoration_clone: bool,
+    pub height_auto: bool,
+    pub height: f32,
+    pub wrap: crate::sys::libs::css::ColumnWrap,
 }
-const _: () = assert!(::core::mem::size_of::<Columns>() == 64);
+const _: () = assert!(::core::mem::size_of::<Columns>() == 80);
 const _: () = assert!(::core::mem::align_of::<Columns>() == 4);
 const _: () = assert!(::core::mem::offset_of!(Columns, count) == 0);
 const _: () = assert!(::core::mem::offset_of!(Columns, width_auto) == 4);
@@ -4128,18 +4378,31 @@ const _: () = assert!(::core::mem::offset_of!(Columns, width) == 8);
 const _: () = assert!(::core::mem::offset_of!(Columns, rule_width) == 12);
 const _: () = assert!(::core::mem::offset_of!(Columns, rule_style) == 16);
 const _: () = assert!(::core::mem::offset_of!(Columns, rule_color) == 20);
-const _: () = assert!(::core::mem::offset_of!(Columns, span_all) == 44);
-const _: () = assert!(::core::mem::offset_of!(Columns, fill) == 45);
-const _: () = assert!(::core::mem::offset_of!(Columns, break_before) == 46);
-const _: () = assert!(::core::mem::offset_of!(Columns, break_after) == 47);
-const _: () = assert!(::core::mem::offset_of!(Columns, break_inside) == 48);
-const _: () = assert!(::core::mem::offset_of!(Columns, widows) == 52);
-const _: () = assert!(::core::mem::offset_of!(Columns, orphans) == 56);
-const _: () = assert!(::core::mem::offset_of!(Columns, decoration_clone) == 60);
+const _: () = assert!(::core::mem::offset_of!(Columns, span_all) == 52);
+const _: () = assert!(::core::mem::offset_of!(Columns, fill) == 53);
+const _: () = assert!(::core::mem::offset_of!(Columns, break_before) == 54);
+const _: () = assert!(::core::mem::offset_of!(Columns, break_after) == 55);
+const _: () = assert!(::core::mem::offset_of!(Columns, break_inside) == 56);
+const _: () = assert!(::core::mem::offset_of!(Columns, widows) == 60);
+const _: () = assert!(::core::mem::offset_of!(Columns, orphans) == 64);
+const _: () = assert!(::core::mem::offset_of!(Columns, decoration_clone) == 68);
+const _: () = assert!(::core::mem::offset_of!(Columns, height_auto) == 69);
+const _: () = assert!(::core::mem::offset_of!(Columns, height) == 72);
+const _: () = assert!(::core::mem::offset_of!(Columns, wrap) == 76);
 impl ::core::default::Default for Columns {
     fn default() -> Self {
-        crate::sys::libs::css::Columns { count: 0, width_auto: true, width: 0e0_f32, rule_width: 3e0_f32, rule_style: crate::sys::libs::css::BorderStyle(0), rule_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, span_all: false, fill: crate::sys::libs::css::ColumnFill(0), break_before: crate::sys::libs::css::BreakBetween(0), break_after: crate::sys::libs::css::BreakBetween(0), break_inside: crate::sys::libs::css::BreakInside(0), widows: 2, orphans: 2, decoration_clone: false, }
+        crate::sys::libs::css::Columns { count: 0, width_auto: true, width: 0e0_f32, rule_width: 3e0_f32, rule_style: crate::sys::libs::css::BorderStyle(0), rule_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, span_all: false, fill: crate::sys::libs::css::ColumnFill(0), break_before: crate::sys::libs::css::BreakBetween(0), break_after: crate::sys::libs::css::BreakBetween(0), break_inside: crate::sys::libs::css::BreakInside(0), widows: 2, orphans: 2, decoration_clone: false, height_auto: true, height: 0e0_f32, wrap: crate::sys::libs::css::ColumnWrap(0), }
     }
+}
+
+/// `libs.css.css.ColumnWrap`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct ColumnWrap(pub u8);
+impl ColumnWrap {
+    pub const auto: ColumnWrap = ColumnWrap(0);
+    pub const nowrap: ColumnWrap = ColumnWrap(1);
+    pub const wrap: ColumnWrap = ColumnWrap(2);
 }
 
 /// `libs.css.css.EasingKind`: an enum, its tag; the values Zig names are its constants.
@@ -4696,145 +4959,168 @@ const _: () = assert!(::core::mem::offset_of!(FontFace, descent_override) == 116
 const _: () = assert!(::core::mem::offset_of!(FontFace, line_gap_override) == 120);
 const _: () = assert!(::core::mem::offset_of!(FontFace, size_adjust) == 124);
 
-/// `libs.css.css.FontSizeAdjust__enum_112300`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.FontSizeAdjust__enum_120859`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct FontSizeAdjust__enum_112300(pub u8);
-impl FontSizeAdjust__enum_112300 {
-    pub const none: FontSizeAdjust__enum_112300 = FontSizeAdjust__enum_112300(0);
-    pub const number: FontSizeAdjust__enum_112300 = FontSizeAdjust__enum_112300(1);
-    pub const from_font: FontSizeAdjust__enum_112300 = FontSizeAdjust__enum_112300(2);
+pub struct FontSizeAdjust__enum_120859(pub u8);
+impl FontSizeAdjust__enum_120859 {
+    pub const none: FontSizeAdjust__enum_120859 = FontSizeAdjust__enum_120859(0);
+    pub const number: FontSizeAdjust__enum_120859 = FontSizeAdjust__enum_120859(1);
+    pub const from_font: FontSizeAdjust__enum_120859 = FontSizeAdjust__enum_120859(2);
 }
 
-/// `libs.css.css.Quotes__enum_113831`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Quotes__enum_122413`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Quotes__enum_113831(pub u8);
-impl Quotes__enum_113831 {
-    pub const auto: Quotes__enum_113831 = Quotes__enum_113831(0);
-    pub const none: Quotes__enum_113831 = Quotes__enum_113831(1);
-    pub const match_parent: Quotes__enum_113831 = Quotes__enum_113831(2);
-    pub const list: Quotes__enum_113831 = Quotes__enum_113831(3);
+pub struct Quotes__enum_122413(pub u8);
+impl Quotes__enum_122413 {
+    pub const auto: Quotes__enum_122413 = Quotes__enum_122413(0);
+    pub const none: Quotes__enum_122413 = Quotes__enum_122413(1);
+    pub const match_parent: Quotes__enum_122413 = Quotes__enum_122413(2);
+    pub const list: Quotes__enum_122413 = Quotes__enum_122413(3);
 }
 
-/// `libs.css.css.Text__enum_113865`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Text__enum_122776`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Text__enum_113865(pub u8);
-impl Text__enum_113865 {
-    pub const auto: Text__enum_113865 = Text__enum_113865(0);
-    pub const none: Text__enum_113865 = Text__enum_113865(1);
-    pub const all: Text__enum_113865 = Text__enum_113865(2);
+pub struct Text__enum_122776(pub u8);
+impl Text__enum_122776 {
+    pub const auto: Text__enum_122776 = Text__enum_122776(0);
+    pub const none: Text__enum_122776 = Text__enum_122776(1);
+    pub const all: Text__enum_122776 = Text__enum_122776(2);
 }
 
-/// `libs.css.css.DecorationThickness__enum_114580`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.DecorationThickness__enum_123651`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct DecorationThickness__enum_114580(pub u8);
-impl DecorationThickness__enum_114580 {
-    pub const auto: DecorationThickness__enum_114580 = DecorationThickness__enum_114580(0);
-    pub const from_font: DecorationThickness__enum_114580 = DecorationThickness__enum_114580(1);
-    pub const length: DecorationThickness__enum_114580 = DecorationThickness__enum_114580(2);
+pub struct DecorationThickness__enum_123651(pub u8);
+impl DecorationThickness__enum_123651 {
+    pub const auto: DecorationThickness__enum_123651 = DecorationThickness__enum_123651(0);
+    pub const from_font: DecorationThickness__enum_123651 = DecorationThickness__enum_123651(1);
+    pub const length: DecorationThickness__enum_123651 = DecorationThickness__enum_123651(2);
 }
 
-/// `libs.css.css.Box__enum_114822`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Box__enum_123888`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Box__enum_114822(pub u8);
-impl Box__enum_114822 {
-    pub const luminance: Box__enum_114822 = Box__enum_114822(0);
-    pub const alpha: Box__enum_114822 = Box__enum_114822(1);
+pub struct Box__enum_123888(pub u8);
+impl Box__enum_123888 {
+    pub const luminance: Box__enum_123888 = Box__enum_123888(0);
+    pub const alpha: Box__enum_123888 = Box__enum_123888(1);
 }
 
-/// `libs.css.css.Paint__enum_115636`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Paint__enum_124715`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Paint__enum_115636(pub u8);
-impl Paint__enum_115636 {
-    pub const not_given: Paint__enum_115636 = Paint__enum_115636(0);
-    pub const none: Paint__enum_115636 = Paint__enum_115636(1);
-    pub const colour: Paint__enum_115636 = Paint__enum_115636(2);
+pub struct Paint__enum_124715(pub u8);
+impl Paint__enum_124715 {
+    pub const not_given: Paint__enum_124715 = Paint__enum_124715(0);
+    pub const none: Paint__enum_124715 = Paint__enum_124715(1);
+    pub const colour: Paint__enum_124715 = Paint__enum_124715(2);
 }
 
-/// `libs.css.css.Shape__enum_116228`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Shape__enum_125306`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Shape__enum_116228(pub u8);
-impl Shape__enum_116228 {
-    pub const none: Shape__enum_116228 = Shape__enum_116228(0);
-    pub const non_scaling_stroke: Shape__enum_116228 = Shape__enum_116228(1);
+pub struct Shape__enum_125306(pub u8);
+impl Shape__enum_125306 {
+    pub const none: Shape__enum_125306 = Shape__enum_125306(0);
+    pub const non_scaling_stroke: Shape__enum_125306 = Shape__enum_125306(1);
 }
 
-/// `libs.css.css.ListStyleType__enum_116311`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.ListStyleType__enum_125389`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct ListStyleType__enum_116311(pub u8);
-impl ListStyleType__enum_116311 {
-    pub const none: ListStyleType__enum_116311 = ListStyleType__enum_116311(0);
-    pub const counter_style: ListStyleType__enum_116311 = ListStyleType__enum_116311(1);
-    pub const string: ListStyleType__enum_116311 = ListStyleType__enum_116311(2);
+pub struct ListStyleType__enum_125389(pub u8);
+impl ListStyleType__enum_125389 {
+    pub const none: ListStyleType__enum_125389 = ListStyleType__enum_125389(0);
+    pub const counter_style: ListStyleType__enum_125389 = ListStyleType__enum_125389(1);
+    pub const string: ListStyleType__enum_125389 = ListStyleType__enum_125389(2);
 }
 
-/// `libs.css.css.List__enum_116339`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.List__enum_125417`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct List__enum_116339(pub u8);
-impl List__enum_116339 {
-    pub const outside: List__enum_116339 = List__enum_116339(0);
-    pub const inside: List__enum_116339 = List__enum_116339(1);
+pub struct List__enum_125417(pub u8);
+impl List__enum_125417 {
+    pub const outside: List__enum_125417 = List__enum_125417(0);
+    pub const inside: List__enum_125417 = List__enum_125417(1);
 }
 
-/// `libs.css.css.Generated__enum_116508`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Generated__enum_125583`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Generated__enum_116508(pub u8);
-impl Generated__enum_116508 {
-    pub const normal: Generated__enum_116508 = Generated__enum_116508(0);
-    pub const none: Generated__enum_116508 = Generated__enum_116508(1);
-    pub const list: Generated__enum_116508 = Generated__enum_116508(2);
+pub struct Generated__enum_125583(pub u8);
+impl Generated__enum_125583 {
+    pub const normal: Generated__enum_125583 = Generated__enum_125583(0);
+    pub const none: Generated__enum_125583 = Generated__enum_125583(1);
+    pub const list: Generated__enum_125583 = Generated__enum_125583(2);
 }
 
-/// `libs.css.css.BorderImageWidth__enum_118553`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Layout.WebkitBoxPack`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct BorderImageWidth__enum_118553(pub u8);
-impl BorderImageWidth__enum_118553 {
-    pub const number: BorderImageWidth__enum_118553 = BorderImageWidth__enum_118553(0);
-    pub const length_percentage: BorderImageWidth__enum_118553 = BorderImageWidth__enum_118553(1);
-    pub const auto: BorderImageWidth__enum_118553 = BorderImageWidth__enum_118553(2);
+pub struct Layout_WebkitBoxPack(pub u8);
+impl Layout_WebkitBoxPack {
+    pub const start: Layout_WebkitBoxPack = Layout_WebkitBoxPack(0);
+    pub const end: Layout_WebkitBoxPack = Layout_WebkitBoxPack(1);
+    pub const center: Layout_WebkitBoxPack = Layout_WebkitBoxPack(2);
+    pub const justify: Layout_WebkitBoxPack = Layout_WebkitBoxPack(3);
 }
 
-/// `libs.css.css.ClipPath__enum_118756`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.Layout.WebkitBoxAlign`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct ClipPath__enum_118756(pub u8);
-impl ClipPath__enum_118756 {
-    pub const none: ClipPath__enum_118756 = ClipPath__enum_118756(0);
-    pub const url: ClipPath__enum_118756 = ClipPath__enum_118756(1);
-    pub const shape: ClipPath__enum_118756 = ClipPath__enum_118756(2);
-    pub const r#box: ClipPath__enum_118756 = ClipPath__enum_118756(3);
+pub struct Layout_WebkitBoxAlign(pub u8);
+impl Layout_WebkitBoxAlign {
+    pub const stretch: Layout_WebkitBoxAlign = Layout_WebkitBoxAlign(0);
+    pub const start: Layout_WebkitBoxAlign = Layout_WebkitBoxAlign(1);
+    pub const end: Layout_WebkitBoxAlign = Layout_WebkitBoxAlign(2);
+    pub const center: Layout_WebkitBoxAlign = Layout_WebkitBoxAlign(3);
+    pub const baseline: Layout_WebkitBoxAlign = Layout_WebkitBoxAlign(4);
 }
 
-/// `libs.css.css.OffsetPath__enum_119045`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.BorderImageWidth__enum_127670`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct OffsetPath__enum_119045(pub u8);
-impl OffsetPath__enum_119045 {
-    pub const none: OffsetPath__enum_119045 = OffsetPath__enum_119045(0);
-    pub const ray: OffsetPath__enum_119045 = OffsetPath__enum_119045(1);
-    pub const url: OffsetPath__enum_119045 = OffsetPath__enum_119045(2);
-    pub const shape: OffsetPath__enum_119045 = OffsetPath__enum_119045(3);
-    pub const r#box: OffsetPath__enum_119045 = OffsetPath__enum_119045(4);
+pub struct BorderImageWidth__enum_127670(pub u8);
+impl BorderImageWidth__enum_127670 {
+    pub const number: BorderImageWidth__enum_127670 = BorderImageWidth__enum_127670(0);
+    pub const length_percentage: BorderImageWidth__enum_127670 = BorderImageWidth__enum_127670(1);
+    pub const auto: BorderImageWidth__enum_127670 = BorderImageWidth__enum_127670(2);
 }
 
-/// `libs.css.css.OffsetPlace__enum_119103`: an enum, its tag; the values Zig names are its constants.
+/// `libs.css.css.ClipPath__enum_127873`: an enum, its tag; the values Zig names are its constants.
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct OffsetPlace__enum_119103(pub u8);
-impl OffsetPlace__enum_119103 {
-    pub const normal: OffsetPlace__enum_119103 = OffsetPlace__enum_119103(0);
-    pub const auto: OffsetPlace__enum_119103 = OffsetPlace__enum_119103(1);
-    pub const position: OffsetPlace__enum_119103 = OffsetPlace__enum_119103(2);
+pub struct ClipPath__enum_127873(pub u8);
+impl ClipPath__enum_127873 {
+    pub const none: ClipPath__enum_127873 = ClipPath__enum_127873(0);
+    pub const url: ClipPath__enum_127873 = ClipPath__enum_127873(1);
+    pub const shape: ClipPath__enum_127873 = ClipPath__enum_127873(2);
+    pub const r#box: ClipPath__enum_127873 = ClipPath__enum_127873(3);
+}
+
+/// `libs.css.css.OffsetPath__enum_128162`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct OffsetPath__enum_128162(pub u8);
+impl OffsetPath__enum_128162 {
+    pub const none: OffsetPath__enum_128162 = OffsetPath__enum_128162(0);
+    pub const ray: OffsetPath__enum_128162 = OffsetPath__enum_128162(1);
+    pub const url: OffsetPath__enum_128162 = OffsetPath__enum_128162(2);
+    pub const shape: OffsetPath__enum_128162 = OffsetPath__enum_128162(3);
+    pub const r#box: OffsetPath__enum_128162 = OffsetPath__enum_128162(4);
+}
+
+/// `libs.css.css.OffsetPlace__enum_128220`: an enum, its tag; the values Zig names are its constants.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct OffsetPlace__enum_128220(pub u8);
+impl OffsetPlace__enum_128220 {
+    pub const normal: OffsetPlace__enum_128220 = OffsetPlace__enum_128220(0);
+    pub const auto: OffsetPlace__enum_128220 = OffsetPlace__enum_128220(1);
+    pub const position: OffsetPlace__enum_128220 = OffsetPlace__enum_128220(2);
 }
 pub const CSSNAME: &::core::ffi::CStr = c"css.library";
 pub const CSS_VERSION: u32 = 1;
@@ -4855,6 +5141,9 @@ pub const CSSA_Quirks: u32 = 2147882509;
 pub const CSSA_Language: u32 = 2147882510;
 pub const CSSA_MonospaceSize: u32 = 2147882511;
 pub const CSSA_ReducedMotion: u32 = 2147882512;
+pub const CSSA_Tree: u32 = 2147882513;
+pub const CSSA_Workers: u32 = 2147882514;
+pub const CSSA_Pseudos: u32 = 2147882515;
 pub const CSSSE_SELF: u32 = 1;
 pub const CSSSE_DESCENDANTS: u32 = 2;
 pub const CSSSE_SIBLINGS: u32 = 4;
@@ -4872,6 +5161,7 @@ pub const CSSPE_DETAILS_CONTENT: u32 = 9;
 pub const CSSPE_TARGET_TEXT: u32 = 10;
 pub const CSSPE_SPELLING_ERROR: u32 = 11;
 pub const CSSPE_GRAMMAR_ERROR: u32 = 12;
+pub const CSSPE_CUE: u32 = 13;
 pub const CSSPE_NONE: u32 = 4294967295;
 pub const CSSSC_ACCENT_COLOR: u32 = 0;
 pub const CSSSC_ACCENT_COLOR_TEXT: u32 = 1;
@@ -4906,9 +5196,9 @@ pub const CSSCN_INLINE_SIZE: u32 = 2;
 pub const CSSCN_LAYOUT: u32 = 4;
 pub const CSSCN_STYLE: u32 = 8;
 pub const CSSCN_PAINT: u32 = 16;
-pub const no_effects: crate::sys::libs::css::Effects = crate::sys::libs::css::Effects { background_image_count: 0, background_images: ::core::ptr::null(), background_blend_mode_count: 0, background_blend_modes: ::core::ptr::null(), background_clip_count: 0, background_clips: ::core::ptr::null(), list_style_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, content_image_count: 0, content_images: ::core::ptr::null(), shape_outside_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, box_shadow_count: 0, box_shadows: ::core::ptr::null(), text_shadow_count: 0, text_shadows: ::core::ptr::null(), outline_style: crate::sys::libs::css::OutlineStyle(0), outline_width: 3e0_f32, outline_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, outline_color_auto: true, outline_offset: 0e0_f32, outline_offset_inset: false, border_image: crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_118553(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }, object_fit: crate::sys::libs::css::ObjectFit(0), object_position: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, image_orientation_none: false, backdrop_filter_count: 0, backdrop_filters: ::core::ptr::null(), clip_path: crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_118756(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, mask_image_count: 0, mask_images: ::core::ptr::null(), mask_mode_count: 0, mask_modes: ::core::ptr::null(), mask_repeat_count: 0, mask_repeats: ::core::ptr::null(), mask_position_count: 0, mask_positions: ::core::ptr::null(), mask_clip_count: 0, mask_clips: ::core::ptr::null(), mask_origin_count: 0, mask_origins: ::core::ptr::null(), mask_size_count: 0, mask_sizes: ::core::ptr::null(), mask_composite_count: 0, mask_composites: ::core::ptr::null(), translate: crate::sys::libs::css::Translate { none: true, x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, z: 0e0_f32, }, rotate: crate::sys::libs::css::Rotate { none: true, axis: [0e0_f32, 0e0_f32, 1e0_f32], angle: 0e0_f32, }, scale: crate::sys::libs::css::Scale { none: true, factors: [1e0_f32; 3], }, transform_box: crate::sys::libs::css::TransformBox(4), offset_path: crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_119045(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, offset_distance: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, offset_position: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_119103(0), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_anchor: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_119103(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_rotate_auto: true, offset_rotate: 0e0_f32, text_stroke_width: 0e0_f32, text_stroke_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, text_fill_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, perspective: crate::sys::libs::css::Perspective { none: true, length: 0e0_f32, }, perspective_origin: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, transform_style: crate::sys::libs::css::TransformStyle(0), backface_visibility: crate::sys::libs::css::BackfaceVisibility(0), };
+pub const no_effects: crate::sys::libs::css::Effects = crate::sys::libs::css::Effects { background_image_count: 0, background_images: ::core::ptr::null(), background_blend_mode_count: 0, background_blend_modes: ::core::ptr::null(), background_clip_count: 0, background_clips: ::core::ptr::null(), list_style_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, content_image_count: 0, content_images: ::core::ptr::null(), shape_outside_image: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, box_shadow_count: 0, box_shadows: ::core::ptr::null(), text_shadow_count: 0, text_shadows: ::core::ptr::null(), outline_style: crate::sys::libs::css::OutlineStyle(0), outline_width: 3e0_f32, outline_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, outline_color_auto: true, outline_offset: 0e0_f32, outline_offset_inset: false, border_image: crate::sys::libs::css::BorderImage { source: crate::sys::libs::css::Image { kind: crate::sys::libs::css::ImageKind(0), url: ::core::ptr::null(), base: ::core::ptr::null(), gradient: ::core::ptr::null(), option_count: 0, options: ::core::ptr::null(), colour: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, }, slice: [crate::sys::libs::css::NumberPercentage { value: 1e2_f32, percent: true, }; 4], fill: false, width: [crate::sys::libs::css::BorderImageWidth { kind: crate::sys::libs::css::BorderImageWidth__enum_127670(0), number: 1e0_f32, value: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], outset: [crate::sys::libs::css::NumberLength { value: 0e0_f32, length: false, }; 4], repeat: [crate::sys::libs::css::BorderImageRepeat(0); 2], }, object_fit: crate::sys::libs::css::ObjectFit(0), object_position: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, image_orientation_none: false, backdrop_filter_count: 0, backdrop_filters: ::core::ptr::null(), clip_path: crate::sys::libs::css::ClipPath { kind: crate::sys::libs::css::ClipPath__enum_127873(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, mask_image_count: 0, mask_images: ::core::ptr::null(), mask_mode_count: 0, mask_modes: ::core::ptr::null(), mask_repeat_count: 0, mask_repeats: ::core::ptr::null(), mask_position_count: 0, mask_positions: ::core::ptr::null(), mask_clip_count: 0, mask_clips: ::core::ptr::null(), mask_origin_count: 0, mask_origins: ::core::ptr::null(), mask_size_count: 0, mask_sizes: ::core::ptr::null(), mask_composite_count: 0, mask_composites: ::core::ptr::null(), translate: crate::sys::libs::css::Translate { none: true, x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, z: 0e0_f32, }, rotate: crate::sys::libs::css::Rotate { none: true, axis: [0e0_f32, 0e0_f32, 1e0_f32], angle: 0e0_f32, }, scale: crate::sys::libs::css::Scale { none: true, factors: [1e0_f32; 3], }, transform_box: crate::sys::libs::css::TransformBox(4), offset_path: crate::sys::libs::css::OffsetPath { kind: crate::sys::libs::css::OffsetPath__enum_128162(0), url: ::core::ptr::null(), shape: crate::sys::libs::css::ShapeOutside { kind: crate::sys::libs::css::ShapeKind(0), r#box: crate::sys::libs::css::ShapeBox(0), box_given: false, fill_rule: crate::sys::libs::css::FillRule(0), lengths: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], radius: [crate::sys::libs::css::ShapeRadius(1); 2], at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], at_given: false, round: [crate::sys::libs::css::Radius { horizontal: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, vertical: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }; 4], round_given: false, point_count: 0, points: ::core::ptr::null(), path: ::core::ptr::null(), command_count: 0, commands: ::core::ptr::null(), image: crate::sys::libs::css::BackgroundImage { url: ::core::ptr::null(), base: ::core::ptr::null(), }, }, ray_angle: 0e0_f32, ray_size: crate::sys::libs::css::RaySize(0), ray_contain: false, ray_at_given: false, ray_at: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }; 2], r#box: crate::sys::libs::css::GeometryBox(0), box_given: false, }, offset_distance: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, offset_position: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_128220(0), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_anchor: crate::sys::libs::css::OffsetPlace { kind: crate::sys::libs::css::OffsetPlace__enum_128220(1), x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }, }, offset_rotate_auto: true, offset_rotate: 0e0_f32, text_stroke_width: 0e0_f32, text_stroke_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, text_fill_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, perspective: crate::sys::libs::css::Perspective { none: true, length: 0e0_f32, }, perspective_origin: crate::sys::libs::css::LengthPair { x: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, y: crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 5e1_f32, kind: crate::sys::libs::css::LengthKind(1), expression: ::core::ptr::null(), }, }, transform_style: crate::sys::libs::css::TransformStyle(0), backface_visibility: crate::sys::libs::css::BackfaceVisibility(0), };
 pub const no_grid: crate::sys::libs::css::Grid = crate::sys::libs::css::Grid { template_columns: crate::sys::libs::css::TrackList { kind: crate::sys::libs::css::TrackListKind(0), count: 0, items: ::core::ptr::null(), }, template_rows: crate::sys::libs::css::TrackList { kind: crate::sys::libs::css::TrackListKind(0), count: 0, items: ::core::ptr::null(), }, template_areas: crate::sys::libs::css::GridAreas { rows: 0, columns: 0, count: 0, areas: ::core::ptr::null(), }, auto_column_count: 0, auto_columns: ::core::ptr::null(), auto_row_count: 0, auto_rows: ::core::ptr::null(), auto_flow_column: false, auto_flow_dense: false, row_start: crate::sys::libs::css::GridLine { kind: crate::sys::libs::css::GridLineKind(0), number: 0, name: ::core::ptr::null(), }, row_end: crate::sys::libs::css::GridLine { kind: crate::sys::libs::css::GridLineKind(0), number: 0, name: ::core::ptr::null(), }, column_start: crate::sys::libs::css::GridLine { kind: crate::sys::libs::css::GridLineKind(0), number: 0, name: ::core::ptr::null(), }, column_end: crate::sys::libs::css::GridLine { kind: crate::sys::libs::css::GridLineKind(0), number: 0, name: ::core::ptr::null(), }, };
-pub const no_ui: crate::sys::libs::css::UI = crate::sys::libs::css::UI { appearance: crate::sys::libs::css::Appearance(0), accent_color_auto: true, accent_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, }, caret_color_auto: true, caret_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, caret_text_auto: true, caret_text: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, caret_shape: crate::sys::libs::css::CaretShape(0), caret_animation: crate::sys::libs::css::CaretAnimation(0), field_sizing: crate::sys::libs::css::FieldSizing(0), user_select: crate::sys::libs::css::UserSelect(0), interactivity: crate::sys::libs::css::Interactivity(0), resize: crate::sys::libs::css::Resize(0), cursor: crate::sys::libs::css::Cursor(0), cursor_image_count: 0, cursor_images: ::core::ptr::null(), touch_action: 0, scroll_behavior: crate::sys::libs::css::ScrollBehavior(0), overscroll_behavior: [crate::sys::libs::css::Overscroll(0); 2], scroll_snap_type: crate::sys::libs::css::SnapAxis(0), scroll_snap_mandatory: false, scroll_snap_align: [crate::sys::libs::css::SnapAlign(0); 2], scroll_snap_stop_always: false, overflow_anchor_none: false, scroll_padding_auto: [true; 4], scroll_padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], scroll_margin: [0e0_f32; 4], };
+pub const no_ui: crate::sys::libs::css::UI = crate::sys::libs::css::UI { appearance: crate::sys::libs::css::Appearance(0), accent_color_auto: true, accent_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: false, via_current: false, made: 0, }, caret_color_auto: true, caret_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, caret_text_auto: true, caret_text: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, caret_shape: crate::sys::libs::css::CaretShape(0), caret_animation: crate::sys::libs::css::CaretAnimation(0), field_sizing: crate::sys::libs::css::FieldSizing(0), user_select: crate::sys::libs::css::UserSelect(0), interactivity: crate::sys::libs::css::Interactivity(0), resize: crate::sys::libs::css::Resize(0), cursor: crate::sys::libs::css::Cursor(0), cursor_image_count: 0, cursor_images: ::core::ptr::null(), touch_action: 0, scroll_behavior: crate::sys::libs::css::ScrollBehavior(0), overscroll_behavior: [crate::sys::libs::css::Overscroll(0); 2], scroll_snap_type: crate::sys::libs::css::SnapAxis(0), scroll_snap_mandatory: false, scroll_snap_align: [crate::sys::libs::css::SnapAlign(0); 2], scroll_snap_stop_always: false, overflow_anchor_none: false, scroll_padding_auto: [true; 4], scroll_padding: [crate::sys::libs::css::LengthPercentage { px: 0e0_f32, percent: 0e0_f32, kind: crate::sys::libs::css::LengthKind(0), expression: ::core::ptr::null(), }; 4], scroll_margin: [0e0_f32; 4], };
 pub const no_containment: crate::sys::libs::css::Containment = crate::sys::libs::css::Containment { contain: 0, content_visibility: crate::sys::libs::css::ContentVisibility(0), container_type: crate::sys::libs::css::ContainerType(0), intrinsic_width: crate::sys::libs::css::IntrinsicSize { auto: false, none: true, length: 0e0_f32, }, intrinsic_height: crate::sys::libs::css::IntrinsicSize { auto: false, none: true, length: 0e0_f32, }, container_name_count: 0, container_names: ::core::ptr::null(), queried: false, };
-pub const no_columns: crate::sys::libs::css::Columns = crate::sys::libs::css::Columns { count: 0, width_auto: true, width: 0e0_f32, rule_width: 3e0_f32, rule_style: crate::sys::libs::css::BorderStyle(0), rule_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, }, span_all: false, fill: crate::sys::libs::css::ColumnFill(0), break_before: crate::sys::libs::css::BreakBetween(0), break_after: crate::sys::libs::css::BreakBetween(0), break_inside: crate::sys::libs::css::BreakInside(0), widows: 2, orphans: 2, decoration_clone: false, };
+pub const no_columns: crate::sys::libs::css::Columns = crate::sys::libs::css::Columns { count: 0, width_auto: true, width: 0e0_f32, rule_width: 3e0_f32, rule_style: crate::sys::libs::css::BorderStyle(0), rule_color: crate::sys::libs::css::Colour { argb: 4278190080, c: [0e0_f32; 3], alpha: 1e0_f32, space: crate::sys::libs::css::ColourSpace(0), none: 0, legacy: true, current: true, via_current: false, made: 0, }, span_all: false, fill: crate::sys::libs::css::ColumnFill(0), break_before: crate::sys::libs::css::BreakBetween(0), break_after: crate::sys::libs::css::BreakBetween(0), break_inside: crate::sys::libs::css::BreakInside(0), widows: 2, orphans: 2, decoration_clone: false, height_auto: true, height: 0e0_f32, wrap: crate::sys::libs::css::ColumnWrap(0), };
 pub const no_animations: crate::sys::libs::css::Animations = crate::sys::libs::css::Animations { name_count: 0, names: ::core::ptr::null(), duration_count: 0, durations: ::core::ptr::null(), easing_count: 0, easings: ::core::ptr::null(), iteration_count: 0, iterations: ::core::ptr::null(), direction_count: 0, directions: ::core::ptr::null(), play_state_count: 0, play_states: ::core::ptr::null(), delay_count: 0, delays: ::core::ptr::null(), fill_mode_count: 0, fill_modes: ::core::ptr::null(), composition_count: 0, compositions: ::core::ptr::null(), timeline_count: 0, timelines: ::core::ptr::null(), range_start_count: 0, range_starts: ::core::ptr::null(), range_end_count: 0, range_ends: ::core::ptr::null(), transition_none: false, transition_property_count: 0, transition_properties: ::core::ptr::null(), transition_duration_count: 0, transition_durations: ::core::ptr::null(), transition_easing_count: 0, transition_easings: ::core::ptr::null(), transition_delay_count: 0, transition_delays: ::core::ptr::null(), transition_behavior_count: 0, transition_behaviors: ::core::ptr::null(), scroll_timeline_name_count: 0, scroll_timeline_names: ::core::ptr::null(), scroll_timeline_axis_count: 0, scroll_timeline_axes: ::core::ptr::null(), view_timeline_name_count: 0, view_timeline_names: ::core::ptr::null(), view_timeline_axis_count: 0, view_timeline_axes: ::core::ptr::null(), view_timeline_inset_count: 0, view_timeline_insets: ::core::ptr::null(), timeline_scope_all: false, timeline_scope_count: 0, timeline_scope: ::core::ptr::null(), };
