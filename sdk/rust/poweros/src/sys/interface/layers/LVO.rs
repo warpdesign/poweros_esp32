@@ -36,3 +36,4 @@ pub const HideLayer: isize = -280;
 pub const ShowLayer: isize = -288;
 pub const FlyLayer: isize = -296;
 pub const RehomeLayerInfo: isize = -304;
+pub const ChangeLayerPicture: isize = -312;

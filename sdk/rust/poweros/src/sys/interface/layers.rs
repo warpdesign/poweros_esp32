@@ -459,4 +459,20 @@ impl crate::sys::interface::layers::LayersBase {
             f(self as *const Self as *mut Self, info, rp)
         }
     }
+    /// Show `picture` in place of the picture a composed layer shows, over
+    /// the same area, copying to the display only `changed` - the layer's
+    /// coordinates, where it differs from the picture before it - and all
+    /// of it whenever that part is shown again. False, with the picture
+    /// before it still shown, for a layer that shows none, a picture not
+    /// in the display's pixels, or one smaller than the area.
+    ///
+    /// Vector 38 (LVO -312).
+    #[inline(always)]
+    pub unsafe fn ChangeLayerPicture(&self, layer: *mut crate::sys::libs::layers::Layer, picture: *const crate::sys::libs::rtg::bitmaps::Surface, changed: *const crate::sys::libs::graphics::Rect) -> bool {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::layers::LayersBase, *mut crate::sys::libs::layers::Layer, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::graphics::Rect) -> bool = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -312);
+            f(self as *const Self as *mut Self, layer, picture, changed)
+        }
+    }
 }

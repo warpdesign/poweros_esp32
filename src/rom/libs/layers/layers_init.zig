@@ -71,10 +71,12 @@ pub const LIBRARY_VERSION = 0;
 /// 21: a composed layer sized gives its buffer the new memory through
 /// rtg.library's SwapBitMapMemory, in one step under rtg's locks, so a
 /// capture reading the buffer meanwhile reads it whole before or after.
-pub const LIBRARY_REVISION = 21;
+/// 22: a picture a layer shows changed for the next, only what differs
+/// copied on to the display (ChangeLayerPicture) - a page's frames.
+pub const LIBRARY_REVISION = 22;
 
 /// dd.mm.yyyy, the form every module's `$VER:` string uses.
-const BUILD_DATE = "13.12.2026";
+const BUILD_DATE = "15.12.2026";
 
 /// The `$VER:` string, NUL first so a scan of the image finds it.
 const LIBRARY_VERSION_STRING =

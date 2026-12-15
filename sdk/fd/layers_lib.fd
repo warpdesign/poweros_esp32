@@ -153,4 +153,11 @@ bool FlyLayer(*layers.Layer layer, *const graphics.Rect area)
 /// the new display from then on. False, with the LayerInfo as it was, for
 /// a display in another pixel format or one of no size.
 bool RehomeLayerInfo(*layers.LayerInfo info, *graphics.RastPort rp)
+/// Show `picture` in place of the picture a composed layer shows, over
+/// the same area, copying to the display only `changed` - the layer's
+/// coordinates, where it differs from the picture before it - and all
+/// of it whenever that part is shown again. False, with the picture
+/// before it still shown, for a layer that shows none, a picture not
+/// in the display's pixels, or one smaller than the area.
+bool ChangeLayerPicture(*layers.Layer layer, *const rtg.Surface picture, ?*const graphics.Rect changed)
 ##end

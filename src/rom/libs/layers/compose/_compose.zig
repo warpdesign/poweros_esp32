@@ -363,6 +363,33 @@ pub fn showPicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface, 
     return true;
 }
 
+/// Another picture in place of the one a layer shows, over the same
+/// area, and of it only what `changed` covers copied on to the display:
+/// the rest is the same as in the picture before it. False, with the
+/// picture before it still shown, where the layer shows none, the new one
+/// is in other pixels or smaller than the area. The caller holds the
+/// layer.
+///
+/// INPUTS:
+/// - `lb` - the library.
+/// - `layer` - the layer.
+/// - `picture` - the new picture.
+/// - `changed` - what differs, in the layer's coordinates; null for
+///   nothing.
+pub fn changePicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface, changed: ?Rect) bool {
+    if (layer.picture == null) return false;
+    if (picture.format != layer.info.surface.format) return false;
+    const area = layer.picture_area;
+    if (area.width() > @as(i32, @intCast(picture.width)) or area.height() > @as(i32, @intCast(picture.height))) return false;
+    layer.picture = picture;
+    const what = changed orelse return true;
+    const cut = Rect.intersect(what, area);
+    if (cut.isEmpty()) return true;
+    const ox, const oy = super.origin(layer);
+    showLayer(lb, layer, cut.offset(ox, oy));
+    return true;
+}
+
 /// The picture a layer shows put into its buffer, where it stays, and no
 /// longer shown in place of it: the display shows the same as before.
 /// The caller holds the layer.

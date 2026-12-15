@@ -36,3 +36,4 @@ pub type HideLayer = unsafe extern "C" fn(*mut crate::sys::interface::layers::La
 pub type ShowLayer = unsafe extern "C" fn(*mut crate::sys::interface::layers::LayersBase, *mut crate::sys::libs::layers::Layer) -> bool;
 pub type FlyLayer = unsafe extern "C" fn(*mut crate::sys::interface::layers::LayersBase, *mut crate::sys::libs::layers::Layer, *const crate::sys::libs::graphics::Rect) -> bool;
 pub type RehomeLayerInfo = unsafe extern "C" fn(*mut crate::sys::interface::layers::LayersBase, *mut crate::sys::libs::layers::LayerInfo, *mut crate::sys::libs::graphics::RastPort) -> bool;
+pub type ChangeLayerPicture = unsafe extern "C" fn(*mut crate::sys::interface::layers::LayersBase, *mut crate::sys::libs::layers::Layer, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::graphics::Rect) -> bool;

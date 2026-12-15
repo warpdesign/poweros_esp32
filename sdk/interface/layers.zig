@@ -56,6 +56,7 @@ pub const LVO = struct {
     pub const ShowLayer = libraries.lvo(35);
     pub const FlyLayer = libraries.lvo(36);
     pub const RehomeLayerInfo = libraries.lvo(37);
+    pub const ChangeLayerPicture = libraries.lvo(38);
 };
 
 /// Each function's type, by its name in LVO. The first argument is the
@@ -95,6 +96,7 @@ pub const Fn = struct {
     pub const ShowLayer = *const fn (*LayersBase, *layers.Layer) callconv(.c) bool;
     pub const FlyLayer = *const fn (*LayersBase, *layers.Layer, *const graphics.Rect) callconv(.c) bool;
     pub const RehomeLayerInfo = *const fn (*LayersBase, *layers.LayerInfo, *graphics.RastPort) callconv(.c) bool;
+    pub const ChangeLayerPicture = *const fn (*LayersBase, *layers.Layer, *const rtg.Surface, ?*const graphics.Rect) callconv(.c) bool;
 };
 
 /// The library's base. Its methods are the library's functions, and
@@ -343,5 +345,15 @@ pub const LayersBase = opaque {
     /// a display in another pixel format or one of no size.
     pub fn RehomeLayerInfo(self: *LayersBase, info: *layers.LayerInfo, rp: *graphics.RastPort) bool {
         return libraries.call(self, LVO.RehomeLayerInfo, Fn.RehomeLayerInfo, .{ info, rp });
+    }
+
+    /// Show `picture` in place of the picture a composed layer shows, over
+    /// the same area, copying to the display only `changed` - the layer's
+    /// coordinates, where it differs from the picture before it - and all
+    /// of it whenever that part is shown again. False, with the picture
+    /// before it still shown, for a layer that shows none, a picture not
+    /// in the display's pixels, or one smaller than the area.
+    pub fn ChangeLayerPicture(self: *LayersBase, layer: *layers.Layer, picture: *const rtg.Surface, changed: ?*const graphics.Rect) bool {
+        return libraries.call(self, LVO.ChangeLayerPicture, Fn.ChangeLayerPicture, .{ layer, picture, changed });
     }
 };

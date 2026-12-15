@@ -37494,6 +37494,21 @@ static inline bool RehomeLayerInfo(struct LayersBase *_base, struct LayerInfo *i
     return ((bool (*)(struct LayersBase *, struct LayerInfo *, struct RastPort *))POWEROS_VECTOR(_base, -304))(_base, info, rp);
 }
 
+/*
+ * Show `picture` in place of the picture a composed layer shows, over
+ * the same area, copying to the display only `changed` - the layer's
+ * coordinates, where it differs from the picture before it - and all
+ * of it whenever that part is shown again. False, with the picture
+ * before it still shown, for a layer that shows none, a picture not
+ * in the display's pixels, or one smaller than the area.
+ *
+ * Vector 38 (LVO -312).
+ */
+static inline bool ChangeLayerPicture(struct LayersBase *_base, struct layers_Layer *layer, const struct rtg_Surface *picture, const struct graphics_Rect *changed)
+{
+    return ((bool (*)(struct LayersBase *, struct layers_Layer *, const struct rtg_Surface *, const struct graphics_Rect *))POWEROS_VECTOR(_base, -312))(_base, layer, picture, changed);
+}
+
 /* --- intuition --- */
 
 /*

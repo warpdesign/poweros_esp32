@@ -1575,6 +1575,61 @@ test "composed: a picture shown in a layer is copied from where it is, and left 
     try tearDown(lb);
 }
 
+test "composed: a picture changed for the next, only what it says differs copied on to the display" {
+    const lb = try setUp();
+    defer kexec.deinit();
+    const c = try Composed.make(lb);
+
+    const where = Rect{ .min_x = 2, .min_y = 2, .max_x = 22, .max_y = 12 };
+    const layer = try layerAt(lb, c.info, &where, layers.LAYERSMART);
+    if (!compose.built) {
+        base(lb).DeleteLayer(layer);
+        c.done(lb);
+        return tearDown(lb);
+    }
+
+    // Two pictures of 8 by 4 that take turns, shown at (4,2) of the
+    // layer: on the display from (6,4).
+    var one: [8 * 4]u16 = @splat(green);
+    var two: [8 * 4]u16 = @splat(blue);
+    const first = rtg.Surface{ .pixels = @ptrCast(&one), .width = 8, .height = 4, .pitch = 8 * 2, .size_bytes = @sizeOf(@TypeOf(one)), .format = .rgb565 };
+    const second = rtg.Surface{ .pixels = @ptrCast(&two), .width = 8, .height = 4, .pitch = 8 * 2, .size_bytes = @sizeOf(@TypeOf(two)), .format = .rgb565 };
+    const area = Rect{ .min_x = 4, .min_y = 2, .max_x = 12, .max_y = 6 };
+
+    // None shown yet: nothing to change.
+    try testing.expect(!base(lb).ChangeLayerPicture(layer, &second, null));
+    try testing.expect(base(lb).ShowLayerPicture(layer, &first, &area));
+    try testing.expectEqual(green, c.at(6, 4));
+
+    // The second in its place, of which the first two columns are said to
+    // differ: those copied, the rest left as the first had it.
+    const changed = Rect{ .min_x = 4, .min_y = 2, .max_x = 6, .max_y = 6 };
+    try testing.expect(base(lb).ChangeLayerPicture(layer, &second, &changed));
+    try testing.expectEqual(blue, c.at(6, 4));
+    try testing.expectEqual(blue, c.at(7, 7));
+    try testing.expectEqual(green, c.at(8, 4));
+    try testing.expectEqual(green, c.at(13, 7));
+
+    // Shown again - uncovered - it is all the second's.
+    const front_where = Rect{ .min_x = 0, .min_y = 0, .max_x = 20, .max_y = 10 };
+    const front = try layerAt(lb, c.info, &front_where, layers.LAYERSIMPLE);
+    base(lb).DeleteLayer(front);
+    try testing.expectEqual(blue, c.at(8, 4));
+    try testing.expectEqual(blue, c.at(13, 7));
+
+    // In another format, or smaller than the area, it is refused and the
+    // second stays.
+    const other = rtg.Surface{ .pixels = @ptrCast(&one), .width = 8, .height = 4, .pitch = 8 * 2, .size_bytes = @sizeOf(@TypeOf(one)), .format = .bgra32 };
+    try testing.expect(!base(lb).ChangeLayerPicture(layer, &other, null));
+    const small = rtg.Surface{ .pixels = @ptrCast(&one), .width = 4, .height = 4, .pitch = 8 * 2, .size_bytes = @sizeOf(@TypeOf(one)), .format = .rgb565 };
+    try testing.expect(!base(lb).ChangeLayerPicture(layer, &small, null));
+
+    try testing.expect(base(lb).ShowLayerPicture(layer, null, null));
+    base(lb).DeleteLayer(layer);
+    c.done(lb);
+    try tearDown(lb);
+}
+
 /// A layer of a composed LayerInfo, with what it looks like.
 fn lookingLayer(lb: *LayersBase, info: *layers.LayerInfo, where: *const Rect, corners: usize, shadow: usize, opacity: usize) !*layers.Layer {
     const tags = [_]TagItem{
