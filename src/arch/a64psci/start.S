@@ -73,6 +73,11 @@
    came on a stack with no room. */
 #define MAX_CORES       4
 #define FAULT_STACK_SIZE 2048
+/* A stack of each core's own for backing a stack in the reservations'
+   window, and how far below its stack pointer an exception needs it
+   backed: the frame, and what the exception's code takes below it. */
+#define GROW_STACK_SIZE 8192
+#define STACK_HEADROOM_PAGES 8
 
 /* EL2's registers as the kernel leaves them: EL1 runs AArch64 and is not
    trapped; it reads the physical counter and timer; the FPU and the
@@ -585,9 +590,42 @@ _vectors:
     unexpected 10
     unexpected 11
 
+    /* Whether the page of sp - 1 - k * 4 KiB may be written: a translation
+       of it (AT), and to .Lgrow when there is none. x0 only. */
+    .macro backed k
+    sub     x0, sp, #\k, lsl #12
+    sub     x0, x0, #1
+    at      s1e1w, x0
+    isb
+    mrs     x0, par_el1
+    tbnz    x0, #0, .Lgrow
+    .endm
+
     .section .text.trap, "ax"
     .balign 16
 _trap_common:
+    /* A stack in the reservations' window (vm.zig: 512 GiB to 128 TiB) -
+       a C thread's - has memory only where it was touched: its pages from
+       just below the stack pointer down to STACK_HEADROOM_PAGES under it
+       are made sure of first, before the frame goes there, each looked
+       up with AT. One that has none is given it in .Lgrow. */
+    mov     x0, sp
+    lsr     x0, x0, #39
+    cbz     x0, .Lram_stack
+    cmp     x0, #256
+    b.hs    _trap_bad_stack
+    backed  0
+    backed  1
+    backed  2
+    backed  3
+    backed  4
+    backed  5
+    backed  6
+    backed  7
+    backed  8
+    b       .Lsave
+
+.Lram_stack:
     /* The stack it came on must be in RAM with room for the frame: a
        task that ran off its stack would otherwise have every exception
        from here on push its frame further into nothing. One that has no
@@ -604,6 +642,7 @@ _trap_common:
     cmp     sp, x0
     b.hs    _trap_bad_stack
 
+.Lsave:
     sub     sp, sp, #FRAME_SIZE
     stp     x2, x3, [sp, #F_X(2)]
     stp     x4, x5, [sp, #F_X(4)]
@@ -712,6 +751,134 @@ _trap_common:
     ldr     x30, [x0, #F_X(30)]
     ldp     x0, x1, [x0, #F_X(0)]
     eret
+
+/*
+ * A window stack's page below the stack pointer with no memory: on the
+ * core's grow stack - the kind and the stack pointer at its top, every
+ * register the call may change below them, in a frame's places -
+ * a64_grow_stack(sp) (trap.zig) gives its pages memory. Then all of it
+ * back, and:
+ * - 0, done: the exception taken as any other, at .Lsave;
+ * - 1, exec's pool of pages empty for now: the exception left to come
+ *   again - an svc made again, its ELR past it - until the pool's task
+ *   has grown it;
+ * - 2, a page that may not be written - the stack ran into its guard:
+ *   _trap_bad_stack, as a RAM stack with no room goes.
+ * x0 and x1 are still in TPIDR_EL0 and TPIDRRO_EL0, x1 the kind.
+ */
+.Lgrow:
+    mrs     x0, tpidr_el1
+    add     x0, x0, #1
+    lsl     x0, x0, #13             /* (core + 1) * GROW_STACK_SIZE */
+    orr     x0, x0, x1              /* the kind in its low bits, 0 there */
+    adrp    x1, a64_grow_stacks
+    add     x1, x1, :lo12:a64_grow_stacks
+    add     x0, x0, x1
+    and     x1, x0, #0xF
+    bic     x0, x0, #0xF
+    str     x1, [x0, #-8]
+    mov     x1, sp
+    str     x1, [x0, #-16]
+    sub     sp, x0, #(16 + FRAME_SIZE)
+    stp     x2, x3, [sp, #F_X(2)]
+    stp     x4, x5, [sp, #F_X(4)]
+    stp     x6, x7, [sp, #F_X(6)]
+    stp     x8, x9, [sp, #F_X(8)]
+    stp     x10, x11, [sp, #F_X(10)]
+    stp     x12, x13, [sp, #F_X(12)]
+    stp     x14, x15, [sp, #F_X(14)]
+    stp     x16, x17, [sp, #F_X(16)]
+    stp     x18, x19, [sp, #F_X(18)]
+    stp     x20, x21, [sp, #F_X(20)]
+    stp     x22, x23, [sp, #F_X(22)]
+    stp     x24, x25, [sp, #F_X(24)]
+    stp     x26, x27, [sp, #F_X(26)]
+    stp     x28, x29, [sp, #F_X(28)]
+    str     x30, [sp, #F_X(30)]
+    mrs     x2, fpcr
+    mrs     x3, fpsr
+    stp     x2, x3, [sp, #F_FPCR]
+    stp     q0, q1, [sp, #F_Q(0)]
+    stp     q2, q3, [sp, #F_Q(2)]
+    stp     q4, q5, [sp, #F_Q(4)]
+    stp     q6, q7, [sp, #F_Q(6)]
+    stp     q8, q9, [sp, #F_Q(8)]
+    stp     q10, q11, [sp, #F_Q(10)]
+    stp     q12, q13, [sp, #F_Q(12)]
+    stp     q14, q15, [sp, #F_Q(14)]
+    stp     q16, q17, [sp, #F_Q(16)]
+    stp     q18, q19, [sp, #F_Q(18)]
+    stp     q20, q21, [sp, #F_Q(20)]
+    stp     q22, q23, [sp, #F_Q(22)]
+    stp     q24, q25, [sp, #F_Q(24)]
+    stp     q26, q27, [sp, #F_Q(26)]
+    stp     q28, q29, [sp, #F_Q(28)]
+    stp     q30, q31, [sp, #F_Q(30)]
+    ldr     x0, [sp, #FRAME_SIZE]   /* the stack pointer it came with */
+    mov     x29, #0
+    bl      a64_grow_stack
+    str     x0, [sp, #F_X(0)]
+    ldp     q0, q1, [sp, #F_Q(0)]
+    ldp     q2, q3, [sp, #F_Q(2)]
+    ldp     q4, q5, [sp, #F_Q(4)]
+    ldp     q6, q7, [sp, #F_Q(6)]
+    ldp     q8, q9, [sp, #F_Q(8)]
+    ldp     q10, q11, [sp, #F_Q(10)]
+    ldp     q12, q13, [sp, #F_Q(12)]
+    ldp     q14, q15, [sp, #F_Q(14)]
+    ldp     q16, q17, [sp, #F_Q(16)]
+    ldp     q18, q19, [sp, #F_Q(18)]
+    ldp     q20, q21, [sp, #F_Q(20)]
+    ldp     q22, q23, [sp, #F_Q(22)]
+    ldp     q24, q25, [sp, #F_Q(24)]
+    ldp     q26, q27, [sp, #F_Q(26)]
+    ldp     q28, q29, [sp, #F_Q(28)]
+    ldp     q30, q31, [sp, #F_Q(30)]
+    ldp     x2, x3, [sp, #F_FPCR]
+    msr     fpcr, x2
+    msr     fpsr, x3
+    ldp     x2, x3, [sp, #F_X(2)]
+    ldp     x4, x5, [sp, #F_X(4)]
+    ldp     x6, x7, [sp, #F_X(6)]
+    ldp     x8, x9, [sp, #F_X(8)]
+    ldp     x10, x11, [sp, #F_X(10)]
+    ldp     x12, x13, [sp, #F_X(12)]
+    ldp     x14, x15, [sp, #F_X(14)]
+    ldp     x16, x17, [sp, #F_X(16)]
+    ldp     x18, x19, [sp, #F_X(18)]
+    ldp     x20, x21, [sp, #F_X(20)]
+    ldp     x22, x23, [sp, #F_X(22)]
+    ldp     x24, x25, [sp, #F_X(24)]
+    ldp     x26, x27, [sp, #F_X(26)]
+    ldp     x28, x29, [sp, #F_X(28)]
+    ldr     x30, [sp, #F_X(30)]
+    ldr     x0, [sp, #F_X(0)]       /* what a64_grow_stack answered */
+    add     sp, sp, #FRAME_SIZE
+    ldr     x1, [sp, #8]            /* the kind */
+    cbnz    x0, .Lgrow_not
+    ldr     x0, [sp]
+    mov     sp, x0
+    b       .Lsave
+.Lgrow_not:
+    cmp     x0, #1
+    b.ne    .Lgrow_overflow
+    ldr     x0, [sp]
+    mov     sp, x0
+    cbnz    x1, 1f                  /* an svc: KIND_SYNC with its class */
+    mrs     x0, esr_el1
+    ubfx    x0, x0, #26, #6
+    cmp     x0, #0x15
+    b.ne    1f
+    mrs     x0, elr_el1
+    sub     x0, x0, #4
+    msr     elr_el1, x0
+1:  mrs     x0, tpidr_el0
+    mrs     x1, tpidrro_el0
+    eret
+.Lgrow_overflow:
+    ldr     x0, [sp]
+    mov     sp, x0
+    b       _trap_bad_stack
     .size _trap_common, . - _trap_common
 
 /*
@@ -766,6 +933,9 @@ _trap_unexpected:
     .global a64_fault_stacks
 a64_fault_stacks:
     .space  MAX_CORES * FAULT_STACK_SIZE
+    .balign 16
+a64_grow_stacks:
+    .space  MAX_CORES * GROW_STACK_SIZE
 
 /*
  * i32 a64_call_on_stack(usize stack_upper, fn code, void *arg), for

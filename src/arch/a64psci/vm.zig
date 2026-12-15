@@ -7,7 +7,10 @@
 //!
 //! **A reservation's tables** are made as it needs them: a level-1 table
 //! for each 512 GiB of the window it is in, a level-2 table for each GiB,
-//! its entries 2 MiB granules. A granule whose pages are all alike and
+//! its entries 2 MiB granules. A GiB whose granules are all alike and
+//! have no memory is one level-1 entry, invalid, and has no level-2 table
+//! - a page process's reservations are terabytes, 4 KiB of table a GiB -
+//! until something in it differs; a granule whose pages are all alike and
 //! have no memory is one entry, invalid; a granule with pages of
 //! different access, or with memory, has a level-3 table of 4 KiB pages.
 //!
@@ -45,7 +48,7 @@ extern var a64_page_l0: [512]u64;
 
 const gib: usize = 1 << 30;
 const granule: usize = 2 << 20;
-const page: usize = 4096;
+pub const page: usize = 4096;
 const l0_span: usize = 512 * gib;
 const window_first = 1;
 const window_last = 255;
@@ -162,7 +165,9 @@ const Spare = struct {
     freed: [64]usize = undefined,
     n_freed: usize = 0,
 
+    /// From a task: the pool's lock taken, as the tables' is (probeStack).
     fn fill(s: *Spare) bool {
+        probeStack();
         for (&s.pages) |*p| if (p.* == 0) {
             p.* = take();
             if (p.* == 0) return false;
@@ -199,6 +204,7 @@ const Spare = struct {
     }
 
     fn flush(s: *Spare) void {
+        probeStack();
         for (s.freed[0..s.n_freed]) |a| exec.vm.givePage(a);
         s.n_freed = 0;
     }
@@ -233,11 +239,29 @@ fn l2(address: usize, spare: ?*Spare) ?*[512]u64 {
     const e = &t1[l1Index(address)];
     if (isTable(e.*)) return tableOf(e.*);
     const s = spare orelse return null;
-    const t = s.use();
+    return l2From(e, s.use());
+}
+
+/// A GiB's level-2 table made of the zeroed page `t` - each granule what
+/// the GiB's own entry says, where it is a reservation's - and put in
+/// its level-1 entry `e`. Under the lock.
+fn l2From(e: *u64, t: usize) *[512]u64 {
+    const t2: *[512]u64 = @ptrFromInt(t);
+    if (e.* & SW_RESERVED != 0) {
+        for (t2) |*x| x.* = e.*;
+    }
     published();
     e.* = @as(u64, t) | DESC_TABLE;
     published();
-    return tableOf(e.*);
+    return t2;
+}
+
+/// Under the lock: the level-1 entry of the GiB `address` is in, where
+/// its 512 GiB has a table.
+fn l1Entry(address: usize) ?*u64 {
+    const e0 = a64_page_l0[l0Index(address)];
+    if (!isTable(e0)) return null;
+    return &tableOf(e0)[l1Index(address)];
 }
 
 /// Under the lock: the level-3 table of the granule `address` is in, made
@@ -274,13 +298,27 @@ fn reserve(base: *ExecBase, address: usize, size: usize) bool {
             return false;
         }
         lock_acquire();
-        while (at < end) : (at += granule) {
+        while (at < end) {
+            // A whole GiB: its level-1 entry, no level-2 table - its 512
+            // GiB's level-1 table taken from the spares where it has none.
+            if (at % gib == 0 and end - at >= gib) {
+                if (!isTable(a64_page_l0[l0Index(at)]) and spare.left() == 0) break;
+                if (l1(at, &spare)) |t1| {
+                    const e1 = &t1[l1Index(at)];
+                    if (!isTable(e1.*)) {
+                        e1.* = reservedEntry(sdk.exec.VMA_NONE);
+                        at += gib;
+                        continue;
+                    }
+                } else break;
+            }
             // A GiB with no table yet takes a spare page, and its 512 GiB
             // with none another: too few left, the lock let go and more
             // taken.
             if (tablesNeeded(at) > spare.left()) break;
             const t2 = l2(at, &spare).?;
             t2[l2Index(at)] = reservedEntry(sdk.exec.VMA_NONE);
+            at += granule;
         }
         published();
         lock_release();
@@ -290,8 +328,33 @@ fn reserve(base: *ExecBase, address: usize, size: usize) bool {
 }
 
 fn lock_acquire() void {
+    probeStack();
     sys_base.iface().AcquireLock(&lock);
 }
+
+/// Whether `address` is in the window.
+pub fn inWindow(address: usize) bool {
+    return address >= window_base and address < window_base + window_size;
+}
+
+/// The stack below here touched, on a stack in the window, before the
+/// lock is taken: a fault on a page of it with the lock held - a call
+/// from a C thread's stack going deeper than it had - would wait for
+/// the lock its own fault needs. An exception's code has its pages
+/// already (start.S); a task's call has them made now, with nothing
+/// held.
+pub fn probeStack() void {
+    const sp = asm volatile ("mov %[sp], sp"
+        : [sp] "=r" (-> usize),
+    );
+    if (!inWindow(sp)) return;
+    var k: usize = 1;
+    while (k <= probe_pages) : (k += 1) _ = @as(*volatile u8, @ptrFromInt(sp - k * page)).*;
+}
+
+/// How many pages below the stack pointer probeStack touches: more than
+/// any of this file's code under the lock takes.
+const probe_pages = 4;
 
 fn lock_release() void {
     sys_base.iface().ReleaseLock(&lock);
@@ -302,7 +365,22 @@ fn release(base: *ExecBase, address: usize, size: usize) void {
     var at = address;
     while (at < address + size) : (at += granule) {
         var spare: Spare = .{};
+        // A GiB that is one entry: gone whole, or made a table to be cut.
+        if (!spare.fill()) {
+            spare.done();
+            return;
+        }
         lock_acquire();
+        if (l1Entry(at)) |e1| if (!isTable(e1.*) and e1.* != 0) {
+            if (at % gib == 0 and address + size - at >= gib) {
+                e1.* = 0;
+                lock_release();
+                spare.done();
+                at += gib - granule;
+                continue;
+            }
+            _ = l2From(e1, spare.use());
+        };
         if (l2(at, null)) |t2| {
             const e = &t2[l2Index(at)];
             if (isTable(e.*)) {
@@ -333,6 +411,58 @@ fn release(base: *ExecBase, address: usize, size: usize) void {
         lock_release();
         spare.done();
     }
+    freeEmptyTables(address, address + size);
+}
+
+/// The level-2 tables of `[start, end)`'s GiBs that a release left with no
+/// entry given back, and a level-1 table with none: a page process's
+/// terabytes of reservations would leave thousands of them, 4 KiB each,
+/// after it ended. Every core's TLB forgets the walks through them.
+fn freeEmptyTables(start: usize, end: usize) void {
+    var at = std.mem.alignBackward(usize, start, gib);
+    while (at < end) {
+        var spare: Spare = .{};
+        var freed = false;
+        lock_acquire();
+        // A 512 GiB's GiBs, as far as the range goes, under one hold.
+        const l0_end = @min(std.mem.alignForward(usize, at + 1, l0_span), end);
+        if (l1(at, null)) |t1| {
+            while (at < l0_end) : (at += gib) {
+                const e1 = &t1[l1Index(at)];
+                if (!isTable(e1.*) or !allZero(tableOf(e1.*))) continue;
+                const t2 = tableOf(e1.*);
+                e1.* = 0;
+                spare.free(@intFromPtr(t2));
+                freed = true;
+                if (spare.full()) break;
+            }
+            if (at >= l0_end and allZero(t1)) {
+                a64_page_l0[l0Index(at - 1)] = 0;
+                spare.free(@intFromPtr(t1));
+                freed = true;
+            }
+        } else at = l0_end;
+        if (freed) forgetAll();
+        lock_release();
+        spare.done();
+    }
+}
+
+fn allZero(t: *const [512]u64) bool {
+    for (t) |x| {
+        if (x != 0) return false;
+    }
+    return true;
+}
+
+/// Every core's TLB emptied, walks and all: after a table is let go of.
+fn forgetAll() void {
+    asm volatile (
+        \\dsb ishst
+        \\tlbi vmalle1is
+        \\dsb ish
+        \\isb
+        ::: .{ .memory = true });
 }
 
 /// `access` for the pages of `[address, address + size)`, all in one
@@ -347,7 +477,7 @@ fn setInGranule(address: usize, size: usize, access: u32, populate: bool) bool {
             return false;
         }
         lock_acquire();
-        const t2 = l2(at, null).?;
+        const t2 = l2(at, &spare).?;
         const e2 = &t2[l2Index(at)];
         if (whole and !populate and !isTable(e2.*)) {
             // All of a granule with no memory: its one entry.
@@ -394,6 +524,18 @@ fn setAccess(base: *ExecBase, address: usize, size: usize, access: u32, populate
     var at = address;
     const end = address + size;
     while (at < end) {
+        // A whole GiB that is one entry: its entry's access.
+        if (at % gib == 0 and end - at >= gib and !populate) {
+            lock_acquire();
+            if (l1Entry(at)) |e1| if (!isTable(e1.*) and e1.* & SW_RESERVED != 0) {
+                e1.* = reservedEntry(access);
+                published();
+                lock_release();
+                at += gib;
+                continue;
+            };
+            lock_release();
+        }
         const next = @min(std.mem.alignForward(usize, at + 1, granule), end);
         if (!setInGranule(at, next - at, access, populate)) return false;
         at = next;
@@ -408,7 +550,12 @@ fn discard(base: *ExecBase, address: usize, size: usize) void {
     while (at < end) {
         var spare: Spare = .{};
         lock_acquire();
-        const t2 = l2(at, null).?;
+        const t2 = l2(at, null) orelse {
+            // A GiB that is one entry: no memory in it.
+            lock_release();
+            at = std.mem.alignForward(usize, at + 1, gib);
+            continue;
+        };
         const e2 = t2[l2Index(at)];
         if (!isTable(e2)) {
             // No memory in it to give back.
@@ -492,16 +639,70 @@ pub fn fault(address: usize, esr: u64) bool {
     };
 }
 
+/// What the window's tables hold, for C:memowners: the tables of each
+/// level, and the pages with memory - the pool's, and callers' own
+/// (MapAddress). Every table and every pool page is a page of exec's pool.
+pub const Census = struct { l1: usize = 0, l2: usize = 0, l3: usize = 0, pages: usize = 0, foreign: usize = 0 };
+
+pub fn census() Census {
+    var c: Census = .{};
+    lock_acquire();
+    defer lock_release();
+    for (a64_page_l0[window_first .. window_last + 1]) |e0| {
+        if (!isTable(e0)) continue;
+        c.l1 += 1;
+        for (tableOf(e0)) |e1| {
+            if (!isTable(e1)) continue;
+            c.l2 += 1;
+            for (tableOf(e1)) |e2| {
+                if (!isTable(e2)) continue;
+                c.l3 += 1;
+                for (tableOf(e2)) |x| {
+                    if (x & DESC_VALID == 0) continue;
+                    if (x & SW_FOREIGN != 0) c.foreign += 1 else c.pages += 1;
+                }
+            }
+        }
+    }
+    return c;
+}
+
 const Faulted = enum { mapped, refused, no_page };
+
+/// The pages of `[low, high)` of a stack in the window given memory
+/// where they have none, from the highest down: 0 when they all have it,
+/// 1 when exec's pool ran out on the way (some may have it), 2 when one
+/// may not be written - a guard, or no reservation's - and those below
+/// it are left. From an exception (trap.zig).
+pub fn backStack(low: usize, high: usize) u64 {
+    if (high <= low or !inWindow(low) or !inWindow(high - 1)) return 2;
+    var at = std.mem.alignBackward(usize, high - 1, page);
+    const last = std.mem.alignBackward(usize, low, page);
+    defer exec.vm.poke(sys_base);
+    while (true) : (at -= page) {
+        switch (faultLocked(at, VMA_WRITE)) {
+            .mapped => {},
+            .refused => return 2,
+            .no_page => return if (exec.vm.mayRefill()) 1 else 2,
+        }
+        if (at == last) return 0;
+    }
+}
 
 fn faultLocked(address: usize, want: u32) Faulted {
     lock_acquire();
     defer lock_release();
     const e0 = a64_page_l0[l0Index(address)];
     if (!isTable(e0)) return .refused;
-    const e1 = tableOf(e0)[l1Index(address)];
-    if (!isTable(e1)) return .refused;
-    const e2 = &tableOf(e1)[l2Index(address)];
+    const e1 = &tableOf(e0)[l1Index(address)];
+    if (!isTable(e1.*)) {
+        // A GiB that is one entry: its level-2 table first.
+        if (e1.* & SW_RESERVED == 0 or accessOfInvalid(e1.*) & want != want) return .refused;
+        const t = exec.vm.takePage(sys_base, true);
+        if (t == 0) return .no_page;
+        _ = l2From(e1, t);
+    }
+    const e2 = &tableOf(e1.*)[l2Index(address)];
     var t3: *[512]u64 = undefined;
     if (isTable(e2.*)) {
         t3 = tableOf(e2.*);

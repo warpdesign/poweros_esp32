@@ -229,8 +229,17 @@ fn handle(frame: *Frame, kind: Kind) void {
     // Before exec is up there is nobody to ask.
     if (!exec.initialized) fatal(frame, "an exception before exec");
     // A page of a reservation touched for the first time: given memory,
-    // and the instruction run again (vm.zig).
-    if ((class == @intFromEnum(Class.data_abort) or class == @intFromEnum(Class.instruction_abort)) and @import("vm.zig").fault(frame.far, frame.esr)) return;
+    // and the instruction run again (vm.zig). One just below the stack
+    // pointer - a stack in the window growing - has `stack_chunk` below
+    // it given memory too, so that exec's calls from there seldom come to
+    // a page without (vm.zig's backStack).
+    if (class == @intFromEnum(Class.data_abort) or class == @intFromEnum(Class.instruction_abort)) {
+        const vm = @import("vm.zig");
+        const sp = frame.x[31];
+        if (class == @intFromEnum(Class.data_abort) and vm.inWindow(frame.far) and frame.far < sp + vm.page and frame.far + stack_reach >= sp)
+            _ = vm.backStack(frame.far -| stack_chunk, frame.far + 1);
+        if (vm.fault(frame.far, frame.esr)) return;
+    }
     var info: exec.TrapInfo = .{
         .number = class,
         .pc = frame.elr,
@@ -279,6 +288,34 @@ pub fn causeName(code: u32) [:0]const u8 {
         _ => "unknown",
     };
 }
+
+/// How much of a window stack a fault on it gives memory to, below the
+/// page it touched; and how far below the stack pointer a fault is taken
+/// to be the stack's own - a frame made at once, then written.
+const stack_chunk: usize = 64 * 1024;
+const stack_reach: usize = 1 << 20;
+
+/// A window stack's pages below `sp` given memory before an exception's
+/// frame goes there, from start.S's .Lgrow on the core's grow stack,
+/// every exception masked: the frame and STACK_HEADROOM_PAGES of 4 KiB
+/// below it. 0 when they have it, 1 when exec's pool is empty for now
+/// (the exception comes again), 2 when a page may not be written - the
+/// stack ran into its guard.
+export fn a64_grow_stack(sp: u64) callconv(.c) u64 {
+    const vm = @import("vm.zig");
+    if (!exec.initialized) return vm.backStack(sp -| (grow_headroom + 1), sp);
+    // An exception's code, to exec: what this signals (the pool's refill
+    // task) and the locks it lets go switch no task here, on the grow
+    // stack - a switch that comes due waits for the end of the exception
+    // that is taken next, on the task's own stack (SFF_SAR stays set).
+    exec.interruptEnter(exec.SysBase);
+    defer exec.SysBase.cpu().int_depth -= 1;
+    return vm.backStack(sp -| (grow_headroom + 1), sp);
+}
+
+/// start.S's STACK_HEADROOM_PAGES, of 4 KiB: what an exception's code
+/// takes on the stack it came on, its frame included.
+const grow_headroom: usize = 8 * 4096;
 
 /// An exception that came on a stack with no room for its frame, from
 /// start.S on the core's fault stack: what it had of where it was - the

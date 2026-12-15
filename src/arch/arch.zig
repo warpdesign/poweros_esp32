@@ -64,6 +64,11 @@ pub const timer = switch (chip) {
     .a64psci, .a64v80 => @import("a64psci/timer.zig"),
     .x64uefi => @import("x64uefi/timer.zig"),
 };
+/// The reservations' page tables, where the chip has them.
+pub const vm: ?type = switch (chip) {
+    .a64psci, .a64v80 => @import("a64psci/vm.zig"),
+    else => null,
+};
 pub const trap = switch (chip) {
     .esp32s3 => @import("esp32s3/trap.zig"),
     .esp32p4 => @import("esp32p4/trap.zig"),
