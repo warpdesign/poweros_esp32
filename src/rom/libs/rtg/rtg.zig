@@ -222,6 +222,7 @@ test {
     _ = @import("transport/txcolor.zig");
     _ = @import("transport/txparam.zig");
     _ = @import("video/_video.zig");
+    _ = @import("picture/_picture.zig");
     _ = @import("video/closevideolayer.zig");
     _ = @import("video/movevideolayer.zig");
     _ = @import("video/openvideolayer.zig");

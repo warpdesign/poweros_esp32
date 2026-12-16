@@ -20,7 +20,7 @@ const _board = @import("_board.zig");
 /// fn DeleteBoard(rb: *RtgBase, board: ?*rtg.RtgBoard) void
 /// ```
 ///
-/// SINCE: 1.0. LVO -300.
+/// SINCE: 1.0. LVO -312.
 ///
 /// INPUTS:
 /// - `board` - the board, as `CreateBoard` answered it. Null does nothing.
@@ -40,8 +40,8 @@ const _board = @import("_board.zig");
 /// (`WaitVBlank`) is refused - it stays on the list, which is how a
 /// caller sees it - and nothing of it is touched: the waiter would be
 /// left linked into a list that is freed. So is one with a video layer
-/// or a capture still open (`CloseVideoLayer`, `CloseDisplayCapture`
-/// first). Otherwise it is taken off the display first, then every buffer
+/// or a capture still open, or a picture laid over one of its buffers
+/// (`CloseVideoLayer`, `CloseDisplayCapture`, `UnlayPicture` first). Otherwise it is taken off the display first, then every buffer
 /// it still has is freed, the driver's `destroy` is called, and the board
 /// leaves the list and its device. The driver is one board less.
 ///
@@ -80,6 +80,7 @@ pub fn DeleteBoard(rb: *RtgBase, board: ?*rtg.RtgBoard) void {
     // freed, and a video layer or a capture is someone's handle on it.
     if (frames.waiting(sys, &private.frames)) return;
     if (private.video_layers != 0) return;
+    if (@atomicLoad(u32, &private.picture_count, .acquire) != 0) return;
     if (@atomicLoad(u32, &private.capture_count, .acquire) != 0) return;
 
     // Nothing is left looking at it, and nothing of it is left up: a

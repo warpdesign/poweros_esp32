@@ -23,6 +23,7 @@ const damages = @import("../compose/_damage.zig");
 const pixels = @import("../compose/_pixels.zig");
 const video = @import("../video/_video.zig");
 const captures = @import("_capture.zig");
+const pictures = @import("../picture/_picture.zig");
 
 const Box = damages.Box;
 
@@ -312,9 +313,14 @@ const Job = struct {
         const columns = job.box.right - job.box.left;
         const out = if (job.same) job.intoAt(y) else scratch.?;
         const source = job.from_pixels.? + @as(usize, y) * job.from_pitch + @as(usize, job.box.left) * job.from_bytes;
-        sys.CopyMem(source, out, @as(usize, columns) * job.from_bytes);
-
         const private = boards.privateOf(job.board);
+        // The pictures laid over the buffer, as the glass has them.
+        if (private.picture_count != 0) {
+            _ = pictures.row(sys, private, job.kept.capture.bitmap.?, y, job.box.left, columns, job.from_bytes, source, out, true);
+        } else {
+            sys.CopyMem(source, out, @as(usize, columns) * job.from_bytes);
+        }
+
         const map = video.Map{ .dx = job.left, .dy = job.top };
         var node = private.video_list.first();
         while (node) |n| : (node = n.next()) video.layRow(video.ofNode(n), job.from_format, map, y, job.box.left, columns, out);

@@ -87,6 +87,7 @@ const flips = @import("_flip.zig");
 const scaling = @import("_scale.zig");
 const captures = @import("../capture/_capture.zig");
 const video = @import("../video/_video.zig");
+const pictures = @import("../picture/_picture.zig");
 
 /// What the library keeps for a board's picture, beside the bands
 /// (`Private.bands`), the pointer and the overlay (`RtgBoard`).
@@ -289,6 +290,8 @@ fn readable(board: *const rtg.RtgBoard, mode: *const rtg.RtgMode, bands: []const
 /// - `bands` - the bands, checked for that mode.
 pub fn plain(board: *rtg.RtgBoard, mode: *const rtg.RtgMode, bands: []const rtg.RtgBand) bool {
     if (!composes(board)) return true;
+    // A picture laid over a buffer shown is the library's to lay.
+    if (pictures.overBands(boards.privateOf(board), bands)) return false;
     const state = stateOf(board);
     // A picture the library mirrors or keeps black is its own.
     if (state.mirror_x or state.mirror_y or state.dark) return false;
@@ -402,7 +405,21 @@ pub fn place(rb: *RtgBase, board: *rtg.RtgBoard, mode: *const rtg.RtgMode, bands
     state.height = mode.height;
     state.bytes = if (takes(rb, mode.format)) rb.iface().RtgFormatBits(@intFromEnum(mode.format)) / 8 else 0;
     state.format = mode.format;
+    flattenScaled(rb, board);
     return kept;
+}
+
+/// Each picture over a buffer a band now shows scaled copied into the
+/// buffer whole: such a band is mixed from the buffer's own rows, and the
+/// picture is copied in as it changes from now on (`pictures.copiesInto`).
+fn flattenScaled(rb: *RtgBase, board: *rtg.RtgBoard) void {
+    const private = boards.privateOf(board);
+    if (private.picture_count == 0) return;
+    var node = private.pictures.first();
+    while (node) |n| : (node = n.next()) {
+        const one = pictures.ofNode(n);
+        if (pictures.copiesInto(board, one)) pictures.flatten(rb, one, one.picture.area);
+    }
 }
 
 /// What was in place before a show that was refused, in place again.
@@ -481,7 +498,7 @@ pub const Target = struct {
 /// inside the picture; RTGERR_BAD_FORMAT in a mode whose pixels are not
 /// whole bytes, and on a board in no mode.
 pub fn lines(rb: *RtgBase, board: *rtg.RtgBoard, area: *const rtg.RtgRect, into: [*]u8, pitch: u32) i32 {
-    return linesWith(rb, board, area, into, pitch, .{ .overlay = laysOverlay(board), .pointer = laysPointer(board) });
+    return linesWith(rb, board, area, into, pitch, .{ .overlay = laysOverlay(board), .pointer = laysPointer(board), .planes = false });
 }
 
 /// What is laid over the bands as a rectangle is composed.
@@ -493,6 +510,10 @@ pub const Over = struct {
     /// The film of each of the board's video layers, where the picture has
     /// its key; the caller holds the board's `kept_lock`.
     video: bool = false,
+    /// The pictures laid over the bands' buffers that a plane of the
+    /// board's shows, as well as the others: what the glass has. Clear
+    /// for the board's own picture, which the planes lie over.
+    planes: bool = true,
 };
 
 /// The pixels of a rectangle of the board's display as `lines` makes
@@ -531,6 +552,11 @@ pub fn linesWith(rb: *RtgBase, board: *rtg.RtgBoard, area: *const rtg.RtgRect, i
     else
         .{ .first = into, .stride = @intCast(pitch) };
     const bands = private.bands[0..private.band_count];
+    const any_pictures = private.picture_count != 0;
+    var laid: u64 = 0;
+    defer if (laid != 0) {
+        _ = @atomicRmw(u64, &state.flip.laid_pixels, .Add, laid, .monotonic);
+    };
 
     var row: u32 = 0;
     while (row < rows) : (row += 1) {
@@ -554,6 +580,10 @@ pub fn linesWith(rb: *RtgBase, board: *rtg.RtgBoard, area: *const rtg.RtgRect, i
             continue;
         }
         const from = bitmap.pixels.? + @as(usize, line) * bitmap.pitch + @as(usize, left) * state.bytes;
+        if (any_pictures) {
+            laid += pictures.row(sys, private, bitmap, line, left, columns, state.bytes, from, out, over.planes);
+            continue;
+        }
         sys.CopyMem(from, out, row_bytes);
     }
 
@@ -779,6 +809,20 @@ fn settle(rb: *RtgBase, board: *rtg.RtgBoard, changed: *const Changed) i32 {
     }
     deliver(rb, board, changed);
     return err.RTGERR_OK;
+}
+
+/// After a picture was laid over a buffer or taken off one: the board
+/// shown the other way where it is plain no longer, or plain again.
+///
+/// INPUTS:
+/// - `rb` - the library.
+/// - `board` - the board; its lock, its flip lock where it is flipped
+///   and its compose lock are held.
+///
+/// RESULT:
+/// RTGERR_OK, or what the driver answered.
+pub fn resettle(rb: *RtgBase, board: *rtg.RtgBoard) i32 {
+    return settle(rb, board, &.{});
 }
 
 /// The whole picture put on the glass again, after a change to how all

@@ -64,3 +64,6 @@ pub const ReadDisplayCapture: isize = -504;
 pub const MoveDisplayCapture: isize = -512;
 pub const CloseDisplayCapture: isize = -520;
 pub const SwapBitMapMemory: isize = -528;
+pub const LayPicture: isize = -536;
+pub const ChangePicture: isize = -544;
+pub const UnlayPicture: isize = -552;

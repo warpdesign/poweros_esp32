@@ -110,6 +110,7 @@ pub fn setUp(rb: *RtgBase, board: *rtg.RtgBoard) void {
     const private = boards.privateOf(board);
     sys.NewList(&private.captures);
     sys.NewList(&private.video_list);
+    sys.NewList(&private.pictures);
     sys.InitLock(&private.capture_lock, "rtg capture", exec.LOCKORDER_DRIVER + 1, 0);
     sys.InitSemaphore(&private.kept_lock);
 }

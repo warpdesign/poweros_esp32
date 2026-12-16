@@ -128,6 +128,16 @@ pub const Log = struct {
     /// often it was asked for frames of its own.
     flips: u32 = 0,
     last_flip: ?*rtg.RtgBitMap = null,
+    /// A flipped board's plane for pictures (`picture_plane`): how often
+    /// it was shown pixels and let go, what it shows now and where, and
+    /// the frames flipped to when it was last shown or let go.
+    plane_shows: u32 = 0,
+    plane_hides: u32 = 0,
+    plane_pixels: ?[*]const u8 = null,
+    plane_pitch: u32 = 0,
+    plane_place: rtg.RtgRect = .{},
+    plane_flips_shown: u32 = 0,
+    plane_flips_hidden: u32 = 0,
     frames_asked: u32 = 0,
     /// The frame a show handed the board to start on, with a mode set
     /// anew.
@@ -333,6 +343,11 @@ pub const State = struct {
     /// for no frame, unless a test says RTGERR_OK - then it waits for
     /// one - or an error.
     flip_answer: i32 = rtg.boards.RTGFLIP_TAKEN,
+    /// Make the next flipped board one with a plane for pictures laid
+    /// over a buffer (`RtgPictureOps`), which answers its `show` with
+    /// `plane_answer`.
+    picture_plane: bool = false,
+    plane_answer: i32 = err.RTGERR_OK,
     /// The frames the next flipped board hands the library: none of its
     /// own (`.library`), two of its own, or the same one twice.
     own_frames: enum { library, two, one } = .library,
@@ -1114,6 +1129,37 @@ const flipped_ops = rtg.RtgBoardOps{
     .engine = &engine_group,
 };
 
+/// A plane for pictures: it keeps what it is shown, as the glass would.
+fn planeShow(board: *rtg.RtgBoard, unit: u32, pixels: [*]const u8, pitch: u32, place: *const rtg.RtgRect) callconv(.c) i32 {
+    _ = unit;
+    const state = stateOfBoard(board);
+    if (state.plane_answer != err.RTGERR_OK) return state.plane_answer;
+    const log = &state.log;
+    log.plane_shows += 1;
+    log.plane_pixels = pixels;
+    log.plane_pitch = pitch;
+    log.plane_place = place.*;
+    log.plane_flips_shown = log.flips;
+    return err.RTGERR_OK;
+}
+
+fn planeHide(board: *rtg.RtgBoard, unit: u32) callconv(.c) void {
+    _ = unit;
+    const log = &stateOfBoard(board).log;
+    log.plane_hides += 1;
+    log.plane_pixels = null;
+    log.plane_flips_hidden = log.flips;
+}
+
+const picture_group = rtg.RtgPictureOps{ .count = 1, .show = &planeShow, .hide = &planeHide };
+
+/// A flipped board with a plane for pictures.
+const picture_plane_ops = made: {
+    var more = flipped_ops;
+    more.pictures = &picture_group;
+    break :made more;
+};
+
 /// The same, with frames of its own.
 const own_frames_ops = made: {
     var more = flipped_ops;
@@ -1332,7 +1378,7 @@ fn makeOutput(driver: *rtg.RtgDriver, device: *rtg.RtgDevice, unit: u32) ?*rtg.R
     const board = driver.rtg_base.CreateBoard(driver, device, &.{
         .label = labels[unit],
         .ops = if (state.flipped)
-            (if (state.hardware) &flipped_hardware_ops else if (state.own_frames == .library) &flipped_ops else &own_frames_ops)
+            (if (state.hardware) &flipped_hardware_ops else if (state.picture_plane) &picture_plane_ops else if (state.own_frames == .library) &flipped_ops else &own_frames_ops)
         else if (state.composed)
             (if (state.hardware) &composed_hardware_ops else if (state.connector) &composed_connector_ops else &composed_ops)
         else if (state.connector)

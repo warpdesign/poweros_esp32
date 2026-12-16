@@ -212,8 +212,14 @@ pub struct RtgBoardStats {
     pub rows_refreshed: u32,
     pub underruns: u32,
     pub blanks: u32,
+    pub frames_made: u32,
+    pub direct_flips: u32,
+    pub composed_kpixels: u32,
+    pub compose_ms: u32,
+    pub laid_kpixels: u32,
+    pub plane_changes: u32,
 }
-const _: () = assert!(::core::mem::size_of::<RtgBoardStats>() == 84);
+const _: () = assert!(::core::mem::size_of::<RtgBoardStats>() == 108);
 const _: () = assert!(::core::mem::align_of::<RtgBoardStats>() == 4);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, frames) == 0);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, late_frames) == 4);
@@ -236,9 +242,15 @@ const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, refreshes_dropped) 
 const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, rows_refreshed) == 72);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, underruns) == 76);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, blanks) == 80);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, frames_made) == 84);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, direct_flips) == 88);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, composed_kpixels) == 92);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, compose_ms) == 96);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, laid_kpixels) == 100);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardStats, plane_changes) == 104);
 impl ::core::default::Default for RtgBoardStats {
     fn default() -> Self {
-        crate::sys::libs::rtg::boards::RtgBoardStats { frames: 0, late_frames: 0, worst_late_us: 0, starved_frames: 0, realigns: 0, last_gap_us: 0, worst_gap_us: 0, long_gaps: 0, slow_gaps: 0, refills: 0, late_refills: 0, stream_at: 0, total_walk: 0, walk_frames: 0, buffer_swaps: 0, failed_sends: 0, refreshes: 0, refreshes_dropped: 0, rows_refreshed: 0, underruns: 0, blanks: 0, }
+        crate::sys::libs::rtg::boards::RtgBoardStats { frames: 0, late_frames: 0, worst_late_us: 0, starved_frames: 0, realigns: 0, last_gap_us: 0, worst_gap_us: 0, long_gaps: 0, slow_gaps: 0, refills: 0, late_refills: 0, stream_at: 0, total_walk: 0, walk_frames: 0, buffer_swaps: 0, failed_sends: 0, refreshes: 0, refreshes_dropped: 0, rows_refreshed: 0, underruns: 0, blanks: 0, frames_made: 0, direct_flips: 0, composed_kpixels: 0, compose_ms: 0, laid_kpixels: 0, plane_changes: 0, }
     }
 }
 
@@ -322,8 +334,9 @@ pub struct RtgBoardOps {
     pub overlay: *const crate::sys::libs::rtg::boards::RtgOverlayOps,
     pub engine: *const crate::sys::libs::rtg::boards::RtgEngineOps,
     pub video: *const crate::sys::libs::rtg::boards::RtgVideoOps,
+    pub pictures: *const crate::sys::libs::rtg::boards::RtgPictureOps,
 }
-const _: () = assert!(::core::mem::size_of::<RtgBoardOps>() == 152);
+const _: () = assert!(::core::mem::size_of::<RtgBoardOps>() == 160);
 const _: () = assert!(::core::mem::align_of::<RtgBoardOps>() == 8);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, destroy) == 0);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, show) == 8);
@@ -344,9 +357,10 @@ const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, pointer) == 120);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, overlay) == 128);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, engine) == 136);
 const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, video) == 144);
+const _: () = assert!(::core::mem::offset_of!(RtgBoardOps, pictures) == 152);
 impl ::core::default::Default for RtgBoardOps {
     fn default() -> Self {
-        crate::sys::libs::rtg::boards::RtgBoardOps { destroy: ::core::option::Option::None, show: ::core::option::Option::None, detect: ::core::option::Option::None, check_mode: ::core::option::Option::None, refresh: ::core::option::Option::None, update: ::core::option::Option::None, flip: ::core::option::Option::None, frames: ::core::option::Option::None, power: ::core::option::Option::None, set_brightness: ::core::option::Option::None, brightness: ::core::option::Option::None, audio: ::core::option::Option::None, mirror: ::core::option::Option::None, stats: ::core::option::Option::None, control: ::core::option::Option::None, pointer: ::core::ptr::null(), overlay: ::core::ptr::null(), engine: ::core::ptr::null(), video: ::core::ptr::null(), }
+        crate::sys::libs::rtg::boards::RtgBoardOps { destroy: ::core::option::Option::None, show: ::core::option::Option::None, detect: ::core::option::Option::None, check_mode: ::core::option::Option::None, refresh: ::core::option::Option::None, update: ::core::option::Option::None, flip: ::core::option::Option::None, frames: ::core::option::Option::None, power: ::core::option::Option::None, set_brightness: ::core::option::Option::None, brightness: ::core::option::Option::None, audio: ::core::option::Option::None, mirror: ::core::option::Option::None, stats: ::core::option::Option::None, control: ::core::option::Option::None, pointer: ::core::ptr::null(), overlay: ::core::ptr::null(), engine: ::core::ptr::null(), video: ::core::ptr::null(), pictures: ::core::ptr::null(), }
     }
 }
 
@@ -420,6 +434,20 @@ const _: () = assert!(::core::mem::offset_of!(RtgVideoOps, open) == 0);
 const _: () = assert!(::core::mem::offset_of!(RtgVideoOps, close) == 8);
 const _: () = assert!(::core::mem::offset_of!(RtgVideoOps, show) == 16);
 const _: () = assert!(::core::mem::offset_of!(RtgVideoOps, r#move) == 24);
+
+/// `libs.rtg.boards.RtgPictureOps`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct RtgPictureOps {
+    pub count: u32,
+    pub show: unsafe extern "C" fn(*mut crate::sys::libs::rtg::boards::RtgBoard, u32, *const u8, u32, *const crate::sys::libs::rtg::bitmaps::RtgRect) -> i32,
+    pub hide: unsafe extern "C" fn(*mut crate::sys::libs::rtg::boards::RtgBoard, u32),
+}
+const _: () = assert!(::core::mem::size_of::<RtgPictureOps>() == 24);
+const _: () = assert!(::core::mem::align_of::<RtgPictureOps>() == 8);
+const _: () = assert!(::core::mem::offset_of!(RtgPictureOps, count) == 0);
+const _: () = assert!(::core::mem::offset_of!(RtgPictureOps, show) == 8);
+const _: () = assert!(::core::mem::offset_of!(RtgPictureOps, hide) == 16);
 
 /// `libs.rtg.boards.RtgPointerImage`.
 #[repr(C)]

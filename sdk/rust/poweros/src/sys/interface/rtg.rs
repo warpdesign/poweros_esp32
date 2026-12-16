@@ -832,4 +832,46 @@ impl crate::sys::interface::rtg::RtgBase {
             f(self as *const Self as *mut Self, bitmap, other)
         }
     }
+    /// Lay a picture over part of a buffer: its pixels seen in place of the
+    /// buffer's over `area`, read from where they are - by a plane of the
+    /// board where it has one free, else as the library makes the board's
+    /// picture, else copied into the buffer. Null for a picture not in the
+    /// buffer's format, an area outside the buffer, or without memory.
+    ///
+    /// Vector 66 (LVO -536).
+    #[inline(always)]
+    pub unsafe fn LayPicture(&self, bitmap: *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, picture: *const crate::sys::libs::rtg::bitmaps::Surface, area: *const crate::sys::libs::rtg::bitmaps::RtgRect) -> *mut crate::sys::libs::rtg::pictures::RtgPicture {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::rtg::bitmaps::RtgRect) -> *mut crate::sys::libs::rtg::pictures::RtgPicture = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -536);
+            f(self as *const Self as *mut Self, bitmap, picture, area)
+        }
+    }
+    /// Another picture laid in place of the one before, or the same one
+    /// drawn in: `changed`, in the buffer's coordinates, is where the two
+    /// differ - null for nothing. Returns once the one before is no longer
+    /// read. RTGERR_BAD_FORMAT for one in another format, RTGERR_BOUNDS for
+    /// one smaller than the area.
+    ///
+    /// Vector 67 (LVO -544).
+    #[inline(always)]
+    pub unsafe fn ChangePicture(&self, laid: *mut crate::sys::libs::rtg::pictures::RtgPicture, picture: *const crate::sys::libs::rtg::bitmaps::Surface, changed: *const crate::sys::libs::rtg::bitmaps::RtgRect) -> i32 {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::pictures::RtgPicture, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::rtg::bitmaps::RtgRect) -> i32 = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -544);
+            f(self as *const Self as *mut Self, laid, picture, changed)
+        }
+    }
+    /// The buffer seen again where the picture lay, from the next frame;
+    /// returns once the picture is no longer read. Null does nothing.
+    ///
+    /// Vector 68 (LVO -552).
+    #[inline(always)]
+    pub unsafe fn UnlayPicture(&self, laid: *mut crate::sys::libs::rtg::pictures::RtgPicture) {
+        // SAFETY: the caller's - the library open, the arguments what it takes.
+        unsafe {
+            let f: unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::pictures::RtgPicture) = crate::library::vector_at(self as *const Self as *const ::core::ffi::c_void, -552);
+            f(self as *const Self as *mut Self, laid)
+        }
+    }
 }

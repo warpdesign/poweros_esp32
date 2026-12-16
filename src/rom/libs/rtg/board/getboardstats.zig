@@ -29,7 +29,11 @@ const _board = @import("_board.zig");
 /// BEHAVIOR:
 /// The driver fills in what it counts - frames sent, frames late - and the
 /// library adds what it counts itself: how many times a buffer was shown,
-/// and the frames the driver said ended (`blanks`, `FrameDone`). All
+/// the frames the driver said ended (`blanks`, `FrameDone`), and on a
+/// board it composes the pictures it made, the pixels it fetched into
+/// them and the time that took, the pixels taken from pictures laid over
+/// a buffer, and the planes' changes - each going up from the board's
+/// making, so a caller reads them twice and takes the difference. All
 /// zeroes but those for a board that counts nothing.
 /// `BoardControl(RTGCTRL_RESET_STATS)` starts the counts again, except
 /// the frames', which only go up.
@@ -62,5 +66,12 @@ pub fn GetBoardStats(_: *RtgBase, board: *rtg.RtgBoard, stats: *rtg.RtgBoardStat
     const private = privateOf(board);
     whole.buffer_swaps = private.buffer_swaps;
     whole.blanks = frames.count(&private.frames);
+    const flip = &private.compose.flip;
+    whole.frames_made = flip.pictures;
+    whole.direct_flips = flip.direct_flips;
+    whole.composed_kpixels = @truncate(@atomicLoad(u64, &flip.composed_pixels, .monotonic) / 1000);
+    whole.compose_ms = @truncate(@atomicLoad(u64, &flip.compose_us, .monotonic) / 1000);
+    whole.laid_kpixels = @truncate(@atomicLoad(u64, &flip.laid_pixels, .monotonic) / 1000);
+    whole.plane_changes = @atomicLoad(u32, &flip.plane_changes, .monotonic);
     return copyOut(rtg.RtgBoardStats, &whole, stats, size);
 }

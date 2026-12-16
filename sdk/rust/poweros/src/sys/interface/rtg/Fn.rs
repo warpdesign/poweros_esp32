@@ -64,3 +64,6 @@ pub type ReadDisplayCapture = unsafe extern "C" fn(*mut crate::sys::interface::r
 pub type MoveDisplayCapture = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::capture::RtgCapture, i32, i32) -> i32;
 pub type CloseDisplayCapture = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::capture::RtgCapture);
 pub type SwapBitMapMemory = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap) -> i32;
+pub type LayPicture = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::bitmaps::RtgBitMap, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::rtg::bitmaps::RtgRect) -> *mut crate::sys::libs::rtg::pictures::RtgPicture;
+pub type ChangePicture = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::pictures::RtgPicture, *const crate::sys::libs::rtg::bitmaps::Surface, *const crate::sys::libs::rtg::bitmaps::RtgRect) -> i32;
+pub type UnlayPicture = unsafe extern "C" fn(*mut crate::sys::interface::rtg::RtgBase, *mut crate::sys::libs::rtg::pictures::RtgPicture);

@@ -179,6 +179,7 @@ struct RtgPointerOps;
 struct RtgOverlayOps;
 struct RtgEngineOps;
 struct RtgVideoOps;
+struct RtgPictureOps;
 struct RtgPointerImage;
 struct RtgDriver;
 struct RtgDriverOps;
@@ -189,6 +190,7 @@ struct RtgDevice;
 struct RtgDriverInfo;
 struct RtgDeviceInfo;
 struct RtgVideoLayer;
+struct RtgPicture;
 struct RtgCapture;
 struct RtgTransport;
 struct RtgPanelStep;
@@ -1201,7 +1203,7 @@ struct LibraryInit;
 struct LineBreaker;
 struct unicode_LineBreak;
 struct WordBreaker;
-union FixedTagItem__union_60675;
+union FixedTagItem__union_60691;
 
 /* --- Enums and packed structs: their integers. --- */
 /* `libs.exec.nodes.NodeType`: an enum, its tag; the values Zig names are its macros. */
@@ -4139,54 +4141,54 @@ typedef uint32_t Record;
 #define Record_rename ((Record)5)
 #define Record_set_attr ((Record)6)
 #define Record_commit ((Record)7)
-/* `libs.css.css.FontSizeAdjust__enum_120941`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t FontSizeAdjust__enum_120941;
-#define FontSizeAdjust__enum_120941_none ((FontSizeAdjust__enum_120941)0)
-#define FontSizeAdjust__enum_120941_number ((FontSizeAdjust__enum_120941)1)
-#define FontSizeAdjust__enum_120941_from_font ((FontSizeAdjust__enum_120941)2)
-/* `libs.css.css.Quotes__enum_122495`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Quotes__enum_122495;
-#define Quotes__enum_122495_auto_ ((Quotes__enum_122495)0)
-#define Quotes__enum_122495_none ((Quotes__enum_122495)1)
-#define Quotes__enum_122495_match_parent ((Quotes__enum_122495)2)
-#define Quotes__enum_122495_list ((Quotes__enum_122495)3)
-/* `libs.css.css.Text__enum_122858`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Text__enum_122858;
-#define Text__enum_122858_auto_ ((Text__enum_122858)0)
-#define Text__enum_122858_none ((Text__enum_122858)1)
-#define Text__enum_122858_all ((Text__enum_122858)2)
-/* `libs.css.css.DecorationThickness__enum_123733`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t DecorationThickness__enum_123733;
-#define DecorationThickness__enum_123733_auto_ ((DecorationThickness__enum_123733)0)
-#define DecorationThickness__enum_123733_from_font ((DecorationThickness__enum_123733)1)
-#define DecorationThickness__enum_123733_length ((DecorationThickness__enum_123733)2)
-/* `libs.css.css.Box__enum_123970`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Box__enum_123970;
-#define Box__enum_123970_luminance ((Box__enum_123970)0)
-#define Box__enum_123970_alpha ((Box__enum_123970)1)
-/* `libs.css.css.Paint__enum_124797`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Paint__enum_124797;
-#define Paint__enum_124797_not_given ((Paint__enum_124797)0)
-#define Paint__enum_124797_none ((Paint__enum_124797)1)
-#define Paint__enum_124797_colour ((Paint__enum_124797)2)
-/* `libs.css.css.Shape__enum_125388`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Shape__enum_125388;
-#define Shape__enum_125388_none ((Shape__enum_125388)0)
-#define Shape__enum_125388_non_scaling_stroke ((Shape__enum_125388)1)
-/* `libs.css.css.ListStyleType__enum_125471`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ListStyleType__enum_125471;
-#define ListStyleType__enum_125471_none ((ListStyleType__enum_125471)0)
-#define ListStyleType__enum_125471_counter_style ((ListStyleType__enum_125471)1)
-#define ListStyleType__enum_125471_string ((ListStyleType__enum_125471)2)
-/* `libs.css.css.List__enum_125499`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t List__enum_125499;
-#define List__enum_125499_outside ((List__enum_125499)0)
-#define List__enum_125499_inside ((List__enum_125499)1)
-/* `libs.css.css.Generated__enum_125665`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t Generated__enum_125665;
-#define Generated__enum_125665_normal ((Generated__enum_125665)0)
-#define Generated__enum_125665_none ((Generated__enum_125665)1)
-#define Generated__enum_125665_list ((Generated__enum_125665)2)
+/* `libs.css.css.FontSizeAdjust__enum_121145`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t FontSizeAdjust__enum_121145;
+#define FontSizeAdjust__enum_121145_none ((FontSizeAdjust__enum_121145)0)
+#define FontSizeAdjust__enum_121145_number ((FontSizeAdjust__enum_121145)1)
+#define FontSizeAdjust__enum_121145_from_font ((FontSizeAdjust__enum_121145)2)
+/* `libs.css.css.Quotes__enum_122699`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Quotes__enum_122699;
+#define Quotes__enum_122699_auto_ ((Quotes__enum_122699)0)
+#define Quotes__enum_122699_none ((Quotes__enum_122699)1)
+#define Quotes__enum_122699_match_parent ((Quotes__enum_122699)2)
+#define Quotes__enum_122699_list ((Quotes__enum_122699)3)
+/* `libs.css.css.Text__enum_123062`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Text__enum_123062;
+#define Text__enum_123062_auto_ ((Text__enum_123062)0)
+#define Text__enum_123062_none ((Text__enum_123062)1)
+#define Text__enum_123062_all ((Text__enum_123062)2)
+/* `libs.css.css.DecorationThickness__enum_123937`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t DecorationThickness__enum_123937;
+#define DecorationThickness__enum_123937_auto_ ((DecorationThickness__enum_123937)0)
+#define DecorationThickness__enum_123937_from_font ((DecorationThickness__enum_123937)1)
+#define DecorationThickness__enum_123937_length ((DecorationThickness__enum_123937)2)
+/* `libs.css.css.Box__enum_124174`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Box__enum_124174;
+#define Box__enum_124174_luminance ((Box__enum_124174)0)
+#define Box__enum_124174_alpha ((Box__enum_124174)1)
+/* `libs.css.css.Paint__enum_125001`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Paint__enum_125001;
+#define Paint__enum_125001_not_given ((Paint__enum_125001)0)
+#define Paint__enum_125001_none ((Paint__enum_125001)1)
+#define Paint__enum_125001_colour ((Paint__enum_125001)2)
+/* `libs.css.css.Shape__enum_125592`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Shape__enum_125592;
+#define Shape__enum_125592_none ((Shape__enum_125592)0)
+#define Shape__enum_125592_non_scaling_stroke ((Shape__enum_125592)1)
+/* `libs.css.css.ListStyleType__enum_125675`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ListStyleType__enum_125675;
+#define ListStyleType__enum_125675_none ((ListStyleType__enum_125675)0)
+#define ListStyleType__enum_125675_counter_style ((ListStyleType__enum_125675)1)
+#define ListStyleType__enum_125675_string ((ListStyleType__enum_125675)2)
+/* `libs.css.css.List__enum_125703`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t List__enum_125703;
+#define List__enum_125703_outside ((List__enum_125703)0)
+#define List__enum_125703_inside ((List__enum_125703)1)
+/* `libs.css.css.Generated__enum_125869`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t Generated__enum_125869;
+#define Generated__enum_125869_normal ((Generated__enum_125869)0)
+#define Generated__enum_125869_none ((Generated__enum_125869)1)
+#define Generated__enum_125869_list ((Generated__enum_125869)2)
 /* `libs.css.css.Layout.WebkitBoxPack`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t Layout_WebkitBoxPack;
 #define Layout_WebkitBoxPack_start ((Layout_WebkitBoxPack)0)
@@ -4200,29 +4202,29 @@ typedef uint8_t Layout_WebkitBoxAlign;
 #define Layout_WebkitBoxAlign_end ((Layout_WebkitBoxAlign)2)
 #define Layout_WebkitBoxAlign_center ((Layout_WebkitBoxAlign)3)
 #define Layout_WebkitBoxAlign_baseline ((Layout_WebkitBoxAlign)4)
-/* `libs.css.css.BorderImageWidth__enum_127752`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t BorderImageWidth__enum_127752;
-#define BorderImageWidth__enum_127752_number ((BorderImageWidth__enum_127752)0)
-#define BorderImageWidth__enum_127752_length_percentage ((BorderImageWidth__enum_127752)1)
-#define BorderImageWidth__enum_127752_auto_ ((BorderImageWidth__enum_127752)2)
-/* `libs.css.css.ClipPath__enum_127955`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t ClipPath__enum_127955;
-#define ClipPath__enum_127955_none ((ClipPath__enum_127955)0)
-#define ClipPath__enum_127955_url ((ClipPath__enum_127955)1)
-#define ClipPath__enum_127955_shape ((ClipPath__enum_127955)2)
-#define ClipPath__enum_127955_box ((ClipPath__enum_127955)3)
-/* `libs.css.css.OffsetPath__enum_128244`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPath__enum_128244;
-#define OffsetPath__enum_128244_none ((OffsetPath__enum_128244)0)
-#define OffsetPath__enum_128244_ray ((OffsetPath__enum_128244)1)
-#define OffsetPath__enum_128244_url ((OffsetPath__enum_128244)2)
-#define OffsetPath__enum_128244_shape ((OffsetPath__enum_128244)3)
-#define OffsetPath__enum_128244_box ((OffsetPath__enum_128244)4)
-/* `libs.css.css.OffsetPlace__enum_128302`: an enum, its tag; the values Zig names are its macros. */
-typedef uint8_t OffsetPlace__enum_128302;
-#define OffsetPlace__enum_128302_normal ((OffsetPlace__enum_128302)0)
-#define OffsetPlace__enum_128302_auto_ ((OffsetPlace__enum_128302)1)
-#define OffsetPlace__enum_128302_position ((OffsetPlace__enum_128302)2)
+/* `libs.css.css.BorderImageWidth__enum_127953`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t BorderImageWidth__enum_127953;
+#define BorderImageWidth__enum_127953_number ((BorderImageWidth__enum_127953)0)
+#define BorderImageWidth__enum_127953_length_percentage ((BorderImageWidth__enum_127953)1)
+#define BorderImageWidth__enum_127953_auto_ ((BorderImageWidth__enum_127953)2)
+/* `libs.css.css.ClipPath__enum_128156`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t ClipPath__enum_128156;
+#define ClipPath__enum_128156_none ((ClipPath__enum_128156)0)
+#define ClipPath__enum_128156_url ((ClipPath__enum_128156)1)
+#define ClipPath__enum_128156_shape ((ClipPath__enum_128156)2)
+#define ClipPath__enum_128156_box ((ClipPath__enum_128156)3)
+/* `libs.css.css.OffsetPath__enum_128445`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPath__enum_128445;
+#define OffsetPath__enum_128445_none ((OffsetPath__enum_128445)0)
+#define OffsetPath__enum_128445_ray ((OffsetPath__enum_128445)1)
+#define OffsetPath__enum_128445_url ((OffsetPath__enum_128445)2)
+#define OffsetPath__enum_128445_shape ((OffsetPath__enum_128445)3)
+#define OffsetPath__enum_128445_box ((OffsetPath__enum_128445)4)
+/* `libs.css.css.OffsetPlace__enum_128503`: an enum, its tag; the values Zig names are its macros. */
+typedef uint8_t OffsetPlace__enum_128503;
+#define OffsetPlace__enum_128503_normal ((OffsetPlace__enum_128503)0)
+#define OffsetPlace__enum_128503_auto_ ((OffsetPlace__enum_128503)1)
+#define OffsetPlace__enum_128503_position ((OffsetPlace__enum_128503)2)
 /* `libs.facet.texture.Swizzle.Source`: an enum, its tag; the values Zig names are its macros. */
 typedef uint8_t Swizzle_Source;
 #define Swizzle_Source_red ((Swizzle_Source)0)
@@ -4801,17 +4803,17 @@ POWEROS_LAYOUT(sizeof(struct TagItem) == 16 && POWEROS_ALIGNOF(struct TagItem) =
 POWEROS_LAYOUT(offsetof(struct TagItem, tag) == 0);
 POWEROS_LAYOUT(offsetof(struct TagItem, data) == 8);
 
-/* `libs.utility.tagitem.FixedTagItem__union_60675`. */
-union FixedTagItem__union_60675 {
+/* `libs.utility.tagitem.FixedTagItem__union_60691`. */
+union FixedTagItem__union_60691 {
     uintptr_t value;
     const void *pointer;
 };
-POWEROS_LAYOUT(sizeof(union FixedTagItem__union_60675) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_60675) == 8);
+POWEROS_LAYOUT(sizeof(union FixedTagItem__union_60691) == 8 && POWEROS_ALIGNOF(union FixedTagItem__union_60691) == 8);
 
 /* `libs.utility.tagitem.FixedTagItem`. */
 struct FixedTagItem {
     uint32_t tag;
-    union FixedTagItem__union_60675 data;
+    union FixedTagItem__union_60691 data;
 };
 POWEROS_LAYOUT(sizeof(struct FixedTagItem) == 16 && POWEROS_ALIGNOF(struct FixedTagItem) == 8);
 POWEROS_LAYOUT(offsetof(struct FixedTagItem, tag) == 0);
@@ -6409,8 +6411,14 @@ struct RtgBoardStats {
     uint32_t rows_refreshed;
     uint32_t underruns;
     uint32_t blanks;
+    uint32_t frames_made;
+    uint32_t direct_flips;
+    uint32_t composed_kpixels;
+    uint32_t compose_ms;
+    uint32_t laid_kpixels;
+    uint32_t plane_changes;
 };
-POWEROS_LAYOUT(sizeof(struct RtgBoardStats) == 84 && POWEROS_ALIGNOF(struct RtgBoardStats) == 4);
+POWEROS_LAYOUT(sizeof(struct RtgBoardStats) == 108 && POWEROS_ALIGNOF(struct RtgBoardStats) == 4);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, frames) == 0);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, late_frames) == 4);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, worst_late_us) == 8);
@@ -6432,6 +6440,12 @@ POWEROS_LAYOUT(offsetof(struct RtgBoardStats, refreshes_dropped) == 68);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, rows_refreshed) == 72);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, underruns) == 76);
 POWEROS_LAYOUT(offsetof(struct RtgBoardStats, blanks) == 80);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, frames_made) == 84);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, direct_flips) == 88);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, composed_kpixels) == 92);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, compose_ms) == 96);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, laid_kpixels) == 100);
+POWEROS_LAYOUT(offsetof(struct RtgBoardStats, plane_changes) == 104);
 
 /* `libs.rtg.boards.RtgAudio`. */
 struct RtgAudio {
@@ -6524,8 +6538,9 @@ struct RtgBoardOps {
     const struct RtgOverlayOps *overlay;
     const struct RtgEngineOps *engine;
     const struct RtgVideoOps *video;
+    const struct RtgPictureOps *pictures;
 };
-POWEROS_LAYOUT(sizeof(struct RtgBoardOps) == 152 && POWEROS_ALIGNOF(struct RtgBoardOps) == 8);
+POWEROS_LAYOUT(sizeof(struct RtgBoardOps) == 160 && POWEROS_ALIGNOF(struct RtgBoardOps) == 8);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, destroy) == 0);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, show) == 8);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, detect) == 16);
@@ -6545,6 +6560,7 @@ POWEROS_LAYOUT(offsetof(struct RtgBoardOps, pointer) == 120);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, overlay) == 128);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, engine) == 136);
 POWEROS_LAYOUT(offsetof(struct RtgBoardOps, video) == 144);
+POWEROS_LAYOUT(offsetof(struct RtgBoardOps, pictures) == 152);
 
 /* `libs.rtg.boards.RtgPointerOps`. */
 struct RtgPointerOps {
@@ -6599,6 +6615,17 @@ POWEROS_LAYOUT(offsetof(struct RtgVideoOps, open) == 0);
 POWEROS_LAYOUT(offsetof(struct RtgVideoOps, close) == 8);
 POWEROS_LAYOUT(offsetof(struct RtgVideoOps, show) == 16);
 POWEROS_LAYOUT(offsetof(struct RtgVideoOps, move) == 24);
+
+/* `libs.rtg.boards.RtgPictureOps`. */
+struct RtgPictureOps {
+    uint32_t count;
+    int32_t (*show)(struct RtgBoard *, uint32_t, const uint8_t *, uint32_t, const struct RtgRect *);
+    void (*hide)(struct RtgBoard *, uint32_t);
+};
+POWEROS_LAYOUT(sizeof(struct RtgPictureOps) == 24 && POWEROS_ALIGNOF(struct RtgPictureOps) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgPictureOps, count) == 0);
+POWEROS_LAYOUT(offsetof(struct RtgPictureOps, show) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgPictureOps, hide) == 16);
 
 /* `libs.rtg.boards.RtgPointerImage`. */
 struct RtgPointerImage {
@@ -6837,6 +6864,19 @@ POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, range) == 35);
 POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, depth) == 36);
 POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, unit) == 40);
 POWEROS_LAYOUT(offsetof(struct RtgVideoLayer, driver_data) == 48);
+
+/* `libs.rtg.pictures.RtgPicture`. */
+struct RtgPicture {
+    struct RtgBitMap *bitmap;
+    const struct rtg_Surface *picture;
+    struct RtgRect area;
+    uint32_t flags;
+};
+POWEROS_LAYOUT(sizeof(struct RtgPicture) == 40 && POWEROS_ALIGNOF(struct RtgPicture) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgPicture, bitmap) == 0);
+POWEROS_LAYOUT(offsetof(struct RtgPicture, picture) == 8);
+POWEROS_LAYOUT(offsetof(struct RtgPicture, area) == 16);
+POWEROS_LAYOUT(offsetof(struct RtgPicture, flags) == 32);
 
 /* `libs.rtg.capture.RtgCapture`. */
 struct RtgCapture {
@@ -10047,7 +10087,7 @@ POWEROS_LAYOUT(offsetof(struct LineHeight, value) == 4);
 
 /* `libs.css.css.FontSizeAdjust`. */
 struct FontSizeAdjust {
-    FontSizeAdjust__enum_120941 kind;
+    FontSizeAdjust__enum_121145 kind;
     FontMetric metric;
     float value;
 };
@@ -10235,7 +10275,7 @@ POWEROS_LAYOUT(offsetof(struct ColorScheme, names) == 8);
 
 /* `libs.css.css.Quotes`. */
 struct Quotes {
-    Quotes__enum_122495 kind;
+    Quotes__enum_122699 kind;
     uint32_t count;
     const char *const *strings;
 };
@@ -10290,7 +10330,7 @@ struct css_Text {
     TextRendering text_rendering;
     UnderlinePosition text_underline_position;
     struct OffsetOrAuto text_underline_offset;
-    Text__enum_122858 text_decoration_skip_ink;
+    Text__enum_123062 text_decoration_skip_ink;
     Visibility visibility;
     struct ColorScheme color_scheme;
     struct Quotes quotes;
@@ -10371,7 +10411,7 @@ POWEROS_LAYOUT(offsetof(struct AspectRatio, height) == 8);
 
 /* `libs.css.css.DecorationThickness`. */
 struct DecorationThickness {
-    DecorationThickness__enum_123733 kind;
+    DecorationThickness__enum_123937 kind;
     struct LengthPercentage value;
 };
 POWEROS_LAYOUT(sizeof(struct DecorationThickness) == 32 && POWEROS_ALIGNOF(struct DecorationThickness) == 8);
@@ -10451,7 +10491,7 @@ struct css_Box {
     const struct css_Filter *filters;
     const char *clip_path;
     const char *mask_image;
-    Box__enum_123970 mask_type;
+    Box__enum_124174 mask_type;
     const char *view_transition_name;
     const char *view_transition_class;
     uint32_t transform_count;
@@ -10600,7 +10640,7 @@ struct css_Paint {
     PaintKind kind;
     struct css_Colour colour;
     const char *url;
-    Paint__enum_124797 fallback;
+    Paint__enum_125001 fallback;
 };
 POWEROS_LAYOUT(sizeof(struct css_Paint) == 56 && POWEROS_ALIGNOF(struct css_Paint) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Paint, kind) == 0);
@@ -10671,7 +10711,7 @@ struct css_Shape {
     AlignmentBaseline alignment_baseline;
     BaselineShiftKind baseline_shift;
     struct LengthPercentage baseline_shift_value;
-    Shape__enum_125388 vector_effect;
+    Shape__enum_125592 vector_effect;
 };
 POWEROS_LAYOUT(sizeof(struct css_Shape) == 144 && POWEROS_ALIGNOF(struct css_Shape) == 8);
 POWEROS_LAYOUT(offsetof(struct css_Shape, stop_color) == 0);
@@ -10686,7 +10726,7 @@ POWEROS_LAYOUT(offsetof(struct css_Shape, vector_effect) == 136);
 
 /* `libs.css.css.ListStyleType`. */
 struct ListStyleType {
-    ListStyleType__enum_125471 kind;
+    ListStyleType__enum_125675 kind;
     const char *name;
 };
 POWEROS_LAYOUT(sizeof(struct ListStyleType) == 16 && POWEROS_ALIGNOF(struct ListStyleType) == 8);
@@ -10696,7 +10736,7 @@ POWEROS_LAYOUT(offsetof(struct ListStyleType, name) == 8);
 /* `libs.css.css.List`. */
 struct css_List {
     struct ListStyleType list_style_type;
-    List__enum_125499 list_style_position;
+    List__enum_125703 list_style_position;
     const char *list_style_image;
 };
 POWEROS_LAYOUT(sizeof(struct css_List) == 32 && POWEROS_ALIGNOF(struct css_List) == 8);
@@ -10732,7 +10772,7 @@ POWEROS_LAYOUT(offsetof(struct ContentItem, style) == 24);
 
 /* `libs.css.css.Generated`. */
 struct Generated {
-    Generated__enum_125665 content;
+    Generated__enum_125869 content;
     uint32_t content_count;
     const struct ContentItem *content_items;
     const char *content_alt;
@@ -11123,7 +11163,7 @@ POWEROS_LAYOUT(offsetof(struct NumberLength, length) == 4);
 
 /* `libs.css.css.BorderImageWidth`. */
 struct BorderImageWidth {
-    BorderImageWidth__enum_127752 kind;
+    BorderImageWidth__enum_127953 kind;
     float number;
     struct LengthPercentage value;
 };
@@ -11151,7 +11191,7 @@ POWEROS_LAYOUT(offsetof(struct BorderImage, repeat) == 280);
 
 /* `libs.css.css.ClipPath`. */
 struct ClipPath {
-    ClipPath__enum_127955 kind;
+    ClipPath__enum_128156 kind;
     const char *url;
     struct ShapeOutside shape;
     GeometryBox box;
@@ -11208,7 +11248,7 @@ POWEROS_LAYOUT(offsetof(struct Scale, factors) == 4);
 
 /* `libs.css.css.OffsetPath`. */
 struct OffsetPath {
-    OffsetPath__enum_128244 kind;
+    OffsetPath__enum_128445 kind;
     const char *url;
     struct ShapeOutside shape;
     float ray_angle;
@@ -11233,7 +11273,7 @@ POWEROS_LAYOUT(offsetof(struct OffsetPath, box_given) == 489);
 
 /* `libs.css.css.OffsetPlace`. */
 struct OffsetPlace {
-    OffsetPlace__enum_128302 kind;
+    OffsetPlace__enum_128503 kind;
     struct LengthPercentage x;
     struct LengthPercentage y;
 };
@@ -24254,6 +24294,7 @@ typedef uint8_t network_Address[6];
 #define RTGBANDF_REPEAT 1
 #define RTG_MAX_BANDS 8
 #define RTG_MAX_COPIES 16
+#define RTGPICF_PLANE 1
 #define RTGVLF_UNDER 1
 #define RTGVA_Dummy 0x80060e00u
 #define RTGVA_Under 0x80060e01u
@@ -38171,6 +38212,45 @@ static inline int32_t SwapBitMapMemory(struct RtgBase *_base, struct RtgBitMap *
     return ((int32_t (*)(struct RtgBase *, struct RtgBitMap *, struct RtgBitMap *))POWEROS_VECTOR(_base, -528))(_base, bitmap, other);
 }
 
+/*
+ * Lay a picture over part of a buffer: its pixels seen in place of the
+ * buffer's over `area`, read from where they are - by a plane of the
+ * board where it has one free, else as the library makes the board's
+ * picture, else copied into the buffer. Null for a picture not in the
+ * buffer's format, an area outside the buffer, or without memory.
+ *
+ * Vector 66 (LVO -536).
+ */
+static inline struct RtgPicture *LayPicture(struct RtgBase *_base, struct RtgBitMap *bitmap, const struct rtg_Surface *picture, const struct RtgRect *area)
+{
+    return ((struct RtgPicture *(*)(struct RtgBase *, struct RtgBitMap *, const struct rtg_Surface *, const struct RtgRect *))POWEROS_VECTOR(_base, -536))(_base, bitmap, picture, area);
+}
+
+/*
+ * Another picture laid in place of the one before, or the same one
+ * drawn in: `changed`, in the buffer's coordinates, is where the two
+ * differ - null for nothing. Returns once the one before is no longer
+ * read. RTGERR_BAD_FORMAT for one in another format, RTGERR_BOUNDS for
+ * one smaller than the area.
+ *
+ * Vector 67 (LVO -544).
+ */
+static inline int32_t ChangePicture(struct RtgBase *_base, struct RtgPicture *laid, const struct rtg_Surface *picture, const struct RtgRect *changed)
+{
+    return ((int32_t (*)(struct RtgBase *, struct RtgPicture *, const struct rtg_Surface *, const struct RtgRect *))POWEROS_VECTOR(_base, -544))(_base, laid, picture, changed);
+}
+
+/*
+ * The buffer seen again where the picture lay, from the next frame;
+ * returns once the picture is no longer read. Null does nothing.
+ *
+ * Vector 68 (LVO -552).
+ */
+static inline void UnlayPicture(struct RtgBase *_base, struct RtgPicture *laid)
+{
+    ((void (*)(struct RtgBase *, struct RtgPicture *))POWEROS_VECTOR(_base, -552))(_base, laid);
+}
+
 /* --- rtgdriver --- */
 
 /*
@@ -38180,11 +38260,11 @@ static inline int32_t SwapBitMapMemory(struct RtgBase *_base, struct RtgBitMap *
  * for one in ROM. Null for a name already there, for ops that fill in
  * neither create, or without memory. Not from interrupts.
  *
- * Vector 66 (LVO -536).
+ * Vector 69 (LVO -560).
  */
 static inline struct RtgDriver *AddRtgDriver(struct RtgDriverBase *_base, const struct RtgDriverSpec *spec, void *seg_list)
 {
-    return ((struct RtgDriver *(*)(struct RtgDriverBase *, const struct RtgDriverSpec *, void *))POWEROS_VECTOR(_base, -536))(_base, spec, seg_list);
+    return ((struct RtgDriver *(*)(struct RtgDriverBase *, const struct RtgDriverSpec *, void *))POWEROS_VECTOR(_base, -560))(_base, spec, seg_list);
 }
 
 /*
@@ -38192,65 +38272,65 @@ static inline struct RtgDriver *AddRtgDriver(struct RtgDriverBase *_base, const 
  * while a board or a bus it made is still alive, and for one that is not
  * on the list. Not from interrupts.
  *
- * Vector 67 (LVO -544).
+ * Vector 70 (LVO -568).
  */
 static inline bool RemRtgDriver(struct RtgDriverBase *_base, struct RtgDriver *driver)
 {
-    return ((bool (*)(struct RtgDriverBase *, struct RtgDriver *))POWEROS_VECTOR(_base, -544))(_base, driver);
+    return ((bool (*)(struct RtgDriverBase *, struct RtgDriver *))POWEROS_VECTOR(_base, -568))(_base, driver);
 }
 
 /*
  * A frame of the board's display ended: counted, and whoever waits for
  * it (WaitVBlank) woken. A driver calls it from its frame interrupt.
  *
- * Vector 68 (LVO -552).
+ * Vector 71 (LVO -576).
  */
 static inline void FrameDone(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -552))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -576))(_base, board);
 }
 
 /*
  * A command and its parameters to the part. A command below zero sends
  * the parameters alone.
  *
- * Vector 69 (LVO -560).
+ * Vector 72 (LVO -584).
  */
 static inline int32_t TxParam(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, const void *param, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -560))(_base, io, cmd, param, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -584))(_base, io, cmd, param, size);
 }
 
 /*
  * A command and a run of pixels. It comes back when the bytes have gone.
  *
- * Vector 70 (LVO -568).
+ * Vector 73 (LVO -592).
  */
 static inline int32_t TxColor(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, const void *color, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -568))(_base, io, cmd, color, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, const void *, uint32_t))POWEROS_VECTOR(_base, -592))(_base, io, cmd, color, size);
 }
 
 /*
  * Send a command and read `size` bytes back, with nothing else reaching
  * the bus in between.
  *
- * Vector 71 (LVO -576).
+ * Vector 74 (LVO -600).
  */
 static inline int32_t RxParam(struct RtgDriverBase *_base, struct RtgTransport *io, int32_t cmd, void *buffer, uint32_t size)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, void *, uint32_t))POWEROS_VECTOR(_base, -576))(_base, io, cmd, buffer, size);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgTransport *, int32_t, void *, uint32_t))POWEROS_VECTOR(_base, -600))(_base, io, cmd, buffer, size);
 }
 
 /*
  * A tag's data, or `default_value` if it is not in the list. Here so a
  * driver need open nothing but this library.
  *
- * Vector 72 (LVO -584).
+ * Vector 75 (LVO -608).
  */
 static inline uintptr_t GetRtgTagData(struct RtgDriverBase *_base, uint32_t tag_value, uintptr_t default_value, const struct TagItem *tag_list)
 {
-    return ((uintptr_t (*)(struct RtgDriverBase *, uint32_t, uintptr_t, const struct TagItem *))POWEROS_VECTOR(_base, -584))(_base, tag_value, default_value, tag_list);
+    return ((uintptr_t (*)(struct RtgDriverBase *, uint32_t, uintptr_t, const struct TagItem *))POWEROS_VECTOR(_base, -608))(_base, tag_value, default_value, tag_list);
 }
 
 /*
@@ -38259,11 +38339,11 @@ static inline uintptr_t GetRtgTagData(struct RtgDriverBase *_base, uint32_t tag_
  * the library's list, named, once the attach has answered RTGERR_OK.
  * Null: not inside the driver's attach for that device, or no memory.
  *
- * Vector 73 (LVO -592).
+ * Vector 76 (LVO -616).
  */
 static inline struct RtgBoard *CreateBoard(struct RtgDriverBase *_base, struct RtgDriver *driver, struct RtgDevice *device, const struct RtgBoardSpec *spec)
 {
-    return ((struct RtgBoard *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *, const struct RtgBoardSpec *))POWEROS_VECTOR(_base, -592))(_base, driver, device, spec);
+    return ((struct RtgBoard *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *, const struct RtgBoardSpec *))POWEROS_VECTOR(_base, -616))(_base, driver, device, spec);
 }
 
 /*
@@ -38271,11 +38351,11 @@ static inline struct RtgBoard *CreateBoard(struct RtgDriverBase *_base, struct R
  * a driver that is being removed. Refused while a task waits for a
  * frame of it or a video layer is still on it. Null does nothing.
  *
- * Vector 74 (LVO -600).
+ * Vector 77 (LVO -624).
  */
 static inline void DeleteBoard(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -600))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -624))(_base, board);
 }
 
 /*
@@ -38284,11 +38364,11 @@ static inline void DeleteBoard(struct RtgDriverBase *_base, struct RtgBoard *boa
  * the drivers at once. The tags are read for as long as the device
  * lives. Null without memory.
  *
- * Vector 75 (LVO -608).
+ * Vector 78 (LVO -632).
  */
 static inline struct RtgDevice *AddRtgDevice(struct RtgDriverBase *_base, const struct TagItem *tag_list)
 {
-    return ((struct RtgDevice *(*)(struct RtgDriverBase *, const struct TagItem *))POWEROS_VECTOR(_base, -608))(_base, tag_list);
+    return ((struct RtgDevice *(*)(struct RtgDriverBase *, const struct TagItem *))POWEROS_VECTOR(_base, -632))(_base, tag_list);
 }
 
 /*
@@ -38296,11 +38376,11 @@ static inline struct RtgDevice *AddRtgDevice(struct RtgDriverBase *_base, const 
  * stay handles, its driver's detach is called, and the device is freed.
  * Null does nothing.
  *
- * Vector 76 (LVO -616).
+ * Vector 79 (LVO -640).
  */
 static inline void RemRtgDevice(struct RtgDriverBase *_base, struct RtgDevice *device)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgDevice *))POWEROS_VECTOR(_base, -616))(_base, device);
+    ((void (*)(struct RtgDriverBase *, struct RtgDevice *))POWEROS_VECTOR(_base, -640))(_base, device);
 }
 
 /*
@@ -38308,21 +38388,21 @@ static inline void RemRtgDevice(struct RtgDriverBase *_base, struct RtgDevice *d
  * table names the device's bus, from the device's tags. Null: no such
  * driver, no memory, or a driver that could not make it.
  *
- * Vector 77 (LVO -624).
+ * Vector 80 (LVO -648).
  */
 static inline struct RtgTransport *OpenTransport(struct RtgDriverBase *_base, struct RtgDriver *driver, struct RtgDevice *device)
 {
-    return ((struct RtgTransport *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *))POWEROS_VECTOR(_base, -624))(_base, driver, device);
+    return ((struct RtgTransport *(*)(struct RtgDriverBase *, struct RtgDriver *, struct RtgDevice *))POWEROS_VECTOR(_base, -648))(_base, driver, device);
 }
 
 /*
  * Give a bus back. Null does nothing.
  *
- * Vector 78 (LVO -632).
+ * Vector 81 (LVO -656).
  */
 static inline void CloseTransport(struct RtgDriverBase *_base, struct RtgTransport *io)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgTransport *))POWEROS_VECTOR(_base, -632))(_base, io);
+    ((void (*)(struct RtgDriverBase *, struct RtgTransport *))POWEROS_VECTOR(_base, -656))(_base, io);
 }
 
 /*
@@ -38333,11 +38413,11 @@ static inline void CloseTransport(struct RtgDriverBase *_base, struct RtgTranspo
  * a format this build does not know, or no memory. A mode of the same
  * figures is the one already there.
  *
- * Vector 79 (LVO -640).
+ * Vector 82 (LVO -664).
  */
 static inline uint32_t AddBoardMode(struct RtgDriverBase *_base, struct RtgBoard *board, const struct RtgTimings *timings, uint32_t format, uint32_t flags)
 {
-    return ((uint32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgTimings *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -640))(_base, board, timings, format, flags);
+    return ((uint32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgTimings *, uint32_t, uint32_t))POWEROS_VECTOR(_base, -664))(_base, board, timings, format, flags);
 }
 
 /*
@@ -38346,11 +38426,11 @@ static inline uint32_t AddBoardMode(struct RtgDriverBase *_base, struct RtgBoard
  * with no size, and for one that names a pixel clock without both sync
  * pulses; `timings` is then left as it was.
  *
- * Vector 80 (LVO -648).
+ * Vector 83 (LVO -672).
  */
 static inline bool ReadTimingTags(struct RtgDriverBase *_base, const struct TagItem *tag_list, struct RtgTimings *timings)
 {
-    return ((bool (*)(struct RtgDriverBase *, const struct TagItem *, struct RtgTimings *))POWEROS_VECTOR(_base, -648))(_base, tag_list, timings);
+    return ((bool (*)(struct RtgDriverBase *, const struct TagItem *, struct RtgTimings *))POWEROS_VECTOR(_base, -672))(_base, tag_list, timings);
 }
 
 /*
@@ -38358,11 +38438,11 @@ static inline bool ReadTimingTags(struct RtgDriverBase *_base, const struct TagI
  * again and its modes made of what the monitor now there names. The
  * library does that on a task of its own. From an interrupt or a task.
  *
- * Vector 81 (LVO -656).
+ * Vector 84 (LVO -680).
  */
 static inline void MonitorChanged(struct RtgDriverBase *_base, struct RtgBoard *board)
 {
-    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -656))(_base, board);
+    ((void (*)(struct RtgDriverBase *, struct RtgBoard *))POWEROS_VECTOR(_base, -680))(_base, board);
 }
 
 /*
@@ -38371,11 +38451,11 @@ static inline void MonitorChanged(struct RtgDriverBase *_base, struct RtgBoard *
  * `timings`. False, and `timings` left as it was, where the library
  * knows none.
  *
- * Vector 82 (LVO -664).
+ * Vector 85 (LVO -688).
  */
 static inline bool FindStandardTimings(struct RtgDriverBase *_base, uint32_t width, uint32_t height, uint32_t refresh_hz, struct RtgTimings *timings)
 {
-    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t, struct RtgTimings *))POWEROS_VECTOR(_base, -664))(_base, width, height, refresh_hz, timings);
+    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t, struct RtgTimings *))POWEROS_VECTOR(_base, -688))(_base, width, height, refresh_hz, timings);
 }
 
 /*
@@ -38388,11 +38468,11 @@ static inline bool FindStandardTimings(struct RtgDriverBase *_base, uint32_t wid
  * rectangle that is empty or not wholly inside the display,
  * RTGERR_BAD_FORMAT in a mode whose pixels are not whole bytes.
  *
- * Vector 83 (LVO -672).
+ * Vector 86 (LVO -696).
  */
 static inline int32_t ComposeLines(struct RtgDriverBase *_base, struct RtgBoard *board, const struct RtgRect *area, uint8_t *into, uint32_t pitch)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgRect *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -672))(_base, board, area, into, pitch);
+    return ((int32_t (*)(struct RtgDriverBase *, struct RtgBoard *, const struct RtgRect *, uint8_t *, uint32_t))POWEROS_VECTOR(_base, -696))(_base, board, area, into, pitch);
 }
 
 /*
@@ -38402,11 +38482,11 @@ static inline int32_t ComposeLines(struct RtgDriverBase *_base, struct RtgBoard 
  * computer's picture, the range, and to leave the number out. Answers
  * the bytes written.
  *
- * Vector 84 (LVO -680).
+ * Vector 87 (LVO -704).
  */
 static inline uint32_t BuildAviInfoFrame(struct RtgDriverBase *_base, const struct RtgTimings *timings, uint32_t flags, uint8_t *into)
 {
-    return ((uint32_t (*)(struct RtgDriverBase *, const struct RtgTimings *, uint32_t, uint8_t *))POWEROS_VECTOR(_base, -680))(_base, timings, flags, into);
+    return ((uint32_t (*)(struct RtgDriverBase *, const struct RtgTimings *, uint32_t, uint8_t *))POWEROS_VECTOR(_base, -704))(_base, timings, flags, into);
 }
 
 /*
@@ -38415,11 +38495,11 @@ static inline uint32_t BuildAviInfoFrame(struct RtgDriverBase *_base, const stru
  * rate is the pixel clock times N over CTS. False for a rate or a clock
  * of 0, and nothing is written.
  *
- * Vector 85 (LVO -688).
+ * Vector 88 (LVO -712).
  */
 static inline bool HdmiAudioClock(struct RtgDriverBase *_base, uint32_t pixel_clock_hz, uint32_t sample_rate, uint32_t *n, uint32_t *cts)
 {
-    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -688))(_base, pixel_clock_hz, sample_rate, n, cts);
+    return ((bool (*)(struct RtgDriverBase *, uint32_t, uint32_t, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -712))(_base, pixel_clock_hz, sample_rate, n, cts);
 }
 
 /*
@@ -38431,11 +38511,11 @@ static inline bool HdmiAudioClock(struct RtgDriverBase *_base, uint32_t pixel_cl
  * anything is sent; the first answer of `send` that is not RTGERR_OK,
  * with no step after it sent. Not from interrupts.
  *
- * Vector 86 (LVO -696).
+ * Vector 89 (LVO -720).
  */
 static inline int32_t RunPanelSequence(struct RtgDriverBase *_base, const uint8_t *sequence, uint32_t length, struct Hook *send)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, const uint8_t *, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -696))(_base, sequence, length, send);
+    return ((int32_t (*)(struct RtgDriverBase *, const uint8_t *, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -720))(_base, sequence, length, send);
 }
 
 /*
@@ -38443,11 +38523,11 @@ static inline int32_t RunPanelSequence(struct RtgDriverBase *_base, const uint8_
  * on timer.device, or by the clock where there is none. Not from
  * interrupts.
  *
- * Vector 87 (LVO -704).
+ * Vector 90 (LVO -728).
  */
 static inline void RtgDelay(struct RtgDriverBase *_base, uint32_t micros)
 {
-    ((void (*)(struct RtgDriverBase *, uint32_t))POWEROS_VECTOR(_base, -704))(_base, micros);
+    ((void (*)(struct RtgDriverBase *, uint32_t))POWEROS_VECTOR(_base, -728))(_base, micros);
 }
 
 /*
@@ -38459,11 +38539,11 @@ static inline void RtgDelay(struct RtgDriverBase *_base, uint32_t micros)
  * RTGERR_IO where it did not answer, or not as DDC/CI answers; else the
  * hook's answer. Takes some 50 ms. Not from interrupts.
  *
- * Vector 88 (LVO -712).
+ * Vector 91 (LVO -736).
  */
 static inline int32_t GetMonitorControl(struct RtgDriverBase *_base, uint32_t code, struct Hook *transfer, uint32_t *value, uint32_t *most)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, struct Hook *, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -712))(_base, code, transfer, value, most);
+    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, struct Hook *, uint32_t *, uint32_t *))POWEROS_VECTOR(_base, -736))(_base, code, transfer, value, most);
 }
 
 /*
@@ -38473,11 +38553,11 @@ static inline int32_t GetMonitorControl(struct RtgDriverBase *_base, uint32_t co
  * once the monitor took the message, else the hook's answer. Not from
  * interrupts.
  *
- * Vector 89 (LVO -720).
+ * Vector 92 (LVO -744).
  */
 static inline int32_t SetMonitorControl(struct RtgDriverBase *_base, uint32_t code, uint32_t value, struct Hook *transfer)
 {
-    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -720))(_base, code, value, transfer);
+    return ((int32_t (*)(struct RtgDriverBase *, uint32_t, uint32_t, struct Hook *))POWEROS_VECTOR(_base, -744))(_base, code, value, transfer);
 }
 
 /* --- rta --- */

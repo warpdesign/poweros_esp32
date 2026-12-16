@@ -369,6 +369,21 @@ pub const RtgBoardStats = extern struct {
     /// (`FrameDone`): counted by the library, 0 on a board that says
     /// none.
     blanks: u32 = 0,
+    /// On a flipped board: the pictures the library made in its frames,
+    /// and the buffers it had read in place of one.
+    frames_made: u32 = 0,
+    direct_flips: u32 = 0,
+    /// The thousands of pixels the library fetched into frames, and the
+    /// milliseconds that took, handing them on with it.
+    composed_kpixels: u32 = 0,
+    compose_ms: u32 = 0,
+    /// The thousands of those that were taken from pictures laid over a
+    /// buffer (`LayPicture`) - on any board that composes - rather than
+    /// from the buffer.
+    laid_kpixels: u32 = 0,
+    /// How often a plane was handed a laid picture's next pixels: frames
+    /// shown with nothing copied.
+    plane_changes: u32 = 0,
 };
 
 /// A pointer as a board with pointer ops is handed it, and as the
@@ -715,6 +730,35 @@ pub const RtgBoardOps = extern struct {
     engine: ?*const RtgEngineOps = null,
     /// The board's video layers. Null: it has none.
     video: ?*const RtgVideoOps = null,
+    /// Planes that scan a picture laid over a buffer out themselves
+    /// (`LayPicture`). Null: the library takes such a picture's pixels
+    /// as it makes the board's picture. Last, so that the slots before it
+    /// kept their places when it came.
+    pictures: ?*const RtgPictureOps = null,
+};
+
+/// A board's planes for pictures laid over the buffers it shows
+/// (`LayPicture`): each shows a caller's picture, at its own size and
+/// opaque, over the board's picture and under the overlay and the
+/// pointer. The library hands a picture to a plane only where nothing
+/// else lies over its place and the board shows its buffer unscaled and
+/// unturned; it takes it back - its pixels made in the frames again
+/// first - when that changes. Each op is called with the board's flip
+/// lock held and its compose lock not, and may wait.
+pub const RtgPictureOps = extern struct {
+    /// How many planes the board has for pictures.
+    count: u32 = 0,
+    /// Plane `unit` (below `count`) shows `pixels` - rows `pitch` bytes
+    /// apart, in the display's format, written out of the caches - at
+    /// `place`, in the display's coordinates and inside the display. It
+    /// returns once the display reads them: the pixels shown before are
+    /// no longer read. RTGERR_NOT_SUPPORTED for pixels the plane cannot
+    /// read - memory it cannot reach, a pitch it cannot take - which the
+    /// library then makes in the frames.
+    show: *const fn (*RtgBoard, u32, [*]const u8, u32, *const bitmaps.RtgRect) callconv(.c) i32,
+    /// Plane `unit` shows nothing, and returns once its pixels are no
+    /// longer read.
+    hide: *const fn (*RtgBoard, u32) callconv(.c) void,
 };
 
 /// A pointer the board lays over the picture itself, on the way to the

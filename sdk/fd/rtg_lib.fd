@@ -273,4 +273,19 @@ void CloseDisplayCapture(?*rtg.RtgCapture capture)
 /// either has all of its picture changed. RTGERR_IN_USE while the board
 /// shows either.
 i32 SwapBitMapMemory(*rtg.RtgBitMap bitmap, *rtg.RtgBitMap other)
+/// Lay a picture over part of a buffer: its pixels seen in place of the
+/// buffer's over `area`, read from where they are - by a plane of the
+/// board where it has one free, else as the library makes the board's
+/// picture, else copied into the buffer. Null for a picture not in the
+/// buffer's format, an area outside the buffer, or without memory.
+?*rtg.RtgPicture LayPicture(*rtg.RtgBitMap bitmap, *const rtg.Surface picture, *const rtg.RtgRect area)
+/// Another picture laid in place of the one before, or the same one
+/// drawn in: `changed`, in the buffer's coordinates, is where the two
+/// differ - null for nothing. Returns once the one before is no longer
+/// read. RTGERR_BAD_FORMAT for one in another format, RTGERR_BOUNDS for
+/// one smaller than the area.
+i32 ChangePicture(*rtg.RtgPicture laid, ?*const rtg.Surface picture, ?*const rtg.RtgRect changed)
+/// The buffer seen again where the picture lay, from the next frame;
+/// returns once the picture is no longer read. Null does nothing.
+void UnlayPicture(?*rtg.RtgPicture laid)
 ##end

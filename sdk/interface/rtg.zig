@@ -83,6 +83,9 @@ pub const LVO = struct {
     pub const MoveDisplayCapture = libraries.lvo(63);
     pub const CloseDisplayCapture = libraries.lvo(64);
     pub const SwapBitMapMemory = libraries.lvo(65);
+    pub const LayPicture = libraries.lvo(66);
+    pub const ChangePicture = libraries.lvo(67);
+    pub const UnlayPicture = libraries.lvo(68);
 };
 
 /// Each function's type, by its name in LVO. The first argument is the
@@ -150,6 +153,9 @@ pub const Fn = struct {
     pub const MoveDisplayCapture = *const fn (*RtgBase, *rtg.RtgCapture, i32, i32) callconv(.c) i32;
     pub const CloseDisplayCapture = *const fn (*RtgBase, ?*rtg.RtgCapture) callconv(.c) void;
     pub const SwapBitMapMemory = *const fn (*RtgBase, *rtg.RtgBitMap, *rtg.RtgBitMap) callconv(.c) i32;
+    pub const LayPicture = *const fn (*RtgBase, *rtg.RtgBitMap, *const rtg.Surface, *const rtg.RtgRect) callconv(.c) ?*rtg.RtgPicture;
+    pub const ChangePicture = *const fn (*RtgBase, *rtg.RtgPicture, ?*const rtg.Surface, ?*const rtg.RtgRect) callconv(.c) i32;
+    pub const UnlayPicture = *const fn (*RtgBase, ?*rtg.RtgPicture) callconv(.c) void;
 };
 
 /// The library's base. Its methods are the library's functions, and
@@ -603,5 +609,29 @@ pub const RtgBase = opaque {
     /// shows either.
     pub fn SwapBitMapMemory(self: *RtgBase, bitmap: *rtg.RtgBitMap, other: *rtg.RtgBitMap) i32 {
         return libraries.call(self, LVO.SwapBitMapMemory, Fn.SwapBitMapMemory, .{ bitmap, other });
+    }
+
+    /// Lay a picture over part of a buffer: its pixels seen in place of the
+    /// buffer's over `area`, read from where they are - by a plane of the
+    /// board where it has one free, else as the library makes the board's
+    /// picture, else copied into the buffer. Null for a picture not in the
+    /// buffer's format, an area outside the buffer, or without memory.
+    pub fn LayPicture(self: *RtgBase, bitmap: *rtg.RtgBitMap, picture: *const rtg.Surface, area: *const rtg.RtgRect) ?*rtg.RtgPicture {
+        return libraries.call(self, LVO.LayPicture, Fn.LayPicture, .{ bitmap, picture, area });
+    }
+
+    /// Another picture laid in place of the one before, or the same one
+    /// drawn in: `changed`, in the buffer's coordinates, is where the two
+    /// differ - null for nothing. Returns once the one before is no longer
+    /// read. RTGERR_BAD_FORMAT for one in another format, RTGERR_BOUNDS for
+    /// one smaller than the area.
+    pub fn ChangePicture(self: *RtgBase, laid: *rtg.RtgPicture, picture: ?*const rtg.Surface, changed: ?*const rtg.RtgRect) i32 {
+        return libraries.call(self, LVO.ChangePicture, Fn.ChangePicture, .{ laid, picture, changed });
+    }
+
+    /// The buffer seen again where the picture lay, from the next frame;
+    /// returns once the picture is no longer read. Null does nothing.
+    pub fn UnlayPicture(self: *RtgBase, laid: ?*rtg.RtgPicture) void {
+        return libraries.call(self, LVO.UnlayPicture, Fn.UnlayPicture, .{laid});
     }
 };

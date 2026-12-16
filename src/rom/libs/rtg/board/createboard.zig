@@ -19,7 +19,7 @@ const captures = @import("../capture/_capture.zig");
 /// fn CreateBoard(rb: *RtgBase, driver: *rtg.RtgDriver, device: *rtg.RtgDevice, spec: *const rtg.RtgBoardSpec) ?*rtg.RtgBoard
 /// ```
 ///
-/// SINCE: 1.18. LVO -296.
+/// SINCE: 1.18. LVO -308.
 ///
 /// INPUTS:
 /// - `driver` - the driver that makes it: the one whose `attach` is

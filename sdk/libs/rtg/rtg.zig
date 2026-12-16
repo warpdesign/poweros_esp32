@@ -42,6 +42,7 @@ pub const transport = @import("transport.zig");
 pub const errors = @import("errors.zig");
 pub const tags = @import("tags.zig");
 pub const video = @import("video.zig");
+pub const pictures = @import("pictures.zig");
 pub const capture = @import("capture.zig");
 pub const settings = @import("settings.zig");
 
@@ -125,6 +126,7 @@ pub const RtgPointerOps = boards.RtgPointerOps;
 pub const RtgOverlayOps = boards.RtgOverlayOps;
 pub const RtgEngineOps = boards.RtgEngineOps;
 pub const RtgVideoOps = boards.RtgVideoOps;
+pub const RtgPictureOps = boards.RtgPictureOps;
 pub const RtgPointerImage = boards.RtgPointerImage;
 
 pub const RtgDriver = drivers.RtgDriver;
@@ -137,6 +139,8 @@ pub const RtgDriverInfo = drivers.RtgDriverInfo;
 pub const RtgDeviceInfo = drivers.RtgDeviceInfo;
 
 pub const RtgVideoLayer = video.RtgVideoLayer;
+pub const RtgPicture = pictures.RtgPicture;
+pub const RTGPICF_PLANE = pictures.RTGPICF_PLANE;
 pub const RTGVLF_UNDER = video.RTGVLF_UNDER;
 pub const RTGVA_Dummy = video.RTGVA_Dummy;
 pub const RTGVA_Under = video.RTGVA_Under;

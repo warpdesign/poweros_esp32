@@ -199,8 +199,17 @@ pub const LIBRARY_VERSION = 1;
 /// given to another board (`RehomeBitMap`) ends each capture of it,
 /// under the old board's compose lock and kept lock, before its old
 /// memory is given back.
-pub const LIBRARY_REVISION = 56;
-const BUILD_DATE = "13.12.2026";
+/// 57: pictures laid over a buffer - `LayPicture`, `ChangePicture`,
+/// `UnlayPicture`: a caller's picture seen in place of part of a buffer
+/// without being copied into it, taken from where it is as the board's
+/// picture is made, scanned out by a plane of the board's where it has
+/// one free (`RtgPictureOps`), or copied into the buffer where the
+/// library makes no picture of it; captures have it as the glass does.
+/// GetBoardStats counts the pictures made in frames, the pixels fetched
+/// into them and the time it took, the pixels taken from laid pictures
+/// and the planes' changes.
+pub const LIBRARY_REVISION = 57;
+const BUILD_DATE = "16.12.2026";
 const LIBRARY_VERSION_STRING =
     "\x00$VER: " ++ LIBRARY_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ LIBRARY_VERSION, LIBRARY_REVISION }) ++

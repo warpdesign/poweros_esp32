@@ -90,6 +90,7 @@ const boards = @import("../board/_board.zig");
 const composer = @import("_compose.zig");
 const damage = @import("_damage.zig");
 const memory_mod = @import("../memory/_memory.zig");
+const pictures = @import("../picture/_picture.zig");
 
 const Box = damage.Box;
 const Damage = damage.Damage;
@@ -161,6 +162,14 @@ pub const State = struct {
     /// Pictures made in a frame, and buffers flipped to in place of one.
     pictures: u32 = 0,
     direct_flips: u32 = 0,
+    /// The pixels fetched into frames, and the time spent fetching them
+    /// and handing them on; of them, the pixels taken from pictures laid
+    /// over a buffer (`LayPicture`) - on every board, not only a flipped
+    /// one; and how often a plane was shown a picture's next pixels.
+    composed_pixels: u64 = 0,
+    compose_us: u64 = 0,
+    laid_pixels: u64 = 0,
+    plane_changes: u32 = 0,
 };
 
 fn stateOf(board: *rtg.RtgBoard) *State {
@@ -215,7 +224,24 @@ pub fn release(rb: *RtgBase, board: *rtg.RtgBoard) void {
         state.awaited = false;
         _ = rb.iface().WaitVBlank(board, 1);
     }
+    // The frame is on the glass: planes that left a picture for it let
+    // go, and pictures a plane may show handed to one.
+    pictures.afterFlip(rb, board);
     rb.sys_base.ReleaseSemaphore(&state.lock);
+}
+
+/// The frame of a flip made under the flip lock waited for now, rather
+/// than as the lock is given back.
+///
+/// INPUTS:
+/// - `rb` - the library.
+/// - `board` - a flipped board; its flip lock is held, its compose lock
+///   not.
+pub fn awaitFrame(rb: *RtgBase, board: *rtg.RtgBoard) void {
+    const state = stateOf(board);
+    if (!state.awaited) return;
+    state.awaited = false;
+    _ = rb.iface().WaitVBlank(board, 1);
 }
 
 /// Takes a board's damage lock, around a change to its bands: what is
@@ -502,6 +528,13 @@ fn fetchPart(data: ?*anyopaque, part: u32, parts: u32) callconv(.c) void {
 /// a frame and handed on to the driver.
 fn makeBox(rb: *RtgBase, board: *rtg.RtgBoard, frame: *rtg.RtgBitMap, box: Box) void {
     if (box.isEmpty()) return;
+    const sys = rb.sys_base;
+    const state = stateOf(board);
+    const began = sys.UptimeUs();
+    defer {
+        state.compose_us +%= sys.UptimeUs() -% began;
+        state.composed_pixels +%= box.area();
+    }
     var fetch = Fetch{ .rb = rb, .board = board, .frame = frame, .box = box, .bytes = composer.stateOf(board).bytes };
     const parts: u32 = @intCast(@min(box.area() / smallest, most_parts));
     if (parts > 1) {
@@ -575,6 +608,8 @@ fn picture(rb: *RtgBase, board: *rtg.RtgBoard) i32 {
     } else if (back.pixels != reading.pixels) {
         boxes.addAll(&state.last);
     }
+    // A picture leaving its plane is made in this frame.
+    pictures.beforeFlip(board, &boxes);
     // No copy lands in a band's buffer while the bands are read.
     sys.ObtainSemaphore(&state.read_lock);
     for (boxes.list()) |box| makeBox(rb, board, back, box);
@@ -592,6 +627,20 @@ fn picture(rb: *RtgBase, board: *rtg.RtgBoard) i32 {
     state.awaited = code != rtg.boards.RTGFLIP_TAKEN;
     state.pictures +%= 1;
     return err.RTGERR_OK;
+}
+
+/// The next picture made and flipped to now, by whoever holds the locks,
+/// as the frames task would make it: what was noted since the last one.
+///
+/// INPUTS:
+/// - `rb` - the library.
+/// - `board` - a flipped board; its flip lock and its compose lock are
+///   held.
+///
+/// RESULT:
+/// As the frames task's: RTGERR_OK, or what the driver answered.
+pub fn makeNow(rb: *RtgBase, board: *rtg.RtgBoard) i32 {
+    return picture(rb, board);
 }
 
 /// The frame a flipped board's display is to read as it is put in a

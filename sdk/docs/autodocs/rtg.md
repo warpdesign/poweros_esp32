@@ -24,6 +24,7 @@ Generated from the source by `./zig build autodoc`.
 - [BlitTemplate](#blittemplate) - Draws a one-bit shape in two colours with the board's engine.
 - [BoardControl](#boardcontrol) - Asks a board something only its driver knows about.
 - [BoardDisplayBitMap](#boarddisplaybitmap) - Tells which buffer a board is showing.
+- [ChangePicture](#changepicture) - Lays another picture where one lies, or says the one there changed.
 - [CloseDisplayCapture](#closedisplaycapture) - Gives a capture back.
 - [CloseVideoLayer](#closevideolayer) - Gives a video layer back to its board.
 - [CopyRect](#copyrect) - Copies a rectangle between buffers with the board's engine.
@@ -39,6 +40,7 @@ Generated from the source by `./zig build autodoc`.
 - [GetBoardStats](#getboardstats) - Reads what a board that refreshes itself has been through.
 - [GetRtgDevices](#getrtgdevices) - Copies out the devices on the library's list.
 - [GetRtgDrivers](#getrtgdrivers) - Copies out the drivers on the library's list.
+- [LayPicture](#laypicture) - Lays a picture over part of a buffer.
 - [LoadBoardSettings](#loadboardsettings) - Reads the settings file and applies it.
 - [LoadRtgDrivers](#loadrtgdrivers) - Loads the display drivers in `DEVS:gfxdrv/` that take a device no driver has, and binds them.
 - [LockBitMap](#lockbitmap) - Holds off the picture a flipped board makes of its buffers, until `UnlockBitMap`.
@@ -73,6 +75,7 @@ Generated from the source by `./zig build autodoc`.
 - [ShowBoardPointer](#showboardpointer) - Shows a board's pointer, or hides it.
 - [ShowVideoFrame](#showvideoframe) - Shows a picture in YUV on a video layer, scaled into its place.
 - [SwapBitMapMemory](#swapbitmapmemory) - Exchanges two buffers' memory and its shape.
+- [UnlayPicture](#unlaypicture) - Takes a picture off its buffer.
 - [UnlockBitMap](#unlockbitmap) - Lets a flipped board make pictures of its buffers again, after `LockBitMap`.
 - [WaitVBlank](#waitvblank) - Waits for frames of the display to end.
 
@@ -763,6 +766,75 @@ None known.
 
 ```zig
 const shown = rb.BoardDisplayBitMap(board) orelse return;
+```
+
+## ChangePicture
+
+Lays another picture where one lies, or says the one there changed.
+
+**SYNOPSIS**
+
+```zig
+fn ChangePicture(rb: *RtgBase, laid: *rtg.RtgPicture, picture: ?*const rtg.Surface, changed: ?*const rtg.RtgRect) i32
+```
+
+**SINCE**
+
+1.57. LVO -272.
+
+**INPUTS**
+
+- `laid` - what `LayPicture` answered.
+- `picture` - the next picture, in the buffer's format and at least
+  the area's size; null for the one laid, drawn in.
+- `changed` - where it differs from the one seen until now, in the
+  buffer's coordinates; cut to the area. Null for nowhere.
+
+**RESULT**
+
+RTGERR_OK; RTGERR_BAD_FORMAT for a picture in another format,
+RTGERR_BOUNDS for one smaller than the area, RTGERR_BAD_ARG for one
+without pixels - the one before still laid.
+
+**BEHAVIOR**
+
+The next picture is seen from the next frame: what `changed` covers is
+made again from it, and the rest is taken to be what was seen before.
+A plane that shows it is handed the new pixels, what changed in them
+since it last had them written out of the caches first; a plane that
+will not read them gives the picture back to the library's picture
+for good. Where the library makes no picture of the buffer, `changed`
+is copied into it.
+
+It returns once the picture before is no longer read - by the plane,
+the library or a capture - so the caller may draw in it again.
+
+**CONTEXT**
+
+- Waits: for the board's flip lock and its compose lock, and for the
+  display where a plane shows the picture.
+- Interrupts: no.
+- Locks: no spinlock may be held.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+As `LayPicture`'s: the new picture's pixels are read until the next
+change or `UnlayPicture`, and the caller's `Surface` is copied.
+
+**BUGS**
+
+None known.
+
+**SEE ALSO**
+
+`LayPicture`, `UnlayPicture`
+
+**EXAMPLES**
+
+```zig
+// A swapchain's next image, of which only a caret's place changed.
+_ = rb.ChangePicture(laid, &images[next], &caret);
 ```
 
 ## CloseDisplayCapture
@@ -1556,7 +1628,11 @@ How many bytes were written, as for `GetBoardInfo`.
 
 The driver fills in what it counts - frames sent, frames late - and the
 library adds what it counts itself: how many times a buffer was shown,
-and the frames the driver said ended (`blanks`, `FrameDone`). All
+the frames the driver said ended (`blanks`, `FrameDone`), and on a
+board it composes the pictures it made, the pixels it fetched into
+them and the time that took, the pixels taken from pictures laid over
+a buffer, and the planes' changes - each going up from the board's
+making, so a caller reads them twice and takes the difference. All
 zeroes but those for a board that counts nothing.
 `BoardControl(RTGCTRL_RESET_STATS)` starts the counts again, except
 the frames', which only go up.
@@ -1711,6 +1787,89 @@ None known.
 var found: [8]rtg.RtgDriverInfo = undefined;
 const there = rb.GetRtgDrivers(&found, found.len);
 for (found[0..@min(there, found.len)]) |*driver| list(driver);
+```
+
+## LayPicture
+
+Lays a picture over part of a buffer.
+
+**SYNOPSIS**
+
+```zig
+fn LayPicture(rb: *RtgBase, bitmap: *rtg.RtgBitMap, picture: *const rtg.Surface, area: *const rtg.RtgRect) ?*rtg.RtgPicture
+```
+
+**SINCE**
+
+1.57. LVO -268.
+
+**INPUTS**
+
+- `bitmap` - the buffer, one of a board's: a screen's, which the board
+  shows.
+- `picture` - the picture, in the buffer's format.
+- `area` - where in the buffer, in its coordinates, wholly inside it:
+  the picture's top left lands on the area's. Cut to the picture's
+  size.
+
+**RESULT**
+
+The picture as it lies, or null: a buffer of no board or without
+pixels, a picture in another format or without pixels, an area not
+wholly inside the buffer or empty, a format whose pixels are not
+whole bytes, or no memory.
+
+**BEHAVIOR**
+
+From the next frame the picture is seen over `area` wherever the
+buffer is, in place of what the buffer holds there: read from where
+it is, by a plane of the board where one is free and nothing else
+lies over the place (`RTGPICF_PLANE` in the answer's `flags` while it
+does), else as the library makes the board's picture. Where it makes
+none of the buffer - a display that reads the buffer itself, a band
+that shows it scaled - the picture is copied into the buffer, now and
+as it changes. A capture of the display, or of the buffer, has it as
+the glass does.
+
+What is drawn into the buffer under the picture is not seen while it
+lies there. Pictures laid over one another show the one laid last.
+
+**CONTEXT**
+
+- Waits: for the board's lock, its flip lock and its compose lock, and
+  for the display where a plane takes the picture.
+- Interrupts: no.
+- Locks: no spinlock may be held.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+The answer is the caller's until `UnlayPicture`, which comes before
+the buffer is freed and before the board goes. The picture's pixels
+are read for as long as it lies there, from any task: they are not to
+be drawn in meanwhile - `ChangePicture` hands over the next ones. The
+caller's `Surface` is copied: it may be filled in again for the next.
+
+**NOTES**
+
+- A plane reads the picture past the caches; the library writes what
+  changed out of them before it hands a plane the picture.
+
+**BUGS**
+
+None known.
+
+**SEE ALSO**
+
+`ChangePicture`, `UnlayPicture`, `RefreshRect`
+
+**EXAMPLES**
+
+```zig
+// A page's frame shown in a screen's buffer, then the next one.
+const laid = rb.LayPicture(screen_buffer, &frame, &.{ .x = left, .y = top, .width = w, .height = h }) orelse return copyInstead();
+_ = rb.ChangePicture(laid, &next_frame, &damage);
+rb.UnlayPicture(laid);
 ```
 
 ## LoadBoardSettings
@@ -4375,6 +4534,68 @@ if (rb.SwapBitMapMemory(window_buffer, larger) != rtg.errors.RTGERR_OK) {
     return false;
 }
 rb.FreeBitMap(larger); // the old memory, now behind `larger`
+```
+
+## UnlayPicture
+
+Takes a picture off its buffer.
+
+**SYNOPSIS**
+
+```zig
+fn UnlayPicture(rb: *RtgBase, laid: ?*rtg.RtgPicture) void
+```
+
+**SINCE**
+
+1.57. LVO -276.
+
+**INPUTS**
+
+- `laid` - what `LayPicture` answered, or null, which does nothing.
+
+**RESULT**
+
+Nothing.
+
+**BEHAVIOR**
+
+From the next frame the buffer is seen where the picture lay, as it
+is: a caller that wants the picture to stay puts it into the buffer
+first. A plane that showed the picture is let go once a frame made of
+the buffer is on the glass, so nothing else is seen between. A
+display that reads the buffer itself where nothing of the library's
+lies over it does so again.
+
+When this returns nothing reads the picture: the plane, the library or
+a capture.
+
+**CONTEXT**
+
+- Waits: for the board's lock, its flip lock and its compose lock, and
+  for the display where a plane showed the picture.
+- Interrupts: no.
+- Locks: no spinlock may be held.
+- Process: a Task will do.
+
+**OWNERSHIP**
+
+The answer of `LayPicture` is freed: it is not to be used again.
+
+**BUGS**
+
+None known.
+
+**SEE ALSO**
+
+`LayPicture`, `ChangePicture`
+
+**EXAMPLES**
+
+```zig
+// The last frame kept in the buffer, and the picture taken off it.
+copyInto(screen_buffer, &frame, area);
+rb.UnlayPicture(laid);
 ```
 
 ## UnlockBitMap

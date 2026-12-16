@@ -112,6 +112,9 @@ const ReadDisplayCapture = @import("capture/readdisplaycapture.zig").ReadDisplay
 const MoveDisplayCapture = @import("capture/movedisplaycapture.zig").MoveDisplayCapture;
 const CloseDisplayCapture = @import("capture/closedisplaycapture.zig").CloseDisplayCapture;
 const SwapBitMapMemory = @import("bitmap/swapbitmapmemory.zig").SwapBitMapMemory;
+const LayPicture = @import("picture/laypicture.zig").LayPicture;
+const ChangePicture = @import("picture/changepicture.zig").ChangePicture;
+const UnlayPicture = @import("picture/unlaypicture.zig").UnlayPicture;
 
 /// rtg.library's two interfaces, as the SDK generates them: the programs'
 /// from sdk/fd/rtg_lib.fd, the drivers' from sdk/fd/rtgdriver_lib.fd.
@@ -198,6 +201,9 @@ const contract_files = [_][]const u8{
     @embedFile("board/addrtgnotify.zig"),
     @embedFile("board/remrtgnotify.zig"),
     @embedFile("bitmap/allocbitmap.zig"),
+    @embedFile("picture/laypicture.zig"),
+    @embedFile("picture/changepicture.zig"),
+    @embedFile("picture/unlaypicture.zig"),
     @embedFile("bitmap/attachbitmap.zig"),
     @embedFile("bitmap/freebitmap.zig"),
     @embedFile("bitmap/lockbitmap.zig"),
@@ -463,6 +469,15 @@ fn lvoCloseDisplayCapture(rb: *RtgBase, capture: ?*rtg.RtgCapture) callconv(.c) 
 fn lvoSwapBitMapMemory(rb: *RtgBase, bitmap: *rtg.RtgBitMap, other: *rtg.RtgBitMap) callconv(.c) i32 {
     return SwapBitMapMemory(rb, bitmap, other);
 }
+fn lvoLayPicture(rb: *RtgBase, bitmap: *rtg.RtgBitMap, picture: *const rtg.Surface, area: *const rtg.RtgRect) callconv(.c) ?*rtg.RtgPicture {
+    return LayPicture(rb, bitmap, picture, area);
+}
+fn lvoChangePicture(rb: *RtgBase, laid: *rtg.RtgPicture, picture: ?*const rtg.Surface, changed: ?*const rtg.RtgRect) callconv(.c) i32 {
+    return ChangePicture(rb, laid, picture, changed);
+}
+fn lvoUnlayPicture(rb: *RtgBase, laid: ?*rtg.RtgPicture) callconv(.c) void {
+    UnlayPicture(rb, laid);
+}
 fn lvoSetBoardOverlay(rb: *RtgBase, board: *rtg.RtgBoard, image: ?*const rtg.Surface, hot_x: u32, hot_y: u32) callconv(.c) i32 {
     return SetBoardOverlay(rb, board, image, hot_x, hot_y);
 }
@@ -581,6 +596,9 @@ pub const vectors = [_]*const anyopaque{
     vec(lvoMoveDisplayCapture),
     vec(lvoCloseDisplayCapture),
     vec(lvoSwapBitMapMemory),
+    vec(lvoLayPicture),
+    vec(lvoChangePicture),
+    vec(lvoUnlayPicture),
     // The drivers' interface.
     vec(lvoAddRtgDriver),
     vec(lvoRemRtgDriver),
@@ -619,7 +637,7 @@ test "the jump table: the ROM's slots, every LVO of both interfaces at its funct
     // No slot is kept free: the table is the standard vectors and the
     // two interfaces' calls.
     try testing.expectEqual(exec.libraries.standard_vectors + call_count, vectors.len);
-    try testing.expectEqual(@as(usize, 90), vectors.len);
+    try testing.expectEqual(@as(usize, 93), vectors.len);
     inline for (interfaces) |one| {
         inline for (@typeInfo(one.lvo).@"struct".decls) |d| {
             const index: usize = @intCast(@divExact(-@field(one.lvo, d.name), exec.slot_size) - 1);

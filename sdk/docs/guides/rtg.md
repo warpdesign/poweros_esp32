@@ -805,6 +805,38 @@ and says so.
 The place follows a window only as fast as its program moves it:
 dragged, the film trails the window by about a frame.
 
+## Pictures laid over a buffer
+
+A window that shows frames made elsewhere - a browser's page, a
+swapchain's image - would copy each one into the screen's buffer, and
+the board would copy the screen's buffer on to the glass after. A
+picture laid over the buffer (`LayPicture`) is read from where it is
+instead: the library takes its pixels in place of the buffer's over the
+part it covers as it makes the board's picture, and a board with a plane
+to spare for it (`RtgPictureOps`) scans it out itself, with nothing
+copied at all. On a board the library makes no picture for, or one that
+shows the buffer scaled, it is copied into the buffer as it changes, so
+the caller needs no second way. A capture sees it as the glass does.
+
+```zig
+// The page's frame laid over the window's place on the screen, the next
+// one handed over with what changed, and the last one taken off.
+const laid = rb.LayPicture(screen_buffer, &frame, &.{ .x = left, .y = top, .width = w, .height = h }) orelse return copyInstead();
+_ = rb.ChangePicture(laid, &next_frame, &damage);
+rb.UnlayPicture(laid);
+```
+
+Its part of the buffer is the picture's while it lies there: what is
+drawn under it is not seen. layers.library lays a window's picture
+(`ShowLayerPicture`) for as long as all of it is seen, and copies it
+again while anything covers it. `ChangePicture` returns once the picture
+before is no longer read, so a caller that turns between two pictures
+draws in the other at once. A plane reads past the caches: the library
+writes what changed out of them before it hands a plane a picture.
+`GetBoardStats` counts the frames the library made, the pixels it fetched
+into them and how long that took, the pixels taken from laid pictures,
+and the planes' changes (`Rtg STATS` prints them).
+
 ## Reading the display back
 
 A capture reads the picture as the monitor shows it - or one buffer of
@@ -1652,6 +1684,7 @@ or left null.
 | `overlay` (`RtgOverlayOps`: `set`, `move`) | a second image under the pointer, laid by the board itself |
 | `engine` (`RtgEngineOps`: `fill_rect`, `copy_rect`, `copy_rects`, `blit_template`, `blit_pattern`, `blend_pixels`, `blend_rect`, `scale_pixels`) | the engine, each slot on its own |
 | `video` (`RtgVideoOps`: `open`, `close`, `show`, `move`) | a video layer |
+| `pictures` (`RtgPictureOps`: `count`, `show`, `hide`) | planes that scan a picture laid over a buffer out themselves, opaque, over the board's picture and under the overlay and the pointer; each op waits until the display reads what it was told |
 
 ## A bus: transports
 

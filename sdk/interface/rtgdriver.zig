@@ -17,30 +17,30 @@ pub const NAME = "rtg.library";
 
 /// Each function's offset in the jump table (its LVO).
 pub const LVO = struct {
-    pub const AddRtgDriver = libraries.lvo(66);
-    pub const RemRtgDriver = libraries.lvo(67);
-    pub const FrameDone = libraries.lvo(68);
-    pub const TxParam = libraries.lvo(69);
-    pub const TxColor = libraries.lvo(70);
-    pub const RxParam = libraries.lvo(71);
-    pub const GetRtgTagData = libraries.lvo(72);
-    pub const CreateBoard = libraries.lvo(73);
-    pub const DeleteBoard = libraries.lvo(74);
-    pub const AddRtgDevice = libraries.lvo(75);
-    pub const RemRtgDevice = libraries.lvo(76);
-    pub const OpenTransport = libraries.lvo(77);
-    pub const CloseTransport = libraries.lvo(78);
-    pub const AddBoardMode = libraries.lvo(79);
-    pub const ReadTimingTags = libraries.lvo(80);
-    pub const MonitorChanged = libraries.lvo(81);
-    pub const FindStandardTimings = libraries.lvo(82);
-    pub const ComposeLines = libraries.lvo(83);
-    pub const BuildAviInfoFrame = libraries.lvo(84);
-    pub const HdmiAudioClock = libraries.lvo(85);
-    pub const RunPanelSequence = libraries.lvo(86);
-    pub const RtgDelay = libraries.lvo(87);
-    pub const GetMonitorControl = libraries.lvo(88);
-    pub const SetMonitorControl = libraries.lvo(89);
+    pub const AddRtgDriver = libraries.lvo(69);
+    pub const RemRtgDriver = libraries.lvo(70);
+    pub const FrameDone = libraries.lvo(71);
+    pub const TxParam = libraries.lvo(72);
+    pub const TxColor = libraries.lvo(73);
+    pub const RxParam = libraries.lvo(74);
+    pub const GetRtgTagData = libraries.lvo(75);
+    pub const CreateBoard = libraries.lvo(76);
+    pub const DeleteBoard = libraries.lvo(77);
+    pub const AddRtgDevice = libraries.lvo(78);
+    pub const RemRtgDevice = libraries.lvo(79);
+    pub const OpenTransport = libraries.lvo(80);
+    pub const CloseTransport = libraries.lvo(81);
+    pub const AddBoardMode = libraries.lvo(82);
+    pub const ReadTimingTags = libraries.lvo(83);
+    pub const MonitorChanged = libraries.lvo(84);
+    pub const FindStandardTimings = libraries.lvo(85);
+    pub const ComposeLines = libraries.lvo(86);
+    pub const BuildAviInfoFrame = libraries.lvo(87);
+    pub const HdmiAudioClock = libraries.lvo(88);
+    pub const RunPanelSequence = libraries.lvo(89);
+    pub const RtgDelay = libraries.lvo(90);
+    pub const GetMonitorControl = libraries.lvo(91);
+    pub const SetMonitorControl = libraries.lvo(92);
 };
 
 /// Each function's type, by its name in LVO. The first argument is the

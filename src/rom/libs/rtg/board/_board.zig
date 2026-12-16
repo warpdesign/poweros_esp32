@@ -93,6 +93,14 @@ pub const Private = struct {
     /// `kept_lock` held.
     video_layers: u32 = 0,
     video_list: exec.List = .{},
+    /// Pictures laid over its buffers (LayPicture), and how many - read
+    /// without a lock, so that a board with none looks no further -
+    /// changed with its flip lock and its compose lock held
+    /// (`picture/_picture.zig`); and the planes for pictures taken, a bit
+    /// each.
+    pictures: exec.List = .{},
+    picture_count: u32 = 0,
+    picture_planes: u32 = 0,
     /// The captures open on it (`capture/_capture.zig`): their list, and
     /// how many - read without a lock, so that a board with none tells
     /// none - under the capture lock, a spinlock that what changed of each
