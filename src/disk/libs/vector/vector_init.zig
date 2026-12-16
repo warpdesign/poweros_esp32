@@ -12,8 +12,11 @@ const vector_lvo = @import("vector_lvo.zig");
 
 pub const LIBRARY_NAME = sdk.vector.VECTORNAME;
 pub const LIBRARY_VERSION = 1;
-pub const LIBRARY_REVISION = 9;
-const BUILD_DATE = "13.12.2026";
+/// 10: a fill of several bands is flattened once and its bands summed
+/// from those contours; a large one has its bands shared between the
+/// cores (exec's ShareWork), each part in a coverage of its own.
+pub const LIBRARY_REVISION = 10;
+const BUILD_DATE = "16.12.2026";
 pub const LIBRARY_VERSION_STRING =
     "\x00$VER: " ++ LIBRARY_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ LIBRARY_VERSION, LIBRARY_REVISION }) ++

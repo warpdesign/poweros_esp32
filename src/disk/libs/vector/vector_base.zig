@@ -21,7 +21,13 @@ pub fn vectorBase(lib: *exec.Library) *VectorBase {
 
 /// Where a path's and a canvas's memory comes from: exec's, any kind.
 pub fn memoryOf(vb: *VectorBase) draw.Memory {
-    return .{ .context = vb.sys_base, .allocFn = alloc, .freeFn = free };
+    return .{ .context = vb.sys_base, .allocFn = alloc, .freeFn = free, .shareFn = share, .cores = vb.sys_base.CoreCount() };
+}
+
+/// A drawing's work shared between the cores: exec's ShareWork.
+fn share(context: ?*anyopaque, work: draw.Memory.Work, data: ?*anyopaque, parts: u32) void {
+    const sys: *ExecBase = @ptrCast(@alignCast(context.?));
+    _ = sys.ShareWork(work, data, parts);
 }
 
 fn alloc(context: ?*anyopaque, bytes: usize) ?[*]align(8) u8 {

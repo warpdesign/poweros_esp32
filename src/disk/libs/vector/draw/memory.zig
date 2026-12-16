@@ -9,6 +9,16 @@ pub const Memory = struct {
     context: ?*anyopaque = null,
     allocFn: *const fn (context: ?*anyopaque, bytes: usize) ?[*]align(8) u8,
     freeFn: *const fn (context: ?*anyopaque, block: [*]align(8) u8, bytes: usize) void,
+    /// Work shared between the cores, or null for none: `work` done as
+    /// at most `parts` parts at once, each called with its number and how
+    /// many there are, the caller doing one and returning when all are
+    /// done - vector.library hands exec's ShareWork. A part allocates
+    /// nothing.
+    shareFn: ?*const fn (context: ?*anyopaque, work: Work, data: ?*anyopaque, parts: u32) void = null,
+    /// How many parts work is worth cutting into: the cores.
+    cores: u32 = 1,
+
+    pub const Work = *const fn (data: ?*anyopaque, part: u32, parts: u32) callconv(.c) void;
 
     /// Room for `n` of `T`, not cleared; null without it.
     pub fn alloc(memory: Memory, comptime T: type, n: usize) ?[]T {

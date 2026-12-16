@@ -14,6 +14,14 @@
 //! `overlap_strips` strips a row (since 1.5), bands of as many times
 //! fewer rows: an overlap at its edge is counted once.
 //!
+//! **A fill of several bands** (since 1.10) is flattened once, its
+//! contours kept, and each band summed from those rather than from the
+//! path again. Where the caller's memory shares work between the cores
+//! (`Memory.shareFn`) and the fill covers enough of the canvas, its
+//! bands are shared out: each part sums and lays every `parts`-th band in
+//! a coverage of its own, the bands' rows being apart, and what each
+//! drew on a layer is marked once all are done.
+//!
 //! **Laid down by coverage**: a pixel's share of the shape times the
 //! paint's opacity is how much of the paint goes over what the pen held,
 //! the pens being 0xAARRGGBB and not premultiplied. A gradient's colour
@@ -92,6 +100,14 @@ pub const band_floats: usize = 128 * 1024;
 /// by at most an eighth.
 pub const overlap_strips: u32 = 4;
 
+/// The most parts a fill's bands are shared into.
+pub const max_parts = 8;
+
+/// The fewest pixels a fill reaches before its bands are shared between
+/// the cores: about four bands of a 1024-pixel canvas, below which
+/// waking the others costs more than it saves.
+const shared_pixels: u64 = 256 * 1024;
+
 pub const Canvas = struct {
     memory: Memory,
     width: u32,
@@ -126,6 +142,13 @@ pub const Canvas = struct {
     clips: [vector.MAX_CLIPS]Clip = undefined,
     clip_depth: u32 = 0,
     clip_beyond: u32 = 0,
+    /// A fill of several bands flattened once: every contour's points,
+    /// one after another, and where each ends.
+    flat: List(P) = .{},
+    flat_ends: List(usize) = .{},
+    /// The coverage of each part but the first of a fill shared between
+    /// the cores, taken the first time one is.
+    spare: [max_parts - 1]?[]f32 = [_]?[]f32{null} ** (max_parts - 1),
 
     /// A canvas `width` by `height`, its band cleared; null without the
     /// memory, or for a size of nothing.
@@ -160,6 +183,9 @@ pub const Canvas = struct {
         canvas.dash_smooth.deinit(memory);
         canvas.dash_first.deinit(memory);
         canvas.dash_first_smooth.deinit(memory);
+        canvas.flat.deinit(memory);
+        canvas.flat_ends.deinit(memory);
+        for (canvas.spare) |one| if (one) |acc| memory.free(f32, acc);
         if (canvas.ramp) |ramp| memory.destroy(gradient.Ramp, ramp);
         memory.destroy(Canvas, canvas);
     }
@@ -177,13 +203,60 @@ pub const Canvas = struct {
         const look = canvas.lookOf(paint, matrix, target.fade, &result) orelse return result;
         const shape = tied(matrix, look.aliased);
         const span = canvas.rowsOf(path, shape, 0) orelse return result;
+        const even_odd = rule & 0xFF == vector.RULE_EVENODD;
+        if (span.end - span.first > canvas.band_rows and canvas.flattenAll(path, shape)) {
+            canvas.fillBands(span, &look, even_odd, target);
+            return result;
+        }
         var top = span.first;
         while (top < span.end) : (top += canvas.band_rows) {
             var coverage = canvas.band(top, 1);
             if (!flatten.contours(path, flatten.Flatten.fill(shape), &canvas.points, &canvas.smooth, canvas.memory, &coverage, filled)) result = vector.VECTORERR_NOMEM;
-            canvas.lay(&coverage, &look, rule & 0xFF == vector.RULE_EVENODD, target);
+            canvas.lay(&coverage, &look, even_odd, target);
         }
         return result;
+    }
+
+    /// The path's contours flattened through `shape` into `flat`, for a
+    /// fill of several bands; false without the memory, which leaves the
+    /// fill to flatten them a band at a time.
+    fn flattenAll(canvas: *Canvas, path: *const Path, shape: Matrix) bool {
+        canvas.flat.clear();
+        canvas.flat_ends.clear();
+        var keep = Keep{ .canvas = canvas };
+        if (!flatten.contours(path, flatten.Flatten.fill(shape), &canvas.points, &canvas.smooth, canvas.memory, &keep, Keep.contour)) return false;
+        return !keep.failed;
+    }
+
+    /// The bands of `span` summed from the flattened contours and laid:
+    /// shared between the cores where the caller's memory shares work and
+    /// the fill is large enough, else one after another.
+    fn fillBands(canvas: *Canvas, span: Span, look: *const Look, even_odd: bool, target: Target) void {
+        const bands = (span.end - span.first + canvas.band_rows - 1) / canvas.band_rows;
+        var job = FillJob{ .canvas = canvas, .span = span, .bands = bands, .look = look, .even_odd = even_odd, .target = target };
+        const memory = canvas.memory;
+        const reached = @as(u64, span.end - span.first) * canvas.width;
+        var parts: u32 = 1;
+        if (memory.shareFn != null and reached >= shared_pixels) {
+            const wanted = @min(@min(memory.cores, bands), max_parts);
+            while (parts < wanted) : (parts += 1) {
+                if (canvas.spare[parts - 1] == null) {
+                    const acc = memory.alloc(f32, canvas.acc.len) orelse break;
+                    @memset(acc, 0);
+                    canvas.spare[parts - 1] = acc;
+                }
+            }
+        }
+        if (parts > 1) {
+            memory.shareFn.?(memory.context, &FillJob.work, &job, parts);
+        } else {
+            job.run(0, 1);
+        }
+        if (target.layer) |layer| {
+            for (job.marks) |mark| {
+                if (mark.bottom > mark.top) layer.mark(mark.top, mark.bottom, mark.left, mark.right);
+            }
+        }
     }
 
     /// The path stroked in its own units, dashed when the stroke says so,
@@ -628,9 +701,14 @@ pub const Canvas = struct {
     /// The band from row `top`, `strips` strips a row: as many times
     /// fewer rows.
     fn band(canvas: *Canvas, top: u32, strips: u32) Coverage {
+        return canvas.bandIn(canvas.acc.ptr, top, strips);
+    }
+
+    /// The same, summed in `acc`.
+    fn bandIn(canvas: *Canvas, acc: [*]f32, top: u32, strips: u32) Coverage {
         const rows = @max(canvas.band_rows / strips, 1);
         return .{
-            .acc = canvas.acc.ptr,
+            .acc = acc,
             .width = canvas.width,
             .height = canvas.height * strips,
             .band_top = top * strips,
@@ -963,6 +1041,65 @@ fn filled(coverage: *Coverage, points: []const P, smooth: []const bool, closed: 
     coverage.polygon(points);
 }
 
+/// Each contour of a fill kept, its points after those before.
+const Keep = struct {
+    canvas: *Canvas,
+    failed: bool = false,
+
+    fn contour(keep: *Keep, points: []const P, smooth: []const bool, closed: bool) void {
+        _ = smooth;
+        _ = closed;
+        const canvas = keep.canvas;
+        const memory = canvas.memory;
+        if (keep.failed) return;
+        if (!canvas.flat.reserve(memory, points.len)) {
+            keep.failed = true;
+            return;
+        }
+        @memcpy(canvas.flat.room[canvas.flat.len..][0..points.len], points);
+        canvas.flat.len += points.len;
+        if (!canvas.flat_ends.append(memory, canvas.flat.len)) keep.failed = true;
+    }
+};
+
+/// A fill's bands, each summed from the flattened contours and laid, in
+/// parts: part `p` of `parts` takes the bands `p`, `p + parts`, and so on,
+/// in a coverage of its own, and marks what it drew in a mark of its own.
+const FillJob = struct {
+    canvas: *Canvas,
+    span: Canvas.Span,
+    bands: u32,
+    look: *const Look,
+    even_odd: bool,
+    target: Target,
+    marks: [max_parts]Layer = [_]Layer{.{ .pens = null, .opacity = 0 }} ** max_parts,
+
+    fn work(data: ?*anyopaque, part: u32, parts: u32) callconv(.c) void {
+        const job: *FillJob = @ptrCast(@alignCast(data.?));
+        job.run(part, parts);
+    }
+
+    fn run(job: *FillJob, part: u32, parts: u32) void {
+        const canvas = job.canvas;
+        const acc = if (part == 0) canvas.acc.ptr else canvas.spare[part - 1].?.ptr;
+        var target = job.target;
+        if (target.layer != null) target.layer = &job.marks[part];
+        const points = canvas.flat.items();
+        const ends = canvas.flat_ends.items();
+        var index = part;
+        while (index < job.bands) : (index += parts) {
+            const top = job.span.first + index * canvas.band_rows;
+            var coverage = canvas.bandIn(acc, top, 1);
+            var start: usize = 0;
+            for (ends) |end| {
+                coverage.polygon(points[start..end]);
+                start = end;
+            }
+            canvas.lay(&coverage, job.look, job.even_odd, target);
+        }
+    }
+};
+
 const Stroker = struct {
     sink: stroke_.Sink,
     how: stroke_.How,
@@ -1137,6 +1274,71 @@ test "a stroke covers its width" {
 }
 
 // --- tests: what the library adds ----------------------------------------------
+
+/// Memory that "shares" work as exec would, in parts called one after
+/// another, last first, and counts them.
+const SharingTest = struct {
+    var parts_run: u32 = 0;
+
+    fn share(context: ?*anyopaque, work: Memory.Work, data: ?*anyopaque, parts: u32) void {
+        _ = context;
+        var part = parts;
+        while (part > 0) {
+            part -= 1;
+            work(data, part, parts);
+            parts_run += 1;
+        }
+    }
+};
+
+test "a fill's bands shared between parts draw what one part draws, and mark a layer as much" {
+    // 1022 pixels wide: a band of 128 rows; 700 rows are six bands.
+    const wide: u32 = 1022;
+    var shared_memory = test_memory;
+    shared_memory.shareFn = &SharingTest.share;
+    shared_memory.cores = 4;
+    const shared = Canvas.create(shared_memory, wide, 700).?;
+    defer shared.destroy();
+    const alone = Canvas.create(test_memory, wide, 700).?;
+    defer alone.destroy();
+    try testing.expectEqual(@as(u32, 128), shared.band_rows);
+    const one = test_memory.alloc(Pen, @as(usize, wide) * 700).?;
+    defer test_memory.free(Pen, one);
+    const other = test_memory.alloc(Pen, @as(usize, wide) * 700).?;
+    defer test_memory.free(Pen, other);
+    @memset(one, 0xFF102030);
+    @memset(other, 0xFF102030);
+    shared.setPens(one.ptr, wide * 4);
+    alone.setPens(other.ptr, wide * 4);
+    const path = Path.create(test_memory).?;
+    defer path.destroy();
+    path.moveTo(.{ .x = 3.25, .y = 1.5 });
+    path.cubicTo(.{ .x = 990, .y = 10 }, .{ .x = 10, .y = 690 }, .{ .x = 980.5, .y = 697.25 });
+    path.lineTo(.{ .x = 1, .y = 600 });
+    path.close();
+    path.moveTo(.{ .x = 500, .y = 100 });
+    path.lineTo(.{ .x = 700, .y = 500 });
+    path.lineTo(.{ .x = 300, .y = 500 });
+    path.close();
+    // On a layer, so what each part drew is marked.
+    try testing.expectEqual(vector.VECTOR_OK, shared.pushLayer(0.75));
+    try testing.expectEqual(vector.VECTOR_OK, alone.pushLayer(0.75));
+    SharingTest.parts_run = 0;
+    _ = shared.fill(path, .{}, &solid(0.9, 0.5, 0.1), vector.RULE_EVENODD);
+    _ = alone.fill(path, .{}, &solid(0.9, 0.5, 0.1), vector.RULE_EVENODD);
+    try testing.expectEqual(@as(u32, 4), SharingTest.parts_run);
+    const a = shared.layers[0];
+    const b = alone.layers[0];
+    try testing.expectEqual(b.top, a.top);
+    try testing.expectEqual(b.bottom, a.bottom);
+    try testing.expectEqual(b.left, a.left);
+    try testing.expectEqual(b.right, a.right);
+    shared.popLayer();
+    alone.popLayer();
+    try testing.expectEqualSlices(Pen, other, one);
+    for (shared.acc) |left| try testing.expectEqual(@as(f32, 0), left);
+    for (shared.spare) |acc| if (acc) |cells| for (cells) |left| try testing.expectEqual(@as(f32, 0), left);
+}
 
 test "a canvas taller than a band draws what one band would" {
     // 4094 pixels wide: a band of 32 rows; 100 rows are four bands.
