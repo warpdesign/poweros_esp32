@@ -360,13 +360,44 @@ pub fn showPicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface, 
         .max_y = @min(area.max_y, area.min_y + @as(i32, @intCast(picture.height))),
     };
     if (reach.isEmpty()) return false;
-    // A picture the board lays comes off it first, what was seen copied.
-    if (layer.laid != null) unlay(lb, layer, false);
+    const old = layer.laid;
+    layer.laid = null;
     layer.picture = picture;
     layer.picture_area = reach;
     const ox, const oy = super.origin(layer);
-    showLayer(lb, layer, .{ .min_x = reach.min_x + ox, .min_y = reach.min_y + oy, .max_x = reach.max_x + ox, .max_y = reach.max_y + oy });
-    settleOne(lb, layer);
+    const over = reach.offset(ox, oy);
+    const rect = rtg.RtgRect{ .x = over.min_x, .y = over.min_y, .width = over.width(), .height = over.height() };
+    if (layable(lb, layer)) {
+        // The board lays it, and nothing of it is copied: the one laid
+        // before handed the new one where it lies at the same place, else
+        // the new one laid, and what is seen where the old one lay and
+        // the new one does not copied before the old one comes off.
+        if (old) |laid| if (laid.area.x == rect.x and laid.area.y == rect.y and laid.area.width == rect.width and laid.area.height == rect.height) {
+            if (lb.rtg_base.ChangePicture(laid, picture, &rect) == rtg.errors.RTGERR_OK) {
+                layer.laid = laid;
+                return true;
+            }
+        };
+        if (lb.rtg_base.LayPicture(layer.info.bitmap.?, picture, &rect)) |laid| {
+            layer.laid = laid;
+        } else {
+            showLayer(lb, layer, over);
+        }
+        if (old) |gone| {
+            const at = gone.area;
+            showLayer(lb, layer, .{ .min_x = at.x, .min_y = at.y, .max_x = at.x + at.width, .max_y = at.y + at.height });
+            lb.rtg_base.UnlayPicture(gone);
+        }
+        return true;
+    }
+    // Copied on to the display; the one laid before comes off once what
+    // is seen where it lay is copied too.
+    showLayer(lb, layer, over);
+    if (old) |gone| {
+        const at = gone.area;
+        showLayer(lb, layer, .{ .min_x = at.x, .min_y = at.y, .max_x = at.x + at.width, .max_y = at.y + at.height });
+        lb.rtg_base.UnlayPicture(gone);
+    }
     return true;
 }
 
