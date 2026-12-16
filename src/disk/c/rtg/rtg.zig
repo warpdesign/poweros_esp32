@@ -79,7 +79,7 @@ const rtg = sdk.rtg;
 const Printf = dos.stdio.Printf;
 
 pub const COMMAND_NAME = "Rtg";
-const VERSION_STRING = "\x00$VER: Rtg 1.18 (02.12.2026)\r\n";
+const VERSION_STRING = "\x00$VER: Rtg 1.19 (16.12.2026)\r\n";
 
 const template = "BOARD,DRIVERS/S,DEVICES/S,BOARDS/S,MODES/S,MEMORY/S,STATS/S,FULL/S," ++
     "SET/S,CLEAR/S,MODE/K,MIRROR/K,BRIGHTNESS/K/N,RANGE/K,FIRST/K,PLACE/K,DEVICE/K,DRIVER/K,SAVE/S,RETRY/S,TRIED/S";
@@ -879,6 +879,7 @@ fn printStats(dl: *DosBase, rb: *RtgBase, board: *rtg.RtgBoard) void {
     var s: rtg.RtgBoardStats = .{};
     const got = rb.GetBoardStats(board, &s, @sizeOf(rtg.RtgBoardStats));
     if (got == 0) return;
+    defer printComposing(dl, got, &s);
     if (s.frames == 0 and s.refills == 0 and s.buffer_swaps == 0) {
         _ = dl.PutStr("Stream       nothing counted\n");
         return;
@@ -914,6 +915,17 @@ fn printStats(dl: *DosBase, rb: *RtgBase, board: *rtg.RtgBoard) void {
     if (has(got, "buffer_swaps") and s.buffer_swaps != 0) {
         _ = Printf(dl, "%-12s %d buffer(s) handed to the display\n", .{ "Swaps", s.buffer_swaps });
     }
+}
+
+/// What the library did to make the board's picture: the pictures it
+/// made in frames, what it fetched into them and how long that took, the
+/// part taken from pictures laid over a buffer, and the planes' changes.
+fn printComposing(dl: *DosBase, got: u32, s: *const rtg.RtgBoardStats) void {
+    if (!has(got, "plane_changes")) return;
+    if (s.frames_made == 0 and s.composed_kpixels == 0 and s.laid_kpixels == 0 and s.plane_changes == 0) return;
+    _ = Printf(dl, "%-12s %d made, %d buffers read in place of one\n", .{ "Frames", s.frames_made, s.direct_flips });
+    _ = Printf(dl, "%-12s %d Kpixels fetched in %d ms, %d Kpixels of them from laid pictures\n", .{ "Composed", s.composed_kpixels, s.compose_ms, s.laid_kpixels });
+    if (s.plane_changes != 0) _ = Printf(dl, "%-12s %d pictures shown with nothing copied\n", .{ "Planes", s.plane_changes });
 }
 
 // --- what the words are -----------------------------------------------------
