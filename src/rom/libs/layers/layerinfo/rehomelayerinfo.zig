@@ -123,7 +123,13 @@ pub fn RehomeLayerInfo(lb: *LayersBase, info: *LayerInfo, rp: *graphics.RastPort
     const composed = compose.on(info);
     if (composed) {
         const board: *rtg.RtgBoard = @ptrCast(@alignCast((bitmap orelse return false).board orelse return false));
-        if (!compose.rehome(lb, info, board, bitmap.?)) return false;
+        // A picture laid over the old display stays with it: each is laid
+        // over the new one by the retile below, where it may be.
+        compose.unlayAll(lb, info);
+        if (!compose.rehome(lb, info, board, bitmap.?)) {
+            compose.settlePictures(lb, info);
+            return false;
+        }
     } else {
         // Everything kept, as when every layer is covered: for one retile
         // the old display is as small as nothing.

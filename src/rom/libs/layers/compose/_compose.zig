@@ -327,6 +327,10 @@ pub inline fn bare(layer: *const Layer) bool {
 /// - `lb` - the library.
 /// - `layer` - the layer, off the list.
 pub fn drop(lb: *LayersBase, layer: *Layer) void {
+    if (layer.laid) |laid| {
+        layer.laid = null;
+        lb.rtg_base.UnlayPicture(laid);
+    }
     layer.picture = null;
     if (layer.through) |bitmap| {
         layer.through = null;
@@ -356,10 +360,13 @@ pub fn showPicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface, 
         .max_y = @min(area.max_y, area.min_y + @as(i32, @intCast(picture.height))),
     };
     if (reach.isEmpty()) return false;
+    // A picture the board lays comes off it first, what was seen copied.
+    if (layer.laid != null) unlay(lb, layer, false);
     layer.picture = picture;
     layer.picture_area = reach;
     const ox, const oy = super.origin(layer);
     showLayer(lb, layer, .{ .min_x = reach.min_x + ox, .min_y = reach.min_y + oy, .max_x = reach.max_x + ox, .max_y = reach.max_y + oy });
+    settleOne(lb, layer);
     return true;
 }
 
@@ -382,10 +389,15 @@ pub fn changePicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface
     const area = layer.picture_area;
     if (area.width() > @as(i32, @intCast(picture.width)) or area.height() > @as(i32, @intCast(picture.height))) return false;
     layer.picture = picture;
-    const what = changed orelse return true;
-    const cut = Rect.intersect(what, area);
-    if (cut.isEmpty()) return true;
     const ox, const oy = super.origin(layer);
+    const cut = if (changed) |what| Rect.intersect(what, area) else Rect{};
+    if (layer.laid) |laid| {
+        // The board lays it: it is handed the next one, and what differs.
+        const shown = cut.offset(ox, oy);
+        const rect = rtg.RtgRect{ .x = shown.min_x, .y = shown.min_y, .width = shown.width(), .height = shown.height() };
+        return lb.rtg_base.ChangePicture(laid, picture, if (cut.isEmpty()) null else &rect) == rtg.errors.RTGERR_OK;
+    }
+    if (cut.isEmpty()) return true;
     showLayer(lb, layer, cut.offset(ox, oy));
     return true;
 }
@@ -399,13 +411,138 @@ pub fn changePicture(lb: *LayersBase, layer: *Layer, picture: *const rtg.Surface
 /// - `layer` - the layer.
 pub fn keepPicture(lb: *LayersBase, layer: *Layer) void {
     const picture = layer.picture orelse return;
+    const over = pictureOn(layer);
     layer.picture = null;
+    defer if (layer.laid) |laid| {
+        // The display had none of it: it is copied there from the buffer,
+        // then the board stops laying it.
+        layer.laid = null;
+        showLayer(lb, layer, over);
+        lb.rtg_base.UnlayPicture(laid);
+    };
     const own = layer.own orelse return;
     const area = Rect.intersect(layer.picture_area, .{ .max_x = @intCast(own.bitmap.width), .max_y = @intCast(own.bitmap.height) });
     if (area.isEmpty()) return;
     const from_x = area.min_x - layer.picture_area.min_x;
     const from_y = area.min_y - layer.picture_area.min_y;
     _ = lb.graphics_base.BltBitMap(picture, from_x, from_y, @ptrCast(own.bitmap), area.min_x, area.min_y, area.width(), area.height());
+}
+
+// --- pictures the board lays ---------------------------------------------------------
+
+/// Whether the board may lay a layer's picture over the display itself
+/// (rtg's `LayPicture`) as things stand: all of it is seen - inside the
+/// display, nothing in front of it, no shadow on it, nothing seen through
+/// over it, no flight across the display - and the layer is opaque. Then
+/// nothing but the picture is seen where it lies, and nothing of it need
+/// be copied on to the display.
+fn layable(lb: *LayersBase, layer: *Layer) bool {
+    const info = layer.info;
+    if (!on(info) or layer.picture == null or layer.own == null) return false;
+    if (info.bitmap == null) return false;
+    if (layer.opacity != 255 or layer.flags & layers.LAYERHIDDEN != 0) return false;
+    const over = pictureOn(layer);
+    if (over.isEmpty()) return false;
+    const bounds = info.bounds;
+    if (over.min_x < bounds.min_x or over.min_y < bounds.min_y or over.max_x > bounds.max_x or over.max_y > bounds.max_y) return false;
+    var it = info.layers.iterator();
+    while (it.next()) |node| {
+        const other: *const Layer = @fieldParentPtr("node", node);
+        if (!other.flight.isEmpty()) return false;
+    }
+    if (info.shaded and effects.shadedFront(layer, over)) return false;
+    if (info.veiled) {
+        var parts: [effects.most_unveiled]Rect = undefined;
+        const n = effects.unveiled(layer, over, &parts);
+        if (n != 1 or !same(parts[0], over)) return false;
+    }
+    // Wholly seen: the pieces of what it can see inside the picture make
+    // up all of it - they do not overlap.
+    const Sum = struct {
+        seen: *u64,
+        fn piece(sum: @This(), r: Rect) void {
+            sum.seen.* += Gather.pixels(r);
+        }
+    };
+    var seen: u64 = 0;
+    eachPiece(lb, layer, over, Sum{ .seen = &seen }, Sum.piece);
+    return seen == Gather.pixels(over);
+}
+
+fn same(a: Rect, b: Rect) bool {
+    return a.min_x == b.min_x and a.min_y == b.min_y and a.max_x == b.max_x and a.max_y == b.max_y;
+}
+
+/// The board laying a layer's picture over the display, where it may and
+/// does not yet; none where it may not, copied there again first.
+///
+/// INPUTS:
+/// - `lb` - the library.
+/// - `layer` - the layer, held; every layer held where `all`.
+fn settleLayer(lb: *LayersBase, layer: *Layer, all: bool) void {
+    const want = layable(lb, layer);
+    if (layer.laid) |laid| {
+        const over = pictureOn(layer);
+        const at = laid.area;
+        if (want and at.x == over.min_x and at.y == over.min_y and at.width == over.width() and at.height == over.height()) return;
+        unlay(lb, layer, all);
+    }
+    if (!want) return;
+    const display = layer.info.bitmap orelse return;
+    const over = pictureOn(layer);
+    const rect = rtg.RtgRect{ .x = over.min_x, .y = over.min_y, .width = over.width(), .height = over.height() };
+    layer.laid = lb.rtg_base.LayPicture(display, layer.picture.?, &rect);
+}
+
+/// `settleLayer` for one layer, which alone changed: the caller holds it.
+fn settleOne(lb: *LayersBase, layer: *Layer) void {
+    settleLayer(lb, layer, false);
+}
+
+/// Every layer's picture laid by the board where it may be, and copied
+/// where it may not: after anything that changes what covers what. The
+/// caller holds every layer.
+///
+/// INPUTS:
+/// - `lb` - the library.
+/// - `info` - the display.
+pub fn settlePictures(lb: *LayersBase, info: *LayerInfo) void {
+    if (!on(info)) return;
+    var it = info.layers.iterator();
+    while (it.next()) |node| {
+        const layer: *Layer = @fieldParentPtr("node", node);
+        if (layer.picture == null and layer.laid == null) continue;
+        settleLayer(lb, layer, true);
+    }
+}
+
+/// Every picture the board lays taken off it, as the display goes to
+/// another board: the caller copies everything on to the new one.
+///
+/// INPUTS:
+/// - `lb` - the library.
+/// - `info` - the display, every layer held.
+pub fn unlayAll(lb: *LayersBase, info: *LayerInfo) void {
+    var it = info.layers.iterator();
+    while (it.next()) |node| {
+        const layer: *Layer = @fieldParentPtr("node", node);
+        const laid = layer.laid orelse continue;
+        layer.laid = null;
+        lb.rtg_base.UnlayPicture(laid);
+    }
+}
+
+/// A picture the board lays taken off it: what is to be seen where it
+/// lay copied on to the display first - from every layer where `all`,
+/// which the caller then holds, else from this layer alone - so the
+/// board goes from the picture to the same pixels.
+fn unlay(lb: *LayersBase, layer: *Layer, all: bool) void {
+    const laid = layer.laid orelse return;
+    layer.laid = null;
+    const at = laid.area;
+    const area = Rect{ .min_x = at.x, .min_y = at.y, .max_x = at.x + at.width, .max_y = at.y + at.height };
+    if (all) show(lb, layer.info, area) else showLayer(lb, layer, area);
+    lb.rtg_base.UnlayPicture(laid);
 }
 
 /// A hidden layer's picture shown on the display, stretched into `area`,
@@ -430,6 +567,9 @@ pub fn fly(lb: *LayersBase, layer: *Layer, area: Rect) void {
     const info = layer.info;
     const was = layer.flight;
     layer.flight = Rect.intersect(area, info.bounds);
+    // A flight goes over whatever the board lays: no picture is laid
+    // while one is on the display, and each is laid again once it ends.
+    if (was.isEmpty() != layer.flight.isEmpty()) settlePictures(lb, info);
     var gather = Gather{};
     if (!was.isEmpty()) showInto(lb, info, was, &gather);
     if (!layer.flight.isEmpty()) {
@@ -686,7 +826,8 @@ fn putLayer(lb: *LayersBase, layer: *const Layer, piece: Rect, how: How) void {
         put(lb, layer, buffer, piece.min_x - ox, piece.min_y - oy, piece, how);
         return;
     }
-    put(lb, layer, layer.picture.?, shown.min_x - over.min_x, shown.min_y - over.min_y, shown, how);
+    // A picture the board lays is not copied: the board has it.
+    if (layer.laid == null) put(lb, layer, layer.picture.?, shown.min_x - over.min_x, shown.min_y - over.min_y, shown, how);
     // The rest of the piece, around the picture: above, below, and to
     // either side of it.
     const around = [4]Rect{

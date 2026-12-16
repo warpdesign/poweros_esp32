@@ -73,10 +73,14 @@ pub const LIBRARY_VERSION = 0;
 /// capture reading the buffer meanwhile reads it whole before or after.
 /// 22: a picture a layer shows changed for the next, only what differs
 /// copied on to the display (ChangeLayerPicture) - a page's frames.
-pub const LIBRARY_REVISION = 22;
+/// 23: a picture a layer shows, all of it seen, is laid over the display
+/// by rtg.library (LayPicture) rather than copied on to it - read from
+/// where it is, or scanned out by a plane of the board's - and copied
+/// again while anything covers it, flies over it or shades it.
+pub const LIBRARY_REVISION = 23;
 
 /// dd.mm.yyyy, the form every module's `$VER:` string uses.
-const BUILD_DATE = "15.12.2026";
+const BUILD_DATE = "16.12.2026";
 
 /// The `$VER:` string, NUL first so a scan of the image finds it.
 const LIBRARY_VERSION_STRING =

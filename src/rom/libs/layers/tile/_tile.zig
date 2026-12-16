@@ -434,6 +434,9 @@ pub fn retile(lb: *LayersBase, info: *LayerInfo) bool {
         }
     }
     if (composed and !behindPass(lb, info)) ok = false;
+    // A picture all of which is seen now is the board's to lay, and one
+    // that is covered now is copied again.
+    if (composed) compose.settlePictures(lb, info);
     return ok;
 }
 

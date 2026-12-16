@@ -186,6 +186,11 @@ pub const Layer = struct {
     /// or null.
     picture: ?*const rtg.Surface = null,
     picture_area: Rect = .{},
+    /// The picture as the board lays it over the display (rtg's
+    /// `LayPicture`), while all of it is seen: nothing of it is copied on
+    /// to the display then (`compose.settlePictures`). Null while it is
+    /// copied.
+    laid: ?*rtg.RtgPicture = null,
     /// Where its picture is shown on the display, scaled, while it is
     /// hidden and on its way somewhere (`FlyLayer`): a window flying into
     /// the window that takes the put-away ones in. Empty when it is not
