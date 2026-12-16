@@ -825,6 +825,20 @@ pub fn resettle(rb: *RtgBase, board: *rtg.RtgBoard) i32 {
     return settle(rb, board, &.{});
 }
 
+/// Whether the board is shown the way things stand call for - read
+/// direct where it is plain, the library's picture where it is not - so
+/// that a change to what lies over the picture needs no other show
+/// (`resettle`).
+///
+/// INPUTS:
+/// - `board` - the board; its compose lock is held.
+pub fn settled(board: *rtg.RtgBoard) bool {
+    const private = boards.privateOf(board);
+    if (private.band_count == 0) return true;
+    const record = private.mode orelse return true;
+    return plain(board, &record.mode, private.bands[0..private.band_count]) == private.compose.direct;
+}
+
 /// The whole picture put on the glass again, after a change to how all
 /// of it is made - mirrored, dark or not: the board shown the other way
 /// where it is plain no longer, or plain again; else the whole display

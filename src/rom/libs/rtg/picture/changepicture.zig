@@ -41,7 +41,9 @@ const pictures = @import("_picture.zig");
 /// is copied into it.
 ///
 /// It returns once the picture before is no longer read - by the plane,
-/// the library or a capture - so the caller may draw in it again.
+/// the library or a capture - so the caller may draw in it again. Where
+/// no plane shows the picture that is at once: nothing waits for the
+/// board's frames.
 ///
 /// CONTEXT:
 /// - Waits: for the board's flip lock and its compose lock, and for the
@@ -76,6 +78,21 @@ pub fn ChangePicture(rb: *RtgBase, laid: *rtg.RtgPicture, picture: ?*const rtg.S
     }
     const what: rtg.RtgRect = if (changed) |rect| pictures.cut(rect.*, area) else .{};
     const differs = what.width > 0 and what.height > 0;
+
+    // No plane has it: the compose lock alone, which every picture the
+    // library makes is made under, and nothing waits for a frame.
+    composer.obtain(rb, board);
+    if (pictures.quiet(one)) {
+        if (picture) |next| {
+            one.surface = next.*;
+            laid.picture = next;
+        }
+        if (differs and pictures.copiesInto(board, one)) pictures.flatten(rb, one, what);
+        composer.release(rb, board);
+        if (differs) pictures.handOn(rb, board, laid.bitmap, what);
+        return err.RTGERR_OK;
+    }
+    composer.release(rb, board);
 
     flips.obtain(rb, board);
     composer.obtain(rb, board);

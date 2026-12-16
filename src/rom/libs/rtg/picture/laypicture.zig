@@ -105,16 +105,31 @@ pub fn LayPicture(rb: *RtgBase, bitmap: *rtg.RtgBitMap, picture: *const rtg.Surf
     };
 
     const private = boards.privateOf(board);
-    boards.obtain(rb, board);
-    composer.obtainWhole(rb, board);
+    // Where the board is shown as it is to be shown with the picture
+    // there - the library's picture already - the compose lock alone, and
+    // nothing waits for the board's frames.
+    composer.obtain(rb, board);
     sys.AddTail(&private.pictures, &one.node);
     _ = @atomicRmw(u32, &private.picture_count, .Add, 1, .release);
-    // A display that read the buffer itself now shows the library's
-    // picture; one the library makes none for has the picture copied in.
-    _ = composer.resettle(rb, board);
-    if (pictures.copiesInto(board, one)) pictures.flatten(rb, one, reach);
-    composer.releaseWhole(rb, board);
-    boards.release(rb, board);
+    const settled = composer.settled(board);
+    if (settled and pictures.copiesInto(board, one)) pictures.flatten(rb, one, reach);
+    if (!settled) {
+        sys.Remove(&one.node);
+        _ = @atomicRmw(u32, &private.picture_count, .Sub, 1, .release);
+    }
+    composer.release(rb, board);
+    if (!settled) {
+        // A display that read the buffer itself now shows the library's
+        // picture: the board is shown again, under all its locks.
+        boards.obtain(rb, board);
+        composer.obtainWhole(rb, board);
+        sys.AddTail(&private.pictures, &one.node);
+        _ = @atomicRmw(u32, &private.picture_count, .Add, 1, .release);
+        _ = composer.resettle(rb, board);
+        if (pictures.copiesInto(board, one)) pictures.flatten(rb, one, reach);
+        composer.releaseWhole(rb, board);
+        boards.release(rb, board);
+    }
     pictures.handOn(rb, board, bitmap, reach);
     return &one.picture;
 }

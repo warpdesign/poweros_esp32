@@ -88,6 +88,9 @@ pub const Picture = struct {
     leaving: bool = false,
     /// A plane would not read it: it is made in the frames from now on.
     refused: bool = false,
+    /// The frames task is handing it to a plane, or showing it on its
+    /// plane again (`afterFlip`): a change waits for that.
+    entering: bool = false,
     seen: [seen_kept]Seen = [_]Seen{.{}} ** seen_kept,
     /// Which `seen` is replaced next.
     next_seen: u32 = 0,
@@ -410,58 +413,86 @@ pub fn beforeFlip(board: *rtg.RtgBoard, boxes: *damage.Damage) void {
 
 /// After a picture was flipped to: the planes of the pictures that left
 /// them shown at their new place or let go, and each picture a plane may
-/// show, and that has none, handed to a free one. Called with the flip
-/// lock held and the compose lock not: the driver waits for the display.
+/// show, and that has none, handed to a free one. What is to be done is
+/// worked out under the compose lock, each picture it touches marked
+/// `entering` - which sends a change or a taking off of it the way that
+/// takes the flip lock, and so waits for this - then done with the
+/// compose lock let go: the driver waits for the display. Called with
+/// the flip lock held, which keeps every picture it touches from being
+/// freed.
 ///
 /// INPUTS:
 /// - `rb` - the library.
 /// - `board` - a flipped board.
 pub fn afterFlip(rb: *RtgBase, board: *rtg.RtgBoard) void {
     const private = boards.privateOf(board);
-    if (private.picture_count == 0) return;
+    if (@atomicLoad(u32, &private.picture_count, .acquire) == 0) return;
     const ops = board.ops orelse return;
     const planes = ops.pictures orelse return;
+    const Step = struct {
+        one: *Picture,
+        /// Where a plane is to show it; null: its plane let go.
+        where: ?rtg.RtgRect,
+        /// It has a plane already, which left it for the frame.
+        had: bool,
+    };
+    var steps: [8]Step = undefined;
+    var count: usize = 0;
+    composer.obtain(rb, board);
     var node = private.pictures.first();
     while (node) |n| : (node = n.next()) {
+        if (count == steps.len) break;
         const one = ofNode(n);
-        composer.obtain(rb, board);
-        const place = placeOf(board, one);
-        composer.release(rb, board);
         if (one.leaving) {
             one.leaving = false;
-            if (place) |where| {
-                if (planes.show(board, one.unit, one.surface.pixels.?, one.surface.pitch, &where) == err.RTGERR_OK) {
-                    enter(rb, board, one, where);
-                    continue;
-                }
-            }
-            planes.hide(board, one.unit);
-            giveUnit(private, one.unit);
-            one.refused = place != null;
+            one.entering = true;
+            steps[count] = .{ .one = one, .where = placeOf(board, one), .had = true };
+            count += 1;
             continue;
         }
         if (one.on_plane or one.refused) continue;
-        const where = place orelse continue;
+        const where = placeOf(board, one) orelse continue;
         const unit = takeUnit(private, planes.count) orelse continue;
-        forget(one);
-        writeBack(rb, one, dueFor(one, .{}));
-        if (planes.show(board, unit, one.surface.pixels.?, one.surface.pitch, &where) != err.RTGERR_OK) {
-            giveUnit(private, unit);
-            one.refused = true;
-            continue;
-        }
         one.unit = unit;
-        enter(rb, board, one, where);
+        one.entering = true;
+        steps[count] = .{ .one = one, .where = where, .had = false };
+        count += 1;
+    }
+    composer.release(rb, board);
+
+    for (steps[0..count]) |step| {
+        const one = step.one;
+        var shown = false;
+        if (step.where) |where| {
+            if (!step.had) forget(one);
+            writeBack(rb, one, dueFor(one, .{}));
+            shown = planes.show(board, one.unit, one.surface.pixels.?, one.surface.pitch, &where) == err.RTGERR_OK;
+        }
+        if (!shown and step.had) planes.hide(board, one.unit);
+        composer.obtain(rb, board);
+        one.entering = false;
+        if (shown) {
+            one.on_plane = true;
+            one.place = step.where.?;
+            one.picture.flags |= rtg.RTGPICF_PLANE;
+        } else {
+            giveUnit(private, one.unit);
+            // A plane that would not read it is not asked again.
+            one.refused = step.where != null;
+        }
+        composer.release(rb, board);
     }
 }
 
-/// A picture a plane now shows.
-fn enter(rb: *RtgBase, board: *rtg.RtgBoard, one: *Picture, where: rtg.RtgRect) void {
-    composer.obtain(rb, board);
-    one.on_plane = true;
-    one.place = where;
-    one.picture.flags |= rtg.RTGPICF_PLANE;
-    composer.release(rb, board);
+/// Whether a change to a picture, or its taking off, may be made with the
+/// compose lock alone: no plane shows it, is leaving it or is being
+/// handed it, so the frames task touches nothing of it but under the
+/// compose lock.
+///
+/// INPUTS:
+/// - `one` - the picture; the board's compose lock is held.
+pub fn quiet(one: *const Picture) bool {
+    return !one.on_plane and !one.leaving and !one.entering;
 }
 
 /// A picture a plane shows handed its next pixels: what changed written

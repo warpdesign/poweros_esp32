@@ -65,6 +65,25 @@ pub fn UnlayPicture(rb: *RtgBase, laid: ?*rtg.RtgPicture) void {
     const area = handle.area;
     const private = boards.privateOf(board);
 
+    // No plane has it, and the board is shown as it is to be shown without
+    // it: the compose lock alone, and nothing waits for the board's frames.
+    composer.obtain(rb, board);
+    if (pictures.quiet(one)) {
+        // Where it was, to be put back in its place among the others.
+        const before = one.node.pred.?;
+        sys.Remove(&one.node);
+        _ = @atomicRmw(u32, &private.picture_count, .Sub, 1, .release);
+        if (composer.settled(board)) {
+            composer.release(rb, board);
+            pictures.handOn(rb, board, bitmap, area);
+            sys.FreeMem(one, @sizeOf(pictures.Picture));
+            return;
+        }
+        sys.Insert(&private.pictures, &one.node, if (before.pred == null) null else before);
+        _ = @atomicRmw(u32, &private.picture_count, .Add, 1, .release);
+    }
+    composer.release(rb, board);
+
     boards.obtain(rb, board);
     composer.obtainWhole(rb, board);
     sys.Remove(&one.node);
