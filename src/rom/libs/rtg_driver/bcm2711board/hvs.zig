@@ -12,9 +12,10 @@
 //! Nothing of that is touched here but the list. A list of the driver's
 //! own, in the HVS's list memory where the firmware keeps nothing - above
 //! its lists, below the filter kernels it keeps at the top - is what the
-//! channel is told to read instead: the picture as a plane, the overlay (a
-//! dragged icon) as a second over it, the cursor as a third over both, and
-//! the end. A plane is eight words at unity scale (vc4_plane.c's for the
+//! channel is told to read instead: the picture as a plane, a plane for
+//! each picture laid over a window (`picture_planes`: a page's frame shown
+//! where it is, opaque, hidden until one is shown), the overlay (a dragged
+//! icon) over those, the cursor over everything, and the end. A plane is eight words at unity scale (vc4_plane.c's for the
 //! HVS5): its control word, its position, its alpha, its size, the context
 //! the HVS keeps, the picture's address, the address the HVS has read up
 //! to, and its pitch. The picture's are the firmware's own plane's but for
@@ -97,12 +98,15 @@ const W_CTL2 = 2;
 const W_POS2 = 3;
 const W_PTR0 = 5;
 const W_PITCH = 7;
-/// The picture's plane first, the overlay's over it, the cursor's over
-/// both, then the end.
+/// How many planes there are for pictures laid over a window.
+pub const picture_planes = 2;
+/// The picture's plane first, the window pictures' over it, the
+/// overlay's over those, the cursor's over everything, then the end.
 const picture_plane = list_start;
-const overlay_plane = list_start + plane_words;
-const cursor_plane = list_start + 2 * plane_words;
-const list_end = list_start + 3 * plane_words;
+const window_plane = list_start + plane_words;
+const overlay_plane = window_plane + picture_planes * plane_words;
+const cursor_plane = overlay_plane + plane_words;
+const list_end = cursor_plane + plane_words;
 
 /// The ARM's first GiB as the VideoCore's bus names it, uncached.
 const BUS_ALIAS: u32 = 0xC000_0000;
@@ -125,8 +129,10 @@ pub const Hvs = struct {
     height: u32,
     /// Where the firmware's list starts, given back on the way out.
     firmware_list: u32,
-    /// The frame count from which the last flip is taken.
+    /// The frame count from which the last flip is taken, and the last
+    /// change to a window picture's plane.
     until: u32 = 0,
+    plane_until: u32 = 0,
     /// Given back: the firmware's list is read again, for good.
     stopped: bool = false,
 };
@@ -232,6 +238,8 @@ fn hiddenPlane(address: usize) Plane {
 pub fn start(hvs: *Hvs, address: usize, pitch: u32) void {
     if (!on_bcm2711) return;
     writePlane(hvs, picture_plane, picturePlane(hvs, address, pitch));
+    var unit: u32 = 0;
+    while (unit < picture_planes) : (unit += 1) writePlane(hvs, window_plane + unit * plane_words, hiddenPlane(address));
     writePlane(hvs, overlay_plane, hiddenPlane(address));
     writePlane(hvs, cursor_plane, hiddenPlane(address));
     word(hvs, list_end).* = CTL0_END;
@@ -322,6 +330,40 @@ pub fn imagePlane(glass_width: u32, glass_height: u32, address: usize, pitch: u3
     };
 }
 
+/// Whether the HVS reads a window's picture of `height` rows `pitch`
+/// bytes apart at `address` as it is: all of it in the ARM's first GiB,
+/// which is all the HVS names, its pixels whole words, and a pitch and a
+/// size its plane's words hold.
+pub fn reads(address: usize, pitch: u32, width: u32, height: u32) bool {
+    if (address == 0 or address % 4 != 0 or pitch % 4 != 0 or pitch > 0xFFFF) return false;
+    if (width == 0 or height == 0 or width > 0x3FFF or height > 0xFFF or pitch < width * 4) return false;
+    const end = @as(u64, address) + @as(u64, pitch) * (height - 1) + @as(u64, width) * 4;
+    return end <= FIRST_GIB;
+}
+
+/// Window picture plane `unit` showing `width` by `height` pixels of
+/// XRGB at `address`, rows `pitch` bytes apart, its top left at (x, y)
+/// on the glass, all of it on the glass; or hidden. Taken from the HVS's
+/// next frame on (`planeTaken`).
+pub fn windowPicture(hvs: *Hvs, unit: u32, address: usize, pitch: u32, x: u32, y: u32, width: u32, height: u32, seen: bool) void {
+    if (!ours(hvs) or unit >= picture_planes) return;
+    const first = window_plane + unit * plane_words;
+    const plane = if (seen)
+        Plane{ .address = address, .pitch = pitch, .x = x, .y = y, .width = width, .height = height }
+    else
+        hiddenPlane(address);
+    writeImage(hvs, first, plane);
+    hvs.plane_until = frames(hvs) +% 1 & STAT_FRAMES;
+}
+
+/// Whether the HVS has started a frame since a window picture's plane
+/// last changed: it reads the new pixels, and no longer the old. True
+/// where the channel does not read this driver's list.
+pub fn planeTaken(hvs: *const Hvs) bool {
+    if (!ours(hvs)) return true;
+    return reached(frames(hvs), hvs.plane_until);
+}
+
 /// The largest cursor image, each way.
 pub const cursor_side = 64;
 
@@ -392,6 +434,24 @@ test "the BCM2711's HVS: an image cut to the glass, and one wholly off it" {
     const off = imagePlane(1920, 1080, 0x1000_0000, 256, 64, 64, 1920, 0, true);
     try testing.expect(!off.seen);
     try testing.expectEqual(@as(u32, 1), off.width);
+}
+
+test "the BCM2711's HVS: a window's picture is read where the HVS reaches it, and its plane is opaque" {
+    try testing.expect(reads(0x1000_0000, 7680, 1800, 1000));
+    // Past the first GiB, a pitch the plane cannot hold, pixels not words.
+    try testing.expect(!reads(0x3FF0_0000, 7680, 1800, 1000));
+    try testing.expect(!reads(0x1000_0000, 0x1_0000, 1800, 1000));
+    try testing.expect(!reads(0x1000_0002, 7680, 1800, 1000));
+    try testing.expect(!reads(0x1000_0000, 4000, 1800, 1000));
+    const words = planeOf(.{ .address = 0x1000_0000, .pitch = 7680, .x = 60, .y = 120, .width = 1800, .height = 900 });
+    try testing.expectEqual(@as(u32, 0x4000_FFF0), words[W_CTL2]);
+    try testing.expectEqual(@as(u32, 120 << 16 | 60), words[W_POS0]);
+    try testing.expectEqual(@as(u32, 900 << 16 | 1800), words[W_POS2]);
+    // The window pictures' planes lie between the picture's and the
+    // overlay's, and the list still ends below the firmware's kernels.
+    try testing.expectEqual(list_start + plane_words, window_plane);
+    try testing.expectEqual(window_plane + picture_planes * plane_words, overlay_plane);
+    try testing.expect(list_end < 0xF00);
 }
 
 test "the BCM2711's HVS: a flip is taken from the frame after it, the count going round" {

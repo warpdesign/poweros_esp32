@@ -27,6 +27,16 @@
 //! whole buffer after another has its buffers read as they are
 //! (`RTGBF_DIRECT_FLIP`), and nothing is copied.
 //!
+//! **A picture laid over a window** (rtg's `LayPicture`) - a browser's
+//! page, a swapchain's image - is a plane of its own where nothing lies
+//! over it (`RtgPictureOps`, `hvs.picture_planes` of them): the scaler
+//! reads the picture where the program left it, opaque, between the
+//! board's picture and the overlay, and nothing of it is copied. A show
+//! or a hide is the plane's words written, and waited for until the
+//! scaler has started a frame with them, so the pixels before are no
+//! longer read when it returns. A picture outside the scaler's first GiB
+//! is refused, and the library makes it in the frames.
+//!
 //! **The pointer and the overlay** are each a plane of the scaler's own,
 //! laid over the picture: the image copied into a buffer of the driver's
 //! as ARGB, its mask the alpha, and a move is the plane written again at
@@ -76,8 +86,8 @@ const sound = @import("sound.zig");
 const MODULE_NAME = "rtg-bcm2711";
 const DRIVER_NAME = "bcm2711";
 const VERSION = 1;
-const REVISION = 0;
-const BUILD_DATE = "17.11.2026";
+const REVISION = 1;
+const BUILD_DATE = "16.12.2026";
 const VERSION_STRING =
     "\x00$VER: " ++ MODULE_NAME ++ " " ++
     std.fmt.comptimePrint("{d}.{d}", .{ VERSION, REVISION }) ++
@@ -164,11 +174,22 @@ const Screen = struct {
     pointer_left: i32 = 0,
     pointer_top: i32 = 0,
     pointer_shown: bool = false,
+    /// The window pictures' planes: what each shows, kept so that a list
+    /// made again (`startHvs`) shows it again.
+    windows: [hvs.picture_planes]Window = [_]Window{.{}} ** hvs.picture_planes,
     /// The pixel valve's frame interrupt: its number (0 for none), its
     /// server and whether that is on.
     frame_irq: u32 = 0,
     frame_int: exec.Interrupt = .{},
     frame_hooked: bool = false,
+};
+
+/// What a window picture's plane shows.
+const Window = struct {
+    shown: bool = false,
+    address: usize = 0,
+    pitch: u32 = 0,
+    place: rtg.RtgRect = .{},
 };
 
 /// The library as a program calls it, for a call that is not a driver's
@@ -225,9 +246,54 @@ fn unhookFrames(screen: *Screen) void {
 fn startHvs(screen: *Screen, address: usize) void {
     hvs.start(&screen.hvs, address, screen.pitch);
     screen.scanning = address;
+    for (&screen.windows, 0..) |*window, unit| windowPlane(screen, @intCast(unit), window);
     cursorPlane(screen);
     overlayPlane(screen);
     hookFrames(screen);
+}
+
+// --- pictures laid over a window, each a plane of the scaler's --------------
+
+/// A window picture's plane told what it shows.
+fn windowPlane(screen: *Screen, unit: u32, window: *const Window) void {
+    const place = window.place;
+    hvs.windowPicture(&screen.hvs, unit, window.address, window.pitch, @intCast(place.x), @intCast(place.y), @intCast(place.width), @intCast(place.height), window.shown);
+}
+
+/// The frames waited for until the scaler reads what a window picture's
+/// plane was last told: the frame it was told in and two more at the
+/// most, as a flip's.
+fn awaitPlane(screen: *Screen) void {
+    var frames: u32 = 0;
+    while (frames < flip_frames) : (frames += 1) {
+        if (hvs.planeTaken(&screen.hvs)) return;
+        _ = screen.rtg_base.WaitVBlank(screen.board, 1);
+    }
+}
+
+fn showPicture(board: *rtg.RtgBoard, unit: u32, pixels: [*]const u8, pitch: u32, place: *const rtg.RtgRect) callconv(.c) i32 {
+    const screen = screenOf(board);
+    if (unit >= hvs.picture_planes or screen.scanning == 0) return err.RTGERR_NOT_SUPPORTED;
+    if (place.x < 0 or place.y < 0 or place.width <= 0 or place.height <= 0) return err.RTGERR_BAD_ARG;
+    if (@as(i64, place.x) + place.width > screen.width or @as(i64, place.y) + place.height > screen.height) return err.RTGERR_BAD_ARG;
+    const address = @intFromPtr(pixels);
+    if (!hvs.reads(address, pitch, @intCast(place.width), @intCast(place.height))) return err.RTGERR_NOT_SUPPORTED;
+    screen.sys.ObtainSemaphore(&screen.port_lock);
+    screen.windows[unit] = .{ .shown = true, .address = address, .pitch = pitch, .place = place.* };
+    windowPlane(screen, unit, &screen.windows[unit]);
+    screen.sys.ReleaseSemaphore(&screen.port_lock);
+    awaitPlane(screen);
+    return err.RTGERR_OK;
+}
+
+fn hidePicture(board: *rtg.RtgBoard, unit: u32) callconv(.c) void {
+    const screen = screenOf(board);
+    if (unit >= hvs.picture_planes) return;
+    screen.sys.ObtainSemaphore(&screen.port_lock);
+    screen.windows[unit].shown = false;
+    windowPlane(screen, unit, &screen.windows[unit]);
+    screen.sys.ReleaseSemaphore(&screen.port_lock);
+    awaitPlane(screen);
 }
 
 /// The channel looked at: where the firmware has written a list of its
@@ -626,6 +692,7 @@ fn stats(board: *rtg.RtgBoard, into: *rtg.RtgBoardStats) callconv(.c) void {
 }
 
 const pointer_ops = rtg.RtgPointerOps{ .set = &setPointer, .move = &movePointer, .show = &showPointer };
+const picture_ops = rtg.RtgPictureOps{ .count = hvs.picture_planes, .show = &showPicture, .hide = &hidePicture };
 const overlay_ops = rtg.RtgOverlayOps{ .set = &setOverlay, .move = &moveOverlay };
 
 /// Flipped between frames the library makes its pictures in, looked at
@@ -641,6 +708,7 @@ const ops = rtg.boards.RtgBoardOps{
     .audio = &audio,
     .pointer = &pointer_ops,
     .overlay = &overlay_ops,
+    .pictures = &picture_ops,
 };
 
 const driver_ops = rtg.RtgDriverOps{ .attach = &attach, .detach = &detach };
