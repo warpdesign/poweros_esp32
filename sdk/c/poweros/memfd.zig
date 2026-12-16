@@ -51,9 +51,18 @@ pub const Shared = struct {
     lock: sdk.exec.Lock = undefined,
 };
 
+/// The size from which a memfd's memory is asked of what the machine's
+/// devices reach first (MEMF_DMA): a picture's size - a backing store
+/// that rtg.library may hand a display plane to read where it is (on the
+/// Raspberry Pi 4, only the first GiB) - and other memory where there is
+/// none of that left.
+const picture_size = 1 << 20;
+
 fn alloc(size: usize) ?struct { raw: [*]u8, raw_len: usize, data: [*]u8 } {
     const raw_len = size + page - 1;
-    const raw: [*]u8 = @ptrCast(rt.sys.AllocMem(raw_len, sdk.exec.MEMF_SYSTEM | sdk.exec.MEMF_CLEAR) orelse return null);
+    const flags = sdk.exec.MEMF_SYSTEM | sdk.exec.MEMF_CLEAR;
+    const near = if (size >= picture_size) rt.sys.AllocMem(raw_len, flags | sdk.exec.MEMF_DMA) else null;
+    const raw: [*]u8 = @ptrCast(near orelse rt.sys.AllocMem(raw_len, flags) orelse return null);
     const data: [*]u8 = @ptrFromInt(std.mem.alignForward(usize, @intFromPtr(raw), page));
     return .{ .raw = raw, .raw_len = raw_len, .data = data };
 }
