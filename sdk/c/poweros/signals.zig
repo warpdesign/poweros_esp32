@@ -390,6 +390,9 @@ const room = 16 * 1024 + @sizeOf(SigFrame);
 /// it) is the program's signal.
 var code_ranges: [8][2]usize = undefined;
 var n_code_ranges: usize = 0;
+/// The program's name, for a fault's line: a thread has no command of its
+/// own to ask.
+var program_name: [32]u8 = @splat(0);
 
 fn inProgram(pc: usize) bool {
     if (n_code_ranges == 0) return true; // no segments known: Linux's way
@@ -418,6 +421,12 @@ pub fn initTraps() void {
             code_ranges[n_code_ranges] = .{ start_at, start_at + s.mem_size };
             n_code_ranges += 1;
         }
+    }
+    var program: [256]u8 = undefined;
+    if (rt.dos.GetProgramName(&program, program.len)) {
+        const name = std.mem.span(rt.dos.FilePart(@ptrCast(&program)));
+        const n = @min(name.len, program_name.len - 1);
+        @memcpy(program_name[0..n], name[0..n]);
     }
     const me = rt.me();
     old_trap_data = me.trap_data;
@@ -515,7 +524,9 @@ fn faultEntry(slot: *FaultSlot) callconv(.c) noreturn {
     // as the instruction would only fault again.
     if (action.handler == SIG_DFL or action.handler == SIG_IGN or blocked & bit(sig) != 0) {
         const mc = &uc.mcontext;
-        rt.log("{s} at 0x{x}, pc 0x{x}, lr 0x{x}, sp 0x{x} (syndrome 0x{x})", .{ faultName(sig), info.addr, mc.pc, mc.regs[30], mc.sp, esrOf(uc) });
+        // The program and where its code runs: the pc less that is the
+        // address in the program as linked, for its symbols.
+        rt.log("{s} at 0x{x}, pc 0x{x}, lr 0x{x}, sp 0x{x} (syndrome 0x{x}) ({s} at 0x{x})", .{ faultName(sig), info.addr, mc.pc, mc.regs[30], mc.sp, esrOf(uc), std.mem.sliceTo(&program_name, 0), codeBase() });
         actions[sig].handler = SIG_DFL;
         defaultAction(sig);
         unreachable;
