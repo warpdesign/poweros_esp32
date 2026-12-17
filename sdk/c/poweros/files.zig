@@ -146,8 +146,13 @@ pub fn newSocket(s: i32, domain: i32, sock_type: i32, flags: u32) ?*Open {
     return newOpen(.{ .kind = .socket, .sock = s, .domain = domain, .sock_type = sock_type, .flags = flags });
 }
 
-var table: [max_fds]?*Open = @splat(null);
-var cloexec: [max_fds]bool = @splat(false);
+// NB: In the data, not the bss: a shared program's bss gets each page as
+//     it is first touched, and the table's are first touched under the
+//     table's lock - every slot, by closeAll at the end. Out of memory, the
+//     touch faults with the lock held, and the fault's handler then waits
+//     holding it, which is a dead end for the machine, not the program's.
+var table: [max_fds]?*Open linksection(".data") = @splat(null);
+var cloexec: [max_fds]bool linksection(".data") = @splat(false);
 var streams: [3]Open = undefined;
 /// The table's lock: threads share it. A spinlock, held only while a
 /// slot changes - closing a handle, which may wait, is done after.
